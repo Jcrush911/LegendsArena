@@ -184,6 +184,10 @@ export function updateSettings(patch: Partial<GameSettings>): GameSettings {
   apply(current);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    localStorage.setItem('loc-settings-updated-at', String(Date.now()));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('loc-settings-updated'));
+    }
   } catch {
     // ignore
   }
