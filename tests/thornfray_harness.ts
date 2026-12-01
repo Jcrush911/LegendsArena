@@ -130,7 +130,7 @@ export function thornfrayHarness(
     banked,
     replays,
     logs,
-    send: (to: number, msg: ServerMsg) => deliver(to, msg),
+    send: keep,
     setSend: (next: (to: number, msg: ServerMsg) => void) => {
       deliver = next;
     },
