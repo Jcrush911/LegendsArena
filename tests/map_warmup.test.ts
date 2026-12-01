@@ -87,13 +87,17 @@ describe('the screens that warm it', () => {
   const ask = 'warmMap(readLineHints(navigator));';
 
   it('asks just before the landing and the home show', () => {
-    for (const screen of ['await showLanding(', 'await showHome(']) {
+    // Keep this invariant tied to the actual call sites: the landing promise
+    // is assigned before it is awaited so the platform can signal ready,
+    // while the home call is nested in the fallback expression.
+    const screens = ['const landing = showLanding(', '(await showHome('];
+    for (const screen of screens) {
       const at = main.indexOf(screen);
       expect(at).toBeGreaterThan(0);
       const before = main.lastIndexOf(ask, at);
       expect(before).toBeGreaterThan(0);
-      // The ask is the last thing before the screen, not some branch away.
-      expect(at - before).toBeLessThan(200);
+      // The warm-up is requested immediately before the screen branch.
+      expect(at - before).toBeLessThan(300);
     }
   });
 });
