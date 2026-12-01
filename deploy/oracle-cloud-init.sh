@@ -10,7 +10,7 @@ REPO="https://github.com/Jcrush911/LegendsArena.git"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git gnupg
+apt-get install -y ca-certificates curl git git-lfs gnupg
 
 # Node.js 22 (required by this repository).
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
@@ -30,6 +30,7 @@ apt-get update
 apt-get install -y caddy
 
 # Build the game client and authoritative WebSocket server from the selected PR branch.
+git lfs install
 git clone --depth 1 --branch "$BRANCH" "$REPO" "$APP_DIR"
 cd "$APP_DIR"
 pnpm install --frozen-lockfile
