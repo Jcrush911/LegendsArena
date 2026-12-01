@@ -24,6 +24,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - run: pnpm lint
       - run: pnpm build
       - name: Package Yandex Games archive
         run: |
