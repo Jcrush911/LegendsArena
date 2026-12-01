@@ -42,7 +42,8 @@ const RU: Record<string, string> = {
   'Empty (bots fill in)': 'Свободно (боты займут места)',
   'Your bots (the bot plays, you coach)': 'Ваши боты (они играют, вы тренируете)',
   'Your forged champions': 'Ваши созданные герои',
-  'Community champions (popular first, your liked ones pinned)': 'Герои сообщества (сначала популярные, избранные закреплены)',
+  'Community champions (popular first, your liked ones pinned)':
+    'Герои сообщества (сначала популярные, избранные закреплены)',
   'Random champion': 'Случайный герой',
   'Your bots': 'Ваши боты',
   'Contribute': 'Помочь проекту',
@@ -66,7 +67,8 @@ const RU: Record<string, string> = {
   'BOT': 'БОТ',
   'Auto-lock in': 'Автоблокировка через',
   'The server did not answer.': 'Сервер не отвечает.',
-  'No online match yet. Play online to start your career.': 'Онлайн-матчей пока нет. Сыграйте онлайн, чтобы начать карьеру.',
+  'No online match yet. Play online to start your career.':
+    'Онлайн-матчей пока нет. Сыграйте онлайн, чтобы начать карьеру.',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
