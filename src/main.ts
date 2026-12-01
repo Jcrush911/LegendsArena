@@ -10,9 +10,11 @@
 // and closing the tab asks first.
 
 import { versioned } from './game/asset_version';
+import { setGameLanguage } from './ui/i18n';
 import {
   initYandexGames,
   showYandexInterstitial,
+  yandexGameLanguage,
   startYandexGameplay,
   stopYandexGameplay,
   yandexGameReady,
@@ -2181,6 +2183,7 @@ async function royaleLoop(
 
 async function boot(): Promise<void> {
   await initYandexGames();
+  setGameLanguage(yandexGameLanguage() ?? navigator.language);
   // Every address the renderer's loaders fetch carries the build's stamp
   // (src/game/asset_version.ts), before the first model is asked for.
   installVersionedLoading();
