@@ -92,9 +92,9 @@ import {
 import {
   initYandexGames,
   showYandexInterstitial,
-  yandexGameLanguage,
   startYandexGameplay,
   stopYandexGameplay,
+  yandexGameLanguage,
   yandexGameReady,
 } from './platform/yandex';
 import { championAssetsStarted, whenChampionModelsReady } from './render/champions';
