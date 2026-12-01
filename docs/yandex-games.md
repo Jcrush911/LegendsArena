@@ -56,11 +56,15 @@ Without this deployment, the offline practice path may run, but a public
 
 ## Localization
 
-The imported game interface is primarily English. A complete Russian
-localization is not yet implemented; translating only the landing screen
-would leave champion select, the HUD, shop, chat, settings, account screens,
-bot academy and match results inconsistent. Treat Russian localization as a
-separate release task and test every screen before submission.
+The SDK language is detected at startup from `ysdk.environment.i18n.lang`
+(as required by Yandex Games item 2.14), with the browser language used only
+outside the platform. The shared UI text helper now has an initial Russian
+translation set for common navigation, queue, champion selection and HUD
+labels. This is a first localization pass, not a complete translation: many
+long descriptions, dynamic messages, account flows, the Academy, chat and
+match-result details still need Russian copy and a full screen-by-screen QA
+pass. Do not declare Russian as a completed localization in the Yandex draft
+until that review is finished.
 
 ## Commercial asset review
 
