@@ -2,7 +2,7 @@ name: Yandex Games package
 
 on:
   push:
-    branches: [yandex-games-adaptation]
+    branches: [yandex-games-adaptation, yandex-guest-websocket-auth]
   pull_request:
     branches: [main]
   workflow_dispatch:
