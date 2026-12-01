@@ -1468,6 +1468,23 @@ function openSession(res: http.ServerResponse, req: http.IncomingMessage, accoun
 }
 
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && originAllowed(req.headers, EDGE)) {
+    res.setHeader('access-control-allow-origin', origin);
+    res.setHeader('vary', 'Origin');
+    res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+    res.setHeader('access-control-allow-headers', 'content-type');
+  }
+  if ((req.url ?? '').startsWith('/api/') && req.method === 'OPTIONS') {
+    if (!originAllowed(req.headers, EDGE)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+    res.writeHead(204);
+    res.end();
+    return;
+  }
   try {
     const url = (req.url ?? '/').split('?')[0]!;
 
@@ -1571,8 +1588,8 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 405, { error: 'use POST' });
         return;
       }
-      if (crossSiteRequest(req.headers['sec-fetch-site'])) {
-        sendJson(res, 403, { error: 'cross-site' });
+      if (!originAllowed(req.headers, EDGE)) {
+        sendJson(res, 403, { error: 'forbidden origin' });
         return;
       }
       const guest = handGuest(req, res, Date.now());
