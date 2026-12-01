@@ -5,7 +5,6 @@
 // data (items, sigils, champions) is data-as-code it may read directly.
 
 import { announceVoice } from '../game/announcer';
-import { t } from './i18n';
 import type { PostMatchAction } from '../game/flow';
 import { requestGameFullscreen, toggleGameFullscreen } from '../game/fullscreen';
 import { pointOnStage, rectOnStage, stageSizeOf } from '../game/match_stage';
@@ -103,6 +102,7 @@ import {
   hintsStart,
   stepHints,
 } from './hints_fade';
+import { t } from './i18n';
 import { buildLadderBox, type LadderBox } from './ladder_box';
 import {
   closeLaneCard,
