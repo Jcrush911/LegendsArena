@@ -297,3 +297,6 @@ original fantasy naming only (no borrowed IP, see
 License: MIT for the code (`LICENSE`). Art and model assets are covered by
 `CREDITS.md` (CC0 packs by KayKit and Quaternius, plus the three.js basis
 transcoder).
+
+
+<!-- GitHub Pages preview workflow trigger -->
