@@ -239,8 +239,8 @@ describe('the bouts', () => {
     const order = [...entry.holders.values()].map((x) => x.clientId).filter((c) => c !== null);
     expect(order).toEqual([1, 2]);
     // The second bout's start to the first person throws.
-    const send = h.service['deps'].send;
-    h.service['deps'].send = (to, msg) => {
+    const send = h.service.deps.send;
+    h.service.deps.send = (to, msg) => {
       if (to === 1 && msg.t === 'match_start' && msg.royale?.tf?.b === 1) {
         throw new Error('send failed');
       }
@@ -265,9 +265,9 @@ describe('the bouts', () => {
     h.enter(b);
     h.say(a, { t: 'thornfray_start' });
     const entry = [...h.service.entries.values()][0]!;
-    const send = h.service['deps'].send;
+    const send = h.service.deps.send;
     let fail = true;
-    h.service['deps'].send = (to, msg) => {
+    h.service.deps.send = (to, msg) => {
       if (fail && to === 1 && msg.t === 'match_start' && msg.royale?.tf?.b === 1) {
         throw new Error('send failed');
       }
@@ -305,8 +305,8 @@ describe('the bouts', () => {
     const b = h.connect(2, 'bryn');
     h.enter(a);
     h.enter(b);
-    const send = h.service['deps'].send;
-    h.service['deps'].send = (to, msg) => {
+    const send = h.service.deps.send;
+    h.service.deps.send = (to, msg) => {
       if (to === 1 && msg.t === 'match_start') throw new Error('send failed');
       send(to, msg);
     };
@@ -325,9 +325,9 @@ describe('the bouts', () => {
     for (let i = 0; i < BOUTS - 1; i++) h.nextBout();
     expect(entry.index).toBe(BOUTS - 1);
     // The match's end throws once, after the result was sent.
-    const send = h.service['deps'].send;
+    const send = h.service.deps.send;
     let thrown = false;
-    h.service['deps'].send = (to, msg) => {
+    h.service.deps.send = (to, msg) => {
       send(to, msg);
       if (msg.t === 'thornfray_result' && !thrown) {
         thrown = true;
