@@ -119,6 +119,7 @@ import { placeholderFor } from './generation/placeholder';
 import { type GenerationProvider, WEAPON_FAMILIES } from './generation/provider';
 import { SplitProvider } from './generation/split';
 import { TripoProvider } from './generation/tripo';
+import { GuestSocketTickets } from './guest_socket_tickets';
 import {
   GUEST_COOKIE,
   GUEST_COOKIE_MAX_AGE_S,
@@ -131,7 +132,6 @@ import {
   isGuestId,
   ratedWithGuests,
 } from './guests';
-import { GuestSocketTickets } from './guest_socket_tickets';
 import { buildHomePage } from './home_page';
 import { buildBotLadder, buildLadder } from './ladder';
 import { type BotSummary, buildLadderPage, type LadderSeed, placeOf } from './ladder_page';
@@ -2980,7 +2980,9 @@ const wss = new WebSocketServer({
     const offered = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
     const socketTicket = offered.find((p) => p.startsWith('guest.'));
     const ticketValue = socketTicket?.slice('guest.'.length) ?? '';
-    const ticketGuestId = ticketValue ? guestSocketTickets.resolve(ticketValue, Date.now()) : undefined;
+    const ticketGuestId = ticketValue
+      ? guestSocketTickets.resolve(ticketValue, Date.now())
+      : undefined;
     const ticketGuest = ticketGuestId === undefined ? undefined : guests.findById(ticketGuestId);
     if ((!session || !registry.findById(session.accountId)) && !guest && !ticketGuest) {
       done(false, 401, 'this needs a guest ticket or account');
@@ -3012,9 +3014,13 @@ wss.on('connection', (ws, req) => {
   const offered = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
   const socketTicket = offered.find((p) => p.startsWith('guest.'));
   const ticketValue = socketTicket?.slice('guest.'.length) ?? '';
-  const ticketGuestId = ticketValue ? guestSocketTickets.consume(ticketValue, now) : undefined;
+  const ticketGuestId = ticketValue
+    ? guestSocketTickets.consume(ticketValue, now)
+    : undefined;
   const ticketGuest = ticketGuestId === undefined ? undefined : guests.findById(ticketGuestId);
-  const guest = account ? undefined : ticketGuest ?? guests.resolve(cookies.get(GUEST_COOKIE) ?? '', now);
+  const guest = account
+    ? undefined
+    : (ticketGuest ?? guests.resolve(cookies.get(GUEST_COOKIE) ?? '', now));
   const who = account
     ? { accountId: account.id, name: account.name, sessionId: session?.id ?? '', guest: false }
     : guest
