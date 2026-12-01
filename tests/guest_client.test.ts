@@ -3,7 +3,7 @@
 // landing can fall back to the offline match.
 
 import { describe, expect, it } from 'vitest';
-import { GUEST_ROUTE, openGuest } from '../src/net/guest';
+import { GUEST_ROUTE, guestSocketProtocols, openGuest } from '../src/net/guest';
 
 function answer(status: number, body: unknown): typeof fetch {
   return (async () =>
@@ -20,16 +20,18 @@ describe('opening a guest', () => {
     const post = (async (input: RequestInfo | URL, init?: RequestInit) => {
       asked = String(input);
       method = init?.method ?? '';
-      return new Response(JSON.stringify({ name: 'Wanderer 0042' }), { status: 200 });
+      return new Response(JSON.stringify({ name: 'Wanderer 0042', socketToken: 'a'.repeat(48) }), { status: 200 });
     }) as typeof fetch;
     expect(await openGuest(post)).toBe('Wanderer 0042');
     expect(asked).toBe(GUEST_ROUTE);
     expect(method).toBe('POST');
+    expect(guestSocketProtocols()).toEqual(['legendsarena', `guest.${'a'.repeat(48)}`]);
   });
 
   it('answers null when the server refuses, says nothing usable, or is gone', async () => {
     expect(await openGuest(answer(500, { name: 'x' }))).toBeNull();
     expect(await openGuest(answer(200, { nope: 1 }))).toBeNull();
+    expect(guestSocketProtocols()).toEqual(['legendsarena']);
     expect(await openGuest(answer(200, { name: '' }))).toBeNull();
     const gone = (async () => {
       throw new Error('offline');
