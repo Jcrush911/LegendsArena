@@ -83,18 +83,12 @@ const RU: Record<string, string> = {
   'Friends, one shared code, never rated.': 'Играйте с друзьями по общему коду. Матчи не влияют на рейтинг.',
   'A full 5v5 against house bots, offline in this tab.': 'Полный матч 5 на 5 против ботов без подключения к сети.',
   'ATK': 'АТК',
-  'Shop': 'Магазин',
-  'Scoreboard (Tab)': 'Таблица счёта (Tab)',
   'Team 1': 'Команда 1',
   'Right-click to sell (70 percent back, at fountain).':
     'Щёлкните правой кнопкой, чтобы продать (возврат 70% у фонтана).',
   'Not rated: rating needs a public queue match with humans on both sides.':
     'Без рейтинга: для изменения рейтинга нужен матч в открытой очереди с людьми в обеих командах.',
   'Build path': 'Сборка предметов',
-  'SLAIN': 'ПОВЕРЖЕН',
-  'Return to menu': 'Вернуться в меню',
-  'Sign in': 'Войти',
-  'Create account': 'Создать аккаунт',
   'Your email address, please.': 'Введите адрес электронной почты.',
   'If that address is on a confirmed account, a reset link is on its way.':
     'Если адрес привязан к подтверждённому аккаунту, ссылка для сброса уже отправлена.',
