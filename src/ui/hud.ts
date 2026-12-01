@@ -102,6 +102,7 @@ import {
   hintsStart,
   stepHints,
 } from './hints_fade';
+import { t } from './i18n';
 import { buildLadderBox, type LadderBox } from './ladder_box';
 import {
   closeLaneCard,
@@ -1573,7 +1574,7 @@ export class Hud {
     ): HTMLElementTagNameMap[K] => {
       const e = document.createElement(tag);
       e.className = cls;
-      if (text !== undefined) e.textContent = text;
+      if (text !== undefined) e.textContent = t(text);
       return e;
     };
 

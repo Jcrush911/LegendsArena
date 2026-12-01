@@ -49,8 +49,9 @@ export function thornfrayHarness(
     const snaps = sent.filter((s) => s.to === to && s.msg.t === 'snap');
     if (snaps.length > 20) sent.splice(sent.indexOf(snaps[0]!), 1);
   };
+  let deliver: (to: number, msg: ServerMsg) => void = keep;
   const service: ThornfrayService = new ThornfrayService({
-    send: keep,
+    send: (to, msg) => deliver(to, msg),
     client: (id) => clients.get(id),
     factory: opts.open === false ? null : fake.factory,
     pool: opts.pool ?? BOUT_KINDS,
@@ -129,6 +130,10 @@ export function thornfrayHarness(
     banked,
     replays,
     logs,
+    send: keep,
+    setSend: (next: (to: number, msg: ServerMsg) => void) => {
+      deliver = next;
+    },
     connect,
     close,
     say,
