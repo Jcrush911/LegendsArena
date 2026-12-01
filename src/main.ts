@@ -454,7 +454,7 @@ async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAc
       practice?.dispose();
       pres.dispose();
       stopYandexGameplay();
-      if (action === 'menu') void showYandexInterstitial();
+      if (action === 'menu' && world.winner !== null) void showYandexInterstitial();
       layer.closed();
       resolve(action);
     };
@@ -1037,7 +1037,7 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
       pres?.dispose();
       pres = null;
       stopYandexGameplay();
-      if (action === 'menu' && matchStarted) void showYandexInterstitial();
+      if (action === 'menu' && matchEnded) void showYandexInterstitial();
       coachBar?.remove();
       coachBar = null;
       if (ws.readyState === ws.OPEN) {
