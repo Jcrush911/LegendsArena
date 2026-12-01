@@ -5,6 +5,7 @@
 // data (items, sigils, champions) is data-as-code it may read directly.
 
 import { announceVoice } from '../game/announcer';
+import { t } from './i18n';
 import type { PostMatchAction } from '../game/flow';
 import { requestGameFullscreen, toggleGameFullscreen } from '../game/fullscreen';
 import { pointOnStage, rectOnStage, stageSizeOf } from '../game/match_stage';
@@ -1573,7 +1574,7 @@ export class Hud {
     ): HTMLElementTagNameMap[K] => {
       const e = document.createElement(tag);
       e.className = cls;
-      if (text !== undefined) e.textContent = text;
+      if (text !== undefined) e.textContent = t(text);
       return e;
     };
 
