@@ -58,7 +58,6 @@ import { voidmaulSlamsFrom } from './game/voidmaul_slam_notes';
 import { buildIdFromMeta, startBuildWatch } from './net/build_watch';
 import { ClientWorld, type PlanetWalk } from './net/client_world';
 import { guestSocketProtocols, openGuest } from './net/guest';
-import { gameSocketUrl, installGameServerOrigin } from './net/server_origin';
 import { pacedSnaps, pageClock } from './net/paced_snaps';
 import { buildPracticeReport, sendPracticeReport } from './net/practice_report';
 import type { ClientMsg, ForgedMatchAssets, ServerMsg } from './net/protocol';
@@ -74,6 +73,7 @@ import {
 } from './net/replay';
 import { isRoyaleResult, royaleKill, royaleNotes, startRoyale } from './net/royale_client';
 import type { BoutStart, RoyaleResult, ThornfrayResult } from './net/royale_wire';
+import { gameSocketUrl, installGameServerOrigin } from './net/server_origin';
 import {
   installStats,
   type MatchEndReporter,
