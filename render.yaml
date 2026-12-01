@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: legendsarena-server
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build && pnpm build:server
+    startCommand: node --env-file-if-exists=.env dist-server/server.cjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /tmp/legendsarena-data

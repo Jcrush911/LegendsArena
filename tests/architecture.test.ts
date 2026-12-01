@@ -481,8 +481,9 @@ describe('api methods', () => {
   // does not keep another site from replacing that cookie: Lax keeps the
   // browser's cookie off a cross-site form's POST, the route then issues a
   // new Guest, and the answer to a top-level navigation is free to set it.
-  // So each one refuses a request the browser marks cross-site (ADR 0033,
-  // server/cookies.ts crossSiteRequest).
+  // So each one refuses a request from an unapproved origin. Older routes
+  // use crossSiteRequest; the cookie-independent guest route uses the
+  // explicit origin allowlist shared with WebSocket upgrades.
   it('refuses another site on every route that hands out the Guest cookie', () => {
     const lines = mainTs.split('\n');
     const handing: string[] = [];
@@ -493,7 +494,7 @@ describe('api methods', () => {
       const block = blockAt(lines, i);
       if (!/handGuest\(/.test(block)) return;
       handing.push(m[1]);
-      if (!/crossSiteRequest\(/.test(block)) open.push(m[1]);
+      if (!/crossSiteRequest\(|originAllowed\(/.test(block)) open.push(m[1]);
     });
     expect(handing).toEqual(expect.arrayContaining(['/api/guest', '/api/public/landing']));
     expect(open).toEqual([]);

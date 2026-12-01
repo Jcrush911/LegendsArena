@@ -46,24 +46,35 @@ Upload that ZIP in the Yandex Games Developer Console. The built
 
 ## Online multiplayer deployment
 
-The HTML5 archive is only the browser client. The project has an
-authoritative WebSocket/API server (default port 8787), but **the current
-Yandex ZIP is not yet wired to a separately hosted server**.
+The HTML5 archive is the browser client. The project also has an
+authoritative WebSocket/API server (default port 8787).
 
-The client currently opens `/ws` on `window.location.host` and sends its
-`/api` requests to the same origin. The server also authenticates players
-with an HttpOnly session cookie configured as `SameSite=Lax`. A game running
-inside the Yandex Games iframe and an API server on another domain therefore
-cannot be made production-ready by merely deploying the server and setting
-`ALLOWED_ORIGINS`: cross-origin API routing, WebSocket endpoint selection,
-credentialed CORS, and an iframe-compatible authentication/session design
-must be implemented and tested together.
+The client now supports a separately hosted backend through the build-time
+variable `VITE_GAME_SERVER_URL`. GitHub Actions reads this from the repository
+variable `GAME_SERVER_URL`. When configured, relative `/api/*` requests and
+the game WebSocket are routed to that HTTPS backend. The server must set
+`ALLOWED_ORIGINS` to the exact Yandex Games iframe origin(s); API responses
+include allowlisted CORS headers and preflight handling.
 
-Until that work is complete, treat the Yandex package as a client build for
-offline practice and platform integration testing only. Do not publish it as
-a working public online 5v5 service. A same-origin hosting arrangement may
-avoid some of these issues, but it must be verified against the Yandex Games
-submission and embedding model before relying on it.
+Guest entry now returns a short-lived, single-use WebSocket ticket. The
+browser sends it in the WebSocket subprotocol, not in a URL or a
+third-party cookie. The server consumes the ticket during the upgrade.
+Existing same-origin account sessions continue to use their HttpOnly cookie.
+
+This is an initial guest multiplayer transport path, not a production
+deployment. Account sessions and authenticated guest-only HTTP actions still
+depend on the existing cookie model; Yandex ID verification, durable
+multi-instance storage, and an actual deployed backend remain outstanding.
+Until a backend URL is configured and two independent players complete a
+live match in the Yandex Games runtime, treat the ZIP as an integration build,
+not a published online service.
+
+For deployment:
+- Set the GitHub repository variable `GAME_SERVER_URL` to the backend origin,
+  e.g. `https://game-api.example.com` (no trailing slash).
+- Set server variable `ALLOWED_ORIGINS` to the exact Yandex Games iframe
+  origin(s). Do not use `*` for a public deployment.
+- Keep the backend on HTTPS so the browser can use WSS.
 
 ## Localization
 
