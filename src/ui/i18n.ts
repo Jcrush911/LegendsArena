@@ -80,8 +80,10 @@ const RU: Record<string, string> = {
     'Выставьте бота вместо себя. Создайте ему тактику с тренером, испытайте и помогайте ему прямо во время матча.',
   'The queue for champions built in the Forge, kit and all, on a ladder of its own. Bring yours, or come and meet other people’s.':
     'Очередь для героев из Кузни со своими способностями и отдельным рейтингом. Создайте своего героя или выберите чужого.',
-  'Friends, one shared code, never rated.': 'Играйте с друзьями по общему коду. Матчи не влияют на рейтинг.',
-  'A full 5v5 against house bots, offline in this tab.': 'Полный матч 5 на 5 против ботов без подключения к сети.',
+  'Friends, one shared code, never rated.':
+    'Играйте с друзьями по общему коду. Матчи не влияют на рейтинг.',
+  'A full 5v5 against house bots, offline in this tab.':
+    'Полный матч 5 на 5 против ботов без подключения к сети.',
   ATK: 'АТК',
   'Team 1': 'Команда 1',
   'Right-click to sell (70 percent back, at fountain).':
