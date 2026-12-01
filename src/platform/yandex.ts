@@ -271,4 +271,3 @@ export async function loadYandexPlayer(): Promise<YandexPlayer | null> {
     return null;
   }
 }
-
