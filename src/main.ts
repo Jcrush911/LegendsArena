@@ -1949,6 +1949,7 @@ async function runThornfray(pick: RoyalePick, guest: boolean): Promise<PostMatch
       gathering.overMatch();
       trackStep('played');
       send({ t: 'loaded' });
+      startYandexGameplay();
       const opening = startPresentation(
         container,
         world,
