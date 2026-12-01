@@ -31,7 +31,7 @@ export function installGameServerOrigin(): void {
     }
     if (input instanceof Request && input.url.startsWith(window.location.origin + '/api/')) {
       const url = new URL(input.url);
-      return nativeFetch(gameServerUrl(`${url.pathname}${url.search}`), input);
+      return nativeFetch(new Request(gameServerUrl(`${url.pathname}${url.search}`), input), init);
     }
     return nativeFetch(input, init);
   }) as typeof window.fetch;
