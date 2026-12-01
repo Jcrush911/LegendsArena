@@ -37,6 +37,12 @@ let readySent = false;
 let gameplayActive = false;
 let gameplayWanted = false;
 let pauseHooksInstalled = false;
+let cloudSyncInstalled = false;
+let cloudSaveTimer: number | null = null;
+let cloudSaveChain: Promise<void> = Promise.resolve();
+const CLOUD_SETTINGS_KEY = 'colSettingsV1';
+const LOCAL_SETTINGS_KEY = 'loc-settings';
+const LOCAL_SETTINGS_TIME_KEY = 'loc-settings-updated-at';
 
 function isYandexHost(): boolean {
   const host = window.location.hostname.toLowerCase();
@@ -68,6 +74,12 @@ export function initYandexGames(): Promise<YandexSDK | null> {
       await loadSdkScript();
       if (!window.YaGames) return null;
       sdk = await window.YaGames.init();
+      try {
+        const player = await sdk.getPlayer?.();
+        if (player) await installYandexCloudSettings(player);
+      } catch (error) {
+        console.warn('Yandex Player API unavailable:', error);
+      }
       if (!pauseHooksInstalled) {
         pauseHooksInstalled = true;
         sdk.on?.('game_api_pause', () => {
@@ -90,6 +102,96 @@ export function initYandexGames(): Promise<YandexSDK | null> {
     }
   })();
   return initPromise;
+}
+
+type CloudSettingsEnvelope = {
+  schema: 1;
+  updatedAt: number;
+  settings: Record<string, unknown>;
+};
+
+function readLocalSettings(): { settings: Record<string, unknown>; updatedAt: number } | null {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_SETTINGS_KEY);
+    if (!raw) return null;
+    const settings: unknown = JSON.parse(raw);
+    if (typeof settings !== 'object' || settings === null || Array.isArray(settings)) return null;
+    const storedAt = Number(window.localStorage.getItem(LOCAL_SETTINGS_TIME_KEY) ?? 0);
+    return {
+      settings: settings as Record<string, unknown>,
+      updatedAt: Number.isFinite(storedAt) && storedAt > 0 ? storedAt : Date.now(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function cloudEnvelopeOf(value: unknown): CloudSettingsEnvelope | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const candidate = value as Partial<CloudSettingsEnvelope>;
+  if (candidate.schema !== 1 || typeof candidate.updatedAt !== 'number' ||
+      !Number.isFinite(candidate.updatedAt) || candidate.updatedAt <= 0 ||
+      typeof candidate.settings !== 'object' || candidate.settings === null ||
+      Array.isArray(candidate.settings)) return null;
+  return candidate as CloudSettingsEnvelope;
+}
+
+async function saveLocalSettingsToCloud(player: YandexPlayer, flush = false): Promise<void> {
+  if (!player.setData) return;
+  const local = readLocalSettings();
+  if (!local) return;
+  const envelope: CloudSettingsEnvelope = {
+    schema: 1,
+    updatedAt: local.updatedAt,
+    settings: local.settings,
+  };
+  try {
+    await player.setData({ [CLOUD_SETTINGS_KEY]: envelope }, flush);
+  } catch (error) {
+    console.warn('Yandex cloud save failed:', error);
+  }
+}
+
+async function installYandexCloudSettings(player: YandexPlayer): Promise<void> {
+  if (!player.getData || !player.setData) return;
+  try {
+    const data = await player.getData([CLOUD_SETTINGS_KEY]);
+    const cloud = cloudEnvelopeOf(data[CLOUD_SETTINGS_KEY]);
+    const local = readLocalSettings();
+
+    // The newest complete settings snapshot wins. Career points, purchases,
+    // match results and account data remain authoritative on the game server.
+    if (cloud && (!local || cloud.updatedAt > local.updatedAt)) {
+      window.localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(cloud.settings));
+      window.localStorage.setItem(LOCAL_SETTINGS_TIME_KEY, String(cloud.updatedAt));
+    } else if (local) {
+      if (!window.localStorage.getItem(LOCAL_SETTINGS_TIME_KEY)) {
+        window.localStorage.setItem(LOCAL_SETTINGS_TIME_KEY, String(local.updatedAt));
+      }
+      await saveLocalSettingsToCloud(player, true);
+    }
+  } catch (error) {
+    console.warn('Yandex cloud settings initialization failed:', error);
+    return;
+  }
+
+  if (cloudSyncInstalled) return;
+  cloudSyncInstalled = true;
+  const queueSave = (): void => {
+    if (cloudSaveTimer !== null) window.clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = window.setTimeout(() => {
+      cloudSaveTimer = null;
+      cloudSaveChain = cloudSaveChain.then(() => saveLocalSettingsToCloud(player));
+    }, 1_500);
+  };
+  window.addEventListener('loc-settings-updated', queueSave);
+  window.addEventListener('pagehide', () => {
+    if (cloudSaveTimer !== null) {
+      window.clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = null;
+    }
+    cloudSaveChain = cloudSaveChain.then(() => saveLocalSettingsToCloud(player, true));
+  });
 }
 
 export function yandexGameReady(): void {
