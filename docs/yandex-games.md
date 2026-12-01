@@ -1,39 +1,72 @@
 # Yandex Games adaptation
 
-## Current integration
+## Platform integration
 
-- Loads the official Yandex Games SDK from the platform-relative `/sdk.js` path on Yandex hosts. Local development remains SDK-free.
-- Calls `LoadingAPI.ready()` when the first playable landing/home screen is mounted.
-- Marks live matches with `GameplayAPI.start()` and `GameplayAPI.stop()`, including platform pause/resume events.
-- Requests fullscreen interstitial ads only after a match has ended and the player returns to the menu. No ad is requested during combat.
-- Exposes a guarded Player API adapter for future cloud-save integration.
+The browser client has an optional Yandex Games SDK adapter in
+`src/platform/yandex.ts`. Outside Yandex-hosted domains, the SDK is skipped
+so ordinary local browser development still works.
 
-Official platform references:
-- https://yandex.com/dev/games/doc/en/sdk/sdk-about
-- https://yandex.com/dev/games/doc/en/sdk/sdk-game-events
-- https://yandex.com/dev/games/doc/en/sdk/sdk-adv
-- https://yandex.com/dev/games/doc/en/sdk/sdk-player
+- Initializes the SDK before the game boot sequence.
+- Signals `LoadingAPI.ready()` after the first playable screen is mounted.
+- Tracks match activity with `GameplayAPI.start()` and `GameplayAPI.stop()`,
+  including platform pause/resume events.
+- Requests a fullscreen interstitial only after a completed match when the
+  player returns to the menu. It is not requested during combat or when a
+  player abandons an unfinished match.
+- Synchronizes the player's `loc-settings` snapshot through Yandex Player
+  cloud data. The newest timestamp wins when the game starts; settings changes
+  are debounced before upload. This includes preferences and remembered
+  selections stored by the existing settings module.
 
-## Build
+The cloud snapshot is intentionally limited to client settings. Competitive
+career, currency, collection, accounts, match results and other authoritative
+records remain on the game's own server and must not be trusted from client
+cloud data.
 
-The `Yandex Games package` GitHub Actions workflow runs checks and creates
-`yandex-games.zip`. The archive contains the Vite build with `index.html`
-at its root and can be uploaded to the Yandex Games Developer Console.
+Official references:
+- SDK overview: https://yandex.com/dev/games/doc/en/sdk/sdk-about
+- Player cloud data: https://yandex.com/dev/games/doc/en/sdk/sdk-player
+- Gameplay and pause events: https://yandex.com/dev/games/doc/en/sdk/sdk-game-events
+- Interstitial advertising: https://yandex.com/dev/games/doc/en/sdk/sdk-adv
+- Progress-saving requirements: https://yandex.com/dev/games/doc/en/requirements/1/9
 
-## Important deployment limitation
+## Build and upload
 
-This repository also contains an authoritative WebSocket/API server. The
-static HTML5 archive alone does not host that server. If the online queue,
-accounts, lobbies, career data and multiplayer are to work in production,
-the server must be deployed separately with HTTPS/WSS and the correct
-allowed-origin configuration. Without that deployment, the browser build
-can still enter its offline practice path, but it is not a complete online
-MOBA service.
+The `Yandex Games package` GitHub Actions workflow runs:
+
+1. `pnpm check`
+2. `pnpm test`
+3. `pnpm lint`
+4. `pnpm build`
+5. Packages the contents of `dist/` into `yandex-games.zip`.
+
+The archive is published as the `yandex-games-html5` workflow artifact.
+Upload that ZIP in the Yandex Games Developer Console. The built
+`index.html` is at the archive root.
+
+## Online multiplayer deployment
+
+The HTML5 archive is only the browser client. This project also has an
+authoritative WebSocket/API server (default port 8787). For production online
+matches, deploy the server separately with persistent storage, HTTPS/WSS,
+environment secrets and the correct allowed-origin configuration. The
+client's `/ws` and `/api` routes must be reverse-proxied to that server.
+Without this deployment, the offline practice path may run, but a public
+5v5 service is not ready.
+
+## Localization
+
+The imported game interface is primarily English. A complete Russian
+localization is not yet implemented; translating only the landing screen
+would leave champion select, the HUD, shop, chat, settings, account screens,
+bot academy and match results inconsistent. Treat Russian localization as a
+separate release task and test every screen before submission.
 
 ## Commercial asset review
 
-The source code is MIT-licensed. Do not assume every media file is MIT:
-see `CREDITS.md`. CC0 assets are the clearest commercial-use subset.
-Some Meshy/Tripo/generated assets are listed under provider-plan terms and
-must be checked against the exact account plan and applicable terms before
-commercial release. Keep this distinction when preparing the final upload.
+The repository's source code is MIT-licensed. That license does not
+automatically apply to every media file. Review `CREDITS.md` and preserve
+each asset's individual terms before commercial publication. In particular,
+the Meshy and Tripo entries refer to provider-plan terms; verify the exact
+plan and output rights for the assets in this checkout. CC0 assets are the
+clearest redistribution subset.
