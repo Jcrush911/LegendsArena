@@ -10,6 +10,13 @@
 // and closing the tab asks first.
 
 import { versioned } from './game/asset_version';
+import {
+  initYandexGames,
+  showYandexInterstitial,
+  startYandexGameplay,
+  stopYandexGameplay,
+  yandexGameReady,
+} from './platform/yandex';
 import { attacksFrom } from './game/attack_notes';
 import { type KillNote, type Presentation, startPresentation, type WorldNotes } from './game/boot';
 import { creatureNowFrom, riseCreatureNow } from './game/creature_now';
@@ -446,6 +453,8 @@ async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAc
       practice?.report();
       practice?.dispose();
       pres.dispose();
+      stopYandexGameplay();
+      if (action === 'menu') void showYandexInterstitial();
       layer.closed();
       resolve(action);
     };
@@ -473,6 +482,7 @@ async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAc
         : null;
       if (stand) self.pos = stand;
     }
+    startYandexGameplay();
     const pres = startPresentation(container, world, self.id, self.team, exit, {
       terrain: loaded.terrain,
       guest,
@@ -865,6 +875,7 @@ async function runSpectate(matchId: number, team: TeamId): Promise<PostMatchActi
       paced.stop();
       view?.dispose();
       view = null;
+      stopYandexGameplay();
       if (ws.readyState === ws.OPEN) {
         ws.send(JSON.stringify({ t: 'leave' }));
         ws.close();
@@ -1025,6 +1036,8 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
       selectUi = null;
       pres?.dispose();
       pres = null;
+      stopYandexGameplay();
+      if (action === 'menu' && matchStarted) void showYandexInterstitial();
       coachBar?.remove();
       coachBar = null;
       if (ws.readyState === ws.OPEN) {
@@ -1066,6 +1079,7 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
       // The match is on screen: the server's seat report reads its load
       // time off this (server/seat_report.ts, PRIVACY.md).
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify({ t: 'loaded' }));
+      startYandexGameplay();
       const opened = startPresentation(container, world, world.selfUnitId, world.selfTeam, finish, {
         terrain: loaded.terrain,
         mode: 'online',
@@ -1694,6 +1708,8 @@ async function runRoyale(
       joining.remove();
       pres?.dispose();
       pres = null;
+      stopYandexGameplay();
+      if (action === 'menu' && shownResult !== null) void showYandexInterstitial();
       if (ws.readyState === ws.OPEN) {
         ws.send(JSON.stringify({ t: 'leave' }));
         ws.close();
@@ -1714,6 +1730,7 @@ async function runRoyale(
       // The match is on screen at last (server/seat_report.ts reads it).
       trackStep('played');
       send({ t: 'loaded' });
+      startYandexGameplay();
       const opening = startPresentation(
         container,
         world,
@@ -1915,6 +1932,8 @@ async function runThornfray(pick: RoyalePick, guest: boolean): Promise<PostMatch
       gathering.remove();
       pres?.dispose();
       pres = null;
+      stopYandexGameplay();
+      if (action === 'menu' && shownResult !== null) void showYandexInterstitial();
       if (ws.readyState === ws.OPEN) {
         ws.send(JSON.stringify({ t: 'leave' }));
         ws.close();
@@ -2160,6 +2179,7 @@ async function royaleLoop(
 }
 
 async function boot(): Promise<void> {
+  await initYandexGames();
   // Every address the renderer's loaders fetch carries the build's stamp
   // (src/game/asset_version.ts), before the first model is asked for.
   installVersionedLoading();
@@ -2263,7 +2283,9 @@ async function boot(): Promise<void> {
       const invite = joinCode;
       joinCode = null;
       warmMap(readLineHints(navigator));
-      const entry = await showLanding(container, discordResult, invite);
+      const landing = showLanding(container, discordResult, invite);
+      yandexGameReady();
+      const entry = await landing;
       if (entry.kind === 'account') {
         // Signing in starts the page over rather than swapping the home
         // screen in over the landing (game/reentry.ts): the session
@@ -2309,6 +2331,7 @@ async function boot(): Promise<void> {
     }
     rememberedLobby = null;
     if (next === null) warmMap(readLineHints(navigator));
+    yandexGameReady();
     const choice: HomeChoice =
       next ??
       (await showHome(
