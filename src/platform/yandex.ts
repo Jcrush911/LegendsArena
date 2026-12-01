@@ -76,7 +76,10 @@ export function initYandexGames(): Promise<YandexSDK | null> {
       if (!window.YaGames) return null;
       sdk = await window.YaGames.init();
       try {
-        const player = await sdk.getPlayer?.();
+        const player = await Promise.race([
+          sdk.getPlayer?.() ?? Promise.resolve(null),
+          new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 2_500)),
+        ]);
         if (player) await installYandexCloudSettings(player);
       } catch (error) {
         console.warn('Yandex Player API unavailable:', error);
@@ -156,7 +159,11 @@ async function saveLocalSettingsToCloud(player: YandexPlayer, flush = false): Pr
 async function installYandexCloudSettings(player: YandexPlayer): Promise<void> {
   if (!player.getData || !player.setData) return;
   try {
-    const data = await player.getData([CLOUD_SETTINGS_KEY]);
+    const data = await Promise.race([
+      player.getData([CLOUD_SETTINGS_KEY]),
+      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 2_500)),
+    ]);
+    if (!data) return;
     const cloud = cloudEnvelopeOf(data[CLOUD_SETTINGS_KEY]);
     const local = readLocalSettings();
 
@@ -169,7 +176,7 @@ async function installYandexCloudSettings(player: YandexPlayer): Promise<void> {
       if (!window.localStorage.getItem(LOCAL_SETTINGS_TIME_KEY)) {
         window.localStorage.setItem(LOCAL_SETTINGS_TIME_KEY, String(local.updatedAt));
       }
-      await saveLocalSettingsToCloud(player, true);
+      void saveLocalSettingsToCloud(player, true);
     }
   } catch (error) {
     console.warn('Yandex cloud settings initialization failed:', error);
