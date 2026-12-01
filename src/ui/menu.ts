@@ -6,6 +6,7 @@
 // signed-in home) are full pages instead, over in ui/page.ts.
 
 import { requestGameFullscreen } from '../game/fullscreen';
+import { t } from './i18n';
 import { inviteUrl } from '../game/invite';
 import { appNav } from '../game/nav';
 import {
@@ -445,7 +446,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
