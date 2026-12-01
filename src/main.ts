@@ -10,15 +10,6 @@
 // and closing the tab asks first.
 
 import { versioned } from './game/asset_version';
-import { setGameLanguage } from './ui/i18n';
-import {
-  initYandexGames,
-  showYandexInterstitial,
-  yandexGameLanguage,
-  startYandexGameplay,
-  stopYandexGameplay,
-  yandexGameReady,
-} from './platform/yandex';
 import { attacksFrom } from './game/attack_notes';
 import { type KillNote, type Presentation, startPresentation, type WorldNotes } from './game/boot';
 import { creatureNowFrom, riseCreatureNow } from './game/creature_now';
@@ -98,6 +89,14 @@ import {
   thornfrayResultOf,
   thornfrayStartMsg,
 } from './net/thornfray_client';
+import {
+  initYandexGames,
+  showYandexInterstitial,
+  yandexGameLanguage,
+  startYandexGameplay,
+  stopYandexGameplay,
+  yandexGameReady,
+} from './platform/yandex';
 import { championAssetsStarted, whenChampionModelsReady } from './render/champions';
 import { championWarmFiles } from './render/champions/warm_files';
 import { loadPlanetTerrain } from './render/planet_terrain';
@@ -129,6 +128,7 @@ import { takeDiscordResult } from './ui/discord_entry';
 import { takeConfirmResult } from './ui/email_status';
 import { preloadBackdrop } from './ui/home_backdrop';
 import { HOME_SECTION_KEYS, type HomeChoice, showHome } from './ui/home_screen';
+import { setGameLanguage } from './ui/i18n';
 import { showLanding } from './ui/landing';
 import type { LandingPlay } from './ui/landing_modes';
 import {
