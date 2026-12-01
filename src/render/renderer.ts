@@ -1,0 +1,4166 @@
+// Three.js top-down renderer. Reads the world through IWorld only and never
+// mutates it. Static map geometry is built once; units, projectiles, and
+// zones are synced each sim tick, and moving things are interpolated between
+// ticks for smooth motion.
+
+import * as THREE from 'three';
+import { attackSoundOf, castSoundOf } from '../game/champion_sounds';
+import {
+  ladderOverride,
+  type RenderQuality,
+  readDeviceHints,
+  renderQualityFor,
+} from '../game/map_quality';
+import { pointOnStage, rectOnStage, stageSizeOf } from '../game/match_stage';
+import { playCastSfx, playSfx } from '../game/sfx';
+import type { SwapNote } from '../game/swap_notes';
+import type { VoidmaulSlamNote } from '../game/voidmaul_slam_notes';
+import { wheelPixels } from '../game/wheel_step';
+import {
+  attackWindupSeconds,
+  RANGED_THRESHOLD,
+  strikeWindupSeconds,
+} from '../sim/combat/auto_attack';
+import type { CastSpec } from '../sim/combat/casting';
+import { isFumbled, isRooted, isStealthed, isStunned, isSworn } from '../sim/combat/status';
+import { stoneArena, voidmaulStones } from '../sim/combat/voidmaul_stones';
+import { heartwoodOf } from '../sim/content/grafts';
+import { creatureOfRing, WRATH_EXECUTE_FRAC } from '../sim/content/rings';
+import type { VoidmaulAttackKind } from '../sim/content/voidmaul_slam';
+import { copy } from '../sim/geo';
+import type { Projectile } from '../sim/projectiles';
+import { otherTeam } from '../sim/teams';
+import { type AbilityKey, DT, type TeamId, type Vec2 } from '../sim/types';
+import type { Unit } from '../sim/unit';
+import { buildPictureNotice } from '../ui/picture_notice';
+import { MARK_COLORS, markAuras } from '../ui/royale_hunted';
+import { duskDepth, duskTickOnly, frostLevel } from '../ui/royale_moments';
+import { teamLook } from '../ui/team_look';
+import type { IWorld } from '../world_api';
+import {
+  buildProjectileMesh,
+  buildZoneMesh,
+  resolveSpec,
+  schoolColorOf,
+  spellColorsOf,
+} from './ability_vfx';
+import { aspectColor, WRATH_COLOR } from './aspect_colors';
+import { bodyDress, dressBody, warmUnit } from './body_dress';
+import { buildCampMesh, campBarWidth } from './camp_shapes';
+import { buildChampionMesh } from './champion_shapes';
+import {
+  type ChampionVisual,
+  championVisualDef,
+  createChampionVisual,
+  createChampionVisualNow,
+  forgedBarY,
+  preloadChampionAssets,
+} from './champions';
+import { CHAMPION_VISUALS } from './champions/manifest';
+import { creatureRest, HOME_RADIUS, REST_AFTER_SWING_MS } from './creature_facing';
+import { buildCreatureMesh } from './creature_shapes';
+import {
+  createPyrefangVisual,
+  type PyrefangVisual,
+  preloadPyrefang,
+} from './creatures/pyrefang_visual';
+import {
+  createVoidmaulVisual,
+  preloadVoidmaul,
+  VOIDMAUL_SCALE,
+  VoidmaulVisual,
+} from './creatures/voidmaul_visual';
+import { FloatingText, makeTextSprite } from './floating_text';
+import { fogSheetGeometry } from './fog_sheet';
+import { FrameMemo } from './frame_memo';
+import { LOW_HEALTH_STYLE, lowHealthOpacity } from './low_health';
+import { buildMinionMesh } from './minion_shapes';
+import {
+  estimatedMuzzleOffset,
+  muzzleSpawnOffset,
+  PROJECTILE_Y,
+  type SpawnOffset,
+} from './muzzle_spawn';
+import { type PictureWatch, watchPicture } from './picture_watch';
+import { attachGhosts, ghostColor, ghostMaterial } from './planet_ghost';
+import { heartwoodIcon } from './planet_graft_aura';
+import type { PlanetMinimap } from './planet_minimap';
+import { PlanetStage } from './planet_stage';
+import { POST_COLOR } from './post_look';
+import { buildPostMesh } from './post_shapes';
+import { closeRenderer, ProgramKeeper } from './program_keeper';
+import { ProgramWarmup, whenLinked } from './program_warmup';
+import { QualityDial } from './quality_dial';
+import { buildRampart } from './rampart';
+import { RING_FOG_EDGE, ringFogOpening } from './ring_fog';
+import {
+  clearRoyaleProjector,
+  onRoyaleCue,
+  type RoyaleCue,
+  type RoyaleProjector,
+  setRoyaleProjector,
+} from './royale_cues';
+import { ShaderHold } from './shader_hold';
+import { pickShieldHolder, type ShieldCandidate } from './shield_holder';
+import { fumbleSwirl, StealthVeils } from './status_veils';
+import { crownHeight, crownLift, flightProgress, isStill } from './structure_fire';
+import { buildSwornPennant, flutterPennant } from './sworn_pennant';
+import type { RenderTerrain } from './terrain';
+import { CHARGE_S, nextChargeDelayS } from './tower_shot';
+import {
+  genericDetonate,
+  genericImpact,
+  genericWindupTick,
+  type SchoolColors,
+  SPELL_VFX,
+  type SpellVisual,
+  spellVisualOf,
+} from './vfx/catalog';
+import type { ChartRemap } from './vfx/chart_shift';
+import { preloadElowenEffects } from './vfx/elowen_fx';
+import { SPRITE } from './vfx/sprites';
+import { preloadSylraEffects } from './vfx/sylra_fx';
+import { VfxSystem } from './vfx/system';
+import { disposeEffect } from './vfx/timed';
+import { TowerReachFx } from './vfx/tower_reach_fx';
+import { TowerShotFx } from './vfx/tower_shot_fx';
+import { VOIDMAUL_HOLE_ORDER } from './vfx/voidmaul_rift_fx';
+import { tradeThread } from './vfx/ysmer_fx';
+import { voidmaulArenaForImpact } from './voidmaul_arena';
+import { voidmaulAttackFeedback } from './voidmaul_attack_feedback';
+import { VoidmaulImpacts } from './voidmaul_impacts';
+import { VoidmaulRifts } from './voidmaul_rifts';
+import type { VoidmaulSpawnBeat } from './voidmaul_spawn';
+import { VOIDMAUL_WARM_ART } from './voidmaul_warm';
+import { sliced, texturesOf, type WarmBody, warmFights } from './warm_samples';
+
+const TEAM_COLORS: readonly number[] = [0x4a7dd6, 0xd65c5c];
+// How much of a frame the fights' warm-up may take before it waits for
+// the next, milliseconds: light samples share a frame, a heavy one waits.
+const WARM_SLICE_MS = 4;
+// How often the warm-up looks again while every sample left waits for a
+// file.
+const WARM_IDLE_MS = 100;
+const TEAM_LIGHT: readonly number[] = [0x9dbcf5, 0xf5a3a3];
+
+// Background and fog share the forest-skirt tone so the world edge melts
+// into haze instead of ending on a void.
+// The void beyond the terrain's edge, and the fog it fades into.
+const COLOR_BACKGROUND = 0x102034;
+const COLOR_BAR_BACK = 0x1a1a1a;
+
+function enableShadows(obj: THREE.Object3D): void {
+  obj.traverse((child) => {
+    if ((child as THREE.Mesh).isMesh) child.castShadow = true;
+  });
+}
+
+// Structure crystals tagged userData.spin turn slowly in the render loop.
+function collectSpinners(holder: THREE.Object3D): void {
+  const spinners: THREE.Object3D[] = [];
+  holder.traverse((c) => {
+    if (c.userData.spin) spinners.push(c);
+  });
+  if (spinners.length > 0) holder.userData.spinners = spinners;
+}
+
+// Releases the GPU resources of a removed object tree; geometries flagged
+// userData.sharedGeo are pooled and survive.
+function disposeDeep(obj: THREE.Object3D): void {
+  obj.traverse((child) => {
+    const c = child as THREE.Mesh & THREE.Sprite & { isMesh?: boolean; isSprite?: boolean };
+    if (c.isMesh) {
+      if (!child.userData.sharedGeo) (c.geometry as THREE.BufferGeometry | undefined)?.dispose();
+      const mat = c.material as THREE.Material | THREE.Material[] | undefined;
+      if (Array.isArray(mat)) for (const m of mat) m.dispose();
+      else mat?.dispose();
+    } else if (c.isSprite) {
+      const mat = c.material as THREE.SpriteMaterial | undefined;
+      // Sprites flagged sharedMap ride a pooled texture (mark pips).
+      if (!child.userData.sharedMap) mat?.map?.dispose();
+      mat?.dispose();
+    }
+    // Rigged champion clones carry per-clone skeletons whose bone textures
+    // the material/geometry sweep above never reaches.
+    const skinned = child as THREE.SkinnedMesh;
+    if (skinned.isSkinnedMesh) skinned.skeleton.dispose();
+  });
+}
+
+interface TrackedUnit {
+  mesh: THREE.Object3D;
+  // Overhead UI (bars, labels, marks) in a group turned back against the
+  // body's yaw every frame: the bar sprites anchor at their left edge, and
+  // inside the yawing holder that edge swung around the unit as it turned,
+  // sliding the bar sideways and up into the nameplate.
+  overhead: THREE.Group;
+  kind: string;
+  hpFill: THREE.Sprite;
+  hpBack: THREE.Sprite;
+  manaFill: THREE.Sprite | null;
+  // Shield overlay: a pale extension of the health fill, created lazily
+  // the first time the unit carries a live shield status.
+  shieldFill: THREE.Sprite | null;
+  // An authored shield body riding the unit (the catalog's shield hooks),
+  // attached when its cast lands and ended when the status leaves.
+  shieldFx: { holder: THREE.Object3D; vis: SpellVisual; bornAt: number } | null;
+  // Champion graduation ticks, rebuilt when maxHp crosses a 100-hp band.
+  hpTicks: THREE.Group | null;
+  hpTickKey: number;
+  barWidth: number;
+  barY: number;
+  lastHp: number;
+  stunMark: THREE.Sprite | null;
+  // A fumbling champion's "?" (CONTEXT.md: Fumble), where a stun's "!" sits.
+  fumbleMark: THREE.Sprite | null;
+  // Ostrand's Sworn: a red pennant over the hunted head (sworn_pennant.ts).
+  swornMark: THREE.Group | null;
+  rootMark: THREE.Mesh | null;
+  // The battle royale's hunted (ui/royale_hunted.ts markAuras): a ring at
+  // the feet in the color of the mark the champion carries (the Wrath, the
+  // Lodestar, an Ablaze run), created lazily the first time it carries one.
+  markAura: THREE.Mesh | null;
+  // The Wrath's mark (CONTEXT.md): a champion under the execute line while
+  // the enemy holds the Wrath, created lazily the first time it is doomed.
+  wrathMark: THREE.Sprite | null;
+  // Mark pips (Sylra thorns, Elowen mist): rebuilt when the count changes.
+  markPips: THREE.Group | null;
+  markKey: number;
+  namePlate: THREE.Sprite | null;
+  nameKey: string;
+  // The battle royale's Heartwood mark over the plate (CONTEXT.md: Graft),
+  // rebuilt when the Graft changes.
+  graftIcon: THREE.Sprite | null;
+  graftKey: string;
+  prev: Vec2;
+  curr: Vec2;
+  // Presentation-only animation state: smoothed facing, walk-cycle blend,
+  // and the end time of the cast pulse.
+  yaw: number;
+  walkAmp: number;
+  pulseUntil: number;
+  // Hit flash: a brief white emissive blink when the unit takes damage.
+  flashUntil: number;
+  flashMats: { mat: THREE.MeshLambertMaterial | THREE.MeshToonMaterial; orig: number }[] | null;
+  // Auto-attack swing: lunge direction and end time.
+  swingUntil: number;
+  swingDir: Vec2;
+  // Spell cast pose: both arms raise while this runs.
+  castUntil: number;
+  // Recall channel effect, created on first use and toggled by the status.
+  recallFx: THREE.Group | null;
+  // Structures show their hp as a number; rebuilt only when it changes.
+  hpLabel: THREE.Sprite | null;
+  hpLabelKey: string;
+  // Death presentation: champions fall for a beat instead of popping out.
+  wasDead: boolean;
+  deadUntil: number;
+  // Level edge detection, for the world-space level-up burst.
+  lastLevel: number;
+}
+
+// The limb pivots a champion mesh publishes for the walk cycle.
+interface AnimParts {
+  legs: THREE.Group[];
+  arms: THREE.Group[];
+  torso: THREE.Mesh;
+  head: THREE.Mesh;
+}
+
+export interface CombatNotes {
+  golds: readonly number[];
+  // The key is present for ability casts and absent for sigils.
+  casts: readonly { unitId: number; key?: AbilityKey }[];
+  // Damage the viewer dealt to others; the only cross-unit numbers shown.
+  hits: readonly { targetId: number; amount: number }[];
+  // Auto-attacks fired by visible units, for swing animations.
+  attacks: readonly { unitId: number; targetId: number; voidmaulAttack?: VoidmaulAttackKind }[];
+  voidmaulSlams?: readonly VoidmaulSlamNote[];
+  // Trades of places (CONTEXT.md: Trade places): a thread of lamplight
+  // between the two spots and a flash at each.
+  swaps?: readonly SwapNote[];
+  // Strikes that landed nothing, their striker fumbling (CONTEXT.md:
+  // Fumble): a "Miss" rises over the target.
+  misses?: readonly { unitId: number; targetId: number }[];
+}
+
+// What the aim preview needs to draw a cast's range and shape.
+export interface AimPreview {
+  castRange: number;
+  kind: string;
+  radius?: number;
+  range?: number;
+  halfAngle?: number;
+  // Wall casts: the rampart's length, previewed as a bar perpendicular to
+  // the cast direction at the cursor.
+  length?: number;
+}
+
+interface TrackedMobile {
+  mesh: THREE.Object3D;
+  color: number;
+  prev: Vec2;
+  curr: Vec2;
+  // Per-spell presentation: the vfx tag, its palette, and its catalog entry.
+  tag: string | null;
+  colors: SchoolColors;
+  vis: SpellVisual | null;
+  // Muzzle spawn offset, decaying over the first instants of flight so a
+  // rifle bolt visibly leaves the barrel tip while the sim path stays the
+  // truth for every hit test. Null once converged (or never authored).
+  spawnOfs: SpawnOffset | null;
+  bornAt: number;
+  // A bolt born at a structure's crown: it comes down onto the flight
+  // line by distance flown, from the structure to the edge of its victim
+  // (src/render/structure_fire.ts). Null for every other bolt.
+  crown: { from: Vec2; targetId: number; reach: number; topY: number } | null;
+}
+
+// How long a projectile takes to converge from its muzzle spawn onto the
+// sim-true path, milliseconds.
+const MUZZLE_BLEND_MS = 130;
+
+// How long a rigged creature's fall plays before its body fades.
+const CREATURE_FALL_MS = 3200;
+
+// Zoom bounds shared by the mouse wheel and the touch pinch.
+const ZOOM_MIN = 0.65;
+const ZOOM_MAX = 1.45;
+const MUZZLE_V3 = new THREE.Vector3();
+
+interface TrackedZone {
+  mesh: THREE.Object3D;
+  tag: string | null;
+  colors: SchoolColors;
+  vis: SpellVisual | null;
+  radius: number;
+  x: number;
+  z: number;
+  bornAt: number;
+  // A delayed zone's despawn IS its detonation.
+  hasDetonate: boolean;
+  // Catalog-built meshes animate themselves; only defaults pulse and spin.
+  custom: boolean;
+}
+
+// A live windup telegraph: the shape of what is coming, a progress fill,
+// and the charge effect at the caster.
+interface WindupFx {
+  key: AbilityKey;
+  group: THREE.Group;
+  fill: THREE.Mesh | null;
+  fillMode: 'length' | 'radial' | null;
+  aim: Vec2;
+  len: number;
+  width: number;
+  startMs: number;
+  durMs: number;
+  colors: SchoolColors;
+  vis: SpellVisual | null;
+  specKind: CastSpec['kind'];
+  // Line shapes re-aim from the caster's live position each frame.
+  followCaster: boolean;
+}
+
+export class Renderer {
+  private readonly world: IWorld;
+  private readonly gl: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera: THREE.PerspectiveCamera;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  // Drawn after the ground and the Voidmaul's rift (its opening is a hole
+  // through the ground, voidmaul_rift_fx.ts), so a body climbing out shows.
+  private readonly unitLayer = Object.assign(new THREE.Group(), {
+    renderOrder: VOIDMAUL_HOLE_ORDER + 1,
+  });
+  private readonly tracked = new Map<number, TrackedUnit>();
+  // Rigged GLB visuals for champions whose asset has arrived; champions
+  // absent here still animate through the procedural AnimParts path.
+  private readonly championVisuals = new Map<number, ChampionVisual>();
+  // Ring creatures with an authored quadruped rig, by unit id.
+  private readonly creatureVisuals = new Map<number, PyrefangVisual | VoidmaulVisual>();
+  // Where each ring creature stands and looks while at rest: at its lane
+  // (creature_facing.ts), by unit id.
+  private readonly creatureRests = new Map<number, { home: Vec2; yaw: number }>();
+  private readonly trackedProjectiles = new Map<number, TrackedMobile>();
+  private readonly trackedZones = new Map<number, TrackedZone>();
+  // Ability walls (kits-v2): one jagged stone rampart per wall id, risen
+  // from the ground on spawn and crumbled on expiry.
+  private readonly trackedWalls = new Map<number, { holder: THREE.Object3D; bornMs: number }>();
+  // The pooled spell VFX engine and the live windup telegraphs.
+  private readonly vfx: VfxSystem;
+  // The towers' shots: the gather, the departure, the missile and the
+  // impact of the authored animation (src/render/tower_shot.ts).
+  private readonly towerShots: TowerShotFx;
+  // An enemy tower's reach around the viewer's own champion when it comes
+  // near (src/render/tower_reach.ts), flashing on each shot at it.
+  private readonly towerReach: TowerReachFx;
+  private readonly voidmaulRifts: VoidmaulRifts;
+  private readonly voidmaulImpacts: VoidmaulImpacts;
+  private readonly windups = new Map<number, WindupFx>();
+  private readonly camDir = new THREE.Vector3(0, -1, 0);
+  // The camera direction inside the scene, whose z axis is mirrored (see
+  // the constructor): what billboards and ribbons must face.
+  private readonly camDirScene = new THREE.Vector3(0, -1, 0);
+  private readonly cameraOffset = new THREE.Vector3(0, 40, 24);
+  // Scene z of a sim z: the map is authored with +z up the screen (team 0
+  // bottom-left, the top lane along the left and the top), while a camera
+  // looking down at a right-handed world with +x right can only show +z
+  // running down. So the scene mirrors z about the map's middle and
+  // everything in sim coordinates lives inside it untouched; only the camera,
+  // the ray casts, and the screen projection cross the mirror, through these,
+  // plus the one world-space query made of a rig (the muzzle tip, brought
+  // back over in muzzle_spawn.ts).
+  private sceneZ(z: number): number {
+    return this.world.map.size - z;
+  }
+  private toScene(p: THREE.Vector3): THREE.Vector3 {
+    return new THREE.Vector3(p.x, p.y, this.sceneZ(p.z));
+  }
+  private readonly markerGeometry = new THREE.RingGeometry(0.5, 0.8, 24);
+  private readonly rootGeometry = new THREE.RingGeometry(0.7, 0.95, 18);
+  private readonly auraGeometry = new THREE.RingGeometry(1.0, 1.4, 36);
+  private readonly markers: {
+    mesh: THREE.Mesh;
+    material: THREE.MeshBasicMaterial;
+    bornAt: number;
+    // Cast effects EXPAND as they fade (an impact); order rings shrink.
+    grow?: boolean;
+  }[] = [];
+  // Short-lived glow sprites trailing behind live projectiles.
+  private readonly trails: { sprite: THREE.Sprite; bornAt: number }[] = [];
+  private lastTrailDropAt = 0;
+  private trailTexture: THREE.Texture | null = null;
+  // Shared diamond texture for mark pips; built once, never disposed with
+  // any single unit (sprites carry userData.sharedMap).
+  private markTexture: THREE.Texture | null = null;
+  private readonly fct: FloatingText;
+  // Hidden champions the viewer still sees, half see-through, and the
+  // fumble's swirl clocks (status_veils.ts).
+  private readonly veils = new StealthVeils();
+  private readonly swirls = new Map<number, { lastAt: number }>();
+  private readonly selfRing: THREE.Mesh;
+  private readonly fogCanvas = document.createElement('canvas');
+  private readonly fogTexture: THREE.CanvasTexture;
+  // Bodies fading out after their removal. A rigged creature first plays
+  // its fall for holdMs, its mixer stepped by `step`, then fades.
+  private readonly dying: {
+    mesh: THREE.Object3D;
+    start: number;
+    holdMs?: number;
+    step?: (dtMs: number) => void;
+    // Takes a pooled champion figure off the body before it is released.
+    release?: () => void;
+  }[] = [];
+  private readonly targetReticle: THREE.Group;
+  private readonly targetSpinner: THREE.Mesh;
+  private readonly hoverRing: THREE.Mesh;
+  // Slightly zoomed in by default: characters read far better up close.
+  private zoom = 0.85;
+  private followId: number | null = null;
+  // The unit the camera looks at in the followed one's stead (the Death
+  // beat, game/death_beat.ts), while the world draws it; null for none.
+  // Nothing else moves to it: the followed champion stays the viewer's.
+  private watchId: number | null = null;
+  // The followed champion as this frame draws it when the world draws it
+  // ahead of its newest state (IWorld predictedPos: online, the own
+  // champion walking the orders on their way); null draws it between its
+  // last two snapshots like everything else.
+  private selfDrawn: { x: number; z: number; heading: Vec2 | null } | null = null;
+  private viewerTeam = 0;
+  private attackTargetId: number | null = null;
+  private hoverTargetId: number | null = null;
+  private lastFrameAt = performance.now();
+  // Free camera: null follows the player; edge pan or a minimap look sets
+  // it, Space clears it back to following.
+  private freeCam: THREE.Vector3 | null = null;
+  private pointerX = -1;
+  private pointerY = -1;
+  // A thumb aims in world space (game/touch.ts): while set, the aim
+  // preview follows this point instead of the pointer.
+  private aimWorld: Vec2 | null = null;
+  private edgePanGate: () => boolean = () => true;
+  // Camera trauma: squared on apply so small hits barely register and big
+  // impacts kick; decays every frame, capped so fights cannot stack it.
+  private shakeAmp = 0;
+  // The display-grade vignette div, and the low-hp warning's red frame over
+  // it in its stead (low_health.ts), painted once, its opacity pulsing.
+  private readonly vignette: HTMLDivElement;
+  private readonly lowHpFrame: HTMLDivElement;
+  private lowHpActive = false;
+  // The battle royale's frost at the screen's edge while the followed
+  // champion stands in the Dusk (the loud moments), beside the low-health
+  // frame, and the level it shows.
+  private readonly frost: HTMLDivElement;
+  private frostShown = 0;
+  // A takedown's punch: the camera leans in for a moment (performance.now()).
+  private punchAt = Number.NEGATIVE_INFINITY;
+  // The active cast preview (held ability key) and its throwaway meshes.
+  private aimPreview: AimPreview | null = null;
+  private aimMeshes: THREE.Mesh[] = [];
+  private aimGuide: THREE.Mesh | null = null;
+  private aimSpot: THREE.Mesh | null = null;
+  // Where the camera looks this frame, for distance-attenuated combat audio.
+  private camFocus: Vec2 = { x: 0, z: 0 };
+  // Damage numbers for units the viewer did NOT hit are deferred one frame:
+  // onSimTick only sees hp deltas, and combat notes (which claim the
+  // viewer's own hits) arrive right after it, so flushing on the next
+  // render keeps a victim from printing the same damage twice.
+  private pendingDamage: { unitId: number; amount: number }[] = [];
+  private readonly selfHitTargets = new Set<number>();
+  // Window-level listeners registered by the constructor, detached by
+  // dispose(): matches end on the same page now, without a reload sweep.
+  private readonly cleanups: (() => void)[] = [];
+  // How finely this device draws: a phone's canvas and shadow map are
+  // capped (src/game/map_quality.ts).
+  private readonly quality: RenderQuality;
+  // How finely this match draws, stepped by its frame rate
+  // (quality_dial.ts): the canvas's ratio and the ground's shadows, with
+  // the context's antialiasing and the effects' lights chosen at its start.
+  private readonly dial: QualityDial;
+  // Whether the last frame was the planet's drop or dive, which the dial
+  // does not judge.
+  private viewingDrop = false;
+  // The WebGL context's comings and goings (picture_watch.ts): nothing is
+  // drawn while it is gone, or back with the terrain still being redrawn.
+  private readonly picture: PictureWatch;
+  // The planet mode (planet_stage.ts): set when the terrain is the
+  // Wanderseed. The renderer then draws the world through the stage's flat
+  // chart (this.world is the chart's view of the real one, `base`), and
+  // every point it hands out or takes in through its public methods is a
+  // point of the sphere.
+  private readonly planet: PlanetStage | null;
+  private readonly terrain: RenderTerrain;
+  // The key light, which the planet's drop view swings with its camera.
+  private sun: THREE.DirectionalLight | null = null;
+  // Champion figures kept for a champion coming back into sight, by
+  // champion, skin and tint (planet mode: fifty champions slip in and out
+  // of sight all match, and a fresh clone each time hitches).
+  private readonly visualPool = new Map<string, ChampionVisual[]>();
+  // Every shader program linked here kept until the renderer goes
+  // (program_keeper.ts): an effect cast again finds its program instead of
+  // linking it anew mid-fight.
+  private readonly programs = new ProgramKeeper();
+  // The hand-written shaders' stand-ins (shader_hold.ts): the Voidmaul's
+  // slam and rift build theirs for each strike, and would link them anew.
+  private readonly shaderHold = new ShaderHold();
+  private readonly holdScene = new THREE.Scene();
+  // The planet's programs linking before its first frame
+  // (program_warmup.ts); null on the plane.
+  private readonly warmup: ProgramWarmup | null = null;
+  private disposed = false;
+  // The first frame on the canvas: what a card in front of the match waits
+  // for (game/first_frame.ts), since a canvas never drawn on is black and
+  // the planet holds its first frame while its programs link. Settles on
+  // dispose too, so nothing waits on a renderer gone.
+  private markDrawn: (() => void) | null = null;
+  readonly drawn = new Promise<void>((done) => {
+    this.markDrawn = done;
+  });
+  // Where the canvas stands, read once a frame (frame_memo.ts).
+  private readonly canvasAt = new FrameMemo(() =>
+    rectOnStage(this.gl.domElement, this.gl.domElement.getBoundingClientRect()),
+  );
+
+  constructor(container: HTMLElement, world: IWorld, terrain: RenderTerrain) {
+    this.terrain = terrain;
+    this.world = world;
+    this.planet = null;
+    const hints = readDeviceHints(window);
+    this.quality = renderQualityFor(hints, window.devicePixelRatio, terrain.highDetail === true);
+    this.dial = new QualityDial({
+      mode: terrain.planet ? 'royale' : 'classic',
+      top: this.quality.pixelRatio,
+      phone: hints.coarsePointer,
+      pin: ladderOverride(window.location.search),
+      now: performance.now(),
+    });
+    this.gl = new THREE.WebGLRenderer({ antialias: this.dial.lean.antialias });
+    this.gl.setPixelRatio(this.dial.rung.ratio);
+    this.gl.setSize(container.clientWidth, container.clientHeight);
+    this.gl.shadowMap.enabled = true;
+    // Plain PCF, not PCFSoft: it is the kernel that honors shadow.radius.
+    this.gl.shadowMap.type = THREE.PCFShadowMap;
+    this.gl.toneMapping = THREE.ACESFilmicToneMapping;
+    // Champion GLBs start loading immediately; views upgrade from the
+    // procedural figures as each asset lands.
+    preloadChampionAssets(this.gl);
+    void preloadPyrefang();
+    void preloadVoidmaul();
+    this.gl.toneMappingExposure = 1.18;
+    container.appendChild(this.gl.domElement);
+    this.scene.background = new THREE.Color(COLOR_BACKGROUND);
+    this.scene.fog = new THREE.Fog(COLOR_BACKGROUND, 120, 300);
+    this.scene.add(this.unitLayer);
+
+    // A cheap display grade: slight saturation and contrast on the canvas
+    // plus a vignette overlay. The HUD lives outside this container.
+    this.gl.domElement.style.filter = 'saturate(1.08) contrast(1.05)';
+    if (!container.style.position) container.style.position = 'relative';
+    this.vignette = document.createElement('div');
+    this.vignette.style.cssText =
+      'position:absolute;inset:0;pointer-events:none;' +
+      'background:radial-gradient(ellipse at center, transparent 55%, rgba(8,12,5,0.3) 100%);';
+    container.appendChild(this.vignette);
+    this.lowHpFrame = document.createElement('div');
+    this.lowHpFrame.style.cssText = LOW_HEALTH_STYLE;
+    container.appendChild(this.lowHpFrame);
+    this.frost = document.createElement('div');
+    this.frost.style.cssText =
+      'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.35s;' +
+      'background:radial-gradient(ellipse at center, transparent 50%, rgba(150,200,255,0.18) 72%, ' +
+      'rgba(214,236,255,0.62) 100%);box-shadow:inset 0 0 60px rgba(200,230,255,0.55);';
+    container.appendChild(this.frost);
+
+    const aspect = container.clientWidth / Math.max(1, container.clientHeight);
+    this.camera = new THREE.PerspectiveCamera(50, aspect, 0.1, 500);
+    if (terrain.planet) {
+      const planet = new PlanetStage(
+        world,
+        terrain.planet,
+        this.gl.domElement,
+        () => this.canvasRect(),
+        this.camera,
+        (x, y) => pointOnStage(this.gl.domElement, x, y),
+      );
+      this.planet = planet;
+      planet.drawnAt = (id) => {
+        const t = this.tracked.get(id);
+        return t ? { x: t.mesh.position.x, z: t.mesh.position.z } : null;
+      };
+      this.world = planet.world;
+      this.terrain = {
+        ...terrain,
+        root: planet.root,
+        heightAt: (x, z) => planet.heightAt(x, z),
+        structure: () => null,
+      };
+      this.scene.background = new THREE.Color(0x02040b);
+      this.scene.fog = new THREE.Fog(0x0b1a33, 150, 330);
+    }
+    // The z mirror (see sceneZ). Three flips face winding under a negative
+    // scale and sprites stay upright, so nothing inside the scene notices.
+    this.scene.scale.z = -1;
+    this.scene.position.z = this.world.map.size;
+
+    this.vfx = new VfxSystem(
+      this.scene,
+      this.terrain.heightAt,
+      this.dial.lean.effectLights ? undefined : 0,
+    );
+    this.towerShots = new TowerShotFx(this.scene, this.terrain.heightAt);
+    this.towerReach = new TowerReachFx(this.scene, this.terrain.heightAt);
+    if (this.planet) {
+      const planet = this.planet;
+      this.vfx.chartCarry = (epoch) => planet.carryFrom(epoch);
+    }
+    this.voidmaulRifts = new VoidmaulRifts(
+      this.scene,
+      (beat, at) => this.voidmaulSpawnBeat(beat, at),
+      (root) => this.holdShaders(root),
+    );
+    this.voidmaulImpacts = new VoidmaulImpacts(
+      this.scene,
+      this.terrain.heightAt,
+      (at) =>
+        voidmaulAttackFeedback(at, {
+          vfx: this.vfx,
+          camera: this.camera,
+          planet: this.planet ?? undefined,
+          toScene: (point) => this.toScene(point),
+          gain: (x, z) => this.sfxGain(x, z),
+          shake: (strength) => this.addShake(strength),
+        }),
+      (root) => this.holdShaders(root),
+    );
+    this.vfx.onShake = (k) => this.addShake(k);
+    if (this.planet) {
+      const projector = this.royaleProjector(this.planet);
+      setRoyaleProjector(projector);
+      this.cleanups.push(() => clearRoyaleProjector(projector));
+      this.cleanups.push(onRoyaleCue((cue) => this.onRoyaleCue(cue)));
+    }
+    // The particles' size is in the canvas's pixels: kept as it looks at
+    // the device's own ratio whatever rung the dial stands on.
+    const fitParticles = (): void =>
+      this.vfx.particles.setViewport(
+        Math.max(1, container.clientHeight),
+        (this.camera.fov * Math.PI) / 180,
+        this.gl.getPixelRatio() / this.dial.top,
+      );
+    fitParticles();
+
+    const onResize = (): void => {
+      this.canvasAt.forget();
+      this.gl.setSize(container.clientWidth, container.clientHeight);
+      this.camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+      this.camera.updateProjectionMatrix();
+      fitParticles();
+    };
+    window.addEventListener('resize', onResize);
+    this.cleanups.push(() => window.removeEventListener('resize', onResize));
+    // A hidden tab draws nothing; back in front, its first seconds are
+    // not judged.
+    const onVisibility = (): void => {
+      if (!document.hidden) this.dial.pause(performance.now());
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    this.cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
+    this.cleanups.push(() => this.dial.dispose());
+
+    // Mouse-wheel zoom within sane bounds, a notch the same step on every
+    // browser (game/wheel_step.ts: Firefox counts it in lines).
+    this.gl.domElement.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const px = wheelPixels(e, stageSizeOf(this.gl.domElement).height);
+        this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoom + px * 0.0008));
+      },
+      { passive: false },
+    );
+
+    // Track the pointer for edge panning; on the window so the edges of the
+    // screen still register even over HUD elements. Leaving the window must
+    // KEEP panning (the mouse is past the edge, the strongest pan intent),
+    // so the exit position is recorded instead of cleared. Touch pointers
+    // are skipped: a tap near a screen edge would otherwise leave the
+    // camera drifting forever (touch camera control is drag panning,
+    // game/touch.ts). Every screen point here is in the pixels of the
+    // match's stage (game/match_stage.ts), the page's own unless the stage
+    // is turned for a phone held upright.
+    const onPointerMove = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch') return;
+      const p = pointOnStage(this.gl.domElement, e.clientX, e.clientY);
+      this.pointerX = p.x;
+      this.pointerY = p.y;
+    };
+    window.addEventListener('pointermove', onPointerMove);
+    this.cleanups.push(() => window.removeEventListener('pointermove', onPointerMove));
+    // On a multi-monitor setup a fast exit can report a last position well
+    // inside the window; snap it to the closest edge so panning continues
+    // in the direction the cursor left.
+    const onMouseOut = (e: MouseEvent): void => {
+      if (e.relatedTarget !== null) return;
+      const { width: w, height: h } = stageSizeOf(this.gl.domElement);
+      const at = pointOnStage(this.gl.domElement, e.clientX, e.clientY);
+      const dists = [at.x, w - at.x, at.y, h - at.y];
+      const closest = dists.indexOf(Math.min(...dists));
+      this.pointerX = at.x;
+      this.pointerY = at.y;
+      if (closest === 0) this.pointerX = 0;
+      else if (closest === 1) this.pointerX = w;
+      else if (closest === 2) this.pointerY = 0;
+      else this.pointerY = h;
+    };
+    window.addEventListener('mouseout', onMouseOut);
+    this.cleanups.push(() => window.removeEventListener('mouseout', onMouseOut));
+    // Alt-tabbing away must not leave the camera drifting forever.
+    const onWindowBlur = (): void => {
+      this.pointerX = -1;
+      this.pointerY = -1;
+    };
+    window.addEventListener('blur', onWindowBlur);
+    this.cleanups.push(() => window.removeEventListener('blur', onWindowBlur));
+
+    // Fog-of-war ground overlay: dark where the viewer's team has no sight,
+    // a sheet draped over the terrain (fog_sheet.ts) so a ring's disc and
+    // its creature sit under it like the ground does.
+    this.fogCanvas.width = 128;
+    this.fogCanvas.height = 128;
+    this.fogTexture = new THREE.CanvasTexture(this.fogCanvas);
+    const fogMesh = new THREE.Mesh(
+      fogSheetGeometry(this.world.map.size, this.terrain.heightAt),
+      new THREE.MeshBasicMaterial({
+        map: this.fogTexture,
+        transparent: true,
+        depthWrite: false,
+        // Scene haze must not lighten the fog of war.
+        fog: false,
+      }),
+    );
+    // On the planet the ground darkens by the fog canvas itself
+    // (planet_dusk.ts): no sheet over it.
+    if (!this.planet) this.scene.add(fogMesh);
+
+    this.fct = new FloatingText(this.scene, this.terrain.heightAt);
+    this.selfRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.05, 28),
+      new THREE.MeshBasicMaterial({ color: 0x86e06d, transparent: true, opacity: 0.8 }),
+    );
+    this.selfRing.rotation.x = -Math.PI / 2;
+    this.selfRing.position.y = 0.07;
+    this.selfRing.visible = false;
+    this.scene.add(this.selfRing);
+
+    // Attack-target reticle: a red ring plus a slowly spinning diamond frame
+    // that sits under whatever the player last ordered an attack on.
+    this.targetReticle = new THREE.Group();
+    const reticleRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.0, 1.14, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xff5040,
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide,
+      }),
+    );
+    this.targetSpinner = new THREE.Mesh(
+      new THREE.RingGeometry(1.3, 1.44, 4),
+      new THREE.MeshBasicMaterial({
+        color: 0xff5040,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide,
+      }),
+    );
+    this.targetReticle.add(reticleRing, this.targetSpinner);
+    this.targetReticle.rotation.x = -Math.PI / 2;
+    this.targetReticle.position.y = 0.12;
+    this.targetReticle.visible = false;
+    this.scene.add(this.targetReticle);
+
+    // Hover ring: a faint white ring under the enemy currently under the
+    // cursor, so you know a right-click will attack it.
+    this.hoverRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.0, 1.09, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.5,
+        side: THREE.DoubleSide,
+      }),
+    );
+    this.hoverRing.rotation.x = -Math.PI / 2;
+    this.hoverRing.position.y = 0.1;
+    this.hoverRing.visible = false;
+    this.scene.add(this.hoverRing);
+
+    this.buildLights();
+    this.buildMap();
+    // Every terrain picture goes up to the GPU now, before the first frame
+    // (the loading card is still what the screen shows), rather than as
+    // the camera first meets it on the walk to lane, and its decoded copy
+    // is closed behind it: the GPU holds its own (terrain_images.ts).
+    const upload = (texture: THREE.Texture): void => this.gl.initTexture(texture);
+    this.terrain.releaseImages?.(upload);
+    // A lost context turns the canvas black: say so over it, and draw
+    // again once the context is back and the terrain's pictures with it.
+    const notice = buildPictureNotice(container);
+    this.picture = watchPicture(this.gl.domElement, {
+      restore: async () => {
+        // Three built its caches anew: the stand-ins hold nothing in them.
+        this.shaderHold.forget();
+        await this.terrain.restoreImages?.();
+        this.terrain.releaseImages?.(upload);
+      },
+      show: (n) => notice.show(n),
+      now: () => performance.now(),
+      later: (run, ms) => {
+        const id = window.setTimeout(run, ms);
+        return () => window.clearTimeout(id);
+      },
+    });
+    this.cleanups.push(() => {
+      this.picture.dispose();
+      notice.dispose();
+    });
+    this.dial.attach({ gl: this.gl, scene: this.scene, onRatio: fitParticles });
+    this.onSimTick();
+    // First sync has no history: snap prev onto curr so nothing lerps from 0,0.
+    for (const t of this.tracked.values()) t.prev = { ...t.curr };
+    if (this.planet) {
+      const planet = this.planet;
+      this.warmup = new ProgramWarmup((until) => {
+        // Bent first: the bend keys a material's program apart.
+        planet.bendScene(this.scene);
+        this.gl.compile(this.scene, this.camera);
+        const linking = [...(this.gl.info.programs ?? [])];
+        this.programs.keep(linking);
+        // The wait ends with the hold, or with the renderer: the first
+        // frame links whatever is left.
+        const linked = whenLinked(
+          linking,
+          () => this.gl.info.programs ?? [],
+          (ms) => new Promise((done) => window.setTimeout(done, ms)),
+          () => this.disposed || performance.now() >= until,
+        );
+        // Then the fights' art, a piece a frame, while the match plays.
+        void linked.then(() => this.warmFights(planet));
+        return linked;
+      }, performance.now());
+    }
+  }
+
+  // Every spell's art, every Rising and every champion built off screen
+  // and compiled against the planet's scene (warm_samples.ts), so the
+  // first of each in a fight finds its programs linked.
+  private warmFights(planet: PlanetStage): void {
+    void warmFights({
+      compile: (scene) => {
+        planet.bendScene(scene);
+        this.gl.compile(scene, this.camera, this.scene);
+        this.programs.keep(this.gl.info.programs ?? []);
+        for (const texture of texturesOf(scene)) this.gl.initTexture(texture);
+      },
+      // Built and dressed the way a live one is (buildBody, body_dress.ts),
+      // so the programs match.
+      body: (body: WarmBody) => {
+        const { holder } = this.buildBody(warmUnit(body));
+        // The rigged models too, which a live one swaps in.
+        if (body.creatureId === 'pyrefang') {
+          const visual = createPyrefangVisual(null, holder.scale.x);
+          if (visual) holder.add(visual.root);
+        } else if (body.creatureId === 'voidmaul') {
+          const visual = createVoidmaulVisual(null, holder.scale.x);
+          if (visual) holder.add(visual.root);
+        }
+        return holder;
+      },
+      champion: (id) => {
+        const u = warmUnit({ kind: 'champion', championId: id, skin: 0 });
+        const { holder } = this.buildBody(u);
+        return {
+          root: holder,
+          dispose: () => {
+            this.championVisuals.get(u.id)?.dispose();
+            this.championVisuals.delete(u.id);
+          },
+        };
+      },
+      championIds: Object.keys(CHAMPION_VISUALS),
+      // The Voidmaul's slam, crush and rift (voidmaul_warm.ts).
+      art: VOIDMAUL_WARM_ART,
+      catalog: SPELL_VFX,
+      // Stand-ins taken before the compile bends the sample, compiled with
+      // it, kept after it is released (shader_hold.ts).
+      hold: (root) => this.shaderHold.take(root),
+      makeFx: (scene) => new VfxSystem(scene, this.terrain.heightAt),
+      // Only the samples drawn from a file wait for it (warm_samples.ts
+      // filesFor): the Pyrefang's and the Voidmaul's bodies, Sylra's and
+      // Elowen's spells.
+      files: {
+        pyrefang: preloadPyrefang,
+        voidmaul: preloadVoidmaul,
+        effects: { sylra: preloadSylraEffects, elowen: preloadElowenEffects },
+      },
+      next: sliced(
+        WARM_SLICE_MS,
+        () => performance.now(),
+        () => new Promise((done) => requestAnimationFrame(() => done())),
+      ),
+      // A timer, not a frame: it still fires in a tab put away, so a match
+      // that ended meanwhile lets go of the warm-up.
+      idle: () => new Promise((done) => window.setTimeout(done, WARM_IDLE_MS)),
+      gone: () => this.disposed,
+    }).catch(() => undefined);
+  }
+
+  // Holds the hand-written shaders of an effect just built
+  // (shader_hold.ts): their stand-ins dressed as the scene is (the
+  // planet's bend) and compiled against it now, while the effect stands,
+  // so its next strike links none of them.
+  private holdShaders(root: THREE.Object3D): void {
+    if (this.disposed) return;
+    const standIns = this.shaderHold.take(root);
+    if (standIns.length === 0) return;
+    for (const o of standIns) this.holdScene.add(o);
+    this.planet?.bendScene(this.holdScene);
+    this.gl.compile(this.holdScene, this.camera, this.scene);
+    for (const o of standIns) this.holdScene.remove(o);
+  }
+
+  // The planet's minimap window (planet_minimap.ts): its world, its
+  // background and the way back to the sphere; null on the plane.
+  planetMinimap(): PlanetMinimap | null {
+    return this.planet?.minimap ?? null;
+  }
+
+  get domElement(): HTMLCanvasElement {
+    return this.gl.domElement;
+  }
+
+  private groundHeight(worldX: number, worldZ: number): number {
+    return this.terrain.heightAt(worldX, worldZ);
+  }
+
+  followUnit(id: number): void {
+    this.followId = id;
+    if (this.planet) this.planet.picker = id;
+  }
+
+  // The camera looks at this unit instead of the followed one while the
+  // world draws it, the followed one's place otherwise; null ends it. A
+  // free camera (a pan, a minimap look) still comes first.
+  watchUnit(id: number | null): void {
+    this.watchId = id;
+  }
+
+  // The team whose fog of war this client renders.
+  setViewerTeam(team: number): void {
+    this.viewerTeam = team;
+  }
+
+  // The look a team wears for the viewer (src/ui/team_look.ts): the 5v5's
+  // sides, or the viewer's team against everyone else.
+  private look(team: TeamId): TeamId {
+    return teamLook(team, this.viewerTeam, this.world.teamCount);
+  }
+
+  // The unit the player last ordered an attack on; null clears the reticle.
+  setAttackTarget(id: number | null): void {
+    this.attackTargetId = id;
+  }
+
+  // The enemy currently under the cursor; null clears the hover ring.
+  setHoverTarget(id: number | null): void {
+    this.hoverTargetId = id;
+  }
+
+  // Point the free camera at a world position (minimap look); on the
+  // planet a sphere point, its y fourth.
+  lookAtPoint(x: number, z: number, y?: number): void {
+    if (this.planet && y !== undefined) ({ x, z } = this.planet.toLocal({ x, y, z }));
+    const size = this.world.map.size;
+    this.freeCam = new THREE.Vector3(
+      Math.max(0, Math.min(size, x)),
+      0,
+      Math.max(0, Math.min(size, z)),
+    );
+  }
+
+  // Snap back to following the player (Space).
+  recenterCamera(): void {
+    this.freeCam = null;
+  }
+
+  // Camera pan for touch drags: slides the free camera by a world-space
+  // delta, starting from wherever the camera currently looks.
+  panBy(dx: number, dz: number): void {
+    const size = this.world.map.size;
+    if (!this.freeCam) this.freeCam = new THREE.Vector3(this.camFocus.x, 0, this.camFocus.z);
+    this.freeCam.x = Math.max(0, Math.min(size, this.freeCam.x + dx));
+    this.freeCam.z = Math.max(0, Math.min(size, this.freeCam.z + dz));
+  }
+
+  // Camera pan for touch drags by two ground points, the one the finger
+  // left and the one it is over: the plane's world delta, or on the
+  // planet the delta between the two in the chart.
+  panAlong(from: Vec2, to: Vec2): void {
+    if (this.planet) {
+      const a = this.planet.toLocal(from);
+      const b = this.planet.toLocal(to);
+      this.panBy(a.x - b.x, a.z - b.z);
+      return;
+    }
+    this.panBy(from.x - to.x, from.z - to.z);
+  }
+
+  // Pinch zoom, sharing the wheel's bounds; a factor above 1 (fingers
+  // spreading) zooms in.
+  scaleZoom(factor: number): void {
+    if (!(factor > 0)) return;
+    this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoom / factor));
+  }
+
+  // Touch has no hover: an armed cast feeds the finger position here, in
+  // the stage's pixels, so the aim preview tracks it (the window
+  // pointermove tracker skips touch).
+  setPointerHint(x: number, y: number): void {
+    this.pointerX = x;
+    this.pointerY = y;
+  }
+
+  setAimWorld(p: Vec2 | null): void {
+    if (p && this.planet && p.y !== undefined) p = this.planet.toLocal(p);
+    this.aimWorld = p ? { x: p.x, z: p.z } : null;
+  }
+
+  // Forget the hint once the cast fires or cancels, or a finger left near a
+  // screen edge would edge-pan the camera forever.
+  clearPointerHint(): void {
+    this.pointerX = -1;
+    this.pointerY = -1;
+  }
+
+  // Lets the HUD veto edge panning while a modal (the shop) is open.
+  setEdgePanGate(gate: () => boolean): void {
+    this.edgePanGate = gate;
+  }
+
+  // Cast preview while an ability key is held: a range circle around the
+  // caster plus the cast's shape (arrow, disc, or wedge) tracking the
+  // cursor, all in the genre's targeting blue.
+  showAimPreview(p: AimPreview): void {
+    this.hideAimPreview();
+    this.aimPreview = p;
+    const mat = (opacity: number): THREE.MeshBasicMaterial =>
+      new THREE.MeshBasicMaterial({
+        color: 0x5fb8e8,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+    const add = (mesh: THREE.Mesh): THREE.Mesh => {
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.12;
+      this.scene.add(mesh);
+      this.aimMeshes.push(mesh);
+      return mesh;
+    };
+    if (p.castRange > 0.5)
+      add(new THREE.Mesh(new THREE.RingGeometry(p.castRange - 0.12, p.castRange, 48), mat(0.55)));
+    if (p.kind === 'skillshot' || p.kind === 'dash') {
+      const len = p.range ?? p.castRange;
+      const width = Math.max(0.5, (p.radius ?? 0.3) * 2);
+      const geo = new THREE.PlaneGeometry(width, len, 1, this.lineSegments(len));
+      geo.translate(0, len / 2, 0);
+      this.aimGuide = add(new THREE.Mesh(geo, mat(0.22)));
+    } else if (p.kind === 'cone') {
+      const half = p.halfAngle ?? Math.PI / 4;
+      this.aimGuide = add(
+        new THREE.Mesh(
+          new THREE.CircleGeometry(p.range ?? p.castRange, 24, Math.PI / 2 - half, half * 2),
+          mat(0.22),
+        ),
+      );
+    } else if (p.kind === 'zone') {
+      this.aimSpot = add(new THREE.Mesh(new THREE.CircleGeometry(p.radius ?? 1, 32), mat(0.25)));
+    } else if (p.kind === 'champion_target') {
+      const r = p.radius ?? 1;
+      this.aimSpot = add(new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 32), mat(0.5)));
+    } else if (p.kind === 'wall') {
+      // A bar as long as the rampart, riding the cursor, kept perpendicular
+      // to the cast direction by updateAimPreview.
+      this.aimSpot = add(new THREE.Mesh(new THREE.PlaneGeometry(p.length ?? 4, 0.5), mat(0.3)));
+    } else if (p.kind === 'burst') {
+      add(new THREE.Mesh(new THREE.CircleGeometry(p.radius ?? 1, 32), mat(0.18)));
+    }
+  }
+
+  // One-shot cast flash for INSTANT abilities (cone, burst, dash, targeted):
+  // they spawn no projectile and no zone, so without this they read as
+  // nothing happening. The shape mirrors the aim preview, in the ability's
+  // school color, and fades through the shared markers list.
+  spawnCastFx(p: AimPreview, color: number, from: Vec2, aim: Vec2): void {
+    if (this.planet) {
+      if (from.y !== undefined) from = this.planet.toLocal(from);
+      if (aim.y !== undefined) aim = this.planet.toLocal(aim);
+    }
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    let mesh: THREE.Mesh;
+    const dx = aim.x - from.x;
+    const dz = aim.z - from.z;
+    if (p.kind === 'cone') {
+      const half = p.halfAngle ?? Math.PI / 4;
+      const geo = new THREE.CircleGeometry(
+        p.range ?? p.castRange,
+        20,
+        Math.PI / 2 - half,
+        half * 2,
+      );
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = Math.atan2(dx, dz) + Math.PI;
+      mesh.position.set(from.x, 0.14, from.z);
+    } else if (p.kind === 'burst') {
+      mesh = new THREE.Mesh(new THREE.CircleGeometry(p.radius ?? 1.5, 28), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(from.x, 0.14, from.z);
+    } else if (p.kind === 'dash') {
+      const len = Math.min(p.range ?? p.castRange, Math.hypot(dx, dz) || 1);
+      const geo = new THREE.PlaneGeometry(0.7, len, 1, this.lineSegments(len));
+      geo.translate(0, len / 2, 0);
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = Math.atan2(dx, dz) + Math.PI;
+      mesh.position.set(from.x, 0.14, from.z);
+    } else {
+      // enemy_target / self_or_ally: a bright ring where the cast resolved.
+      mesh = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.1, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(aim.x, 0.14, aim.z);
+    }
+    this.scene.add(mesh);
+    mesh.position.y += this.groundHeight(mesh.position.x, mesh.position.z);
+    this.markers.push({ mesh, material: mat, bornAt: performance.now(), grow: true });
+    // Dashes leave a short trail of fading glow dots along the path.
+    if (p.kind === 'dash') {
+      const len = Math.min(p.range ?? p.castRange, Math.hypot(dx, dz) || 1);
+      const d = Math.hypot(dx, dz) || 1;
+      for (let i = 1; i <= 3; i++) {
+        const k = (len * i) / 4;
+        const dotMat = new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.5,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.35, 12), dotMat);
+        dot.rotation.x = -Math.PI / 2;
+        dot.position.set(from.x + (dx / d) * k, 0.13, from.z + (dz / d) * k);
+        dot.position.y += this.groundHeight(dot.position.x, dot.position.z);
+        this.scene.add(dot);
+        this.markers.push({ mesh: dot, material: dotMat, bornAt: performance.now(), grow: true });
+      }
+    }
+  }
+
+  // How many cuts a flat strip `len` long gets along its length: one on
+  // the plane, a cut every meter and a half on the planet, whose vertex
+  // bend can only curve a strip where it has vertices.
+  private lineSegments(len: number): number {
+    return this.planet ? Math.max(1, Math.min(96, Math.ceil(len / 1.5))) : 1;
+  }
+
+  // Radial glow used by projectile trails; built once.
+  private glowTexture(): THREE.Texture {
+    if (this.trailTexture) return this.trailTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const g = canvas.getContext('2d');
+    if (g) {
+      const grad = g.createRadialGradient(16, 16, 1, 16, 16, 16);
+      grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+      grad.addColorStop(0.5, 'rgba(255,255,255,0.25)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 32, 32);
+    }
+    this.trailTexture = new THREE.CanvasTexture(canvas);
+    return this.trailTexture;
+  }
+
+  // A soft-edged diamond for mark pips; built once.
+  private diamondTexture(): THREE.Texture {
+    if (this.markTexture) return this.markTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const g = canvas.getContext('2d');
+    if (g) {
+      g.shadowColor = 'rgba(255,255,255,0.9)';
+      g.shadowBlur = 4;
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(16, 3);
+      g.lineTo(29, 16);
+      g.lineTo(16, 29);
+      g.lineTo(3, 16);
+      g.closePath();
+      g.fill();
+    }
+    this.markTexture = new THREE.CanvasTexture(canvas);
+    return this.markTexture;
+  }
+
+  hideAimPreview(): void {
+    this.aimWorld = null;
+    for (const m of this.aimMeshes) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    }
+    this.aimMeshes = [];
+    this.aimGuide = null;
+    this.aimSpot = null;
+    this.aimPreview = null;
+  }
+
+  // Follows the caster and the cursor each frame while a preview is up.
+  private updateAimPreview(): void {
+    if (!this.aimPreview) return;
+    const self = this.followId !== null ? this.tracked.get(this.followId) : undefined;
+    if (!self) return;
+    const sx = self.mesh.position.x;
+    const sz = self.mesh.position.z;
+    for (const m of this.aimMeshes) {
+      if (m === this.aimSpot) continue;
+      m.position.x = sx;
+      m.position.z = sz;
+      m.position.y = this.groundHeight(sx, sz) + 0.12;
+    }
+    const cursor =
+      this.aimWorld ??
+      (this.pointerX >= 0 ? this.localGroundPointAt(this.pointerX, this.pointerY) : null);
+    if (!cursor) return;
+    const dx = cursor.x - sx;
+    const dz = cursor.z - sz;
+    if (this.aimGuide && Math.hypot(dx, dz) > 0.05) {
+      // PlaneGeometry extends +y pre-rotation, which maps to -z flat; flip.
+      this.aimGuide.rotation.z = Math.atan2(dx, dz) + Math.PI;
+    }
+    if (this.aimSpot) {
+      const d = Math.hypot(dx, dz);
+      const max = this.aimPreview.castRange;
+      const k = d > max && d > 0 ? max / d : 1;
+      this.aimSpot.position.set(sx + dx * k, 0.12, sz + dz * k);
+      this.aimSpot.position.y += this.groundHeight(
+        this.aimSpot.position.x,
+        this.aimSpot.position.z,
+      );
+      // The wall bar stays perpendicular to the cast direction, exactly the
+      // orientation the sim will give the rampart.
+      if (this.aimPreview.kind === 'wall' && d > 0.05) {
+        this.aimSpot.rotation.z = Math.atan2(dx, dz) + Math.PI;
+      }
+    }
+  }
+
+  // Edge pan: holding the cursor near a screen edge slides the free camera,
+  // MOBA style. Starts from wherever the camera currently looks.
+  private updateFreeCam(dtMs: number, followPos: THREE.Vector3 | null): void {
+    const EDGE_PX = 28;
+    if (this.pointerX < 0 || !this.edgePanGate()) return;
+    const rect = this.canvasRect();
+    // Clamp instead of rejecting: a pointer past the window edge counts as
+    // sitting ON that edge, so panning continues outside the window.
+    const x = Math.max(0, Math.min(rect.width, this.pointerX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, this.pointerY - rect.top));
+    let dx = 0;
+    let dz = 0;
+    if (x < EDGE_PX) dx -= 1;
+    else if (x > rect.width - EDGE_PX) dx += 1;
+    // +z runs up the screen (the scene mirror), so the top edge pans to +z.
+    if (y < EDGE_PX) dz += 1;
+    else if (y > rect.height - EDGE_PX) dz -= 1;
+    if (dx === 0 && dz === 0) return;
+    if (!this.freeCam) {
+      const size = this.world.map.size;
+      this.freeCam = (followPos ?? new THREE.Vector3(size / 2, 0, size / 2)).clone();
+    }
+    const size = this.world.map.size;
+    const speed = 0.032 * this.zoom;
+    this.freeCam.x = Math.max(0, Math.min(size, this.freeCam.x + dx * speed * dtMs));
+    this.freeCam.z = Math.max(0, Math.min(size, this.freeCam.z + dz * speed * dtMs));
+  }
+
+  // Where the canvas stands in the stage's pixels (game/match_stage.ts):
+  // its client rect on a page standing straight, the stage's whole box on
+  // a turned one.
+  private canvasRect(): { left: number; top: number; width: number; height: number } {
+    return this.canvasAt.get();
+  }
+
+  // Projects a world point to screen pixels, the stage's (the page's while
+  // it stands straight); null when behind the camera. Used by screen-space
+  // picking so clicks land on visible bodies, and to place what is drawn
+  // over the canvas.
+  // On the planet the ground point is a sphere point: its y comes fourth
+  // (`groundY`), and a point behind the planet or past the view's reach
+  // projects to nothing.
+  projectToScreen(
+    x: number,
+    y: number,
+    z: number,
+    groundY?: number,
+  ): { x: number; y: number } | null {
+    if (this.planet) {
+      if (groundY !== undefined) return this.planet.projectSphere({ x, y: groundY, z }, y);
+      const w = this.planet.bentWorld(x, y + this.groundHeight(x, z), z);
+      if (this.planet.occluded(w)) return null;
+      const pv = w.project(this.camera);
+      if (pv.z > 1) return null;
+      const r = this.canvasRect();
+      return { x: r.left + ((pv.x + 1) / 2) * r.width, y: r.top + ((1 - pv.y) / 2) * r.height };
+    }
+    const v = new THREE.Vector3(x, y + this.groundHeight(x, z), this.sceneZ(z)).project(
+      this.camera,
+    );
+    if (v.z > 1) return null;
+    const rect = this.canvasRect();
+    return {
+      x: rect.left + ((v.x + 1) / 2) * rect.width,
+      y: rect.top + ((1 - v.y) / 2) * rect.height,
+    };
+  }
+
+  // How high a unit's overhead reaches above its feet, bars and nameplate
+  // (barY + 1.0 is the plate's middle), in meters: what the screen
+  // furniture drawn beside it keeps clear of (the lane arrow, ADR 0026).
+  // Null for a unit not drawn yet.
+  overheadTop(id: number): number | null {
+    const t = this.tracked.get(id);
+    return t ? t.barY + 1.3 : null;
+  }
+
+  // A brief ground ring: move orders (green) and cast flashes (team tint).
+  // On the planet the point is a sphere point, its y fourth.
+  flashMarker(x: number, z: number, color = 0x9be86a, y?: number): void {
+    if (this.planet && y !== undefined) ({ x, z } = this.planet.toLocal({ x, y, z }));
+    const material = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(this.markerGeometry, material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, this.groundHeight(x, z) + 0.15, z);
+    this.scene.add(mesh);
+    this.markers.push({ mesh, material, bornAt: performance.now() });
+  }
+
+  // One-shot combat notes from world events: gold popups over the followed
+  // champion, cast flashes on visible casters.
+  onCombatNotes(notes: CombatNotes): void {
+    const self = this.followId !== null ? this.world.units.get(this.followId) : undefined;
+    for (const amount of notes.golds) {
+      playSfx('gold');
+      if (self) this.fct.spawn(`+${amount}g`, '#ffd94a', self.pos.x, 3.4, self.pos.z, 0.9);
+    }
+    // Auto-attack swings: the attacker snaps to face its target and lunges,
+    // so kiting (attack while retreating) visibly lands hits.
+    for (const atk of notes.attacks) {
+      const t = this.tracked.get(atk.unitId);
+      const attacker = this.world.units.get(atk.unitId);
+      const target = this.world.units.get(atk.targetId);
+      if (!t?.mesh.visible) continue;
+      if (isStill(t.kind)) {
+        // A building neither turns toward what it shoots nor hops at it
+        // (src/render/structure_fire.ts): the cue that it fired is the
+        // gather at its crown, where its bolt is born, peaking on the
+        // windup's beat. The next gather is started ahead of the next
+        // shot so it fills at the authored pace; a tower that stops
+        // shooting lets it die down.
+        const topY = t.mesh.userData.topY;
+        if (typeof topY === 'number' && attacker) {
+          const now = performance.now();
+          const windupS = attackWindupSeconds(attacker.stats.attackSpeed, false);
+          const crownY = this.groundHeight(t.curr.x, t.curr.z) + crownHeight(topY);
+          this.towerShots.confirm(atk.unitId, t.curr.x, crownY, t.curr.z, windupS, now);
+          const towerId = atk.unitId;
+          this.vfx.schedule(nextChargeDelayS(attacker.stats.attackSpeed) * 1000, () => {
+            const tt = this.tracked.get(towerId);
+            if (!tt?.mesh.visible || !this.world.units.has(towerId)) return;
+            this.towerShots.charge(
+              towerId,
+              tt.curr.x,
+              crownY,
+              tt.curr.z,
+              CHARGE_S,
+              performance.now(),
+            );
+          });
+        }
+      } else {
+        t.swingUntil = performance.now() + 200;
+        this.creatureVisuals
+          .get(atk.unitId)
+          ?.playAttack(
+            attacker?.pendingAttack
+              ? Math.max(0.01, attacker.pendingAttack.resolveAt - this.world.time)
+              : attacker
+                ? strikeWindupSeconds(attacker, attacker.stats.attackSpeed)
+                : 0.5,
+            atk.voidmaulAttack,
+          );
+        this.championVisuals
+          .get(atk.unitId)
+          ?.playAttack(
+            attacker?.pendingAttack
+              ? Math.max(0.01, attacker.pendingAttack.resolveAt - this.world.time)
+              : attacker
+                ? attackWindupSeconds(attacker.stats.attackSpeed, true)
+                : undefined,
+          );
+        if (target) {
+          const dx = target.pos.x - t.curr.x;
+          const dz = target.pos.z - t.curr.z;
+          const d = Math.hypot(dx, dz) || 1;
+          t.swingDir = { x: dx / d, z: dz / d };
+          t.yaw = Math.atan2(dx, dz);
+        }
+      }
+      // Every visible swing is audible; other units fade with distance so
+      // a nearby fight has a soundtrack without the whole map whipping air.
+      // A champion whose model carries a gun cracks like a rifle, not a
+      // whip (a muzzle alone is any projectile's origin, Sylra's staff tip
+      // included); a forged champion's creator may have picked its sound.
+      const firearm =
+        attacker?.kind === 'champion' && championVisualDef(attacker.championId)?.firearm === true;
+      const attackerDef =
+        attacker?.kind === 'champion' && attacker.championId
+          ? this.world.championDef(attacker.championId)
+          : null;
+      playSfx(
+        attackSoundOf(attackerDef, firearm),
+        atk.unitId === this.followId ? 1 : 0.6 * this.sfxGain(t.curr.x, t.curr.z),
+      );
+      // Melee autos never reach the projectile-impact path; schedule the
+      // contact spark on the sim's own strike beat (the attack windup), so
+      // the flash lands exactly when the damage does.
+      if (
+        attacker &&
+        target &&
+        attacker.creatureId !== 'voidmaul' &&
+        attacker.stats.attackRange <= RANGED_THRESHOLD
+      ) {
+        const targetId = atk.targetId;
+        const sparkColor = TEAM_LIGHT[this.look(attacker.team)] ?? 0xffffff;
+        const beatMs = strikeWindupSeconds(attacker, attacker.stats.attackSpeed) * 1000;
+        this.vfx.schedule(beatMs, () => {
+          const tt = this.tracked.get(targetId);
+          if (!tt?.mesh.visible) return;
+          const px = tt.mesh.position.x;
+          const pz = tt.mesh.position.z;
+          this.vfx.sparkBurst(px, 1.0, pz, sparkColor, 6, 5, { life: 0.3, size: 0.38 });
+          this.vfx.glowFlash(px, 1.1, pz, 0.9, sparkColor, 0.16);
+        });
+      }
+      // Tower fire is unmistakable: a red flash on the victim and a heavy
+      // bolt sound when it is shooting YOU.
+      if (attacker?.kind === 'tower' && target) {
+        this.flashMarker(target.pos.x, target.pos.z, 0xff5a3a);
+        if (atk.targetId === this.followId) {
+          playSfx('towershot');
+          this.towerReach.noteShot(atk.unitId, performance.now());
+        }
+      }
+    }
+    for (const slam of notes.voidmaulSlams ?? []) {
+      const t = this.tracked.get(slam.unitId);
+      const point = this.planet ? this.planet.toLocal(slam) : slam;
+      // The stones the sim lands (combat/voidmaul_stones.ts), from the same
+      // ring and contact, brought into the scene.
+      const site = (this.planet?.base.map.rings ?? this.world.map.rings)?.find(
+        (r) => creatureOfRing(r.id).id === 'voidmaul',
+      );
+      const home = site ? { center: copy(site), radius: site.r } : null;
+      const stones = voidmaulStones(
+        slam,
+        slam.radius,
+        stoneArena(home, slam, slam.radius),
+        slam.paws,
+      ).map((s) => ({
+        ...s,
+        origin: this.planet ? this.planet.toLocal(s.origin) : s.origin,
+        target: this.planet ? this.planet.toLocal(s.target) : s.target,
+      }));
+      this.voidmaulImpacts.start(
+        slam,
+        this.world.time,
+        new THREE.Vector3(point.x, this.groundHeight(point.x, point.z), point.z),
+        t?.mesh.visible === true,
+        t?.yaw ?? 0,
+        voidmaulArenaForImpact(
+          this.planet?.base.map.rings ?? this.world.map.rings,
+          (x, z) => this.groundHeight(x, z),
+          this.planet ? (center) => this.planet!.toLocal(center) : undefined,
+        ),
+        stones,
+      );
+    }
+    // A trade of places: the thread of lamplight between the two spots.
+    // The sim already moved both, so each one's `curr` is the other one's
+    // old spot. Online, an end the viewer cannot see is not in the world:
+    // the thread runs from the seen one's old spot to where it stands now,
+    // the same two spots.
+    for (const swap of notes.swaps ?? []) {
+      const a = this.tracked.get(swap.unitId);
+      const b = this.tracked.get(swap.otherId);
+      const seenA = a?.mesh.visible === true;
+      const seenB = b?.mesh.visible === true;
+      const end = seenA ? a : seenB ? b : undefined;
+      if (!end) continue;
+      const other = seenA && seenB ? b!.curr : end.prev;
+      tradeThread(this.vfx, end.curr.x, end.curr.z, other.x, other.z);
+      playSfx('chime', 0.8 * this.sfxGain(end.curr.x, end.curr.z));
+    }
+    // The viewer's own damage dealt: a crack sound plus numbers over the
+    // victim, scaled and recolored by how big the hit is.
+    let impacted = false;
+    for (const hit of notes.hits) {
+      if (hit.amount < 1) continue;
+      // Claimed: the deferred hp-delta pass must not print this victim's
+      // damage a second time this tick.
+      this.selfHitTargets.add(hit.targetId);
+      const t = this.tracked.get(hit.targetId);
+      const victim = this.world.units.get(hit.targetId);
+      if (!t || !victim || !t.mesh.visible) continue;
+      impacted = true;
+      const bigness = Math.min(1, hit.amount / Math.max(1, victim.maxHp * 0.15));
+      this.fct.spawn(
+        `-${Math.round(hit.amount)}`,
+        bigness > 0.65 ? '#ffb648' : '#ffe9a8',
+        victim.pos.x,
+        t.barY + 1.4,
+        victim.pos.z,
+        0.85 + bigness * 0.6,
+      );
+    }
+    if (impacted) playSfx('impact');
+    for (const miss of notes.misses ?? []) {
+      const t = this.tracked.get(miss.targetId) ?? this.tracked.get(miss.unitId);
+      const at = this.world.units.get(miss.targetId) ?? this.world.units.get(miss.unitId);
+      if (!t || !at || !t.mesh.visible) continue;
+      this.fct.spawn('Miss', '#f2dcae', at.pos.x, t.barY + 1.4, at.pos.z, 0.75);
+    }
+    for (const cast of notes.casts) {
+      const caster = this.world.units.get(cast.unitId);
+      if (!caster) continue;
+      // Offline guard: never flash a cast the viewer's team cannot see.
+      if (!this.world.isVisible(this.viewerTeam, cast.unitId)) continue;
+      const t = this.tracked.get(cast.unitId);
+      const others = cast.unitId !== this.followId;
+      // The local player's own casts already played their school sound in
+      // boot; everyone else's fade with distance.
+      const gain = others ? 0.7 * this.sfxGain(caster.pos.x, caster.pos.z) : 0;
+      let color = caster.team === this.viewerTeam ? 0x9dbcf5 : 0xf5a3a3;
+      // With the key on the wire the flash wears the spell's own school
+      // color, and the catalog can fire its authored cast effect.
+      if (cast.key && caster.championId) {
+        const def = this.world.championDef(caster.championId)?.abilities[cast.key];
+        if (def) {
+          color = schoolColorOf(def.spec, def.look).main;
+          if (others) playCastSfx(castSoundOf(def), gain);
+          const vis = spellVisualOf(`${caster.championId}_${cast.key}`, this.world);
+          const instant = !(def.windup && def.windup > 0);
+          if (vis?.castFx && instant) {
+            const yaw = t?.yaw ?? 0;
+            // The sim already moved a blink's caster: `prev` is where the
+            // viewer last saw them, the cast's true origin.
+            vis.castFx(
+              this.vfx,
+              caster.pos.x,
+              caster.pos.z,
+              Math.sin(yaw),
+              Math.cos(yaw),
+              schoolColorOf(def.spec),
+              t?.prev.x,
+              t?.prev.z,
+            );
+          } else if (
+            others &&
+            instant &&
+            ['cone', 'burst', 'dash', 'enemy_target', 'self_or_ally'].includes(def.spec.kind)
+          ) {
+            // Other champions' instant abilities spawn no projectile and no
+            // zone; give them the same shape flash the local player gets,
+            // aimed along the caster's facing.
+            const yaw = t?.yaw ?? 0;
+            const spec = def.spec as { radius?: number; range?: number; halfAngle?: number };
+            this.spawnCastFx(
+              {
+                castRange: def.castRange,
+                kind: def.spec.kind,
+                radius: spec.radius,
+                range: spec.range,
+                halfAngle: spec.halfAngle,
+              },
+              color,
+              { x: caster.pos.x, z: caster.pos.z },
+              { x: caster.pos.x + Math.sin(yaw), z: caster.pos.z + Math.cos(yaw) },
+            );
+          }
+          // The sim shields the ally nearest the aim point, which sits up
+          // to the cast range away, within the search radius of it.
+          if (vis?.shield && def.spec.kind === 'self_or_ally') {
+            this.attachShieldFx(caster, def.castRange + def.spec.searchRadius, vis);
+          }
+          if (t) t.castUntil = performance.now() + 420;
+          this.championVisuals.get(cast.unitId)?.playCast(cast.key);
+        }
+      } else if (others) {
+        // Sigils and unknown keys: the shared whoosh, attenuated.
+        playSfx('cast', gain);
+      }
+      this.flashMarker(caster.pos.x, caster.pos.z, color);
+      // A quick body pulse on the caster sells the cast without a rig.
+      if (t) t.pulseUntil = performance.now() + 280;
+    }
+  }
+
+  // Hangs a catalog shield body on whoever the sim gave the shield to
+  // (shield_holder.ts), dropping any earlier one the holder still wore.
+  private attachShieldFx(caster: ShieldCandidate, searchRadius: number, vis: SpellVisual): void {
+    if (!vis.shield) return;
+    const holder = pickShieldHolder(
+      caster,
+      this.world.units.values() as Iterable<ShieldCandidate>,
+      searchRadius,
+      this.world.time,
+    );
+    const t = this.tracked.get(holder.id);
+    if (!t) return;
+    this.endShieldFx(t, false);
+    const body = vis.shield();
+    t.mesh.add(body);
+    t.shieldFx = { holder: body, vis, bornAt: performance.now() };
+  }
+
+  // Takes a shield body off its unit; with `burst`, the catalog's end
+  // effect plays where the unit stands (the shell breaking or expiring).
+  private endShieldFx(t: TrackedUnit, burst: boolean): void {
+    const fx = t.shieldFx;
+    if (!fx) return;
+    t.shieldFx = null;
+    t.mesh.remove(fx.holder);
+    disposeEffect(fx.holder);
+    if (burst) fx.vis.shieldEnd?.(this.vfx, t.mesh.position.x, t.mesh.position.z);
+  }
+
+  // Adds trauma to the camera shake. Applied squared, decayed per frame.
+  addShake(strength: number): void {
+    this.shakeAmp = Math.min(1, this.shakeAmp + strength);
+  }
+
+  // Distance attenuation for other units' combat sounds: full volume within
+  // earshot of the camera focus, silent past the edge of the view.
+  private sfxGain(x: number, z: number): number {
+    const d = Math.hypot(x - this.camFocus.x, z - this.camFocus.z);
+    return Math.max(0, Math.min(1, 1 - (d - 14) / 28));
+  }
+
+  // A ring creature first seen faces its lane; any other unit starts at 0.
+  private restYawOf(id: number, u: Unit): number {
+    if (u.kind !== 'creature' || !u.creatureId) return 0;
+    const rest = creatureRest(this.world.map, u.creatureId);
+    if (!rest) return 0;
+    this.creatureRests.set(id, rest);
+    return rest.yaw;
+  }
+
+  private voidmaulSpawnBeat(beat: VoidmaulSpawnBeat, at: THREE.Vector3): void {
+    const landing = beat === 'landing';
+    const stomp = beat === 'stomp';
+    this.vfx.lightPulse(
+      at.x,
+      at.z,
+      stomp ? 0xa9c8ff : landing ? 0x709bff : 0x8d78ff,
+      stomp ? 11.9 : landing ? 8 : 10.8,
+      stomp ? 650 : landing ? 450 : 750,
+    );
+    // Visibility was checked by the rift clock. Also keep a seen creature
+    // outside the current camera from shaking the viewer's screen.
+    const projected = this.toScene(at).project(this.camera);
+    if (
+      Math.abs(projected.x) > 1 ||
+      Math.abs(projected.y) > 1 ||
+      projected.z < -1 ||
+      projected.z > 1
+    ) {
+      return;
+    }
+    const near = this.sfxGain(at.x, at.z);
+    if (near > 0) this.addShake((stomp ? 0.26 : landing ? 0.1 : 0.18) * near);
+  }
+
+  private buildLights(): void {
+    // Warm golden key against a cool sky fill and a green ground bounce:
+    // the color contrast between key and fill does most of the work.
+    const sky = new THREE.HemisphereLight(0xdcefff, 0x465f39, 1.15);
+    this.scene.add(sky);
+    const sun = new THREE.DirectionalLight(0xffdfaa, 2.4);
+    this.sun = sun;
+    const half = this.world.map.size / 2;
+    // In sim coordinates, inside the mirror: the key sits up-screen and to
+    // the right, so shadows fall down and to the left of what casts them.
+    sun.position.set(half + 70, 120, half + 45);
+    sun.target.position.set(half, 0, half);
+    sun.castShadow = true;
+    const shadowSize = this.quality.shadowMapSize;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.camera.near = 30;
+    sun.shadow.camera.far = 330;
+    const s = 115;
+    sun.shadow.camera.left = -s;
+    sun.shadow.camera.right = s;
+    sun.shadow.camera.top = s;
+    sun.shadow.camera.bottom = -s;
+    sun.shadow.bias = -0.0006;
+    sun.shadow.normalBias = 0.035;
+    sun.shadow.radius = 2.25;
+    if (this.planet) {
+      // On the planet the lights stay put over the chart's origin as it
+      // moves (the stage never carries them), and the shadows only need
+      // to cover the curve the camera sees.
+      for (const o of [sky, sun, sun.target]) o.userData.chartFixed = true;
+      // The casters near the focus: the camera sees about this far along
+      // the curve, and a tighter box keeps the shadow map sharp.
+      const near = 45;
+      sun.shadow.camera.left = -near;
+      sun.shadow.camera.right = near;
+      sun.shadow.camera.top = near;
+      sun.shadow.camera.bottom = -near;
+    }
+    this.scene.add(sun, sun.target);
+  }
+
+  renderStats(): {
+    calls: number;
+    triangles: number;
+    width: number;
+    height: number;
+    pixelRatio: number;
+  } {
+    return {
+      calls: this.gl.info.render.calls,
+      triangles: this.gl.info.render.triangles,
+      width: this.gl.domElement.width,
+      height: this.gl.domElement.height,
+      pixelRatio: this.gl.getPixelRatio(),
+    };
+  }
+
+  // The authored terrain is the map (ADR 0021): scenery, ground and the
+  // painted structures come parsed from the export.
+  private buildMap(): void {
+    this.scene.add(this.terrain.root);
+    if (this.planet) this.scene.add(this.planet.sky.group);
+  }
+
+  // A unit's body as the match shows it: its mesh, dressed (body_dress.ts:
+  // toon unless the terrain authored it, a champion's ghosts on the
+  // planet). The fights' warm-up builds its samples here too. The holder
+  // holds nothing but the body yet, so the holder is what is dressed.
+  private buildBody(u: Readonly<Unit>): { holder: THREE.Group; barY: number } {
+    const built = this.buildUnitMesh(u);
+    const { holder } = built;
+    const dress = bodyDress(u.kind, {
+      authored: holder.userData.authoredTerrain === true,
+      planet: this.planet !== null,
+    });
+    dressBody(holder, dress, (body) => this.ghostBody(holder, body));
+    return built;
+  }
+
+  private buildUnitMesh(u: Readonly<Unit>): { holder: THREE.Group; barY: number } {
+    const authored = this.terrain.structure(u);
+    if (authored) return authored;
+    const kind = u.kind;
+    const color = TEAM_COLORS[this.look(u.team)] ?? 0xffffff;
+    const holder = new THREE.Group();
+    if (kind === 'minion') {
+      const built = buildMinionMesh(u, color);
+      holder.add(built.holder);
+      holder.userData.body = built.body;
+      enableShadows(holder);
+      return { holder, barY: built.barY };
+    }
+    if (kind === 'camp') {
+      // A camp body by its kind (camp_shapes.ts): the Spinecrest, a
+      // Brackenling, the Barkmaw.
+      const built = buildCampMesh(u, holder);
+      enableShadows(holder);
+      return built;
+    }
+    if (kind === 'post') {
+      // A Range's Strikepost (post_shapes.ts): timber, bare or plated.
+      const built = buildPostMesh(u, holder);
+      enableShadows(holder);
+      return built;
+    }
+    if (kind === 'creature') {
+      // A ring's creature (creature_shapes.ts): its own silhouette, the
+      // accent and the beacon in its aspect's color.
+      const built = buildCreatureMesh(u, holder);
+      enableShadows(holder);
+      collectSpinners(holder);
+      if (u.creatureId === 'voidmaul') {
+        const clock = this.world.ringClocks().find((c) => c.unitId === u.id);
+        if (clock?.roseAt != null) {
+          this.voidmaulRifts.start(
+            u.id,
+            this.world.time - clock.roseAt,
+            new THREE.Vector3(clock.x, this.groundHeight(clock.x, clock.z), clock.z),
+            VOIDMAUL_SCALE * holder.scale.x,
+            0,
+            () => holder.visible,
+          );
+        }
+      }
+      if ((u.creatureId === 'pyrefang' || u.creatureId === 'voidmaul') && built.body) {
+        this.upgradeCreatureView(holder, built.body, u.id);
+      }
+      return built;
+    }
+    if (kind === 'warden') {
+      // The neutral river beast: dark jade bulk with glowing violet crystals.
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x3f6a55, flatShading: true });
+      const crystalMat = new THREE.MeshLambertMaterial({
+        color: 0xb06ae8,
+        emissive: 0x8a4fd0,
+        emissiveIntensity: 0.55,
+        flatShading: true,
+      });
+      const body = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 0), bodyMat);
+      body.position.y = 1.35;
+      body.scale.set(1, 1.15, 1.2);
+      holder.add(body);
+      const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), bodyMat);
+      head.position.set(0, 2.35, 0.85);
+      holder.add(head);
+      for (const side of [-1, 1]) {
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.85, 5), crystalMat);
+        horn.position.set(side * 0.45, 2.9, 0.6);
+        horn.rotation.z = -side * 0.35;
+        holder.add(horn);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.9, 5), bodyMat);
+        leg.position.set(side * 0.75, 0.45, 0.2);
+        holder.add(leg);
+      }
+      for (let i = 0; i < 3; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.1 - i * 0.2, 4), crystalMat);
+        spike.position.set(0, 2.5 - i * 0.25, -0.4 - i * 0.5);
+        spike.rotation.x = -0.5;
+        holder.add(spike);
+      }
+      enableShadows(holder);
+      // A beacon of violet light: the Warden must be impossible to miss
+      // from anywhere nearby. Spins slowly via the shared spinner path.
+      const beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.8, 1.3, 16, 6, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xb06ae8,
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      beacon.position.y = 8;
+      beacon.userData.spin = true;
+      holder.add(beacon);
+      collectSpinners(holder);
+      holder.scale.setScalar(1.15);
+      return { holder, barY: 4.6 };
+    }
+    // Roster champions resolve through the static manifest; forged ones
+    // through the runtime registry their generated model was announced to.
+    const def = championVisualDef(u.championId);
+    const forgedBar = forgedBarY(u.championId);
+    const barY = def?.barY ?? forgedBar ?? 3.0;
+    // The match waited for the models before it was shown (readiness.ts),
+    // so the rig is normally on hand and mounts in one go: the procedural
+    // figure is never seen, not even for the frame an upgrade would take.
+    const poolKey = `${u.championId}|${u.skin}|${color}`;
+    const pooled = this.planet ? this.visualPool.get(poolKey)?.pop() : undefined;
+    const ready = pooled ?? createChampionVisualNow(u.championId, color, u.skin);
+    if (ready) {
+      holder.add(ready.root);
+      holder.userData.poolKey = poolKey;
+      enableShadows(holder);
+      this.championVisuals.set(u.id, ready);
+      return { holder, barY };
+    }
+    const figure = buildChampionMesh(u.championId, color, u.skin);
+    holder.add(figure);
+    // Surface the figure's limb pivots on the holder the render loop sees;
+    // without this hoist the walk cycle never runs.
+    holder.userData.anim = figure.userData.anim;
+    enableShadows(holder);
+    if (def || forgedBar !== null) {
+      this.upgradeChampionView(holder, figure, u.id, u.championId, color, u.skin);
+    }
+    return { holder, barY };
+  }
+
+  // A champion's figure off a body that left, kept for the next of its
+  // kind (a few each); the rest released.
+  private poolVisual(key: string, cv: ChampionVisual): void {
+    cv.root.removeFromParent();
+    cv.root.position.set(0, 0, 0);
+    cv.root.rotation.set(0, 0, 0);
+    cv.root.scale.setScalar(1);
+    const list = this.visualPool.get(key) ?? [];
+    if (list.length >= 4) {
+      cv.dispose();
+      disposeDeep(cv.root);
+      return;
+    }
+    list.push(cv);
+    this.visualPool.set(key, list);
+  }
+
+  // Swaps a creature's figure for its authored rig once the file is in.
+  // A recent rise plays the opening from its current age; a creature first
+  // seen later starts idle. The beacon and Ascendant halo stay on the holder.
+  private upgradeCreatureView(holder: THREE.Group, figure: THREE.Group, unitId: number): void {
+    const id = this.world.units.get(unitId)?.creatureId;
+    const loaded = id === 'voidmaul' ? preloadVoidmaul() : preloadPyrefang();
+    void loaded.then(() => {
+      const t = this.tracked.get(unitId);
+      const clock = this.world.ringClocks().find((c) => c.unitId === unitId);
+      if (!t || t.mesh !== holder) return;
+      const age = clock?.roseAt != null ? this.world.time - clock.roseAt : null;
+      const site = this.world.map.rings?.find((r) => r.id === clock?.ring);
+      const visual =
+        id === 'voidmaul'
+          ? createVoidmaulVisual(age, holder.scale.x)
+          : createPyrefangVisual(age, holder.scale.x, site?.r ?? null);
+      if (!visual) return;
+      holder.remove(figure);
+      disposeDeep(figure);
+      holder.add(visual.root);
+      this.creatureVisuals.set(unitId, visual);
+      const u = this.world.units.get(unitId);
+      if (u && id !== 'voidmaul' && age !== null && age < 0.5) {
+        this.vfx.lightPulse(u.pos.x, u.pos.z, 0xff7a2a, 4, 2200);
+      }
+    });
+  }
+
+  // Swaps a champion's procedural figure for its rigged GLB once the asset
+  // is ready. Fail-soft both ways: on an asset miss the figure stays, and a
+  // view that despawned while loading just discards the clone.
+  private upgradeChampionView(
+    holder: THREE.Group,
+    figure: THREE.Group,
+    unitId: number,
+    championId: string | null,
+    teamColor: number,
+    skin: number,
+  ): void {
+    void createChampionVisual(championId, teamColor, skin).then((visual) => {
+      if (!visual) return;
+      const t = this.tracked.get(unitId);
+      if (!t || t.mesh !== holder) {
+        visual.dispose();
+        disposeDeep(visual.root);
+        return;
+      }
+      holder.remove(figure);
+      disposeDeep(figure);
+      delete holder.userData.anim;
+      enableShadows(visual.root);
+      // Dressed as buildBody dressed the figure it replaces.
+      const dress = bodyDress('champion', { authored: false, planet: this.planet !== null });
+      dressBody(visual.root, dress, (body) => this.ghostBody(holder, body));
+      holder.add(visual.root);
+      this.championVisuals.set(unitId, visual);
+    });
+  }
+
+  // On the planet, a champion's body gets its silhouette twins
+  // (planet_ghost.ts), one material for the whole body, colored and
+  // switched each frame by render(); body_dress.ts says which bodies.
+  private ghostBody(holder: THREE.Object3D, body: THREE.Object3D): void {
+    if (!this.planet) return;
+    let mat = holder.userData.ghostMat as THREE.MeshBasicMaterial | undefined;
+    if (!mat) {
+      mat = ghostMaterial(ghostColor('enemy') ?? 0xffffff);
+      mat.visible = false;
+      holder.userData.ghostMat = mat;
+    }
+    attachGhosts(body, mat);
+  }
+
+  // Health bar, plus a thin mana strip stacked BELOW it for champions: two
+  // separate rows so the bars never sit on top of each other. Structures get
+  // a thick bar (they carry thousands of hp; a thin sliver read as "empty").
+  private buildHpBar(
+    holder: THREE.Group,
+    barY: number,
+    width: number,
+    withMana: boolean,
+    thick = false,
+    segments = 0,
+  ): { fill: THREE.Sprite; back: THREE.Sprite; manaFill: THREE.Sprite | null } {
+    const backH = thick ? 0.56 : withMana ? 0.5 : 0.34;
+    // The backing must never write depth: sprites depth-test at their
+    // CENTER, and the holder's yaw rotation could put the back a hair
+    // nearer than the fill, swallowing it whole (the black-bar bug on
+    // minions and camps). The fill draws after it instead.
+    const back = new THREE.Sprite(
+      new THREE.SpriteMaterial({ color: COLOR_BAR_BACK, depthWrite: false }),
+    );
+    back.center.set(0, 0.5);
+    back.scale.set(width + 0.14, backH, 1);
+    back.position.set(-(width + 0.14) / 2, barY, 0);
+    const fill = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffffff }));
+    fill.center.set(0, 0.5);
+    fill.scale.set(width, thick ? 0.44 : 0.24, 1);
+    fill.position.set(-width / 2, barY + (withMana ? 0.09 : 0), 0);
+    fill.renderOrder = 1;
+    holder.add(back, fill);
+    let manaFill: THREE.Sprite | null = null;
+    if (withMana) {
+      manaFill = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x3f76d9 }));
+      manaFill.center.set(0, 0.5);
+      manaFill.scale.set(width, 0.12, 1);
+      manaFill.position.set(-width / 2, barY - 0.12, 0);
+      manaFill.renderOrder = 1;
+      holder.add(manaFill);
+    }
+    // Segment notches on thick (structure) bars: chunks visibly disappear,
+    // so thousands of hp read as progress instead of a static bar. Slim,
+    // translucent, and only partial height, so they read as etched marks
+    // rather than prison bars.
+    if (thick && segments > 1) {
+      for (let i = 1; i < segments; i++) {
+        const tick = new THREE.Sprite(
+          new THREE.SpriteMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }),
+        );
+        tick.center.set(0.5, 1);
+        tick.scale.set(0.028, 0.2, 1);
+        tick.position.set(-width / 2 + (width * i) / segments, barY + 0.22, 0.01);
+        tick.renderOrder = 2;
+        holder.add(tick);
+      }
+    }
+    return { fill, back, manaFill };
+  }
+
+  // Graduation ticks on champion bars (playtest round 2, redone in round 3):
+  // a fine mark every 100 hp and a heavier one every 1000, so a tank build
+  // reads at a glance. Drawn as ONE canvas-textured overlay sitting exactly
+  // over the bar rather than a sprite per mark: per-mark sprites were about
+  // a pixel wide at the play camera and simply vanished, and their fixed
+  // world height spilled out of the bar. A texture is crisp at any zoom and
+  // is clipped to the bar's rectangle by construction. Mipmaps are off for
+  // the same reason: they average thin marks into nothing.
+  private buildHpTicks(width: number, barY: number, maxHp: number): THREE.Group {
+    const group = new THREE.Group();
+    const marks = Math.floor(maxHp / 100);
+    if (marks < 1) return group;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 32;
+    const g = canvas.getContext('2d');
+    if (!g) return group;
+    for (let i = 1; i <= marks; i++) {
+      const frac = (i * 100) / maxHp;
+      if (frac >= 0.995) continue;
+      const heavy = i % 10 === 0;
+      const x = Math.round(frac * canvas.width);
+      const w = heavy ? 3 : 2;
+      const top = heavy ? 0 : canvas.height * 0.22;
+      const h = heavy ? canvas.height : canvas.height * 0.56;
+      // A dark mark with a light edge: legible on a green fill, on a red
+      // one, and on the empty backing alike.
+      g.fillStyle = heavy ? 'rgba(0, 0, 0, 0.9)' : 'rgba(0, 0, 0, 0.62)';
+      g.fillRect(x, top, w, h);
+      g.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      g.fillRect(x + w, top, 1, h);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    const overlay = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }),
+    );
+    // Anchored and sized exactly like the fill, one row above it.
+    overlay.center.set(0, 0.5);
+    overlay.scale.set(width, 0.24, 1);
+    overlay.position.set(-width / 2, barY + 0.09, 0.02);
+    overlay.renderOrder = 2;
+    group.add(overlay);
+    return group;
+  }
+
+  // Health bar color by relation to the viewer: green self, blue allies,
+  // red enemies (readability review F.3).
+  private barColor(unitId: number, team: number): number {
+    if (team !== this.viewerTeam) return 0xe0574a;
+    return unitId === this.followId ? 0x58d84e : 0x5f96e8;
+  }
+
+  // Visual muzzle spawn: a projectile fired by a champion with an authored
+  // muzzle begins its rendered flight at the barrel tip. The live rigged
+  // weapon gives the exact tip; the manifest's forward/y estimate covers
+  // the procedural figure while the asset loads. Returns the offset from
+  // the sim position, or null when the shooter is unknown or muzzle-less.
+  private muzzleOffset(p: Readonly<Projectile>): SpawnOffset | null {
+    const src = p.sourceId ? this.world.units.get(p.sourceId) : undefined;
+    if (src?.kind !== 'champion') return null;
+    const muzzle = championVisualDef(src.championId)?.muzzle;
+    if (!muzzle) return null;
+    const cv = this.championVisuals.get(src.id);
+    // The rig answers in world space, on the far side of the z mirror; the
+    // bolt lives in scene space, in sim coordinates. Measured naively the
+    // spawn landed about (size - 2z) away and the bullet flew in from nowhere.
+    if (cv?.muzzleWorld(MUZZLE_V3)) return muzzleSpawnOffset(this.scene, MUZZLE_V3, p.pos);
+    return estimatedMuzzleOffset(src.pos, p.pos, muzzle);
+  }
+
+  // A bolt fired by a structure: born at its crown, down onto its victim
+  // in a straight line (src/render/structure_fire.ts). Null for every
+  // other bolt, and for a structure whose figure has no measured height.
+  private crownFlight(p: Readonly<Projectile>): TrackedMobile['crown'] {
+    const src = p.sourceId ? this.world.units.get(p.sourceId) : undefined;
+    if (!src || !isStill(src.kind) || p.homingTargetId === null) return null;
+    const topY = this.tracked.get(src.id)?.mesh.userData.topY;
+    const target = this.world.units.get(p.homingTargetId);
+    if (typeof topY !== 'number' || !target) return null;
+    return {
+      from: { x: src.pos.x, z: src.pos.z },
+      targetId: target.id,
+      reach: p.radius + target.radius,
+      topY,
+    };
+  }
+
+  // Where a crown-born bolt sits above the flight line right now, off the
+  // positions it is drawn at.
+  private crownLiftAt(crown: NonNullable<TrackedMobile['crown']>, x: number, z: number): number {
+    const target = this.world.units.get(crown.targetId);
+    const progress = target ? flightProgress(crown.from, { x, z }, target.pos, crown.reach) : 1;
+    return crownLift(crown.topY, PROJECTILE_Y, progress);
+  }
+
+  // How far past the sim's bolt the drawn missile sits, toward its victim:
+  // nothing at birth, the whole edge-to-center gap at the strike.
+  private crownReachAt(crown: NonNullable<TrackedMobile['crown']>, x: number, z: number): Vec2 {
+    const victim = this.tracked.get(crown.targetId);
+    if (!victim) return { x: 0, z: 0 };
+    const dx = victim.mesh.position.x - x;
+    const dz = victim.mesh.position.z - z;
+    const d = Math.hypot(dx, dz);
+    if (d < 1e-3) return { x: 0, z: 0 };
+    const target = this.world.units.get(crown.targetId);
+    const progress = target ? flightProgress(crown.from, { x, z }, target.pos, crown.reach) : 1;
+    const along = Math.min(d, crown.reach * progress);
+    return { x: (dx / d) * along, z: (dz / d) * along };
+  }
+
+  // A structure's bolt leaving its crown: the gather collapses and the
+  // departure flashes across the flight line, which descends from the
+  // crown to the flight height over the distance to the victim.
+  private launchTowerShot(
+    towerId: number,
+    crown: NonNullable<TrackedMobile['crown']>,
+    at: THREE.Vector3,
+    heading: Vec2 | null,
+  ): void {
+    const target = this.world.units.get(crown.targetId);
+    const dx = heading?.x ?? (target ? target.pos.x - crown.from.x : 1);
+    const dz = heading?.z ?? (target ? target.pos.z - crown.from.z : 0);
+    const flat = Math.hypot(dx, dz) || 1;
+    const run = target
+      ? Math.hypot(target.pos.x - crown.from.x, target.pos.z - crown.from.z)
+      : flat;
+    const drop = Math.max(0, crownHeight(crown.topY) - PROJECTILE_Y);
+    this.towerShots.launch(
+      towerId,
+      at.x,
+      at.y,
+      at.z,
+      dx / flat,
+      -drop / Math.max(1, run),
+      dz / flat,
+      performance.now(),
+      this.vfx,
+    );
+  }
+
+  // The fire line of a projectile seen for the first time: from its shooter
+  // to where the sim already carried it (a bolt steps on the tick that
+  // spawns it). Null without a shooter in view or a line to read.
+  private spawnHeading(p: Readonly<Projectile>): Vec2 | null {
+    const src = p.sourceId ? this.world.units.get(p.sourceId) : undefined;
+    if (!src) return null;
+    const dx = p.pos.x - src.pos.x;
+    const dz = p.pos.z - src.pos.z;
+    if (Math.hypot(dx, dz) < 0.01) return null;
+    return { x: dx, z: dz };
+  }
+
+  // The planet's points on the screen for the battle royale's HUD
+  // (render/royale_cues.ts): the edge arrows and the sounds by bearing.
+  private royaleProjector(planet: PlanetStage): RoyaleProjector {
+    return {
+      project: (p, lift) => {
+        const w = planet.shownAt(p, lift);
+        const cam = w.clone().applyMatrix4(this.camera.matrixWorldInverse);
+        const v = w.clone().project(this.camera);
+        const r = this.canvasRect();
+        return {
+          x: r.left + ((v.x + 1) / 2) * r.width,
+          y: r.top + ((1 - v.y) / 2) * r.height,
+          behind: cam.z > 0,
+          // Past the horizon the foot projects onto the globe, inside the
+          // screen: the HUD points at it by its bearing instead.
+          hidden: planet.occluded(w),
+        };
+      },
+      bearing: (p) => {
+        // The way along the ground from the followed champion, as the
+        // screen draws a step that way from its feet: up is ahead. A far
+        // point (over the horizon, round the globe) still reads by the
+        // ground's way to it, not by where the sphere puts it.
+        const u = this.followId !== null ? planet.base.units.get(this.followId) : undefined;
+        const me = u?.pos;
+        if (!me || me.y === undefined) {
+          const cam = planet.shownAt(p, 0).applyMatrix4(this.camera.matrixWorldInverse);
+          if (Math.abs(cam.x) < 1e-6 && Math.abs(cam.z) < 1e-6) return 0;
+          return Math.atan2(cam.x, -cam.z);
+        }
+        const self = { x: me.x, y: me.y, z: me.z };
+        const foot = planet.shownAt(self, 0);
+        const up = planet.shownAt(self, 1).sub(foot).normalize();
+        const way = planet.shownAt(p, 0).sub(foot);
+        way.addScaledVector(up, -way.dot(up));
+        if (way.lengthSq() < 1e-9) return 0;
+        const a = foot.clone().project(this.camera);
+        const b = foot.clone().addScaledVector(way.normalize(), 1).project(this.camera);
+        const r = this.canvasRect();
+        const dx = ((b.x - a.x) * r.width) / 2;
+        const dy = ((a.y - b.y) * r.height) / 2;
+        if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) return 0;
+        return Math.atan2(dx, -dy);
+      },
+      self: () => {
+        const u = this.followId !== null ? planet.base.units.get(this.followId) : undefined;
+        const p = u?.pos;
+        return p && p.y !== undefined ? { x: p.x, y: p.y, z: p.z } : null;
+      },
+      view: () => {
+        const r = this.canvasRect();
+        return { width: r.width, height: r.height };
+      },
+    };
+  }
+
+  // A moment the HUD called (render/royale_cues.ts): a takedown punches the
+  // camera in and floats its heal, a seed's landing shakes it by distance;
+  // the world's side of the caches and of the landing is the marks' own.
+  private onRoyaleCue(cue: RoyaleCue): void {
+    if (cue.kind === 'seedfall_land') {
+      if (cue.shake > 0) this.addShake(cue.shake);
+      return;
+    }
+    if (cue.kind !== 'takedown') return;
+    this.addShake(0.25);
+    this.punchAt = performance.now();
+    const u = this.followId !== null ? this.world.units.get(this.followId) : undefined;
+    const t = this.followId !== null ? this.tracked.get(this.followId) : undefined;
+    if (u && cue.heal >= 1) {
+      this.fct.spawn(`+${cue.heal}`, '#7dff8a', u.pos.x, (t?.barY ?? 2.4) + 1.6, u.pos.z, 1.1);
+    }
+  }
+
+  // The camera's lean on a takedown: 6% in at once, eased back over 250 ms.
+  private punchZoom(now: number): number {
+    const t = (now - this.punchAt) / 250;
+    if (t < 0 || t >= 1) return 1;
+    return 1 - 0.06 * (1 - t) * (1 - t);
+  }
+
+  // A health drop that is the Dusk's burn alone (ui/royale_moments.ts
+  // duskTickOnly): no number over the head, no hit sound, no flash. The
+  // HUD's pill says the burn; a tick a frame piled "-1 -2" into a smear.
+  private duskTick(id: number, dhp: number, maxHp: number): boolean {
+    const planet = this.planet;
+    if (!planet) return false;
+    const r = planet.base.royaleView?.() ?? null;
+    const u = planet.base.units.get(id);
+    if (!r || !u || u.dead || r.st !== 'play') return false;
+    const depth = duskDepth(u.pos, r.dusk);
+    return duskTickOnly(dhp, maxHp, r.dusk.b, depth !== null && depth > 0);
+  }
+
+  // The frost at the edges: how deep the followed champion stands in the
+  // Dusk, eased; and the landing's dust and thud after the drop.
+  private stepRoyaleFrame(planet: PlanetStage): void {
+    const r = planet.base.royaleView?.() ?? null;
+    const u = this.followId !== null ? planet.base.units.get(this.followId) : undefined;
+    const depth = r && u && !u.dead && r.st === 'play' ? duskDepth(u.pos, r.dusk) : null;
+    const level = frostLevel(depth);
+    if (Math.abs(level - this.frostShown) > 0.02) {
+      this.frostShown = level;
+      this.frost.style.opacity = level.toFixed(2);
+    }
+    if (planet.takeLanding()) {
+      const me = this.followId !== null ? this.world.units.get(this.followId) : undefined;
+      if (me && !me.dead) {
+        this.addShake(0.4);
+        playSfx('land');
+        this.vfx.rings.spawn(me.pos.x, me.pos.z, 3.4, 0xcbb48a, 700, { alpha: 0.8 });
+        this.vfx.rings.spawn(me.pos.x, me.pos.z, 1.8, 0xe8dcc0, 450, { alpha: 0.7 });
+        this.vfx.sparkBurst(me.pos.x, 0.3, me.pos.z, 0xb8a27a, 18, 5, {
+          life: 0.8,
+          up: 2.5,
+          gravity: 4,
+        });
+      }
+    }
+  }
+
+  // Called once after every sim tick: shifts interpolation history and syncs
+  // the mesh sets with the world's units, projectiles, and zones.
+  onSimTick(): void {
+    this.planet?.onTick();
+    const scoreRows = this.world.scoreboard();
+    // The marked champions on the planet and the mark each wears.
+    const auras = this.planet ? markAuras(this.planet.base.royaleView?.() ?? null) : null;
+    for (const [id, u] of this.world.units) {
+      let t = this.tracked.get(id);
+      if (!t) {
+        const { holder, barY } = this.buildBody(u);
+        // Minion bars widen with their max hp so a beefy siege minion never
+        // reads as "almost dead" while it still soaks several hits.
+        const structure =
+          u.kind === 'tower' ||
+          u.kind === 'sanctum' ||
+          u.kind === 'warden' ||
+          u.kind === 'creature';
+        const barWidth =
+          u.kind === 'champion'
+            ? 1.8
+            : u.kind === 'minion'
+              ? Math.min(2.2, 1.2 + u.maxHp / 900)
+              : u.kind === 'camp'
+                ? campBarWidth(u)
+                : u.kind === 'post'
+                  ? 2.2
+                  : 3.2;
+        const overhead = new THREE.Group();
+        holder.add(overhead);
+        const { fill, back, manaFill } = this.buildHpBar(
+          overhead,
+          barY,
+          barWidth,
+          u.kind === 'champion',
+          structure,
+          structure ? Math.round(u.maxHp / 300) : 0,
+        );
+        holder.position.set(u.pos.x, this.groundHeight(u.pos.x, u.pos.z), u.pos.z);
+        holder.userData.unitId = id;
+        holder.userData.team = u.team;
+        this.unitLayer.add(holder);
+        t = {
+          mesh: holder,
+          overhead,
+          kind: u.kind,
+          hpFill: fill,
+          hpBack: back,
+          manaFill,
+          shieldFill: null,
+          shieldFx: null,
+          hpTicks: null,
+          hpTickKey: -1,
+          barWidth,
+          barY,
+          lastHp: u.hp,
+          stunMark: null,
+          fumbleMark: null,
+          swornMark: null,
+          rootMark: null,
+          markAura: null,
+          wrathMark: null,
+          markPips: null,
+          markKey: 0,
+          namePlate: null,
+          nameKey: '',
+          graftIcon: null,
+          graftKey: '',
+          prev: { x: u.pos.x, z: u.pos.z },
+          curr: { x: u.pos.x, z: u.pos.z },
+          yaw: this.restYawOf(id, u),
+          walkAmp: 0,
+          pulseUntil: 0,
+          flashUntil: 0,
+          flashMats: null,
+          swingUntil: 0,
+          swingDir: { x: 0, z: 1 },
+          castUntil: 0,
+          recallFx: null,
+          hpLabel: null,
+          hpLabelKey: '',
+          wasDead: false,
+          deadUntil: 0,
+          lastLevel: u.level,
+        };
+        this.tracked.set(id, t);
+      } else {
+        t.prev = t.curr;
+        t.curr = { x: u.pos.x, z: u.pos.z };
+      }
+      // Death edges: a champion falls for a beat instead of popping out,
+      // and respawns without sliding across the map from its death spot.
+      const nowMs = performance.now();
+      if (u.dead && !t.wasDead) {
+        t.deadUntil = nowMs + 600;
+        if (t.mesh.visible) {
+          this.flashMarker(u.pos.x, u.pos.z, 0xff5a3a);
+          // A champion death is a moment, not a despawn: a burst of light
+          // and sparks, a shockwave, smoke, and a kick if it happens close.
+          if (u.kind === 'champion' || u.kind === 'warden' || u.kind === 'creature') {
+            const c =
+              u.kind === 'creature'
+                ? aspectColor(u.aspect, u.ascendant).hex
+                : (TEAM_LIGHT[this.look(u.team)] ?? 0xd8b0f0);
+            const near = this.sfxGain(u.pos.x, u.pos.z);
+            this.vfx.glowFlash(u.pos.x, 1.2, u.pos.z, 3.4, c, 0.35);
+            this.vfx.sparkBurst(u.pos.x, 1.0, u.pos.z, c, 26, 9, { life: 0.6, size: 0.5 });
+            this.vfx.rings.spawn(u.pos.x, u.pos.z, 3.4, c, 520, { alpha: 0.7 });
+            this.vfx.lightPulse(u.pos.x, u.pos.z, c, 2.6, 420);
+            this.vfx.smokePuffs(u.pos.x, u.pos.z, 0x555560, 5, 1.2);
+            this.addShake(0.22 * near);
+            // The HUD already plays the full death knell for YOUR death.
+            if (id !== this.followId) playSfx('death', 0.7 * near);
+          }
+        }
+      } else if (!u.dead && t.wasDead) {
+        t.prev = { ...t.curr };
+        t.deadUntil = 0;
+        t.pulseUntil = nowMs + 320;
+      }
+      t.wasDead = u.dead;
+
+      // A neutral body carries a nominal team (0): it is drawn only when
+      // the viewer's team actually sees it, like an enemy (the camps sit in
+      // the fog; the rings' creatures, like the Warden, are always seen).
+      const visible =
+        (!u.dead || t.deadUntil > nowMs) &&
+        ((u.team === this.viewerTeam && !u.neutral) || this.world.isVisible(this.viewerTeam, id)) &&
+        // On the planet: within the view's reach, in front of the horizon,
+        // and nothing on the ground while the drop shows the globe.
+        (this.planet === null || this.planet.sees(u.pos.x, u.pos.z, 1));
+      t.mesh.visible = visible;
+
+      // Damage numbers: your own taken damage in red, your dealt damage via
+      // combat notes in gold, and every other visible champion fight in a
+      // smaller neutral tone (deferred a frame so notes claim theirs first).
+      // Every visible hit also lands a white flash and, on the player, a
+      // camera kick, so fights read as impacts rather than draining bars.
+      const dhp = t.lastHp - u.hp;
+      if (visible && dhp >= 1 && !this.duskTick(id, dhp, u.maxHp)) {
+        t.flashUntil = performance.now() + 130;
+        // Rigged champions flinch on meaningful hits; the threshold keeps
+        // damage-over-time ticks from looping the react forever.
+        if (u.kind === 'champion' && dhp >= u.maxHp * 0.04) {
+          this.championVisuals.get(id)?.playHit();
+        }
+        const creature = this.creatureVisuals.get(id);
+        if (creature instanceof VoidmaulVisual && dhp >= u.maxHp * 0.015) {
+          creature.playHit();
+        }
+        if (id === this.followId) {
+          this.fct.spawn(`-${Math.round(dhp)}`, '#ff6a5e', u.pos.x, t.barY + 1.4, u.pos.z);
+          playSfx('hit');
+          if (dhp >= u.maxHp * 0.05) this.addShake(0.28);
+        } else if (
+          u.kind === 'champion' ||
+          u.kind === 'warden' ||
+          u.kind === 'creature' ||
+          u.kind === 'post'
+        ) {
+          this.pendingDamage.push({ unitId: id, amount: dhp });
+          playSfx('hit', 0.5 * this.sfxGain(u.pos.x, u.pos.z));
+        }
+      }
+      t.lastHp = u.hp;
+
+      // Level-up: a pillar of light on the champion, for everyone who can
+      // see it (the HUD adds the chime for your own).
+      if (u.kind === 'champion' && u.level > t.lastLevel) {
+        t.lastLevel = u.level;
+        if (visible) {
+          this.vfx.pillars.spawn(u.pos.x, u.pos.z, 1.1, 5.5, 0xffd94a, 900, 0.5);
+          this.vfx.rings.spawn(u.pos.x, u.pos.z, 2.2, 0xffd94a, 600, { alpha: 0.8 });
+          this.vfx.sparkBurst(u.pos.x, 0.6, u.pos.z, 0xffd94a, 14, 4, {
+            life: 0.7,
+            up: 7,
+            gravity: 2,
+          });
+          this.vfx.lightPulse(u.pos.x, u.pos.z, 0xffd94a, 1.8, 500);
+        }
+      }
+
+      // Nameplate: player or bot name plus level, rebuilt on change only.
+      // It floats a full step above the bars so the two never overlap.
+      if (u.kind === 'champion') {
+        const row = scoreRows.find((r) => r.unitId === id);
+        // An allied bot's active play rides the plate (ADR 0013): what it is
+        // doing, readable at a glance in spectate, replay and practice.
+        const play = u.play !== null && u.team === this.viewerTeam ? `  ${u.play}` : '';
+        // In a battle royale the plate reads the seat's name (a person's,
+        // or a bot's invented one) with the bot mark, and the level.
+        const seat = this.planet ? (this.world.seat?.(id) ?? null) : null;
+        const label = seat
+          ? `${seat.name}${seat.bot ? ' [bot]' : ''}  Lv${u.level}`
+          : `${row?.name ?? u.championId ?? ''}  Lv${u.level}${play}`;
+        if (t.nameKey !== label) {
+          if (t.namePlate) {
+            t.overhead.remove(t.namePlate);
+            const mat = t.namePlate.material as THREE.SpriteMaterial;
+            mat.map?.dispose();
+            mat.dispose();
+          }
+          const plate = makeTextSprite(
+            label,
+            u.team === this.viewerTeam && !u.neutral ? '#d8ecff' : '#ffd8d2',
+            0.55,
+            play ? 384 : 256,
+            24,
+          );
+          if (plate) {
+            plate.position.set(0, t.barY + 1.0, 0);
+            t.overhead.add(plate);
+            t.namePlate = plate;
+          }
+          t.nameKey = label;
+        }
+        // A Heartwood's mark over the plate, for everyone who sees it.
+        const hw = this.planet && u.grafts.length > 0 ? (heartwoodOf(u) ?? '') : '';
+        if (t.graftKey !== hw) {
+          if (t.graftIcon) {
+            t.overhead.remove(t.graftIcon);
+            const mat = t.graftIcon.material as THREE.SpriteMaterial;
+            mat.map?.dispose();
+            mat.dispose();
+            t.graftIcon = null;
+          }
+          const icon = hw ? heartwoodIcon(hw) : null;
+          if (icon) {
+            icon.position.set(0, t.barY + 1.75, 0);
+            t.overhead.add(icon);
+            t.graftIcon = icon;
+          }
+          t.graftKey = hw;
+        }
+      }
+
+      const frac = Math.max(0, Math.min(1, u.hp / u.maxHp));
+      // A living unit always keeps a visible sliver of bar.
+      t.hpFill.scale.x = Math.max(0.07, t.barWidth * frac);
+      let fillColor = this.barColor(id, u.team);
+      // Neutral bars: violet Warden, amber jungle camps, a ring creature in
+      // its aspect's color, for everyone.
+      if (u.kind === 'warden') fillColor = 0xc06ae8;
+      else if (u.kind === 'creature') fillColor = aspectColor(u.aspect, u.ascendant).hex;
+      else if (u.kind === 'camp') fillColor = 0xd8a24f;
+      else if (u.kind === 'post') fillColor = POST_COLOR;
+      // Last-hit aid: an enemy minion that one of the player's autos would
+      // finish turns its bar gold, like the genre's execute indicators.
+      if (u.kind === 'minion' && u.team !== this.viewerTeam) {
+        const me = this.followId !== null ? this.world.units.get(this.followId) : undefined;
+        const ad = me?.stats.ad ?? 0;
+        if (ad > 0 && u.hp <= ad * (100 / (100 + Math.max(0, u.stats.armor)))) {
+          fillColor = 0xffd94a;
+        }
+      }
+      (t.hpFill.material as THREE.SpriteMaterial).color.set(fillColor);
+      // Minion bars only show once damaged, like the genre: less clutter.
+      const barVisible = visible && (u.kind !== 'minion' || u.hp < u.maxHp - 1);
+      t.hpFill.visible = barVisible;
+      t.hpBack.visible = barVisible;
+
+      // Champion graduations follow the max hp as it grows with levels and
+      // items; rebuilt only when a new 100-hp band is crossed.
+      if (u.kind === 'champion') {
+        const tickKey = Math.floor(u.maxHp / 100);
+        if (tickKey !== t.hpTickKey) {
+          t.hpTickKey = tickKey;
+          if (t.hpTicks) {
+            t.overhead.remove(t.hpTicks);
+            disposeDeep(t.hpTicks);
+          }
+          t.hpTicks = this.buildHpTicks(t.barWidth, t.barY, u.maxHp);
+          t.overhead.add(t.hpTicks);
+        }
+        if (t.hpTicks) t.hpTicks.visible = barVisible;
+      }
+
+      // Damaged structures print their remaining hp: thousands of points
+      // do not fit in a bar's pixels alone.
+      if (
+        u.kind === 'tower' ||
+        u.kind === 'sanctum' ||
+        u.kind === 'warden' ||
+        u.kind === 'creature' ||
+        u.kind === 'post'
+      ) {
+        const showLabel = barVisible && u.hp < u.maxHp - 1;
+        const key = showLabel ? String(Math.ceil(u.hp / 10) * 10) : '';
+        if (key !== t.hpLabelKey) {
+          t.hpLabelKey = key;
+          if (t.hpLabel) {
+            t.overhead.remove(t.hpLabel);
+            const mat = t.hpLabel.material as THREE.SpriteMaterial;
+            mat.map?.dispose();
+            mat.dispose();
+            t.hpLabel = null;
+          }
+          if (key !== '') {
+            // A creature's count in its own color, so the number and the
+            // bar say the same body.
+            const labelColor =
+              u.kind === 'creature' ? aspectColor(u.aspect, u.ascendant).css : '#ffe9a8';
+            const label = makeTextSprite(key, labelColor, 0.6, 160, 30);
+            if (label) {
+              label.position.set(0, t.barY + 0.7, 0);
+              t.overhead.add(label);
+              t.hpLabel = label;
+            }
+          }
+        }
+        if (t.hpLabel) t.hpLabel.visible = showLabel;
+      }
+      if (t.manaFill) {
+        const mfrac = u.maxMana > 0 ? Math.max(0, Math.min(1, u.mana / u.maxMana)) : 0;
+        t.manaFill.scale.x = Math.max(0.001, t.barWidth * mfrac);
+        t.manaFill.visible = barVisible;
+      }
+
+      // Shields read on the bar itself: a pale grey fill continuing where
+      // the health ends, capped at the bar's edge. Every shield spell
+      // (Verdant Shell and the rest) feeds the same status, so this covers
+      // them all, offline and over the wire alike.
+      if (u.kind === 'champion') {
+        const shield = u.statuses.reduce(
+          (acc, s) => acc + (s.kind === 'shield' && s.until > this.world.time ? s.remaining : 0),
+          0,
+        );
+        const shieldW =
+          u.maxHp > 0 ? t.barWidth * Math.max(0, Math.min(1, frac + shield / u.maxHp) - frac) : 0;
+        if (shieldW > 0.02 && barVisible) {
+          if (!t.shieldFill) {
+            const sf = new THREE.Sprite(
+              new THREE.SpriteMaterial({
+                color: 0xdfe9f2,
+                transparent: true,
+                opacity: 0.9,
+                depthWrite: false,
+              }),
+            );
+            sf.center.set(0, 0.5);
+            sf.renderOrder = 1;
+            t.overhead.add(sf);
+            t.shieldFill = sf;
+          }
+          t.shieldFill.scale.set(shieldW, 0.24, 1);
+          t.shieldFill.position.set(-t.barWidth / 2 + t.barWidth * frac, t.barY + 0.09, 0.01);
+          t.shieldFill.visible = true;
+        } else if (t.shieldFill) {
+          t.shieldFill.visible = false;
+        }
+      }
+
+      // Crowd-control telegraphs: a yellow "!" for stuns, a ground ring for
+      // roots (fairness rule: never hide actionable state). The mark sits
+      // above the nameplate, clear of both bars and name.
+      const stunned = visible && isStunned(u, this.world.time);
+      if (stunned && !t.stunMark) {
+        const mark = makeTextSprite('!', '#ffd94a', 0.8);
+        if (mark) {
+          mark.position.set(0, t.barY + 1.65, 0);
+          t.overhead.add(mark);
+          t.stunMark = mark;
+        }
+      }
+      if (t.stunMark) t.stunMark.visible = stunned;
+      const fumbling = visible && !stunned && isFumbled(u, this.world.time);
+      if (fumbling && !t.fumbleMark) {
+        const mark = makeTextSprite('?', '#f0a050', 0.8);
+        if (mark) {
+          mark.position.set(0, t.barY + 1.65, 0);
+          t.overhead.add(mark);
+          t.fumbleMark = mark;
+        }
+      }
+      if (t.fumbleMark) t.fumbleMark.visible = fumbling;
+      const sworn = visible && u.kind === 'champion' && isSworn(u, this.world.time);
+      if (sworn && !t.swornMark) {
+        const pennant = buildSwornPennant();
+        pennant.position.set(0.3, t.barY + 1.15, 0);
+        t.overhead.add(pennant);
+        t.swornMark = pennant;
+      }
+      if (t.swornMark) {
+        t.swornMark.visible = sworn;
+        if (sworn) flutterPennant(t.swornMark, nowMs);
+      }
+      const rooted = visible && !stunned && isRooted(u, this.world.time);
+      if (rooted && !t.rootMark) {
+        const ring = new THREE.Mesh(
+          this.rootGeometry,
+          new THREE.MeshBasicMaterial({ color: 0xb0733a, transparent: true, opacity: 0.85 }),
+        );
+        ring.userData.sharedGeo = true;
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.09;
+        t.mesh.add(ring);
+        t.rootMark = ring;
+      }
+      if (t.rootMark) t.rootMark.visible = rooted;
+      // Hidden but seen (its own side): half see-through, shimmering. A
+      // fumbling champion: dust wheeling over its head.
+      if (u.kind === 'champion') {
+        const hidden = visible && isStealthed(u, this.world.time);
+        // The rigged body only: its materials are its own (assets.ts), where
+        // the holder's rings and marks share theirs with the rest.
+        const body = this.championVisuals.get(id)?.root ?? null;
+        this.veils.step(id, body, hidden, t.curr.x, t.curr.z, t.barY * 0.8, this.vfx, nowMs);
+        if (fumbling) {
+          let clock = this.swirls.get(id);
+          if (!clock) {
+            clock = { lastAt: 0 };
+            this.swirls.set(id, clock);
+          }
+          fumbleSwirl(this.vfx, t.curr.x, t.barY + 0.9, t.curr.z, nowMs, clock);
+        }
+      }
+
+      // The hunted's aura: everyone who sees the champion sees why every
+      // globe shows it, pulsing in the mark's color.
+      const aura = auras?.get(id) ?? null;
+      if (aura && !t.markAura) {
+        const ring = new THREE.Mesh(
+          this.auraGeometry,
+          new THREE.MeshBasicMaterial({
+            color: MARK_COLORS[aura].hex,
+            transparent: true,
+            opacity: 0.8,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          }),
+        );
+        ring.userData.sharedGeo = true;
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.11;
+        t.mesh.add(ring);
+        t.markAura = ring;
+      }
+      if (t.markAura) {
+        t.markAura.visible = visible && aura !== null && !u.dead;
+        if (aura) {
+          (t.markAura.material as THREE.MeshBasicMaterial).color.setHex(MARK_COLORS[aura].hex);
+          t.markAura.scale.setScalar(1 + 0.12 * Math.sin(nowMs / 160));
+        }
+      }
+
+      // The Wrath's mark (CONTEXT.md): while the enemy team holds the
+      // Wrath, a champion at or under the execute line wears a pulsing
+      // diamond in the Wrath's color above everything else on its head,
+      // for both sides (the hunted see they are doomed, the hunters who to
+      // finish). A team fact read off the world, not a status.
+      const doomed =
+        visible &&
+        u.kind === 'champion' &&
+        !u.dead &&
+        u.hp <= WRATH_EXECUTE_FRAC * u.maxHp &&
+        this.world.teamWrath(otherTeam(u.team)) !== null;
+      if (doomed && !t.wrathMark) {
+        const mark = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: this.diamondTexture(),
+            color: WRATH_COLOR.hex,
+            transparent: true,
+            depthTest: false,
+          }),
+        );
+        mark.userData.sharedMap = true;
+        mark.position.set(0, t.barY + 2.2, 0);
+        t.overhead.add(mark);
+        t.wrathMark = mark;
+      }
+      if (t.wrathMark) {
+        t.wrathMark.visible = doomed;
+        if (doomed) t.wrathMark.scale.setScalar(1.0 + 0.25 * Math.sin(nowMs / 110));
+      }
+
+      // Mark pips: a row of small violet diamonds above the bar, one per
+      // stack (Sylra thorns, Elowen mist). The victim sees the trigger
+      // building; the caster sees the combo cooking. Both hosts feed this
+      // from unit statuses (the wire ships a summed mark chip).
+      const markStacks = visible
+        ? u.statuses.reduce(
+            (acc, s) => acc + (s.kind === 'mark' && s.until > this.world.time ? s.stacks : 0),
+            0,
+          )
+        : 0;
+      const shownStacks = Math.min(markStacks, 5);
+      if (shownStacks !== t.markKey) {
+        t.markKey = shownStacks;
+        if (t.markPips) {
+          t.overhead.remove(t.markPips);
+          disposeDeep(t.markPips);
+          t.markPips = null;
+        }
+        if (shownStacks > 0) {
+          const group = new THREE.Group();
+          for (let i = 0; i < shownStacks; i++) {
+            const sprite = new THREE.Sprite(
+              new THREE.SpriteMaterial({
+                map: this.diamondTexture(),
+                color: 0xcf8aff,
+                transparent: true,
+                depthTest: false,
+              }),
+            );
+            sprite.userData.sharedMap = true;
+            sprite.scale.setScalar(0.42);
+            sprite.position.set((i - (shownStacks - 1) / 2) * 0.46, t.barY + 0.52, 0);
+            group.add(sprite);
+          }
+          t.overhead.add(group);
+          t.markPips = group;
+        }
+      }
+
+      // Recall channel: a spinning blue ring and glow column while the
+      // status runs, on any champion the viewer can see.
+      if (u.kind === 'champion') {
+        const recalling =
+          visible && u.statuses.some((s) => s.kind === 'recall' && s.until > this.world.time);
+        if (recalling && !t.recallFx) {
+          // Big and unmistakable: a wide pulsing ring, a lit ground disc,
+          // and a tall column of light (playtest: the old one was invisible).
+          const fx = new THREE.Group();
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(1.6, 2.05, 32),
+            new THREE.MeshBasicMaterial({
+              color: 0x6ac9e8,
+              transparent: true,
+              opacity: 0.9,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.14;
+          const glow = new THREE.Mesh(
+            new THREE.CircleGeometry(1.6, 32),
+            new THREE.MeshBasicMaterial({
+              color: 0x9fe0ff,
+              transparent: true,
+              opacity: 0.3,
+              depthWrite: false,
+            }),
+          );
+          glow.rotation.x = -Math.PI / 2;
+          glow.position.y = 0.12;
+          const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.9, 1.55, 8, 16, 1, true),
+            new THREE.MeshBasicMaterial({
+              color: 0x9fe0ff,
+              transparent: true,
+              opacity: 0.42,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          beam.position.y = 4;
+          fx.add(ring, glow, beam);
+          t.mesh.add(fx);
+          t.recallFx = fx;
+        }
+        if (t.recallFx) t.recallFx.visible = recalling;
+      }
+    }
+    for (const [id, t] of this.tracked) {
+      if (!this.world.units.has(id)) {
+        // Removal IS death for everything that never respawns: minions get
+        // a small pop, structures collapse with debris, dust, and a shake.
+        if (t.mesh.visible) {
+          if (t.kind === 'minion') {
+            this.vfx.sparkBurst(t.curr.x, 0.8, t.curr.z, 0xd8d0c0, 4, 3.5, {
+              life: 0.3,
+              size: 0.28,
+            });
+          } else if (t.kind === 'tower' || t.kind === 'sanctum') {
+            const near = this.sfxGain(t.curr.x, t.curr.z);
+            this.vfx.debris.burst(t.curr.x, t.curr.z, 0x8a8a92, 14, { up: 11, size: 0.34 });
+            this.vfx.smokePuffs(t.curr.x, t.curr.z, 0x777770, 10, 2.4);
+            this.vfx.glowFlash(t.curr.x, 2.5, t.curr.z, 4.5, 0xffc878, 0.4);
+            this.vfx.rings.spawn(t.curr.x, t.curr.z, 5, 0xffc878, 650, { alpha: 0.6 });
+            this.vfx.lightPulse(t.curr.x, t.curr.z, 0xffc878, 3, 500);
+            this.addShake(0.2 + 0.3 * near);
+          }
+        }
+        // Fade out instead of popping, then dispose for real (units churn
+        // by the hundreds per match).
+        this.endShieldFx(t, false);
+        const creature = this.creatureVisuals.get(id);
+        if (creature) {
+          // The authored death plays before the creature fades; its bars go.
+          this.creatureVisuals.delete(id);
+          this.creatureRests.delete(id);
+          creature.playDeath();
+          t.overhead.visible = false;
+          this.dying.push({
+            mesh: t.mesh,
+            start: performance.now(),
+            holdMs:
+              creature instanceof VoidmaulVisual ? creature.deathDurationMs : CREATURE_FALL_MS,
+            step: (dtMs) => creature.update(dtMs, { moving: false, speed: 0 }),
+          });
+          const dispose = t.mesh.userData.dispose as (() => void) | undefined;
+          t.mesh.userData.dispose = () => {
+            dispose?.();
+            creature.dispose();
+          };
+        } else {
+          this.dying.push({ mesh: t.mesh, start: performance.now() });
+        }
+        this.tracked.delete(id);
+        this.veils.lift(id);
+        this.swirls.delete(id);
+        const cv = this.championVisuals.get(id);
+        if (cv) {
+          this.championVisuals.delete(id);
+          const key = t.mesh.userData.poolKey as string | undefined;
+          if (this.planet && key !== undefined) {
+            // Kept for the champion's return: taken off its body once the
+            // fade is over, the hit flash put back first.
+            if (t.flashMats) for (const f of t.flashMats) f.mat.emissive.setHex(f.orig);
+            const entry = this.dying[this.dying.length - 1];
+            if (entry?.mesh === t.mesh) entry.release = () => this.poolVisual(key, cv);
+          } else {
+            // Stop the mixer now; the clone's GPU resources go with the mesh
+            // when the death fade hands it to disposeDeep.
+            cv.dispose();
+          }
+        }
+      }
+    }
+
+    for (const [id, p] of this.world.projectiles) {
+      const t = this.trackedProjectiles.get(id);
+      if (!t) {
+        const teamLight = TEAM_LIGHT[this.look(p.team)] ?? 0xffffff;
+        const colors = spellColorsOf(p.vfx, this.world, teamLight);
+        const crown = this.crownFlight(p);
+        // A structure's bolt is the authored missile (vfx/tower_shot_fx.ts),
+        // whatever art the bolt would otherwise get.
+        const vis = crown ? null : spellVisualOf(p.vfx, this.world);
+        const mesh = crown
+          ? this.towerShots.projectile(performance.now())
+          : vis?.projectile
+            ? vis.projectile(p.radius, colors)
+            : buildProjectileMesh(p, this.world, teamLight);
+        const spawnOfs = this.muzzleOffset(p);
+        mesh.position.set(
+          p.pos.x + (spawnOfs?.x ?? 0),
+          PROJECTILE_Y +
+            this.groundHeight(p.pos.x, p.pos.z) +
+            (spawnOfs?.y ?? 0) +
+            (crown ? this.crownLiftAt(crown, p.pos.x, p.pos.z) : 0),
+          p.pos.z + (spawnOfs?.z ?? 0),
+        );
+        // Headed the right way from its first frame: the per-frame turn
+        // reads the tick delta, which is zero until the second sync, and a
+        // meter-long tracer pointing down +x for a tick is a visible flinch.
+        const heading = this.spawnHeading(p);
+        if (heading) mesh.rotation.y = -Math.atan2(heading.z, heading.x);
+        if (crown && p.sourceId) this.launchTowerShot(p.sourceId, crown, mesh.position, heading);
+        this.scene.add(mesh);
+        this.trackedProjectiles.set(id, {
+          mesh,
+          color: colors.main,
+          prev: { x: p.pos.x, z: p.pos.z },
+          curr: { x: p.pos.x, z: p.pos.z },
+          tag: p.vfx,
+          colors,
+          vis,
+          spawnOfs,
+          bornAt: performance.now(),
+          crown,
+        });
+      } else {
+        t.prev = t.curr;
+        t.curr = { x: p.pos.x, z: p.pos.z };
+      }
+    }
+    for (const [id, t] of this.trackedProjectiles) {
+      if (!this.world.projectiles.has(id)) {
+        // Authored impact where the bolt ended; tagged spells burst in
+        // their own school; auto-attack bolts without authored art (the
+        // '_A' tags and the untagged minion bolts) land a real contact
+        // spark at body height instead of a flat ground ring.
+        if (t.crown) {
+          // The sim ends a homing bolt at the edge of its victim's body;
+          // the strike lands on the victim itself, at its drawn position.
+          const victim = this.tracked.get(t.crown.targetId);
+          const hit = victim?.mesh.visible ? victim.mesh.position : t.mesh.position;
+          this.towerShots.impact(
+            hit.x,
+            victim?.mesh.visible ? hit.y + PROJECTILE_Y : hit.y,
+            hit.z,
+            hit.x - t.prev.x,
+            0,
+            hit.z - t.prev.z,
+            performance.now(),
+            this.vfx,
+          );
+        } else if (t.vis?.impact) t.vis.impact(this.vfx, t.curr.x, t.curr.z, t.colors);
+        else if (t.tag && !t.tag.endsWith('_A'))
+          genericImpact(this.vfx, t.curr.x, t.curr.z, t.colors);
+        else {
+          this.vfx.sparkBurst(t.curr.x, 1.0, t.curr.z, t.color, 5, 4.5, {
+            life: 0.3,
+            size: 0.38,
+            gravity: 10,
+          });
+          this.vfx.glowFlash(t.curr.x, 1.1, t.curr.z, 1.0, t.color, 0.16);
+        }
+        this.scene.remove(t.mesh);
+        disposeDeep(t.mesh);
+        this.trackedProjectiles.delete(id);
+      }
+    }
+
+    for (const [id, z] of this.world.zones) {
+      if (!this.trackedZones.has(id)) {
+        const colors = spellColorsOf(z.vfx, this.world, TEAM_COLORS[this.look(z.team)] ?? 0xffffff);
+        const vis = spellVisualOf(z.vfx, this.world);
+        const hostile = z.team !== this.viewerTeam;
+        const mesh = vis?.zone
+          ? vis.zone(z.radius, colors, hostile)
+          : buildZoneMesh(z, this.world, TEAM_COLORS[this.look(z.team)] ?? 0xffffff);
+        mesh.position.set(z.pos.x, this.groundHeight(z.pos.x, z.pos.z) + 0.1, z.pos.z);
+        mesh.visible = !this.world.zoneSeen || this.world.zoneSeen(this.viewerTeam, z);
+        // Telegraphs must never lose the draw-order lottery against the
+        // river's translucent layers: lift catalog meshes above them.
+        if (vis?.zone) {
+          mesh.traverse((c) => {
+            if (c.renderOrder === 0) c.renderOrder = 4;
+          });
+        }
+        this.scene.add(mesh);
+        const spec = resolveSpec(z.vfx, this.world);
+        this.trackedZones.set(id, {
+          mesh,
+          tag: z.vfx,
+          colors,
+          vis,
+          radius: z.radius,
+          x: z.pos.x,
+          z: z.pos.z,
+          bornAt: performance.now(),
+          hasDetonate: spec?.kind === 'zone' && spec.detonateDelay !== undefined,
+          custom: vis?.zone !== undefined,
+        });
+      }
+    }
+    for (const [id, tz] of this.trackedZones) {
+      if (!this.world.zones.has(id)) {
+        // A delayed zone leaving the world IS the detonation moment.
+        if (tz.hasDetonate) {
+          if (tz.vis?.detonate) tz.vis.detonate(this.vfx, tz.x, tz.z, tz.radius, tz.colors);
+          else genericDetonate(this.vfx, tz.x, tz.z, tz.radius, tz.colors);
+        }
+        this.scene.remove(tz.mesh);
+        disposeDeep(tz.mesh);
+        this.trackedZones.delete(id);
+      }
+    }
+
+    // Ability walls: a rampart along the segment (rampart.ts: Korrath's
+    // jagged stone, the Oathfield's banded ashlar), gone with the wall. The
+    // sim already blocks the ground; this is purely the read.
+    for (const [id, w] of this.world.walls) {
+      if (this.trackedWalls.has(id)) continue;
+      const dx = w.b.x - w.a.x;
+      const dz = w.b.z - w.a.z;
+      const length = Math.max(0.8, Math.hypot(dx, dz));
+      const holder = buildRampart(id, length, w.ring !== undefined);
+      holder.position.set((w.a.x + w.b.x) / 2, -1.3, (w.a.z + w.b.z) / 2);
+      holder.position.y += this.groundHeight(holder.position.x, holder.position.z);
+      holder.rotation.y = -Math.atan2(dz, dx);
+      this.scene.add(holder);
+      this.trackedWalls.set(id, { holder, bornMs: performance.now() });
+      // The earth answers: dust and sparks along the rising line.
+      const bursts = Math.max(2, Math.round(length / 1.2));
+      for (let i = 0; i <= bursts; i++) {
+        const t = i / bursts;
+        const x = w.a.x + dx * t;
+        const z = w.a.z + dz * t;
+        this.vfx.sparkBurst(x, 0.4, z, 0xb9b19a, 6, 5, { life: 0.45, size: 0.4, gravity: 9 });
+      }
+      this.vfx.glowFlash((w.a.x + w.b.x) / 2, 0.8, (w.a.z + w.b.z) / 2, 1.4, 0xcfc7ae, 0.2);
+    }
+    for (const [id, t] of this.trackedWalls) {
+      if (!this.world.walls.has(id)) {
+        // Crumble: rubble and a softer dust fall where the rampart stood.
+        const { x, z } = t.holder.position;
+        this.vfx.sparkBurst(x, 0.9, z, 0x8d8877, 10, 3.5, { life: 0.5, size: 0.35, gravity: 11 });
+        this.vfx.debris.burst(x, z, 0x6f6a5b, 8, { speed: 5, up: 7, size: 0.16 });
+        this.scene.remove(t.holder);
+        disposeDeep(t.holder);
+        this.trackedWalls.delete(id);
+        continue;
+      }
+      // The rise: the stones shove up out of the ground over the first beat.
+      const p = Math.min(1, (performance.now() - t.bornMs) / 240);
+      t.holder.position.y =
+        this.groundHeight(t.holder.position.x, t.holder.position.z) - 1.3 * (1 - p) * (1 - p);
+    }
+
+    // Traveling dashes read as motion: a short-lived streak dot under any
+    // unit in flight (offline worlds carry activeDash; the online mirror
+    // shows the fast position updates instead).
+    for (const [, u] of this.world.units) {
+      if (!u.activeDash || u.dead) continue;
+      this.vfx.glowFlash(u.pos.x, 0.35, u.pos.z, 0.55, 0xdfefff, 0.22);
+    }
+
+    this.syncWindups();
+    this.paintFog();
+  }
+
+  // Windup telegraphs: build one for every visible champion charging a
+  // cast, release or drop it when the charge resolves or cancels. The
+  // fairness rule: if the enemy can see the caster, the enemy sees the aim.
+  private syncWindups(): void {
+    for (const [id, u] of this.world.units) {
+      const t = this.tracked.get(id);
+      const visible = t?.mesh.visible ?? false;
+      const pending = u.kind === 'champion' && !u.dead && visible ? u.pendingSpell : null;
+      const existing = this.windups.get(id);
+      if (pending && u.championId) {
+        if (existing && existing.key === pending.key) continue;
+        if (existing) this.dropWindup(id, false);
+        this.buildWindupFx(id, u, pending.key, pending.aim, pending.resolveAt);
+      } else if (existing) {
+        // Gone from pendingSpell: fired if the caster is alive and free,
+        // canceled if a stun or death broke the charge.
+        const fired = !u.dead && !isStunned(u, this.world.time);
+        this.dropWindup(id, fired);
+      }
+    }
+    for (const id of [...this.windups.keys()]) {
+      if (!this.world.units.has(id)) this.dropWindup(id, false);
+    }
+  }
+
+  private buildWindupFx(
+    id: number,
+    u: Readonly<Unit>,
+    key: AbilityKey,
+    aim: Vec2,
+    resolveAt: number,
+  ): void {
+    if (!u.championId) return;
+    const def = this.world.championDef(u.championId)?.abilities[key];
+    if (!def?.windup) return;
+    const spec = def.spec;
+    const school = schoolColorOf(spec);
+    const hostile = u.team !== this.viewerTeam;
+    // Warning orange for enemy charges, targeting blue for allied ones.
+    const tone = hostile ? 0xff6a3a : 0x64c8ff;
+    const group = new THREE.Group();
+    const mat = (opacity: number): THREE.MeshBasicMaterial => {
+      const m = new THREE.MeshBasicMaterial({
+        color: tone,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      m.toneMapped = false;
+      return m;
+    };
+    const flat = (mesh: THREE.Mesh, y: number): THREE.Mesh => {
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = y;
+      return mesh;
+    };
+    let fill: THREE.Mesh | null = null;
+    let fillMode: WindupFx['fillMode'] = null;
+    let len = 0;
+    let width = 1;
+    let followCaster = false;
+    const clampAim = (range: number): Vec2 => {
+      const dx = aim.x - u.pos.x;
+      const dz = aim.z - u.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= range || d === 0) return { x: aim.x, z: aim.z };
+      return { x: u.pos.x + (dx / d) * range, z: u.pos.z + (dz / d) * range };
+    };
+    let shownAim = aim;
+    if (spec.kind === 'skillshot' || spec.kind === 'dash') {
+      followCaster = true;
+      len = spec.range;
+      width = Math.max(0.8, (spec.kind === 'skillshot' ? spec.radius : 0.5) * 2);
+      if (spec.kind === 'dash') {
+        shownAim = clampAim(spec.range);
+        len = Math.hypot(shownAim.x - u.pos.x, shownAim.z - u.pos.z) || spec.range;
+      }
+      // A unit strip stretched to the range: on the planet cut along its
+      // length so the bend lays it on the curve (a 120 m line included).
+      const cuts = this.lineSegments(len);
+      const outlineGeo = new THREE.PlaneGeometry(width, 1, 1, cuts);
+      outlineGeo.translate(0, 0.5, 0);
+      const outline = flat(new THREE.Mesh(outlineGeo, mat(0.24)), 0.12);
+      outline.scale.y = len;
+      group.add(outline);
+      const fillGeo = new THREE.PlaneGeometry(width * 0.92, 1, 1, cuts);
+      fillGeo.translate(0, 0.5, 0);
+      fill = flat(new THREE.Mesh(fillGeo, mat(0.48)), 0.13);
+      fill.scale.y = 0.001;
+      group.add(fill);
+      fillMode = 'length';
+      // Hard edge rails: the classic MOBA read that survives any ground color.
+      const rails: THREE.Mesh[] = [];
+      for (const side of [-1, 1]) {
+        const railGeo = new THREE.PlaneGeometry(0.14, 1, 1, cuts);
+        railGeo.translate((side * width) / 2, 0.5, 0);
+        const rail = flat(new THREE.Mesh(railGeo, mat(0.85)), 0.14);
+        rail.scale.y = len;
+        group.add(rail);
+        rails.push(rail);
+      }
+      // The line meshes re-aim per frame; updateWindups spins these.
+      group.userData.line = [outline, fill, ...rails];
+      if (spec.kind === 'dash' && spec.landRadius) {
+        const land = flat(
+          new THREE.Mesh(
+            new THREE.RingGeometry(spec.landRadius - 0.14, spec.landRadius, 36),
+            mat(0.7),
+          ),
+          0.12,
+        );
+        group.userData.landRing = land;
+        group.add(land);
+      }
+      group.position.set(u.pos.x, this.groundHeight(u.pos.x, u.pos.z), u.pos.z);
+    } else if (spec.kind === 'zone') {
+      shownAim = clampAim(def.castRange);
+      group.add(
+        flat(
+          new THREE.Mesh(new THREE.RingGeometry(spec.radius - 0.32, spec.radius, 44), mat(0.85)),
+          0.12,
+        ),
+      );
+      fill = flat(new THREE.Mesh(new THREE.CircleGeometry(spec.radius, 40), mat(0.3)), 0.13);
+      fill.scale.setScalar(0.01);
+      group.add(fill);
+      fillMode = 'radial';
+      group.position.set(shownAim.x, this.groundHeight(shownAim.x, shownAim.z), shownAim.z);
+    } else {
+      // Burst, cone, targeted: a charging circle around the caster.
+      followCaster = true;
+      const r =
+        spec.kind === 'burst'
+          ? spec.radius
+          : spec.kind === 'cone'
+            ? spec.range
+            : Math.max(2, def.castRange);
+      group.add(flat(new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 44), mat(0.7)), 0.12));
+      fill = flat(new THREE.Mesh(new THREE.CircleGeometry(r, 40), mat(0.24)), 0.13);
+      fill.scale.setScalar(0.01);
+      group.add(fill);
+      fillMode = 'radial';
+      group.position.set(u.pos.x, this.groundHeight(u.pos.x, u.pos.z), u.pos.z);
+    }
+    this.scene.add(group);
+    const durMs = def.windup * 1000;
+    const remainingMs = Math.max(0, (resolveAt - this.world.time) * 1000);
+    this.windups.set(id, {
+      key,
+      group,
+      fill,
+      fillMode,
+      aim: shownAim,
+      len,
+      width,
+      startMs: performance.now() - (durMs - remainingMs),
+      durMs,
+      colors: school,
+      vis: spellVisualOf(`${u.championId}_${key}`, this.world),
+      specKind: spec.kind,
+      followCaster,
+    });
+  }
+
+  private dropWindup(id: number, fired: boolean): void {
+    const w = this.windups.get(id);
+    if (!w) return;
+    this.windups.delete(id);
+    const t = this.tracked.get(id);
+    const fromX = t?.curr.x ?? w.aim.x;
+    const fromZ = t?.curr.z ?? w.aim.z;
+    if (fired) {
+      // The authored release bang (a rifle shot), distance attenuated like
+      // every other combat sound.
+      if (w.vis?.releaseSfx) {
+        playSfx(w.vis.releaseSfx, id === this.followId ? 1 : 0.7 * this.sfxGain(fromX, fromZ));
+      }
+      if (w.vis?.release) {
+        w.vis.release(this.vfx, fromX, fromZ, w.aim.x, w.aim.z, w.colors);
+      } else if (w.specKind === 'dash') {
+        // A landing dash without authored art still thumps.
+        this.vfx.sparkBurst(w.aim.x, 0.7, w.aim.z, w.colors.main, 8, 7, { life: 0.4 });
+        this.vfx.rings.spawn(w.aim.x, w.aim.z, 2, w.colors.main, 420, { alpha: 0.6 });
+      }
+    }
+    this.scene.remove(w.group);
+    disposeDeep(w.group);
+  }
+
+  // Where a tracked unit is drawn this frame: the followed champion where
+  // the world draws it ahead (selfDrawn), anything else between its last
+  // two snapshots.
+  private drawnXZ(id: number, t: { prev: Vec2; curr: Vec2 }, alpha: number): Vec2 {
+    const ahead = id === this.followId ? this.selfDrawn : null;
+    if (ahead) return { x: ahead.x, z: ahead.z };
+    return {
+      x: t.prev.x + (t.curr.x - t.prev.x) * alpha,
+      z: t.prev.z + (t.curr.z - t.prev.z) * alpha,
+    };
+  }
+
+  // The followed champion where this frame drew it, when the world draws
+  // it ahead of its newest state (the in-match guidance's arrow starts at
+  // its feet); null when it is drawn between snapshots.
+  selfDrawnAt(): Vec2 | null {
+    if (!this.selfDrawn) return null;
+    if (this.planet) return this.planet.toSphere(this.selfDrawn.x, this.selfDrawn.z);
+    return { x: this.selfDrawn.x, z: this.selfDrawn.z };
+  }
+
+  // Per-frame telegraph upkeep: follow the caster, re-aim line shapes,
+  // grow the progress fill, and run the charge effect at the caster.
+  private updateWindups(now: number, alpha: number): void {
+    for (const [id, w] of this.windups) {
+      const t = this.tracked.get(id);
+      if (!t) continue;
+      const { x: cx, z: cz } = this.drawnXZ(id, t, alpha);
+      w.group.visible = t.mesh.visible;
+      if (!w.group.visible) continue;
+      if (w.followCaster) {
+        w.group.position.x = cx;
+        w.group.position.z = cz;
+      }
+      const line = w.group.userData.line as THREE.Mesh[] | undefined;
+      if (line) {
+        const dx = w.aim.x - cx;
+        const dz = w.aim.z - cz;
+        if (Math.hypot(dx, dz) > 0.05) {
+          const rot = Math.atan2(dx, dz) + Math.PI;
+          for (const m of line) m.rotation.z = rot;
+        }
+      }
+      const landRing = w.group.userData.landRing as THREE.Mesh | undefined;
+      if (landRing) landRing.position.set(w.aim.x - cx, 0.12, w.aim.z - cz);
+      const progress = Math.max(0, Math.min(1, (now - w.startMs) / w.durMs));
+      if (w.fill) {
+        if (w.fillMode === 'length') w.fill.scale.y = Math.max(0.001, progress * w.len);
+        else w.fill.scale.setScalar(Math.max(0.01, progress));
+      }
+      if (w.vis?.windupTick) w.vis.windupTick(this.vfx, cx, cz, progress, w.colors, 16);
+      else genericWindupTick(this.vfx, cx, cz, progress, w.colors);
+    }
+  }
+
+  // Dark ground where the viewer's team has no sight, soft-edged holes
+  // around every friendly unit.
+  private paintFog(): void {
+    const g = this.fogCanvas.getContext('2d');
+    if (!g) return;
+    const scale = 128 / this.world.map.size;
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, 128, 128);
+    g.fillStyle = 'rgba(0, 0, 0, 0.44)';
+    g.fillRect(0, 0, 128, 128);
+    g.globalCompositeOperation = 'destination-out';
+    for (const u of this.world.units.values()) {
+      // A neutral body's nominal team gives nobody sight: without this a
+      // ring's creature punched a hole in team 0's fog around its own
+      // platform (the maintainer's complaint, ADR 0023).
+      if (u.team !== this.viewerTeam || u.dead || u.neutral) continue;
+      const r = Math.max(4, u.sightRange) * scale;
+      const x = u.pos.x * scale;
+      const y = u.pos.z * scale;
+      const grad = g.createRadialGradient(x, y, r * 0.55, x, y, r);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    // A ring's whole circle while its creature rises (render/ring_fog.ts):
+    // paint only, the units on the ring are still the sim's to reveal.
+    for (const clock of this.world.ringClocks()) {
+      const age = clock.roseAt !== null ? this.world.time - clock.roseAt : null;
+      const open = ringFogOpening(clock.unitId !== null ? age : null);
+      if (open <= 0) continue;
+      const site = this.world.map.rings?.find((r) => r.id === clock.ring);
+      if (!site) continue;
+      const x = site.x * scale;
+      const y = site.z * scale;
+      const inner = site.r * scale;
+      const outer = (site.r + RING_FOG_EDGE) * scale;
+      const grad = g.createRadialGradient(x, y, inner, x, y, outer);
+      grad.addColorStop(0, `rgba(0,0,0,${open})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, outer, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = `rgba(0,0,0,${open})`;
+      g.beginPath();
+      g.arc(x, y, inner, 0, Math.PI * 2);
+      g.fill();
+    }
+    this.fogTexture.needsUpdate = true;
+  }
+
+  // alpha in [0, 1): progress through the current tick, for interpolation.
+  // `frameAt`: the time requestAnimationFrame handed the frame, which the
+  // quality dial reads the screen's refresh from.
+  render(alpha: number, frameAt?: number): void {
+    // A new frame: the canvas's place is read again, once.
+    this.canvasAt.forget();
+    // No context, or a restored one still waiting on the terrain's
+    // pictures: a draw now would upload the closed ones.
+    if (this.picture.blocked()) {
+      this.dial.gap();
+      return;
+    }
+    const now = performance.now();
+    // The planet's programs still linking: the picture waits for them.
+    if (this.warmup?.holds(now)) {
+      this.dial.gap();
+      return;
+    }
+    const dtMs = Math.min(100, now - this.lastFrameAt);
+    this.lastFrameAt = now;
+    // The planet: its stage first (the drop, the landing), then the chart
+    // re-centered on the focus, everything already placed carried along.
+    if (this.planet) {
+      const follow = this.followId !== null ? this.planet.base.units.get(this.followId) : undefined;
+      this.planet.update(now, dtMs, this.fogTexture, follow?.pos ?? null);
+      const remap =
+        this.planet.takeRemap() ?? this.planet.recenterOn(this.camFocus.x, this.camFocus.z);
+      if (remap) this.rechart(remap);
+    }
+
+    // Flush the deferred damage numbers: combat notes have run by now, so
+    // any victim the viewer hit this tick is skipped (its gold number is
+    // already up) and the rest print small and neutral.
+    if (this.pendingDamage.length > 0) {
+      for (const p of this.pendingDamage) {
+        if (this.selfHitTargets.has(p.unitId)) continue;
+        const u = this.world.units.get(p.unitId);
+        const t = this.tracked.get(p.unitId);
+        if (!u || !t?.mesh.visible) continue;
+        this.fct.spawn(`-${Math.round(p.amount)}`, '#ded7c8', u.pos.x, t.barY + 1.1, u.pos.z, 0.7);
+      }
+      this.pendingDamage.length = 0;
+    }
+    this.selfHitTargets.clear();
+    this.selfDrawn =
+      this.followId !== null ? (this.world.predictedPos?.(this.followId, now) ?? null) : null;
+    let followPos: THREE.Vector3 | null = null;
+    let watchPos: THREE.Vector3 | null = null;
+    const fadeAt: { id: number; x: number; y: number; z: number }[] = [];
+    for (const [id, t] of this.tracked) {
+      const ahead = id === this.followId ? this.selfDrawn : null;
+      const { x, z } = this.drawnXZ(id, t, alpha);
+      const dx = ahead ? (ahead.heading?.x ?? 0) : t.curr.x - t.prev.x;
+      const dz = ahead ? (ahead.heading?.z ?? 0) : t.curr.z - t.prev.z;
+      const creature = this.creatureVisuals.get(id);
+      // A rigged creature turns and walks like the living do.
+      const living = t.kind === 'champion' || t.kind === 'minion' || creature !== undefined;
+      const moving =
+        living && (ahead ? ahead.heading !== null : Math.abs(dx) + Math.abs(dz) > 0.02);
+
+      if (living) {
+        // Smoothly turn to face the direction of motion.
+        if (moving) {
+          const target = Math.atan2(dx, dz);
+          let dyaw = target - t.yaw;
+          while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+          while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+          t.yaw += dyaw * Math.min(1, dtMs * 0.014);
+        } else if (creature) {
+          // Home and calm, a creature turns back to its lane.
+          const rest = this.creatureRests.get(id);
+          if (
+            rest &&
+            now - t.swingUntil > REST_AFTER_SWING_MS &&
+            Math.abs(x - rest.home.x) + Math.abs(z - rest.home.z) < HOME_RADIUS
+          ) {
+            let dyaw = rest.yaw - t.yaw;
+            while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+            while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+            t.yaw += dyaw * Math.min(1, dtMs * 0.003);
+          }
+        }
+        t.mesh.rotation.y = t.yaw;
+        // Blend the walk cycle in and out instead of snapping.
+        t.walkAmp += ((moving ? 1 : 0) - t.walkAmp) * Math.min(1, dtMs * 0.012);
+      }
+
+      const phase = now * 0.013 + id * 1.7;
+      const cv = this.championVisuals.get(id);
+      // Rigged champions bob inside their clips; only figures fake it.
+      let bobY = cv || creature ? 0 : Math.abs(Math.sin(phase)) * 0.1 * t.walkAmp;
+      // Airborne (knockups): the whole body lifts and hangs.
+      if (living) {
+        const unit = this.world.units.get(id);
+        if (unit?.statuses.some((st) => st.kind === 'airborne' && st.until > this.world.time)) {
+          bobY = 1.2 + Math.sin(now * 0.02) * 0.15;
+        }
+      }
+      // On the planet: thrown along a pad's arc, or the last of the drop.
+      if (this.planet && t.kind === 'champion') bobY += this.planet.liftOf(id, x, z);
+      // Auto-attack lunge: a short hop toward the victim.
+      const swinging = t.swingUntil > now;
+      const swingK =
+        swinging && !(creature instanceof VoidmaulVisual)
+          ? Math.sin((1 - (t.swingUntil - now) / 200) * Math.PI)
+          : 0;
+      t.mesh.position.set(
+        x + t.swingDir.x * swingK * 0.28,
+        this.groundHeight(x, z) + bobY,
+        z + t.swingDir.z * swingK * 0.28,
+      );
+      if (swinging) t.mesh.rotation.y = t.yaw;
+      // The overhead UI never turns with the body: its anchors stay put.
+      // On the planet it also turns to the camera on the curve, and hides
+      // behind the horizon (its marks draw through everything).
+      t.overhead.rotation.y = -t.mesh.rotation.y;
+      if (this.planet) {
+        t.overhead.rotation.y += this.planet.overheadYaw(x, z);
+        t.overhead.visible = this.planet.sees(x, z, t.barY + 1);
+        // Shadows from the bodies near the focus only (the shadow pass
+        // draws each caster's body a second time).
+        const casts = t.mesh.visible && this.planet.castsShadow(x, z);
+        if (t.mesh.userData.casts !== casts) {
+          t.mesh.userData.casts = casts;
+          t.mesh.traverse((o) => {
+            if (!(o as THREE.Mesh).isMesh) return;
+            if (o.userData.caster === undefined) o.userData.caster = o.castShadow;
+            o.castShadow = casts && o.userData.caster === true;
+          });
+        }
+      }
+
+      const anim = t.mesh.userData.anim as AnimParts | undefined;
+      creature?.update(dtMs, { moving, speed: Math.hypot(dx, dz) / DT }, (at) =>
+        this.vfx.particles.spawn({
+          x: at.x + (Math.random() - 0.5) * 0.4,
+          y: at.y,
+          z: at.z + (Math.random() - 0.5) * 0.4,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: 1.4 + Math.random() * 1.4,
+          vz: (Math.random() - 0.5) * 0.6,
+          life: 0.7 + Math.random() * 0.6,
+          size0: 0.22 + Math.random() * 0.14,
+          size1: 0.05,
+          color0: 0xffd070,
+          color1: 0xff3a08,
+          alpha0: 0.95,
+          alpha1: 0,
+          sprite: SPRITE.fleck,
+          gravity: -0.6,
+          drag: 0.8,
+        }),
+      );
+      if (cv) {
+        // The rigged path: the mixer owns the pose; one-shots (attack, cast,
+        // hit, death) are fired from combat notes and sync edges. Speed is
+        // the measured per-tick displacement, so slows and hastes read in
+        // the stride.
+        cv.update(dtMs, {
+          moving,
+          windingUp: this.windups.has(id),
+          dead: this.world.units.get(id)?.dead ?? false,
+          speed: Math.hypot(dx, dz) / DT,
+        });
+      } else if (anim) {
+        // Walk cycle on the limb pivots; a slow breath at rest.
+        const swing = Math.sin(phase) * t.walkAmp;
+        anim.legs[0]!.rotation.x = swing * 0.7;
+        anim.legs[1]!.rotation.x = -swing * 0.7;
+        anim.arms[0]!.rotation.x = -swing * 0.5;
+        // The right arm strikes during an auto-attack swing.
+        anim.arms[1]!.rotation.x = swinging ? -1.7 * swingK : swing * 0.5;
+        // Spell casts read on the body: both arms raise, held high for the
+        // whole charge of a windup.
+        if (this.windups.has(id)) {
+          anim.arms[0]!.rotation.x = -2.3;
+          anim.arms[1]!.rotation.x = -2.3;
+        } else if (t.castUntil > now && !swinging) {
+          const castK = Math.sin(((t.castUntil - now) / 420) * Math.PI);
+          anim.arms[0]!.rotation.x = -2.1 * castK;
+          anim.arms[1]!.rotation.x = -2.1 * castK;
+        }
+        const breath = Math.sin(now * 0.0021 + id) * (1 - t.walkAmp);
+        anim.torso.scale.y = 1 + breath * 0.025;
+        anim.head.position.y = 2.02 + breath * 0.03;
+      } else if (t.kind === 'minion') {
+        // Minions waddle while walking and tilt into their strikes.
+        const body = t.mesh.userData.body as THREE.Object3D | undefined;
+        if (body) {
+          body.rotation.z = Math.sin(phase) * 0.12 * t.walkAmp;
+          body.rotation.x = swinging ? 0.4 * swingK : 0;
+        }
+      }
+
+      // Recall channel spin: the ring breathes and the column throbs.
+      if (t.recallFx?.visible) {
+        t.recallFx.rotation.y = now * 0.004;
+        const ringMesh = t.recallFx.children[0] as THREE.Mesh | undefined;
+        if (ringMesh) ringMesh.scale.setScalar(1 + 0.1 * Math.sin(now * 0.006));
+        const beamMat = (t.recallFx.children[2] as THREE.Mesh | undefined)?.material as
+          | THREE.MeshBasicMaterial
+          | undefined;
+        if (beamMat) beamMat.opacity = 0.32 + 0.18 * Math.sin(now * 0.008);
+      }
+
+      // Cast pulse: a brief swell of the whole body.
+      let s = 1;
+      if (t.pulseUntil > now) s = 1 + 0.16 * Math.sin(((t.pulseUntil - now) / 280) * Math.PI);
+      if (living) t.mesh.scale.setScalar(s);
+
+      // Champion death fall: tip over and sink through the brief window the
+      // corpse stays visible. Rigged champions play their death clip instead.
+      if (t.kind === 'champion' && !cv) {
+        if (t.deadUntil > now) {
+          const age = 1 - (t.deadUntil - now) / 600;
+          t.mesh.rotation.x = age * 1.2;
+          t.mesh.position.y = this.groundHeight(x, z) - age * 0.6;
+        } else {
+          t.mesh.rotation.x = 0;
+        }
+      }
+
+      // Hit flash: blink the body materials white, restore on expiry.
+      if (t.flashUntil > now) {
+        if (!t.flashMats) {
+          t.flashMats = [];
+          t.mesh.traverse((child) => {
+            const mat = (child as THREE.Mesh).material as
+              | (THREE.MeshLambertMaterial & THREE.MeshToonMaterial)
+              | undefined;
+            if (mat?.isMeshLambertMaterial || mat?.isMeshToonMaterial) {
+              t.flashMats?.push({ mat, orig: mat.emissive.getHex() });
+            }
+          });
+        }
+        const k = (t.flashUntil - now) / 130;
+        for (const f of t.flashMats) f.mat.emissive.setScalar(0.55 * k);
+      } else if (t.flashMats) {
+        for (const f of t.flashMats) f.mat.emissive.setHex(f.orig);
+        t.flashMats = null;
+      }
+
+      const spinners = t.mesh.userData.spinners as THREE.Object3D[] | undefined;
+      if (spinners) for (const sp of spinners) sp.rotation.y = now * 0.0006;
+      if (id === this.followId) followPos = new THREE.Vector3(x, this.groundHeight(x, z), z);
+      if (id === this.watchId) watchPos = new THREE.Vector3(x, this.groundHeight(x, z), z);
+      // The champions the planet's props thin out for: the followed one,
+      // then the nearest others in view (planet_dusk.ts).
+      if (this.planet && t.kind === 'champion' && t.mesh.visible) {
+        fadeAt.push({ id, x, y: t.mesh.position.y, z });
+      }
+      // Its silhouette through what hides it: the followed champion's
+      // always, the others' near the focus, in the relation's color.
+      const ghost = t.mesh.userData.ghostMat as THREE.MeshBasicMaterial | undefined;
+      if (ghost && this.planet) {
+        const team = this.world.units.get(id)?.team;
+        const color = ghostColor(
+          id === this.followId ? 'own' : team === this.viewerTeam ? 'ally' : 'enemy',
+        );
+        ghost.visible =
+          t.mesh.visible && color !== null && (id === this.followId || this.planet.nearFocus(x, z));
+        if (color !== null && ghost.color.getHex() !== color) ghost.color.setHex(color);
+      }
+    }
+
+    if (this.planet) this.planet.setFadeTargets(fadeAt, this.followId);
+    this.placeIndicators(now, alpha);
+    this.updateAimPreview();
+    for (const t of this.trackedProjectiles.values()) {
+      const x = t.prev.x + (t.curr.x - t.prev.x) * alpha;
+      const z = t.prev.z + (t.curr.z - t.prev.z) * alpha;
+      let px = x;
+      let py = PROJECTILE_Y + this.groundHeight(x, z);
+      let pz = z;
+      if (t.spawnOfs) {
+        // Muzzle convergence: at the barrel tip at birth, on the sim path
+        // a beat later.
+        const k = 1 - (now - t.bornAt) / MUZZLE_BLEND_MS;
+        if (k <= 0) t.spawnOfs = null;
+        else {
+          px += t.spawnOfs.x * k;
+          py += t.spawnOfs.y * k;
+          pz += t.spawnOfs.z * k;
+        }
+      }
+      if (t.crown) {
+        py += this.crownLiftAt(t.crown, x, z);
+        // The sim's bolt ends at the edge of its victim's body; the drawn
+        // missile carries on into the body as it closes, so it strikes
+        // the victim and not the air in front of it.
+        const reach = this.crownReachAt(t.crown, x, z);
+        px += reach.x;
+        pz += reach.z;
+      }
+      t.mesh.position.set(px, py, pz);
+      const ddx = t.curr.x - t.prev.x;
+      const ddz = t.curr.z - t.prev.z;
+      if (Math.hypot(ddx, ddz) > 0.01) {
+        t.mesh.rotation.y = -Math.atan2(ddz, ddx);
+        // Catalog meshes author their own proportions.
+        if (t.mesh.userData.stretch !== false) t.mesh.scale.set(1.7, 0.85, 0.85);
+      }
+      if (t.crown) this.towerShots.tickProjectile(t.mesh, dtMs, now, this.vfx);
+      else t.vis?.projectileTick?.(this.vfx, x, z, dtMs, t.colors, now, t.mesh);
+    }
+    // An authored shield body lives exactly as long as the status it
+    // dresses: ticked every frame with the time left, ended (with its
+    // burst) the frame the status is gone, dropped silently on death.
+    for (const [id, t] of this.tracked) {
+      const fx = t.shieldFx;
+      if (!fx) continue;
+      const u = this.world.units.get(id);
+      let until = -Infinity;
+      for (const s of u?.statuses ?? []) {
+        if (s.kind === 'shield' && s.until > this.world.time && s.until > until) until = s.until;
+      }
+      if (!u || u.dead || until === -Infinity) this.endShieldFx(t, !!u && !u.dead);
+      else fx.vis.shieldTick?.(fx.holder, now - fx.bornAt, (until - this.world.time) * 1000);
+    }
+    for (const [id, tz] of this.trackedZones) {
+      // A hidden pod shows only while the viewer's team sees it (the
+      // offline world answers; the online mirror only holds what is seen).
+      const zone = this.world.zones.get(id);
+      tz.mesh.visible = !zone || !this.world.zoneSeen || this.world.zoneSeen(this.viewerTeam, zone);
+      if (!tz.custom) {
+        const s = 1 + 0.05 * Math.sin(now * 0.006 + id);
+        tz.mesh.scale.set(s, 1, s);
+        const marks = tz.mesh.userData.marks as THREE.Object3D | undefined;
+        if (marks) marks.rotation.y = now * 0.0012;
+      }
+      tz.vis?.zoneTick?.(
+        this.vfx,
+        tz.mesh,
+        tz.x,
+        tz.z,
+        tz.radius,
+        now - tz.bornAt,
+        tz.colors,
+        dtMs,
+      );
+    }
+    this.updateWindups(now, alpha);
+    this.vfx.update(now, dtMs, this.camDirScene);
+    this.voidmaulRifts.update(dtMs);
+    this.voidmaulImpacts.update(dtMs);
+    this.towerShots.update(now);
+    for (let i = this.dying.length - 1; i >= 0; i--) {
+      const d = this.dying[i]!;
+      d.step?.(dtMs);
+      const age = (now - d.start - (d.holdMs ?? 0)) / 380;
+      if (age < 0) continue;
+      if (age >= 1) {
+        d.release?.();
+        (d.mesh.userData.dispose as (() => void) | undefined)?.();
+        this.unitLayer.remove(d.mesh);
+        this.scene.remove(d.mesh);
+        disposeDeep(d.mesh);
+        this.dying.splice(i, 1);
+      } else {
+        // Fall over and sink while shrinking, instead of popping away,
+        // into the ground it stood on.
+        d.mesh.scale.setScalar(Math.max(0.01, 1 - age));
+        d.mesh.rotation.x = age * 1.1;
+        d.mesh.position.y = this.groundHeight(d.mesh.position.x, d.mesh.position.z) - age * 0.35;
+      }
+    }
+    for (let i = this.markers.length - 1; i >= 0; i--) {
+      const m = this.markers[i]!;
+      const age = (now - m.bornAt) / 600;
+      if (age >= 1) {
+        this.scene.remove(m.mesh);
+        m.material.dispose();
+        // Cast-fx meshes own their geometry; ring markers share one.
+        if (m.mesh.geometry !== this.markerGeometry) m.mesh.geometry.dispose();
+        this.markers.splice(i, 1);
+      } else if (m.grow) {
+        m.mesh.scale.setScalar(0.55 + 0.75 * age);
+        m.material.opacity = 0.7 * (1 - age * age);
+      } else {
+        m.mesh.scale.setScalar(1 - 0.4 * age);
+        m.material.opacity = 0.9 * (1 - age);
+      }
+    }
+
+    // Projectile trails: drop a glow behind every live bolt, fade fast.
+    if (now - this.lastTrailDropAt > 55 && this.trackedProjectiles.size > 0) {
+      this.lastTrailDropAt = now;
+      for (const t of this.trackedProjectiles.values()) {
+        if (this.trails.length >= 90) break;
+        // The tower's missile streams its own sparks (vfx/tower_shot_fx.ts).
+        if (t.crown) continue;
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: this.glowTexture(),
+            color: t.color,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
+        sprite.position.copy(t.mesh.position);
+        sprite.scale.setScalar(1.1);
+        this.scene.add(sprite);
+        this.trails.push({ sprite, bornAt: now });
+      }
+    }
+    for (let i = this.trails.length - 1; i >= 0; i--) {
+      const tr = this.trails[i]!;
+      const age = (now - tr.bornAt) / 260;
+      if (age >= 1) {
+        this.scene.remove(tr.sprite);
+        (tr.sprite.material as THREE.SpriteMaterial).dispose();
+        this.trails.splice(i, 1);
+      } else {
+        (tr.sprite.material as THREE.SpriteMaterial).opacity = 0.55 * (1 - age);
+        tr.sprite.scale.setScalar(1.1 * (1 - 0.5 * age));
+      }
+    }
+
+    this.fct.update(now);
+
+    if (followPos) {
+      this.selfRing.position.x = followPos.x;
+      this.selfRing.position.z = followPos.z;
+      this.selfRing.position.y = this.groundHeight(followPos.x, followPos.z) + 0.07;
+    }
+    const selfUnit = this.followId !== null ? this.world.units.get(this.followId) : undefined;
+    this.selfRing.visible = selfUnit !== undefined && !selfUnit.dead;
+    this.towerReach.update(selfUnit ?? null, followPos, this.world.units.values(), now);
+
+    // Low-hp warning: the vignette turns into a pulsing red frame under 30
+    // percent health, scaling up as death gets closer.
+    const hpFrac = selfUnit && !selfUnit.dead ? selfUnit.hp / selfUnit.maxHp : 1;
+    const lowHp = lowHealthOpacity(hpFrac, now);
+    if (lowHp !== null) {
+      if (!this.lowHpActive) {
+        this.lowHpActive = true;
+        // Its own layer while it pulses: an opacity change then repaints
+        // nothing.
+        this.lowHpFrame.style.willChange = 'opacity';
+        this.vignette.style.visibility = 'hidden';
+      }
+      this.lowHpFrame.style.opacity = lowHp.toFixed(3);
+    } else if (this.lowHpActive) {
+      this.lowHpActive = false;
+      this.lowHpFrame.style.opacity = '0';
+      this.lowHpFrame.style.willChange = '';
+      this.vignette.style.visibility = '';
+    }
+
+    this.updateFreeCam(dtMs, watchPos ?? followPos);
+    const target =
+      this.freeCam ??
+      watchPos ??
+      followPos ??
+      new THREE.Vector3(this.world.map.size / 2, 0, this.world.map.size / 2);
+    this.camFocus.x = target.x;
+    this.camFocus.z = target.z;
+    if (this.planet) {
+      // The rig on the curve (the globe's orbit through the drop).
+      const focus = target.clone();
+      focus.y = this.groundHeight(focus.x, focus.z);
+      this.stepRoyaleFrame(this.planet);
+      this.planet.placeView(focus, this.zoom * this.punchZoom(now), dtMs);
+      if (this.shakeAmp > 0.001) {
+        const k = this.shakeAmp * this.shakeAmp * 0.55;
+        this.camera.position.x += (Math.random() * 2 - 1) * k;
+        this.camera.position.z += (Math.random() * 2 - 1) * k;
+        this.shakeAmp = Math.max(0, this.shakeAmp - dtMs * 0.0021);
+      }
+      this.planet.sunFollow(this.sun);
+      this.camera.getWorldDirection(this.camDir);
+      this.camDirScene.set(this.camDir.x, this.camDir.y, -this.camDir.z);
+      this.planet.bendScene(this.scene);
+      const restore = this.planet.beginDraw(this.vfx.pooledLights());
+      this.gl.render(this.scene, this.camera);
+      restore();
+      this.programs.keep(this.gl.info.programs ?? []);
+      this.shown();
+      this.drew(now, frameAt);
+      return;
+    }
+    const eye = this.toScene(target);
+    this.camera.position.copy(eye).addScaledVector(this.cameraOffset, this.zoom);
+    if (this.shakeAmp > 0.001) {
+      const k = this.shakeAmp * this.shakeAmp * 0.55;
+      this.camera.position.x += (Math.random() * 2 - 1) * k;
+      this.camera.position.z += (Math.random() * 2 - 1) * k;
+      this.shakeAmp = Math.max(0, this.shakeAmp - dtMs * 0.0021);
+    }
+    this.camera.lookAt(eye);
+    this.camera.getWorldDirection(this.camDir);
+    this.camDirScene.set(this.camDir.x, this.camDir.y, -this.camDir.z);
+    this.gl.render(this.scene, this.camera);
+    this.programs.keep(this.gl.info.programs ?? []);
+    this.shown();
+    this.drew(now, frameAt);
+  }
+
+  // A frame drawn, begun at `began`: the quality dial judges it, unless it
+  // was the planet's drop or dive (a view of its own, only glanced at for a
+  // page far too slow), and starts afresh on the ground after them.
+  private drew(began: number, frameAt: number | undefined): void {
+    const drop = this.planet !== null && (this.planet.droppingNow || this.planet.divingNow);
+    if (drop) {
+      this.viewingDrop = true;
+      this.dial.aside(frameAt ?? began, performance.now() - began);
+      return;
+    }
+    if (this.viewingDrop) {
+      this.viewingDrop = false;
+      this.dial.pause(began);
+    }
+    this.dial.frame(frameAt ?? began, performance.now() - began);
+  }
+
+  // A frame is on the canvas: the first one settles `drawn`.
+  private shown(): void {
+    if (!this.markDrawn) return;
+    this.markDrawn();
+    this.markDrawn = null;
+  }
+
+  // The planet's chart moved (planet_stage.ts): every point already placed
+  // in it carried to the same spot of ground in the new one, the tracked
+  // histories, the scene's placed objects, the pooled effects.
+  private rechart(map: ChartRemap): void {
+    const mv = (p: Vec2): Vec2 => map(p.x, p.z);
+    for (const t of this.tracked.values()) {
+      t.prev = mv(t.prev);
+      t.curr = mv(t.curr);
+    }
+    for (const t of this.trackedProjectiles.values()) {
+      t.prev = mv(t.prev);
+      t.curr = mv(t.curr);
+      if (t.crown) t.crown.from = mv(t.crown.from);
+    }
+    for (const tz of this.trackedZones.values()) {
+      const q = map(tz.x, tz.z);
+      tz.x = q.x;
+      tz.z = q.z;
+    }
+    for (const w of this.windups.values()) w.aim = mv(w.aim);
+    if (this.freeCam) {
+      const q = map(this.freeCam.x, this.freeCam.z);
+      this.freeCam.x = q.x;
+      this.freeCam.z = q.z;
+    }
+    this.camFocus = mv(this.camFocus);
+    if (this.aimWorld) this.aimWorld = mv(this.aimWorld);
+    const shift = (o: THREE.Object3D): void => {
+      if (o.userData.chartFixed || o.userData.unbent) return;
+      const q = map(o.position.x, o.position.z);
+      o.position.x = q.x;
+      o.position.z = q.z;
+    };
+    for (const o of this.scene.children) if (o !== this.unitLayer) shift(o);
+    for (const o of this.unitLayer.children) shift(o);
+    this.vfx.rechart(map);
+    this.fct.rechart(map);
+    if (this.planet) this.vfx.chartEpoch = this.planet.epoch;
+  }
+
+  // Places the attack reticle and hover ring on their units' interpolated
+  // positions; both hide as soon as the unit dies, despawns, or slips out
+  // of the viewer's sight.
+  private placeIndicators(now: number, alpha: number): void {
+    const place = (mesh: THREE.Object3D, id: number | null): boolean => {
+      if (id === null) return false;
+      const u = this.world.units.get(id);
+      const t = this.tracked.get(id);
+      if (!u || !t || u.dead || !t.mesh.visible) return false;
+      const { x, z } = this.drawnXZ(id, t, alpha);
+      mesh.position.x = x;
+      mesh.position.z = z;
+      mesh.position.y = this.groundHeight(x, z) + 0.12;
+      const s = u.radius + 0.3;
+      mesh.scale.set(s, s, 1);
+      return true;
+    };
+    // The order itself survives fog: only death or despawn clears the
+    // target, losing sight of it merely hides the reticle.
+    const target =
+      this.attackTargetId !== null ? this.world.units.get(this.attackTargetId) : undefined;
+    if (!target || target.dead) this.attackTargetId = null;
+    this.targetReticle.visible = place(this.targetReticle, this.attackTargetId);
+    this.targetSpinner.rotation.z = now * 0.0022;
+    this.hoverRing.visible =
+      this.hoverTargetId !== this.attackTargetId && place(this.hoverRing, this.hoverTargetId);
+  }
+
+  // Unprojects a screen point, in the stage's pixels (a pointer mapped by
+  // game/match_stage.ts), onto the ground plane. On the planet, onto the
+  // sphere: the point carries y (null through the drop, whose taps pick
+  // a landing instead).
+  groundPointAt(screenX: number, screenY: number): Vec2 | null {
+    if (this.planet) {
+      this.setRayFrom(screenX, screenY);
+      return this.planet.groundPointAt(this.raycaster.ray);
+    }
+    return this.localGroundPointAt(screenX, screenY);
+  }
+
+  // The same in the renderer's own space (the plane's, the planet's chart).
+  private localGroundPointAt(screenX: number, screenY: number): Vec2 | null {
+    if (this.planet) {
+      const p = this.groundPointAt(screenX, screenY);
+      return p ? this.planet.toLocal(p) : null;
+    }
+    this.setRayFrom(screenX, screenY);
+    const hit = new THREE.Vector3();
+    if (this.raycaster.ray.intersectPlane(this.groundPlane, hit)) {
+      for (let iteration = 0; iteration < 5; iteration++) {
+        const height = this.groundHeight(hit.x, this.sceneZ(hit.z));
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -height);
+        if (!this.raycaster.ray.intersectPlane(plane, hit)) return null;
+      }
+      return { x: hit.x, z: this.sceneZ(hit.z) };
+    }
+    return null;
+  }
+
+  private setRayFrom(screenX: number, screenY: number): void {
+    const rect = this.canvasRect();
+    const ndc = new THREE.Vector2(
+      ((screenX - rect.left) / rect.width) * 2 - 1,
+      -((screenY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(ndc, this.camera);
+  }
+
+  // Full teardown for the same-page return to menu: window listeners off,
+  // animation mixers stopped, DOM out, GL context released. Scene objects
+  // are not disposed one by one: losing the context (closeRenderer, last)
+  // reclaims the GPU side, the kept programs with it, and the JS side goes
+  // with this instance. The shared champion template cache (assets.ts)
+  // deliberately survives for the next match.
+  dispose(): void {
+    this.disposed = true;
+    this.shown();
+    for (const off of this.cleanups) off();
+    this.cleanups.length = 0;
+    for (const cv of this.championVisuals.values()) cv.dispose();
+    for (const pv of this.creatureVisuals.values()) pv.dispose();
+    this.creatureVisuals.clear();
+    this.championVisuals.clear();
+    this.fogTexture.dispose();
+    this.vignette.remove();
+    this.lowHpFrame.remove();
+    this.frost.remove();
+    this.gl.domElement.remove();
+    this.towerShots.dispose();
+    this.towerReach.dispose();
+    this.planet?.dispose();
+    for (const list of this.visualPool.values()) for (const cv of list) cv.dispose();
+    this.visualPool.clear();
+    this.voidmaulRifts.dispose();
+    this.voidmaulImpacts.dispose();
+    this.terrain.dispose();
+    closeRenderer(this.gl);
+  }
+}

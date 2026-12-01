@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <!-- favicon.ico carries the tab sizes, 16, 32 and 48, so the browser
+         picks one rather than downsampling to it (scripts/site_icon.mjs
+         cuts the set). Naming it here is belt and braces: a browser asks
+         for /favicon.ico on its own anyway, and so do bookmarks and
+         history, which never read this markup. -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0a1120" />
+    <title>Claude of Legends</title>
+    <!-- The card this page becomes when someone posts the link. Discord,
+         Slack, X, Reddit and every search result read these tags and
+         nothing else: without them a shared link is a grey box with one
+         word in it, which is the first thing most people ever see of the
+         game. The URLs are absolute because a scraper has no page to
+         resolve a relative one against; a self-hosted instance changes
+         the origin on these four lines and nowhere else (docs/deploy.md).
+         Nothing here is fetched by the browser, so the promise in
+         PRIVACY.md that no third party sees a visitor still holds. -->
+    <meta
+      name="description"
+      content="A MOBA in a browser tab: a fifty-champion battle royale on a small planet, and the classic 5v5. Nothing to install."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Claude of Legends" />
+    <meta property="og:title" content="Claude of Legends" />
+    <meta
+      property="og:description"
+      content="A MOBA in a browser tab: a fifty-champion battle royale on a small planet, and the classic 5v5. Nothing to install."
+    />
+    <meta property="og:url" content="https://claudeoflegends.com/" />
+    <meta property="og:image" content="https://claudeoflegends.com/social-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Claude of Legends crest over a night battlefield, with the three lanes named beside it."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Claude of Legends" />
+    <meta
+      name="twitter:description"
+      content="A MOBA in a browser tab: a fifty-champion battle royale on a small planet, and the classic 5v5. Nothing to install."
+    />
+    <meta name="twitter:image" content="https://claudeoflegends.com/social-card.jpg" />
+    <style>
+      /* Display face for menu titles; falls back to Georgia. Served from
+         here rather than from Google Fonts: a font on someone else's CDN
+         hands that company every visitor's address and user agent before
+         a single pixel is drawn, which PRIVACY.md promises this site does
+         not do. Two subsets of one variable file, 44KB in all, less than
+         the round trip it replaces. Cinzel is under the SIL Open Font
+         License; see CREDITS.md. */
+      @font-face {
+        font-family: 'Cinzel';
+        font-style: normal;
+        font-weight: 400 900;
+        font-display: swap;
+        src: url('/fonts/cinzel-latin.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+          U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Cinzel';
+        font-style: normal;
+        font-weight: 400 900;
+        font-display: swap;
+        src: url('/fonts/cinzel-latin-ext.woff2') format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+          U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+          U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+        /* The game itself must never scroll; the landing page is the one
+           screen taller than the viewport, and it scrolls inside itself. */
+        overflow: hidden;
+        background: #0a1120;
+      }
+      #app {
+        position: relative;
+      }
+      canvas {
+        display: block;
+        /* The game canvas owns its touch gestures (tap to move, drag to
+           pan, pinch to zoom); the browser must not scroll or zoom the
+           page from them. Menus and the landing page keep default touch
+           behavior so they still scroll. */
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      /* A finger held on the screen is an order, never a text selection: on
+         a touch device a long press otherwise selects the HUD, the menus,
+         and with them the whole screen. Fields stay editable. */
+      @media (pointer: coarse) {
+        #app {
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+        }
+        #app input,
+        #app textarea {
+          user-select: text;
+          -webkit-user-select: text;
+        }
+      }
+      html,
+      body {
+        overscroll-behavior: none;
+      }
+      #app {
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

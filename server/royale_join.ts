@@ -1,0 +1,147 @@
+// Entering a battle royale (ADR 0031, ADR 0025's drop in): a person joins
+// the liveliest running match of the variant and crew size (ADR 0034) they
+// asked for while it still takes people, in a bot's seat (in Crews in the
+// crew with the most people), and a new match starts for them when none
+// does. Respawn takes people until JOIN_UNTIL_END_S before the end; One
+// life only during the drop and the calm, before anyone can have fallen
+// for good. Pure: the service hands in what it knows of its matches. And
+// who comes to the battle royale for the first time (isRoyaleNewcomer).
+
+import { type SeatStrength, strongerFirst } from '../src/sim/royale/strength';
+import {
+  CALM_S,
+  JOIN_UNTIL_END_S,
+  type RoyaleCrew,
+  type RoyaleStage,
+  type RoyaleVariant,
+} from '../src/sim/royale/types';
+import { loadJson, saveJsonAtomic } from './store';
+
+export interface RoyaleCandidate {
+  matchId: number;
+  variant: RoyaleVariant;
+  // The crew size; Solo when absent.
+  crew?: RoyaleCrew;
+  stage: RoyaleStage;
+  // Sim time now, when everyone lands, and when the last light goes out.
+  time: number;
+  dropEndsAt: number;
+  endsAt: number;
+  // People connected and playing in it.
+  people: number;
+  // Bot seats a newcomer may take.
+  openSeats: number;
+  // Ended, or left by everyone and held for a rejoin only.
+  closing: boolean;
+}
+
+// Whether the match still takes a newcomer.
+export function takesPeople(c: RoyaleCandidate): boolean {
+  if (c.closing || c.openSeats <= 0 || c.stage === 'over') return false;
+  if (c.variant === 'respawn') return c.time < c.endsAt - JOIN_UNTIL_END_S;
+  return c.stage === 'drop' || c.time < c.dropEndsAt + CALM_S;
+}
+
+// The match to join, or null to start one: of the variant and crew size
+// asked, the most people, then the youngest, then the lowest id.
+export function chooseRoyaleMatch(
+  candidates: readonly RoyaleCandidate[],
+  variant: RoyaleVariant,
+  crew: RoyaleCrew = 1,
+): number | null {
+  let best: RoyaleCandidate | null = null;
+  for (const c of candidates) {
+    if (c.variant !== variant || (c.crew ?? 1) !== crew || !takesPeople(c)) continue;
+    if (
+      !best ||
+      c.people > best.people ||
+      (c.people === best.people &&
+        (c.time < best.time || (c.time === best.time && c.matchId < best.matchId)))
+    ) {
+      best = c;
+    }
+  }
+  return best ? best.matchId : null;
+}
+
+// A bot seat as the choice reads it.
+export interface BotSeatCandidate extends SeatStrength {
+  unitId: number;
+  championId: string;
+  // Down for now (Respawn brings it back), or out for good (One life).
+  dead: boolean;
+  out: boolean;
+  // Crews only: the people playing in the seat's crew now.
+  crewPeople?: number;
+}
+
+// The seat a drop-in takes: never one out for good; in Crews one in the
+// crew with the most people first (ADR 0034: people play together, the
+// champion picked second); a bot playing the
+// champion they picked first, then one standing; within that, when
+// `strongest` (Respawn's RoyaleMatch.takeBotSeat), the strongest seat: the
+// higher level, then the build worth more, then more Grafts held
+// (src/sim/royale/strength.ts), so a person arrives in a champion already
+// fed, not one that fed the others; then the lowest unit id, so the choice
+// depends on nothing but the match.
+export function chooseBotSeat(
+  seats: readonly BotSeatCandidate[],
+  championId: string,
+  strongest = false,
+): number | null {
+  let best: BotSeatCandidate | null = null;
+  const rank = (s: BotSeatCandidate): number =>
+    (s.championId === championId ? 0 : 2) + (s.dead ? 1 : 0);
+  const compare = (a: BotSeatCandidate, b: BotSeatCandidate): number =>
+    (b.crewPeople ?? 0) - (a.crewPeople ?? 0) ||
+    rank(a) - rank(b) ||
+    (strongest ? strongerFirst(a, b) : 0) ||
+    a.unitId - b.unitId;
+  for (const s of seats) {
+    if (s.out) continue;
+    if (!best || compare(s, best) < 0) best = s;
+  }
+  return best ? best.unitId : null;
+}
+
+// The owners who ever banked a battle royale award (server/points.ts
+// through the royale's bank, server/main.ts): everyone else is a
+// newcomer, whose escorts come down gentle first (RoyaleMode.newcomers).
+// Kept on disk, one sorted list of owner ids, written when it grows.
+export class RoyaleVeterans {
+  private readonly ids: Set<number>;
+
+  constructor(
+    ids: readonly number[] = [],
+    private readonly save: (ids: number[]) => void = () => {},
+  ) {
+    this.ids = new Set(ids.filter((id) => Number.isInteger(id)));
+  }
+
+  static atFile(file: string): RoyaleVeterans {
+    const ids = loadJson<unknown>(file, []);
+    return new RoyaleVeterans(Array.isArray(ids) ? (ids as number[]) : [], (list) =>
+      saveJsonAtomic(file, list),
+    );
+  }
+
+  has(owner: number): boolean {
+    return this.ids.has(owner);
+  }
+
+  // A battle royale award banked for `owner`.
+  noteBanked(owner: number): void {
+    if (this.ids.has(owner)) return;
+    this.ids.add(owner);
+    this.save([...this.ids].sort((a, b) => a - b));
+  }
+}
+
+// Whether `owner` comes to the battle royale for the first time: never
+// banked an award in one.
+export function isRoyaleNewcomer(
+  veterans: { has(owner: number): boolean },
+  owner: number,
+): boolean {
+  return !veterans.has(owner);
+}

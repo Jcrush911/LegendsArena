@@ -1,0 +1,140 @@
+// The page's frame rate for the seat report (src/game/frame_rate.ts): the
+// frames a second painted between two probe echoes, over the time they
+// were painted in, nothing on the first call, nothing while the tab is
+// hidden, and a tab hidden for most of the window not read as slow. And
+// the screen's refresh for the quality ladder, read off the frames the
+// page paints from its start, the menus' light ones included.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+let painters: ((at: number) => void)[] = [];
+let hidden = false;
+let clock = 0;
+
+beforeEach(() => {
+  painters = [];
+  hidden = false;
+  clock = 0;
+  vi.stubGlobal('requestAnimationFrame', (cb: (at: number) => void) => {
+    painters.push(cb);
+    return painters.length;
+  });
+  vi.stubGlobal('document', {
+    get hidden() {
+      return hidden;
+    },
+  });
+  vi.resetModules();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+// `n` frames painted `every` ms apart.
+function paint(n: number, every: number): void {
+  for (let i = 0; i < n; i++) {
+    clock += every;
+    const cb = painters.shift();
+    cb?.(clock);
+  }
+}
+
+describe("the page's frame rate", () => {
+  it('counts the frames painted between two reads, in frames a second', async () => {
+    const { frameRate } = await import('../src/game/frame_rate');
+    expect(frameRate(clock)).toBeNull();
+    paint(30, 1000 / 30);
+    expect(frameRate(clock)).toBe(30);
+    paint(120, 1000 / 60);
+    expect(frameRate(clock)).toBe(60);
+  });
+
+  it('says nothing while the tab is hidden, nor after under half a second', async () => {
+    const { frameRate } = await import('../src/game/frame_rate');
+    frameRate(clock);
+    paint(10, 20);
+    expect(frameRate(clock)).toBeNull();
+    paint(20, 50);
+    hidden = true;
+    expect(frameRate(clock)).toBeNull();
+    hidden = false;
+    paint(45, 1000 / 45);
+    expect(frameRate(clock)).toBe(45);
+  });
+
+  it('reads a tab hidden for most of the window at the rate it drew', async () => {
+    const { frameRate } = await import('../src/game/frame_rate');
+    frameRate(clock);
+    paint(60, 1000 / 60);
+    // Four seconds behind another tab: no frame, then the first one back.
+    clock += 4000;
+    paint(1, 1000 / 60);
+    expect(frameRate(clock)).toBe(60);
+  });
+});
+
+describe('a clock read in sixtieths of a second', () => {
+  it('counts the frames that read the time of the one before', async () => {
+    // Firefox with privacy.resistFingerprinting (2026-10-11, Firefox 157):
+    // every refresh of a 60 Hz screen painted, one interval in nine read 0
+    // and the next 33.3.
+    const { frameRate, screenRefresh } = await import('../src/game/frame_rate');
+    frameRate(clock);
+    const step = 1000 / 60;
+    for (let i = 0; i < 120; i++) {
+      const pattern = i % 9 === 7 ? 0 : i % 9 === 8 ? 2 * step : step;
+      clock += pattern;
+      painters.shift()?.(clock);
+    }
+    expect(frameRate(clock)).toBeCloseTo(60, 0);
+    expect(screenRefresh()).toBeCloseTo(60, 0);
+  });
+});
+
+describe("the screen's refresh", () => {
+  it('is read off the frames painted from the start, and never lowered', async () => {
+    const { screenRefresh, watchFrames } = await import('../src/game/frame_rate');
+    expect(screenRefresh()).toBeNull();
+    watchFrames();
+    watchFrames();
+    // The menus, light: every refresh of a 60 Hz screen painted.
+    paint(40, 1000 / 60);
+    expect(screenRefresh()).toBeCloseTo(60, 0);
+    // A match on a weak GPU, every frame two refreshes: a 30 Hz screen's
+    // cadence, which does not take the 60 back.
+    paint(300, 2000 / 60);
+    expect(screenRefresh()).toBeCloseTo(60, 0);
+    // One loop, however often it was asked for.
+    expect(painters.length).toBe(1);
+  });
+
+  it('is the common divisor of the intervals, however slow the frames', async () => {
+    const { refreshHz } = await import('../src/game/frame_rate');
+    const p = 1000 / 60;
+    expect(refreshHz([p, p, p, p, p, p])).toBeCloseTo(60, 0);
+    expect(refreshHz([2 * p, 3 * p, 2 * p, 2 * p, 3 * p, 2 * p])).toBeCloseTo(60, 0);
+    // With the browser's jitter of a few tenths of a millisecond, or its
+    // clock rounding to the millisecond, at 60 frames a second and at 45.
+    expect(refreshHz([33.2, 50.1, 33.4, 16.6, 33.3, 49.9, 33.5])).toBeCloseTo(60, 0);
+    expect(refreshHz([16, 17, 17, 16, 17, 17, 16, 17, 17, 16])).toBeCloseTo(60, 0);
+    expect(refreshHz([16, 17, 33, 17, 17, 34, 16, 17, 33, 17, 16, 34])).toBeCloseTo(60, 0);
+    const q = 1000 / 144;
+    expect(refreshHz([7 * q, 8 * q, 7 * q, 7 * q, 8 * q, 7 * q])).toBeCloseTo(144, 0);
+    expect(refreshHz([20, 20, 40, 20, 20, 20])).toBeCloseTo(50, 0);
+    expect(refreshHz([500, 1000, 500, 500, 1000])).toBeCloseTo(2, 5);
+  });
+
+  it('is not made up from intervals that share no divisor, or too few', async () => {
+    const { refreshHz } = await import('../src/game/frame_rate');
+    expect(refreshHz([23.7, 31.1, 27.9, 35.3, 29.4, 26.2, 33.8, 24.5])).toBeNull();
+    expect(refreshHz([16.7, 16.7])).toBeNull();
+  });
+
+  it('is nothing until enough frames were painted', async () => {
+    const { frameRate, screenRefresh } = await import('../src/game/frame_rate');
+    frameRate(clock);
+    paint(10, 1000 / 60);
+    expect(screenRefresh()).toBeNull();
+  });
+});

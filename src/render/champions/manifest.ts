@@ -1,0 +1,525 @@
+// The champion visual manifest: which rigged GLB each champion uses and how
+// to drive it. Pure data and small lookups, zero three.js imports, so the
+// clip-contract test can pin this table against the shipped GLB files from
+// plain node. The models are CC0 packs (KayKit, Quaternius) recorded in
+// CREDITS.md; the loader lives in assets.ts, the runtime in visual.ts.
+
+import { UNRELEASED_CHAMPIONS } from '../../sim/content/champions';
+
+// Clip names as they appear inside the GLB. `windup` holds (loops) while a
+// cast is charging; the others are one-shots except idle/run.
+export interface ChampionClipNames {
+  idle: string;
+  run: string;
+  attack: string;
+  cast: string;
+  windup: string;
+  death: string;
+  // Some rigs (velociraptor) ship no hit-react clip.
+  hit?: string;
+}
+
+// Per-ability cast overrides (forged champions: the creator's own pick
+// per spell slot). An absent key plays the shared cast clip.
+export type SpellClipNames = Partial<Record<'Q' | 'W' | 'E' | 'R', string>>;
+
+// A signature prop, a static GLB loaded alongside the champion, riding a rig bone. The
+// anchor follows the bone's POSITION only: bone orientations and scales vary
+// wildly across these rigs (quantization compensation, per-pack conventions),
+// so each prop's pose is authored here, relative to the champion's facing.
+// Bone names are tried raw and GLTFLoader-sanitized ("handslot.r" arrives as
+// "handslotr").
+export interface ChampionPropDef {
+  // The prop's GLB (a Meshy weapon export, or an Armory weapon built by
+  // scripts/build_armory.py). Normalized at load so its bounding-box
+  // center sits on the anchor and its longest axis spans `size` world units.
+  url: string;
+  size?: number;
+  bone: string;
+  // 'origin' anchors the GLB's authored origin on the bone instead of the
+  // bounding-box center. The file is then authored in Blender against the
+  // idle rest pose: origin on the bone point, rest orientation in root space
+  // (facing +Z), so alignment lives in the asset, not in offset tuning here.
+  // Hand bones sit at the WRIST joint; author the grip at the measured palm
+  // offset (the centroid of the hand-weighted vertices), not at the origin.
+  anchor?: 'origin';
+  // The prop keeps its authored orientation and follows its bone in
+  // position only, skipping the hand rotation delta. For a two-handed GLB
+  // weapon the delta would tilt it with the raising arm (a rifle pointing
+  // skyward mid-aim); a fixed pose keeps the barrel level.
+  fixedPose?: boolean;
+  // Out-of-combat mount: while the champion idles or runs the prop rides
+  // this bone instead (weapon slung on the back); combat (windup, attack,
+  // cast) snaps it back to `bone`. rot and pos mirror the main fields.
+  stowed?: {
+    bone: string;
+    rot?: readonly [number, number, number];
+    pos?: readonly [number, number, number];
+  };
+  // Euler XYZ rotation of the prop inside its anchor, radians.
+  rot?: readonly [number, number, number];
+  // Position offset inside the anchor, world units, for fine placement.
+  pos?: readonly [number, number, number];
+}
+
+// A GLB prop's materials are named for the role they play
+// (scripts/build_armory.py authors them so): 'accent' takes the skin's
+// accent color, as the procedural props' bands did, and a name starting
+// with 'light' is drawn unlit in its authored color (a lantern's flame).
+// Any other material keeps its authored color.
+export type PropMaterialRole = 'accent' | 'light' | null;
+
+export function propMaterialRole(materialName: string): PropMaterialRole {
+  if (materialName === 'accent') return 'accent';
+  if (materialName.startsWith('light')) return 'light';
+  return null;
+}
+
+// How the cinematic portrait poses this champion: which clip, how far into
+// it (0..1 of the clip), and the turn toward the camera. portrait.ts owns
+// the lights and framing; this is only the champion-specific drama.
+export interface ChampionPortraitPose {
+  clip?: keyof ChampionClipNames;
+  time?: number;
+  yaw?: number;
+  // Camera distance multiplier; below 1 frames tighter.
+  zoom?: number;
+}
+
+export interface ChampionVisualDef {
+  url: string;
+  // World-space height the model is normalized to (feet land on y = 0).
+  height: number;
+  // Extra lift after grounding, for champions that hover.
+  yOffset?: number;
+  // Forward correction, radians, for models not authored facing +Z.
+  yawOffset?: number;
+  // Health bar height above the feet for this silhouette.
+  barY: number;
+  // Where projectiles visually leave the weapon: world units ahead of the
+  // unit center along the fire direction, and height above the feet. The
+  // renderer converges the bolt onto the sim-true path right after spawn.
+  muzzle?: { forward: number; y: number };
+  // The autos crack like a rifle instead of whipping air: a gun in the
+  // model, not any champion whose projectiles leave a muzzle.
+  firearm?: boolean;
+  clips: ChampionClipNames;
+  // Per-ability cast overrides (forged champions only so far): the key's
+  // own clip instead of the shared cast.
+  spellClips?: SpellClipNames;
+  // Native clips keep their authored timing. Attack release is the source
+  // beat to align to the simulation's windup, including attack-speed buffs.
+  authoredTiming?: { attackRelease: number };
+  // A weapon included in the character GLB, in its own local coordinates.
+  embeddedMuzzle?: { node: string; position: readonly [number, number, number] };
+  // Node names removed from the clone (baked accessories we replace or drop).
+  hide?: readonly string[];
+  // Mesh names tinted with the skin body color (team color on default skins):
+  // capes and cloth, so allegiance reads on the body and not only the ring.
+  teamMeshes?: readonly string[];
+  // Mesh names that glow with the skin accent color (Dain's ember fists).
+  accentGlowMeshes?: readonly string[];
+  // World units per second at which the run clip's feet look planted; the
+  // renderer scales the clip's time to the champion's actual speed from it.
+  runSpeed?: number;
+  // Drop root-node rotation tracks from every clip at load. Some rigs bake
+  // a different root facing into individual clips (the goblin's Idle turns
+  // it around); stripping the track keeps facing stable across clips.
+  stripRootRotation?: boolean;
+  // Clips whose ground travel is baked into the hip bone (Meshy motions ship
+  // with root motion): the loader pins their hip position track to its first
+  // key so they play on the spot; the sim stays the only source of movement.
+  inPlaceClips?: readonly string[];
+  // Cinematic portrait pose; portrait.ts falls back to idle when absent.
+  portrait?: ChampionPortraitPose;
+  // Material names recolored outright (flat-colored creature rigs only).
+  recolor?: Readonly<Record<string, number>>;
+  // Uniform multiply tint over every material (subtle palette shifts).
+  tint?: number;
+  // Whole-body opacity below 1 renders the champion translucent (Elowen).
+  opacity?: number;
+  // Drawn translucent-capable from the load (opacity stays 1), so hiding
+  // fades the body by a uniform alone, never relinking its shader
+  // (render/status_veils.ts): a champion that hides often (Nisk's lurk).
+  fades?: boolean;
+  props?: readonly ChampionPropDef[];
+}
+
+// KayKit humanoid rigs share one clip vocabulary; spelling it once keeps the
+// ten defs readable. Attack is per champion (sword swing vs bow vs bolt).
+const KAYKIT_CLIPS = {
+  idle: 'Idle',
+  run: 'Running_A',
+  cast: 'Spellcast_Shoot',
+  windup: 'Spellcasting',
+  death: 'Death_A',
+  hit: 'Hit_A',
+} as const;
+
+// The Armory: held weapons built in Blender by scripts/build_armory.py, in
+// world units with the grip at the file's origin and the long axis up, as
+// the procedural props they replaced were. `size` is each file's longest
+// span, so the loader keeps it at scale 1 (tests/armory.test.ts pins both).
+export const ARMORY_FILES = [
+  'ostrand_blade',
+  'fenn_dagger',
+  'ashvyn_bow',
+  'nisk_blowgun',
+  'ysmer_lantern',
+] as const;
+
+function armory(
+  file: (typeof ARMORY_FILES)[number],
+  size: number,
+): Pick<ChampionPropDef, 'url' | 'size' | 'anchor'> {
+  return { url: `/models/champions/${file}.glb`, size, anchor: 'origin' };
+}
+
+const FENN_DAGGER = armory('fenn_dagger', 0.8846);
+
+const ALL_VISUALS: Readonly<Record<string, ChampionVisualDef>> = {
+  // Korrath, the Bulwark: a living rampart golem forged from fortress iron
+  // and masonry. Meshy-generated model; the tower shield and siege maul are
+  // separate Meshy GLB props riding the hands (CREDITS.md).
+  korrath: {
+    url: '/models/champions/korrath.glb',
+    // The tallest silhouette on the roster: a rampart should dwarf even Torv.
+    height: 3.6,
+    barY: 4.4,
+    clips: {
+      idle: 'Short_Breathe_and_Look_Around',
+      // A giant's gait: the Walking clip's leg swing is amplified 1.6x in
+      // the GLB (hips lowered to keep ground contact), so he covers ground
+      // in long slow strides instead of a sped-up stroll.
+      run: 'Walking',
+      // Autos and ability casts both swing the maul; the windup braces
+      // behind the tower shield while a cast charges.
+      attack: 'Right_Hand_Sword_Slash',
+      cast: 'Charged_Slash',
+      windup: 'Shield_Push_Left',
+      death: 'Dead',
+    },
+    // The combat clips shipped from Meshy with baked hip lunges; the GLB's
+    // hip tracks were flattened horizontally in Blender (vertical weight
+    // kept), so no runtime inPlaceClips pinning here. Dead keeps its full
+    // travel: the fall to the ground is the clip.
+    // Measured stance-phase ground speed of the amplified stride: at his
+    // real move speed the clip plays at ~0.76x, slow and heavy.
+    runSpeed: 4.9,
+    portrait: { clip: 'attack', time: 0.35, yaw: 0.55 },
+    // Both weapon GLBs are authored in Blender against the idle rest pose
+    // (the runtime's rest capture), hand-placed on the posed model: file
+    // origin on the wrist bone, weapon offset baked inside the file so both
+    // mount with no offsets here. The fists are sculpted closed in the mesh
+    // (the rig has no finger bones), handles pass through the fist volume.
+    props: [
+      // Planted head-down on the ground in front of him, handle rising to
+      // the closed right fist: a warlord leaning on his siege maul. Swings
+      // pivot it up around the grip. size is tuned so the in-game scale
+      // matches the authored Blender placement (bbox longest span 0.952).
+      {
+        url: '/models/champions/korrath_maul.glb',
+        size: 2.91,
+        bone: 'RightHand',
+        anchor: 'origin',
+      },
+      // Carried on the left flank, lion face outward, bottom at the ground,
+      // the fist pressed on the flat of the back between the carry rails.
+      // Position-only follow keeps it planted vertical through arm swings.
+      {
+        url: '/models/champions/korrath_shield.glb',
+        size: 2.35,
+        bone: 'LeftHand',
+        anchor: 'origin',
+        fixedPose: true,
+      },
+    ],
+  },
+  // Dain, Emberfist: a bare-chested brawler whose fists smolder.
+  dain: {
+    url: '/models/champions/barbarian.glb',
+    height: 2.45,
+    barY: 3.15,
+    clips: { ...KAYKIT_CLIPS, attack: 'Dualwield_Melee_Attack_Chop' },
+    hide: ['Barbarian_BearHat'],
+    accentGlowMeshes: ['Barbarian_ArmLeft', 'Barbarian_ArmRight'],
+    portrait: { clip: 'attack', time: 0.5, yaw: 0.5 },
+  },
+  // Sylra, Thornweaver: a forest witch leaning on her thorn staff. Her own
+  // model (docs/sylra-model.md): a Tripo generation regrouped, rigged and
+  // animated in Blender, exported by scripts/export_sylra.py. The staff is
+  // baked into every clip as a free node of the file, so no prop rides a
+  // bone here and the death can drop it beside her.
+  sylra: {
+    url: '/models/champions/sylra.glb',
+    // The bounds include the staff, a head above her hat (the file stands
+    // 1.095 for a 0.974 body): this height puts her hat near 3.9, well
+    // over the roster's chunky casters, because her slender true-scale
+    // proportions read far smaller than a stylized figure of the same
+    // height (tuned by eye in the playtest). sylra_fx.ts derives the
+    // effects' scale from it.
+    height: 4.35,
+    barY: 5.4,
+    // Thorn bolts leave the staff's tip, raised forward on the Q release
+    // (measured by the export script, scaled with the height).
+    muzzle: { forward: 2.0, y: 3.45 },
+    clips: {
+      idle: 'Idle',
+      run: 'Walk',
+      attack: 'Attack',
+      cast: 'Cast_Q',
+      // Her kit has no windup; the idle stands in.
+      windup: 'Idle',
+      death: 'Death',
+    },
+    // Every spell has its own cast: the staff plants for the bramble
+    // field, the free hand raises the shell, the overgrowth is a long
+    // two-handed call.
+    spellClips: { Q: 'Cast_Q', W: 'Cast_W', E: 'Cast_E', R: 'Cast_R' },
+    authoredTiming: { attackRelease: 0.35 },
+    embeddedMuzzle: { node: 'Sylra_Staff', position: [0, 0.96, 0] },
+    // The cane walk ships with a lengthened stride at 1.6x its authored
+    // pace (export_sylra.py) and plants at 4.0 world units a second at this
+    // height (the export's 1.01 source units a second), so at her move
+    // speed the feet plant and a cycle takes 0.93 s.
+    runSpeed: 4.0,
+    portrait: { clip: 'cast', time: 0.3, yaw: 0.6 },
+  },
+  // Fenn, the Quickblade: a slight hooded silhouette, a dagger in each hand.
+  fenn: {
+    url: '/models/champions/rogue_hooded.glb',
+    height: 2.15,
+    barY: 2.85,
+    clips: { ...KAYKIT_CLIPS, attack: 'Dualwield_Melee_Attack_Chop' },
+    teamMeshes: ['RogueHooded_Cape'],
+    runSpeed: 3.9,
+    portrait: { clip: 'attack', time: 0.45, yaw: 0.6 },
+    props: [
+      { ...FENN_DAGGER, bone: 'handslot.r', rot: [Math.PI, 0, 0] },
+      { ...FENN_DAGGER, bone: 'handslot.l', rot: [Math.PI, 0, 0] },
+    ],
+  },
+  // Elowen, Mistward: a translucent mist spirit that never touches the
+  // ground. Her own model (docs/elowen-model.md): a Tripo generation
+  // segmented into seven meshes so the skirt, sleeves and hair float on
+  // their own bone chains, every clip generated in Blender, exported by
+  // scripts/export_elowen.py. The hover is baked into the clips (her root
+  // rides 10 cm above the file's floor), so no yOffset here.
+  elowen: {
+    url: '/models/champions/elowen.glb',
+    // The file stands 1.055 source metres to the halo; at Sylra's scale
+    // (3.98 world units a metre) that puts the halo near 4.2 and her feet
+    // about 0.4 above the ground while she levitates.
+    height: 4.2,
+    barY: 5.1,
+    // The mist leaves her open right hand: the auto and the lance spawn on
+    // the hand bone itself, wherever the gesture holds it (the palm is a
+    // few centimetres down the bone). The plain muzzle is the estimate
+    // when the rig is not up yet (the release hand, measured by the
+    // export script and scaled with the height).
+    embeddedMuzzle: { node: 'R_Hand', position: [0, 0.06, 0] },
+    muzzle: { forward: 1.2, y: 2.75 },
+    clips: {
+      idle: 'Levitate',
+      run: 'Glide',
+      attack: 'Attack',
+      cast: 'Cast_Q',
+      // Her kit has no windup; the idle stands in.
+      windup: 'Levitate',
+      death: 'Death',
+    },
+    // Every spell has its own gesture: the lance leaves the right palm,
+    // the veil is laid with both hands, the step folds her into herself,
+    // the whiteout opens her and her cloth to the sky.
+    spellClips: { Q: 'Cast_Q', W: 'Cast_W', E: 'Cast_E', R: 'Cast_R' },
+    authoredTiming: { attackRelease: 0.55 },
+    opacity: 0.8,
+    portrait: { clip: 'cast', time: 0.6, yaw: 0.45 },
+  },
+  // Vesk, the Longshot: a goblin artillerist lugging a rifle taller than he is.
+  // Meshy-generated model with the rifle baked into the mesh (CREDITS.md).
+  vesk: {
+    url: '/models/champions/vesk.glb',
+    height: 2.2,
+    // Above the stowed rifle's tip, so the bar never crosses the silhouette.
+    barY: 3.6,
+    // Bolts leave at the rifle's front, shoulder high.
+    muzzle: { forward: 2.3, y: 1.4 },
+    firearm: true,
+    // The export has no standing shot; Run_and_Shoot (0.67s) is the only
+    // clip that actually fires, and the one-shot window compresses it to
+    // attack tempo. The aim scan loops while a cast charges.
+    clips: {
+      idle: 'Long_Breathe_and_Look_Around',
+      run: 'Running',
+      attack: 'Run_and_Shoot',
+      cast: 'Run_and_Shoot',
+      windup: 'Archery_Aim_with_Lateral_Scan',
+      death: 'Knock_Down_1',
+      hit: 'Hit_Reaction_with_Bow',
+    },
+    inPlaceClips: ['Run_and_Shoot'],
+    runSpeed: 3.0,
+    portrait: { clip: 'run', time: 0.3, yaw: 0.3, zoom: 0.72 },
+    // The Meshy rifle export rides the right hand, long as the goblin is
+    // tall: the silhouette IS the joke. Authored muzzle-up along Y, laid
+    // forward by the rotation.
+    props: [
+      {
+        url: '/models/champions/vesk_rifle.glb',
+        size: 3.9,
+        bone: 'RightHand',
+        // X lays the Y-authored barrel forward; the Y roll turns the
+        // magazine from the side to straight down. The Z offset slides the
+        // rifle forward so the hand grips at the magazine, not the barrel.
+        rot: [Math.PI / 2, Math.PI / 2, 0],
+        pos: [0, 0, 0.45],
+        fixedPose: true,
+        // At rest the rifle stands near-vertical on the back: magazine at
+        // mid-back, barrel up, tip still below the health bar.
+        stowed: { bone: 'Spine02', rot: [0.2, 0, 0.35], pos: [0, 0, -0.4] },
+      },
+    ],
+  },
+  // Ashvyn, Nightbow: an undead archer, hood up, eyes burning.
+  ashvyn: {
+    url: '/models/champions/skeleton_rogue.glb',
+    height: 2.25,
+    barY: 2.95,
+    clips: { ...KAYKIT_CLIPS, attack: '2H_Ranged_Shoot' },
+    hide: ['Skeleton_Dagger_Baked'],
+    teamMeshes: ['Skeleton_Rogue_Cape'],
+    portrait: { clip: 'attack', time: 0.25, yaw: 0.55 },
+    // Bow at a three-quarter angle: reads as a bow from the top-down camera.
+    props: [{ ...armory('ashvyn_bow', 1.5365), bone: 'handslot.l', rot: [0, 0.6, 0] }],
+  },
+  // Maera, Tidecaller: a small winged water spirit riding its own swell.
+  // The source glub is a dusk purple; the recolor turns it seafoam.
+  maera: {
+    url: '/models/champions/glubevolved.glb',
+    height: 1.85,
+    yOffset: 0.3,
+    barY: 2.7,
+    clips: {
+      idle: 'Flying_Idle',
+      run: 'Fast_Flying',
+      attack: 'Punch',
+      cast: 'Punch',
+      windup: 'Punch',
+      death: 'Death',
+      hit: 'HitReact',
+    },
+    recolor: { Glub_Main: 0x4fb8c9, Wings: 0xbfe8f0 },
+    portrait: { clip: 'idle', time: 0.4, yaw: 0.45, zoom: 0.8 },
+  },
+  // Torv, Stonehorn: a horned colossus recolored to weathered stone.
+  torv: {
+    url: '/models/champions/demonalt.glb',
+    height: 3.3,
+    barY: 4.0,
+    clips: {
+      idle: 'Idle',
+      run: 'Walk',
+      attack: 'Punch',
+      cast: 'Punch',
+      windup: 'Punch',
+      death: 'Death',
+      hit: 'HitReact',
+    },
+    hide: ['Trident'],
+    recolor: { Demon_Main: 0x8a8f96 },
+    // A slow colossus gait: the Walk clip reads planted around this speed.
+    runSpeed: 2.2,
+    portrait: { clip: 'attack', time: 0.3, yaw: 0.5, zoom: 0.8 },
+  },
+  // Rhoka, Wildclaw: a raptor, all claws and forward weight.
+  rhoka: {
+    url: '/models/champions/velociraptor.glb',
+    height: 1.6,
+    barY: 2.3,
+    clips: {
+      idle: 'Velociraptor_Idle',
+      run: 'Velociraptor_Run',
+      attack: 'Velociraptor_Attack',
+      cast: 'Velociraptor_Attack',
+      windup: 'Velociraptor_Attack',
+      death: 'Velociraptor_Death',
+    },
+    // Long raptor strides: the run clip covers ground fast at full speed.
+    runSpeed: 4.5,
+    portrait: { clip: 'idle', time: 0.3, yaw: -2.3, zoom: 0.75 },
+  },
+  // Nisk, the Hushdart: a goblin of the brush with a dart tube longer than
+  // its arm. Quaternius's CC0 goblin (CREDITS.md), the roster's smallest.
+  nisk: {
+    url: '/models/champions/goblin.glb',
+    height: 1.55,
+    barY: 2.2,
+    // Darts leave the tube's end, held at the mouth.
+    muzzle: { forward: 1.0, y: 1.05 },
+    clips: {
+      idle: 'Idle',
+      run: 'Run',
+      attack: 'Attack',
+      cast: 'Attack',
+      windup: 'Attack',
+      death: 'Death',
+      hit: 'HitRecieve',
+    },
+    // The shipped atlas paints this goblin slate grey; the tint reads the
+    // moss of the brush it lives in.
+    tint: 0x9fd889,
+    // The Idle clip bakes a different root facing (the goblin turns round).
+    stripRootRotation: true,
+    // It hides often (Lie Low): its body fades without a shader relink.
+    fades: true,
+    runSpeed: 3.2,
+    // Facing the camera: the goblin's eyes are the face of the card.
+    portrait: { clip: 'idle', time: 0.3, yaw: -0.4, zoom: 0.75 },
+    props: [{ ...armory('nisk_blowgun', 1.35), bone: 'Arm.R', rot: [-1.35, 0, 0.15] }],
+  },
+  // Ostrand, the Pledgeblade: a knight in steel plate, a long blade in his
+  // sword hand. KayKit's knight (CREDITS.md), scaled up a little over the
+  // other adventurers; the cape takes the skin's body color.
+  ostrand: {
+    url: '/models/champions/knight.glb',
+    height: 2.6,
+    barY: 3.3,
+    clips: {
+      ...KAYKIT_CLIPS,
+      attack: '1H_Melee_Attack_Slice_Diagonal',
+      cast: '1H_Melee_Attack_Chop',
+      windup: 'Block',
+    },
+    teamMeshes: ['Knight_Cape'],
+    runSpeed: 3.9,
+    portrait: { clip: 'attack', time: 0.4, yaw: 0.5 },
+    props: [{ ...armory('ostrand_blade', 1.53), bone: 'handslot.r' }],
+  },
+  // Ysmer, the Turnlamp: a hooded lamplighter, KayKit's mage (CREDITS.md),
+  // the cape in the skin's body color, an iron lantern hung from a pole in
+  // her hand (the Armory, scripts/build_armory.py).
+  ysmer: {
+    url: '/models/champions/mage.glb',
+    height: 2.3,
+    barY: 3.0,
+    clips: { ...KAYKIT_CLIPS, attack: '2H_Ranged_Shoot', cast: 'Spellcast_Raise' },
+    teamMeshes: ['Mage_Cape'],
+    portrait: { clip: 'cast', time: 0.4, yaw: 0.45 },
+    props: [{ ...armory('ysmer_lantern', 2.124), bone: 'handslot.r' }],
+  },
+};
+
+// The roster's visuals, every host's preload and readiness list: a champion
+// behind the release switch (ChampionDef.released) is left out, so no player
+// downloads a model nobody can pick yet. It joins the moment it is released.
+export const CHAMPION_VISUALS: Readonly<Record<string, ChampionVisualDef>> = Object.fromEntries(
+  Object.entries(ALL_VISUALS).filter(([id]) => UNRELEASED_CHAMPIONS[id] === undefined),
+);
+
+// Every def, released or not: the clip contract test pins them all.
+export const ALL_CHAMPION_VISUALS = ALL_VISUALS;
+
+export function championVisualDef(championId: string | null): ChampionVisualDef | null {
+  return (championId && CHAMPION_VISUALS[championId]) || null;
+}
