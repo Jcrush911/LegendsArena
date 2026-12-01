@@ -3014,9 +3014,7 @@ wss.on('connection', (ws, req) => {
   const offered = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
   const socketTicket = offered.find((p) => p.startsWith('guest.'));
   const ticketValue = socketTicket?.slice('guest.'.length) ?? '';
-  const ticketGuestId = ticketValue
-    ? guestSocketTickets.consume(ticketValue, now)
-    : undefined;
+  const ticketGuestId = ticketValue ? guestSocketTickets.consume(ticketValue, now) : undefined;
   const ticketGuest = ticketGuestId === undefined ? undefined : guests.findById(ticketGuestId);
   const guest = account
     ? undefined
