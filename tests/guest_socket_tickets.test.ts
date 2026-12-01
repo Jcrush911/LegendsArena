@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GuestSocketTickets, GUEST_SOCKET_TICKET_TTL_MS } from '../server/guest_socket_tickets';
+import { GUEST_SOCKET_TICKET_TTL_MS, GuestSocketTickets } from '../server/guest_socket_tickets';
 
 describe('guest WebSocket tickets', () => {
   it('binds a short-lived ticket to one guest and consumes it once', () => {
