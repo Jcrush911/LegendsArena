@@ -46,13 +46,24 @@ Upload that ZIP in the Yandex Games Developer Console. The built
 
 ## Online multiplayer deployment
 
-The HTML5 archive is only the browser client. This project also has an
-authoritative WebSocket/API server (default port 8787). For production online
-matches, deploy the server separately with persistent storage, HTTPS/WSS,
-environment secrets and the correct allowed-origin configuration. The
-client's `/ws` and `/api` routes must be reverse-proxied to that server.
-Without this deployment, the offline practice path may run, but a public
-5v5 service is not ready.
+The HTML5 archive is only the browser client. The project has an
+authoritative WebSocket/API server (default port 8787), but **the current
+Yandex ZIP is not yet wired to a separately hosted server**.
+
+The client currently opens `/ws` on `window.location.host` and sends its
+`/api` requests to the same origin. The server also authenticates players
+with an HttpOnly session cookie configured as `SameSite=Lax`. A game running
+inside the Yandex Games iframe and an API server on another domain therefore
+cannot be made production-ready by merely deploying the server and setting
+`ALLOWED_ORIGINS`: cross-origin API routing, WebSocket endpoint selection,
+credentialed CORS, and an iframe-compatible authentication/session design
+must be implemented and tested together.
+
+Until that work is complete, treat the Yandex package as a client build for
+offline practice and platform integration testing only. Do not publish it as
+a working public online 5v5 service. A same-origin hosting arrangement may
+avoid some of these issues, but it must be verified against the Yandex Games
+submission and embedding model before relying on it.
 
 ## Localization
 
