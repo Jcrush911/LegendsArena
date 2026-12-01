@@ -131,6 +131,7 @@ import {
   isGuestId,
   ratedWithGuests,
 } from './guests';
+import { GuestSocketTickets } from './guest_socket_tickets';
 import { buildHomePage } from './home_page';
 import { buildBotLadder, buildLadder } from './ladder';
 import { type BotSummary, buildLadderPage, type LadderSeed, placeOf } from './ladder_page';
@@ -411,6 +412,7 @@ const sessions = new SessionStore(path.join(DATA_DIR, 'sessions.json'));
 // Guests (ADR 0024): in memory until one scores or names itself, kept on
 // disk from then on under a hashed token (ADR 0027).
 const guests = new GuestStore({ file: path.join(DATA_DIR, 'guests.json') });
+const guestSocketTickets = new GuestSocketTickets();
 // A name a Guest chose is nobody else's, accounts included (ADR 0027).
 registry.holdNamesElsewhere((fold) => guests.holderOf(fold) !== undefined);
 // What a wrong password costs the next attempt (server/login_throttle.ts).
@@ -1573,7 +1575,9 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 403, { error: 'cross-site' });
         return;
       }
-      sendJson(res, 200, { name: handGuest(req, res, Date.now()).name });
+      const guest = handGuest(req, res, Date.now());
+      const socketToken = guestSocketTickets.issue(guest.id, Date.now());
+      sendJson(res, 200, { name: guest.name, socketToken });
       return;
     }
 
@@ -2956,8 +2960,13 @@ const wss = new WebSocketServer({
     const session = cookieId ? sessions.resolve(cookieId, Date.now()) : undefined;
     const guestToken = cookies.get(GUEST_COOKIE);
     const guest = guestToken ? guests.resolve(guestToken, Date.now()) : undefined;
-    if ((!session || !registry.findById(session.accountId)) && !guest) {
-      done(false, 401, 'this needs an account');
+    const offered = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
+    const socketTicket = offered.find((p) => p.startsWith('guest.'));
+    const ticketValue = socketTicket?.slice('guest.'.length) ?? '';
+    const ticketGuestId = ticketValue ? guestSocketTickets.resolve(ticketValue, Date.now()) : undefined;
+    const ticketGuest = ticketGuestId === undefined ? undefined : guests.findById(ticketGuestId);
+    if ((!session || !registry.findById(session.accountId)) && !guest && !ticketGuest) {
+      done(false, 401, 'this needs a guest ticket or account');
       return;
     }
     done(true);
@@ -2983,7 +2992,12 @@ wss.on('connection', (ws, req) => {
   const account = session ? registry.findById(session.accountId) : undefined;
   // The account wins when a browser holds both cookies: a Guest who made
   // an account plays as the account from then on.
-  const guest = account ? undefined : guests.resolve(cookies.get(GUEST_COOKIE) ?? '', now);
+  const offered = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
+  const socketTicket = offered.find((p) => p.startsWith('guest.'));
+  const ticketValue = socketTicket?.slice('guest.'.length) ?? '';
+  const ticketGuestId = ticketValue ? guestSocketTickets.consume(ticketValue, now) : undefined;
+  const ticketGuest = ticketGuestId === undefined ? undefined : guests.findById(ticketGuestId);
+  const guest = account ? undefined : ticketGuest ?? guests.resolve(cookies.get(GUEST_COOKIE) ?? '', now);
   const who = account
     ? { accountId: account.id, name: account.name, sessionId: session?.id ?? '', guest: false }
     : guest
