@@ -47,9 +47,14 @@ const LOCAL_SETTINGS_TIME_KEY = 'loc-settings-updated-at';
 
 function isYandexHost(): boolean {
   const host = window.location.hostname.toLowerCase();
-  return host === 'yandex.ru' || host.endsWith('.yandex.ru') ||
-    host === 'yandex.com' || host.endsWith('.yandex.com') ||
-    host === 'yandex.net' || host.endsWith('.yandex.net');
+  return (
+    host === 'yandex.ru' ||
+    host.endsWith('.yandex.ru') ||
+    host === 'yandex.com' ||
+    host.endsWith('.yandex.com') ||
+    host === 'yandex.net' ||
+    host.endsWith('.yandex.net')
+  );
 }
 
 async function loadSdkScript(): Promise<void> {
@@ -133,10 +138,16 @@ function readLocalSettings(): { settings: Record<string, unknown>; updatedAt: nu
 function cloudEnvelopeOf(value: unknown): CloudSettingsEnvelope | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   const candidate = value as Partial<CloudSettingsEnvelope>;
-  if (candidate.schema !== 1 || typeof candidate.updatedAt !== 'number' ||
-      !Number.isFinite(candidate.updatedAt) || candidate.updatedAt <= 0 ||
-      typeof candidate.settings !== 'object' || candidate.settings === null ||
-      Array.isArray(candidate.settings)) return null;
+  if (
+    candidate.schema !== 1 ||
+    typeof candidate.updatedAt !== 'number' ||
+    !Number.isFinite(candidate.updatedAt) ||
+    candidate.updatedAt <= 0 ||
+    typeof candidate.settings !== 'object' ||
+    candidate.settings === null ||
+    Array.isArray(candidate.settings)
+  )
+    return null;
   return candidate as CloudSettingsEnvelope;
 }
 
@@ -261,4 +272,3 @@ export async function loadYandexPlayer(): Promise<YandexPlayer | null> {
   }
 }
 
-export {};
