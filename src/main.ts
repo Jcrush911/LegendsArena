@@ -58,6 +58,7 @@ import { voidmaulSlamsFrom } from './game/voidmaul_slam_notes';
 import { buildIdFromMeta, startBuildWatch } from './net/build_watch';
 import { ClientWorld, type PlanetWalk } from './net/client_world';
 import { guestSocketProtocols, openGuest } from './net/guest';
+import { gameSocketUrl, installGameServerOrigin } from './net/server_origin';
 import { pacedSnaps, pageClock } from './net/paced_snaps';
 import { buildPracticeReport, sendPracticeReport } from './net/practice_report';
 import type { ClientMsg, ForgedMatchAssets, ServerMsg } from './net/protocol';
@@ -169,6 +170,8 @@ import { seatLine } from './ui/seat_lines';
 import { showThornfrayGathering } from './ui/thornfray_gather';
 import { attachTurnAsk } from './ui/turn_ask';
 import type { IWorld } from './world_api';
+
+installGameServerOrigin();
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('missing #app root element');
@@ -838,8 +841,7 @@ async function runSpectate(matchId: number, team: TeamId): Promise<PostMatchActi
   const loaded = await loadOrchard();
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
+    const ws = new WebSocket(gameSocketUrl(), guestSocketProtocols());
     // Spectators send no orders; the world's sender goes nowhere.
     const world = new ClientWorld(() => undefined, loaded.orchard.map);
     let view: SpectatorView | null = null;
@@ -957,8 +959,7 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
   // says how far it is when it is not, and reports a failure there.
   loadStarOrchardModel(orchard, () => {}).catch(() => undefined);
   return new Promise<OnlineEnd>((resolve) => {
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
+    const ws = new WebSocket(gameSocketUrl(), guestSocketProtocols());
     // The map's walkability grid, for the own champion's prediction
     // (src/net/self_predict.ts): the grid the server's sim walks on.
     // Set by the server's AFK warning, cleared by the next order sent.
@@ -1664,8 +1665,7 @@ async function runRoyale(
   const loaded = await loadRoyaleGround();
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
+    const ws = new WebSocket(gameSocketUrl(), guestSocketProtocols());
     const send = (msg: unknown): void => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
     };
@@ -1893,8 +1893,7 @@ async function runThornfray(pick: RoyalePick, guest: boolean): Promise<PostMatch
   const loaded = await loadRoyaleGround();
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
+    const ws = new WebSocket(gameSocketUrl(), guestSocketProtocols());
     const send = (msg: unknown): void => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
     };
