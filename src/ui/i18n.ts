@@ -69,6 +69,37 @@ const RU: Record<string, string> = {
   'The server did not answer.': 'Сервер не отвечает.',
   'No online match yet. Play online to start your career.':
     'Онлайн-матчей пока нет. Сыграйте онлайн, чтобы начать карьеру.',
+  'Bots': 'Боты',
+  'Forge queue': 'Очередь Кузни',
+  'Open the Academy': 'Открыть Академию',
+  'Play the Forge queue': 'Играть в очереди Кузни',
+  'Play offline': 'Играть офлайн',
+  'The public queue. House bots fill any seat nobody takes; only a human on each side moves your rating.':
+    'Открытая очередь. Боты займут свободные места; рейтинг меняется, только если в обеих командах есть люди.',
+  'Field a bot instead of playing by hand. Write its playbook by talking to the coach, spar it in seconds, then seat it and coach it live.':
+    'Выставьте бота вместо себя. Создайте ему тактику с тренером, испытайте и помогайте ему прямо во время матча.',
+  'The queue for champions built in the Forge, kit and all, on a ladder of its own. Bring yours, or come and meet other people’s.':
+    'Очередь для героев из Кузни со своими способностями и отдельным рейтингом. Создайте своего героя или выберите чужого.',
+  'Friends, one shared code, never rated.': 'Играйте с друзьями по общему коду. Матчи не влияют на рейтинг.',
+  'A full 5v5 against house bots, offline in this tab.': 'Полный матч 5 на 5 против ботов без подключения к сети.',
+  'ATK': 'АТК',
+  'Shop': 'Магазин',
+  'Scoreboard (Tab)': 'Таблица счёта (Tab)',
+  'Team 1': 'Команда 1',
+  'Right-click to sell (70 percent back, at fountain).':
+    'Щёлкните правой кнопкой, чтобы продать (возврат 70% у фонтана).',
+  'Not rated: rating needs a public queue match with humans on both sides.':
+    'Без рейтинга: для изменения рейтинга нужен матч в открытой очереди с людьми в обеих командах.',
+  'Build path': 'Сборка предметов',
+  'SLAIN': 'ПОВЕРЖЕН',
+  'Return to menu': 'Вернуться в меню',
+  'Sign in': 'Войти',
+  'Create account': 'Создать аккаунт',
+  'Your email address, please.': 'Введите адрес электронной почты.',
+  'If that address is on a confirmed account, a reset link is on its way.':
+    'Если адрес привязан к подтверждённому аккаунту, ссылка для сброса уже отправлена.',
+  'Both fields, please.': 'Заполните оба поля.',
+
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
