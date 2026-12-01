@@ -6,7 +6,6 @@
 // signed-in home) are full pages instead, over in ui/page.ts.
 
 import { requestGameFullscreen } from '../game/fullscreen';
-import { t } from './i18n';
 import { inviteUrl } from '../game/invite';
 import { appNav } from '../game/nav';
 import {
@@ -38,6 +37,7 @@ import {
 } from './collection';
 import { describeAbility, describeSigil } from './describe';
 import { startBackdrop } from './home_backdrop';
+import { t } from './i18n';
 import { type SaveOutcome, saveName } from './ladder_box';
 import {
   botLane,
