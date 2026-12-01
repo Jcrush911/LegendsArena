@@ -54,6 +54,9 @@ async function loadSdkScript(): Promise<void> {
     script.async = true;
     script.onload = () => resolve();
     script.onerror = () => resolve();
+    // The SDK must never hold the game boot hostage if the platform loader
+    // is blocked by a browser extension or a transient network failure.
+    window.setTimeout(resolve, 8_000);
     document.head.appendChild(script);
   });
 }
@@ -127,8 +130,8 @@ export async function showYandexInterstitial(): Promise<void> {
           onError: () => done(),
         },
       });
-      // Some platform/SDK failure paths may omit callbacks. Keep the game
-      // recoverable rather than leaving its gameplay state stopped forever.
+      // Some platform/SDK failure paths may omit callbacks. Do not leave the
+      // menu transition waiting forever for a callback that never arrives.
       window.setTimeout(done, 15_000);
     } catch {
       done();
