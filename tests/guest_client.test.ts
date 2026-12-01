@@ -20,7 +20,9 @@ describe('opening a guest', () => {
     const post = (async (input: RequestInfo | URL, init?: RequestInit) => {
       asked = String(input);
       method = init?.method ?? '';
-      return new Response(JSON.stringify({ name: 'Wanderer 0042', socketToken: 'a'.repeat(48) }), { status: 200 });
+      return new Response(JSON.stringify({ name: 'Wanderer 0042', socketToken: 'a'.repeat(48) }), {
+        status: 200,
+      });
     }) as typeof fetch;
     expect(await openGuest(post)).toBe('Wanderer 0042');
     expect(asked).toBe(GUEST_ROUTE);
