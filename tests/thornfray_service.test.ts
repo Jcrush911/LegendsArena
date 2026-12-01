@@ -239,13 +239,13 @@ describe('the bouts', () => {
     const order = [...entry.holders.values()].map((x) => x.clientId).filter((c) => c !== null);
     expect(order).toEqual([1, 2]);
     // The second bout's start to the first person throws.
-    const send = h.service.deps.send;
-    h.service.deps.send = (to, msg) => {
+    const send = h.send;
+    h.setSend((to, msg) => {
       if (to === 1 && msg.t === 'match_start' && msg.royale?.tf?.b === 1) {
         throw new Error('send failed');
       }
       send(to, msg);
-    };
+    });
     h.nextBout();
     expect(entry.index).toBe(1);
     expect(h.logs.some((l) => l.includes('bout start failed'))).toBe(true);
@@ -265,14 +265,14 @@ describe('the bouts', () => {
     h.enter(b);
     h.say(a, { t: 'thornfray_start' });
     const entry = [...h.service.entries.values()][0]!;
-    const send = h.service.deps.send;
+    const send = h.send;
     let fail = true;
-    h.service.deps.send = (to, msg) => {
+    h.setSend((to, msg) => {
       if (fail && to === 1 && msg.t === 'match_start' && msg.royale?.tf?.b === 1) {
         throw new Error('send failed');
       }
       send(to, msg);
-    };
+    });
     h.nextBout();
     expect(entry.index).toBe(1);
     // The seat is left like a closed socket: its bot plays on, the person is free.
@@ -305,11 +305,11 @@ describe('the bouts', () => {
     const b = h.connect(2, 'bryn');
     h.enter(a);
     h.enter(b);
-    const send = h.service.deps.send;
-    h.service.deps.send = (to, msg) => {
+    const send = h.send;
+    h.setSend((to, msg) => {
       if (to === 1 && msg.t === 'match_start') throw new Error('send failed');
       send(to, msg);
-    };
+    });
     h.say(a, { t: 'thornfray_start' });
     expect(h.to(2, 'match_start').map((s) => s.royale?.tf?.b)).toEqual([0]);
     expect(h.logs.some((l) => l.includes('started with 2 person(s)'))).toBe(true);
@@ -325,15 +325,15 @@ describe('the bouts', () => {
     for (let i = 0; i < BOUTS - 1; i++) h.nextBout();
     expect(entry.index).toBe(BOUTS - 1);
     // The match's end throws once, after the result was sent.
-    const send = h.service.deps.send;
+    const send = h.send;
     let thrown = false;
-    h.service.deps.send = (to, msg) => {
+    h.setSend((to, msg) => {
       send(to, msg);
       if (msg.t === 'thornfray_result' && !thrown) {
         thrown = true;
         throw new Error('send failed');
       }
-    };
+    });
     h.nextBout();
     h.step(1);
     expect(thrown).toBe(true);
