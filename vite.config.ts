@@ -93,6 +93,8 @@ function precompressBuild(): Plugin {
 export default defineConfig(({ mode }) => {
   const port = Number(loadEnv(mode, process.cwd(), '').PORT || 8787);
   return {
+    // GitHub Pages serves project sites below /<repository>/.
+    base: process.env.GITHUB_PAGES === 'true' ? '/LegendsArena/' : '/',
     plugins: [serveMapExports(), publicStamps(), precompressBuild()],
     server: {
       watch: {
