@@ -2,6 +2,7 @@
 // development and self-hosted builds continue to work without the platform SDK.
 
 type YandexSDK = {
+  environment?: { i18n?: { lang?: string } };
   features?: {
     LoadingAPI?: { ready?: () => void };
     GameplayAPI?: { start?: () => void; stop?: () => void };
@@ -192,6 +193,10 @@ async function installYandexCloudSettings(player: YandexPlayer): Promise<void> {
     }
     cloudSaveChain = cloudSaveChain.then(() => saveLocalSettingsToCloud(player, true));
   });
+}
+
+export function yandexGameLanguage(): string | null {
+  return sdk?.environment?.i18n?.lang ?? null;
 }
 
 export function yandexGameReady(): void {
