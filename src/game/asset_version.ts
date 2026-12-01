@@ -89,5 +89,7 @@ export function currentStamp(): string | null {
 }
 
 export function versioned(url: string): string {
-  return stampedAddress(url, FILES, currentStamp());
+  const stamped = stampedAddress(url, FILES, currentStamp());
+  const base = import.meta.env.BASE_URL;
+  return base !== '/' && isSiteAddress(stamped) ? `${base.replace(/\/$/, '')}${stamped}` : stamped;
 }
