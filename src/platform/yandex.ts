@@ -35,6 +35,7 @@ let sdk: YandexSDK | null = null;
 let initPromise: Promise<YandexSDK | null> | null = null;
 let readySent = false;
 let gameplayActive = false;
+let gameplayWanted = false;
 let pauseHooksInstalled = false;
 
 function isYandexHost(): boolean {
@@ -66,8 +67,18 @@ export function initYandexGames(): Promise<YandexSDK | null> {
       sdk = await window.YaGames.init();
       if (!pauseHooksInstalled) {
         pauseHooksInstalled = true;
-        sdk.on?.('game_api_pause', () => stopYandexGameplay());
-        sdk.on?.('game_api_resume', () => startYandexGameplay());
+        sdk.on?.('game_api_pause', () => {
+          if (gameplayActive) {
+            gameplayActive = false;
+            sdk?.features?.GameplayAPI?.stop?.();
+          }
+        });
+        sdk.on?.('game_api_resume', () => {
+          if (gameplayWanted && !gameplayActive) {
+            gameplayActive = true;
+            sdk?.features?.GameplayAPI?.start?.();
+          }
+        });
       }
       return sdk;
     } catch (error) {
@@ -85,12 +96,14 @@ export function yandexGameReady(): void {
 }
 
 export function startYandexGameplay(): void {
+  gameplayWanted = true;
   if (gameplayActive) return;
   gameplayActive = true;
   sdk?.features?.GameplayAPI?.start?.();
 }
 
 export function stopYandexGameplay(): void {
+  gameplayWanted = false;
   if (!gameplayActive) return;
   gameplayActive = false;
   sdk?.features?.GameplayAPI?.stop?.();
@@ -121,7 +134,6 @@ export async function showYandexInterstitial(): Promise<void> {
       done();
     }
   });
-  startYandexGameplay();
 }
 
 export async function loadYandexPlayer(): Promise<YandexPlayer | null> {
