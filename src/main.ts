@@ -57,7 +57,7 @@ import { boutArrival, thornfrayNext } from './game/thornfray_flow';
 import { voidmaulSlamsFrom } from './game/voidmaul_slam_notes';
 import { buildIdFromMeta, startBuildWatch } from './net/build_watch';
 import { ClientWorld, type PlanetWalk } from './net/client_world';
-import { openGuest } from './net/guest';
+import { guestSocketProtocols, openGuest } from './net/guest';
 import { pacedSnaps, pageClock } from './net/paced_snaps';
 import { buildPracticeReport, sendPracticeReport } from './net/practice_report';
 import type { ClientMsg, ForgedMatchAssets, ServerMsg } from './net/protocol';
@@ -839,7 +839,7 @@ async function runSpectate(matchId: number, team: TeamId): Promise<PostMatchActi
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
     // Spectators send no orders; the world's sender goes nowhere.
     const world = new ClientWorld(() => undefined, loaded.orchard.map);
     let view: SpectatorView | null = null;
@@ -958,7 +958,7 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
   loadStarOrchardModel(orchard, () => {}).catch(() => undefined);
   return new Promise<OnlineEnd>((resolve) => {
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
     // The map's walkability grid, for the own champion's prediction
     // (src/net/self_predict.ts): the grid the server's sim walks on.
     // Set by the server's AFK warning, cleared by the next order sent.
@@ -1665,7 +1665,7 @@ async function runRoyale(
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
     const send = (msg: unknown): void => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
     };
@@ -1894,7 +1894,7 @@ async function runThornfray(pick: RoyalePick, guest: boolean): Promise<PostMatch
   if (!loaded) return 'menu';
   return new Promise((resolve) => {
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`, guestSocketProtocols());
     const send = (msg: unknown): void => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
     };
