@@ -104,7 +104,7 @@ function ensureCss(): void {
 export function renderLandingLadder(
   host: HTMLElement,
   page: LandingPage,
-  onВойти в игру: () => void,
+  onJoin: () => void,
 ): void {
   ensureCss();
   host.textContent = '';
@@ -142,7 +142,7 @@ export function renderLandingLadder(
   const join = el('div', 'pg-ladder-join');
   const btn = el('button', 'menu-btn primary', joinCall(ladder.me));
   btn.type = 'button';
-  btn.addEventListener('click', onВойти в игру);
+  btn.addEventListener('click', onJoin);
   join.appendChild(btn);
   host.appendChild(join);
 }
@@ -160,7 +160,7 @@ export function markOwnRow(host: HTMLElement, name: string): void {
 export function mountLandingLadder(
   host: HTMLElement,
   page: Promise<LandingPage | null>,
-  onВойти в игру: () => void,
+  onJoin: () => void,
 ): void {
   host.hidden = true;
   void page.then((answer) => {
@@ -171,7 +171,7 @@ export function mountLandingLadder(
     // The box opens on the top of the ladder, whoever reads it: the
     // reader's own place is the own panel's line, and the box scrolled down
     // to it read as a ladder opened at its foot (the maintainer, 2026-10-02).
-    renderLandingLadder(host, answer, onВойти в игру);
+    renderLandingLadder(host, answer, onJoin);
     host.hidden = false;
   });
 }
