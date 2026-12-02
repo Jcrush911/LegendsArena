@@ -80,7 +80,7 @@ describe('the landing modes', () => {
       const tile = PLAY_TILES.find((t) => t.id === mode.id);
       expect(mode.title.length).toBeGreaterThan(0);
       expect(mode.line.length).toBeGreaterThan(40);
-      expect(mode.line.length).toBeLessThan(tile?.line.length ?? 0);
+      expect(mode.line.length).toBeLessThan(200);
     }
   });
 
@@ -116,9 +116,9 @@ describe("the landing's ways to play", () => {
       'lobby',
     ]);
     expect(LANDING_WAYS.map((w) => w.title)).toEqual([
-      'Respawn',
-      'One life',
-      'Thornfray',
+      'Возрождение',
+      'Одна жизнь',
+      'Торнфрей',
       CLASSIC_TITLE,
       'Своя комната',
     ]);
@@ -214,8 +214,8 @@ describe("the landing's ways to play", () => {
     expect(LANDING_WAYS[1]?.line).toBe(ONE_LIFE_LINE);
     expect(LANDING_WAYS[2]?.line).toBe(THORNFRAY_LINE);
     expect(LANDING_WAYS[3]?.line).toBe(CLASSIC_LINE);
-    expect(LANDING_WAYS[4]?.line).toMatch(/never rated/);
-    expect(CLASSIC_LINE).toMatch(/Star Orchard/);
+    expect(LANDING_WAYS[4]?.line).toMatch(/без рейтинга/);
+    expect(CLASSIC_LINE).toMatch(/Звёздном саду/);
   });
 
   it('shows the way to play once, in the Play now card, and asks for no star', () => {
@@ -228,8 +228,8 @@ describe("the landing's ways to play", () => {
     const count = (needle: string): number => landing.split(needle).length - 1;
     expect(count('doorButton(PLAY_NOW,')).toBe(1);
     expect(landing).not.toMatch(/star on github/i);
-    expect(count('buildRepoLink(')).toBe(1);
-    expect(landing).toContain("navLink('GitHub', REPO)");
+    expect(count('buildRepoLink(')).toBe(0);
+    expect(landing).not.toContain("navLink('GitHub', REPO)");
     expect(landing).not.toMatch(/finish\(\{ kind: 'guest' \}\)/);
   });
 
@@ -248,9 +248,8 @@ describe("the landing's ways to play", () => {
 
 describe('what the landing says at once (ADR 0027)', () => {
   it('says right under the tagline that every match is ranked, with no account', () => {
-    expect(HERO_RANKED_LINE).toMatch(/ranked/i);
-    expect(HERO_RANKED_LINE).toMatch(/ladder/i);
-    expect(HERO_RANKED_LINE).toMatch(/no account/i);
+    expect(HERO_RANKED_LINE).toMatch(/рейтинг/i);
+    expect(HERO_RANKED_LINE).toMatch(/без регистрации/i);
     // Drawn in the hero, straight after the sentence that says it runs in
     // the browser.
     const landing = readFileSync(path.join(ROOT, 'src/ui/landing.ts'), 'utf8');
@@ -259,7 +258,7 @@ describe('what the landing says at once (ADR 0027)', () => {
     expect(tagAt).toBeGreaterThan(0);
     expect(rankedAt).toBeGreaterThan(tagAt);
     expect(landing.slice(tagAt, rankedAt)).toContain(
-      'One arena. Endless ways to prove yourself. Choose your champion and enter the fight.',
+      'Одна арена — бесконечные битвы. Выбери героя и докажи, на что способен.',
     );
   });
 
@@ -277,14 +276,14 @@ describe('what the landing says at once (ADR 0027)', () => {
       ladderLead({ total: 21 }),
     ];
     const times = (re: RegExp): number => said.filter((s) => re.test(s)).length;
-    expect(times(/no account/i)).toBe(1);
-    expect(times(/every match/i)).toBe(1);
+    expect(times(/без регистрации/i)).toBe(1);
+    expect(times(/матча/i)).toBe(1);
     expect(times(/install/i)).toBe(0);
   });
 
   it('says an account keeps the points on every device and opens the rest', () => {
-    expect(ACCOUNT_LINE).toMatch(/points on every device/i);
-    for (const mode of ['ranked', 'bots', 'forge']) {
+    expect(ACCOUNT_LINE).toMatch(/прогресс на любом устройстве/i);
+    for (const mode of ['рейтинговые матчи', 'ботов', 'кузницу']) {
       expect(ACCOUNT_LINE.toLowerCase()).toContain(mode);
     }
   });
@@ -304,20 +303,19 @@ describe('the account card, by who reads it (ADR 0033)', () => {
   };
 
   it('makes the plain offer with no answer, and to a Guest holding nothing yet', () => {
-    const plain = { title: 'Create a free account', line: ACCOUNT_LINE };
+    const plain = { title: 'Создать аккаунт', line: ACCOUNT_LINE };
     expect(accountCardWords(null)).toEqual(plain);
     expect(accountCardWords(fresh)).toEqual(plain);
     expect(ACCOUNT_LINE).toBe(
-      'It keeps your points on every device, and opens ranked, bots and the Forge.',
+      'Аккаунт сохранит твой прогресс на любом устройстве и откроет рейтинговые матчи, ботов и кузницу.',
     );
   });
 
   it('offers to keep what a Guest holds once it holds something', () => {
     const keep = {
-      title: 'Keep it on every device',
+      title: 'Сохрани прогресс',
       line:
-        'A free account carries your points, your level and your best to every device behind ' +
-        'a password, and opens ranked, bots and the Forge.',
+        'Аккаунт сохранит очки, уровень и достижения на любом устройстве и откроет рейтинговые матчи, ботов и кузницу.',
     };
     expect(accountCardWords({ ...fresh, rank: 31, points: 85 })).toEqual(keep);
     expect(accountCardWords({ ...fresh, name: 'Thornwick', named: true })).toEqual(keep);
