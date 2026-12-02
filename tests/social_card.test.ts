@@ -21,7 +21,7 @@ const HTML = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 // It names both games since the battle royale came (ADR 0031): Play now
 // launches it, and the 5v5 stands beside it.
 const PITCH =
-  'One arena. Endless ways to prove yourself. Choose your champion and enter the fight.';
+  'Одна арена — бесконечные битвы. Выбери героя и докажи, на что способен.';
 
 // The value of a meta tag, whichever attribute names it and however the
 // formatter has wrapped the line.
