@@ -356,30 +356,30 @@ export function describeSigil(def: SigilDef): string[] {
 // Full stat names, not initials: nobody should have to guess what AD means.
 export function statLabel(s: ItemStats): string {
   const parts: string[] = [];
-  if (s.ad) parts.push(`+${s.ad} Attack Damage`);
-  if (s.ap) parts.push(`+${s.ap} Ability Power`);
-  if (s.hp) parts.push(`+${s.hp} Health`);
-  if (s.mana) parts.push(`+${s.mana} Mana`);
-  if (s.armor) parts.push(`+${s.armor} Armor`);
-  if (s.mr) parts.push(`+${s.mr} Magic Resist`);
-  if (s.attackSpeedPct) parts.push(`+${Math.round(s.attackSpeedPct * 100)}% Attack Speed`);
-  if (s.moveSpeed) parts.push(`+${s.moveSpeed} Move Speed`);
-  if (s.armorPen) parts.push(`+${s.armorPen} Armor Penetration`);
-  if (s.mrPen) parts.push(`+${s.mrPen} Magic Penetration`);
+  if (s.ad) parts.push(`+${s.ad} физ. урона`);
+  if (s.ap) parts.push(`+${s.ap} силы умений`);
+  if (s.hp) parts.push(`+${s.hp} здоровья`);
+  if (s.mana) parts.push(`+${s.mana} маны`);
+  if (s.armor) parts.push(`+${s.armor} брони`);
+  if (s.mr) parts.push(`+${s.mr} сопротивления магии`);
+  if (s.attackSpeedPct) parts.push(`+${Math.round(s.attackSpeedPct * 100)}% скорости атаки`);
+  if (s.moveSpeed) parts.push(`+${s.moveSpeed} скорости передвижения`);
+  if (s.armorPen) parts.push(`+${s.armorPen} пробивания брони`);
+  if (s.mrPen) parts.push(`+${s.mrPen} пробивания магической защиты`);
   return parts.join(', ');
 }
 
 export function describeItem(def: ItemDef, statLine: string): string[] {
-  const lines = [`${def.name} (${def.cost}g)`];
+  const lines = [`${def.name} (${def.cost} зол.)`];
   if (statLine) lines.push(statLine);
   if (def.drink) {
-    lines.push(`Drink: ${def.drink.heal} health over ${def.drink.seconds} s, one at a time.`);
+    lines.push(`Зелье: восстанавливает ${def.drink.heal} здоровья за ${def.drink.seconds} сек. Можно использовать по одному.`);
   }
   const passive = ITEM_PASSIVES[def.id];
   if (passive) lines.push(`Passive, ${passive.name}: ${passive.description}`);
   if (def.buildsFrom) {
     const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
-    lines.push(`Builds from: ${names.join(' + ')}.`);
+    lines.push(`Собирается из: ${names.join(' + ')}.`);
   }
   return lines;
 }
