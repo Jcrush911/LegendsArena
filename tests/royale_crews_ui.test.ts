@@ -23,12 +23,12 @@ describe('the crew size on the quick pick', () => {
 
   it('offers Solo, Trios and Fives, Solo first', () => {
     expect(CREW_CHOICES.map((c) => [c.crew, c.title])).toEqual([
-      [1, 'Solo'],
-      [3, 'Trios'],
-      [5, 'Fives'],
+      [1, 'Одиночка'],
+      [3, 'Тройки'],
+      [5, 'Пятёрки'],
     ]);
-    expect(crewChoice(undefined).title).toBe('Solo');
-    expect(crewChoice(5).title).toBe('Fives');
+    expect(crewChoice(undefined).title).toBe('Одиночка');
+    expect(crewChoice(5).title).toBe('Пятёрки');
   });
 
   it('keeps Solo off the pick, as on the wire, and sends the size it holds', () => {
