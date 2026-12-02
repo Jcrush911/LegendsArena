@@ -101,7 +101,7 @@ function clause(e: EffectSpec): string {
               ? 'разрушается'
               : 'заканчивается';
         const payload = joinAnd((onBreak.length > 0 ? onBreak : onExpire).map(clause));
-        s += `; when it ${when}, он взрывается (радиус ${e.burst.radius}): ${payload}`;
+        s += `; когда щит ${when}, он взрывается (радиус ${e.burst.radius}): ${payload}`;
       }
       return s;
     }
@@ -137,8 +137,7 @@ function clause(e: EffectSpec): string {
         return `наносит ${span(cls, `${e.perSecond} в сек.`)} ${damageTypeLabel(e.dtype)} урона за ${e.duration} сек.`;
       }
       const rate = amount(e.perSecond, e.adRatio ?? 0, e.apRatio ?? 0, cls);
-      const renew = e.refresh ? ' , эффект обновляется, а не складывается' : '';
-      return `наносит ${rate} ${damageTypeLabel(e.dtype)} урона в секунду в течение ${e.duration} сек.${e.refresh ? ', обновляя эффект, а не суммируя его' : ''}`;
+            return `наносит ${rate} ${damageTypeLabel(e.dtype)} урона в секунду в течение ${e.duration} сек.${e.refresh ? ', обновляя эффект, а не суммируя его' : ''}`;
     }
     case 'grievous':
       return `уменьшает получаемое целью лечение на ${span('tt-cc', pct(e.factor))} на ${e.duration} сек.`;
@@ -152,12 +151,12 @@ function clause(e: EffectSpec): string {
     }
     case 'mark': {
       const trigger = joinAnd(e.onTrigger.map(clause));
-      const nth = ORDINALS[e.stacksToTrigger] ?? `${e.stacksToTrigger}th`;
+      const nth = ORDINALS[e.stacksToTrigger] ?? `${e.stacksToTrigger}-я`;
       return `накладывает ${span('tt-util', 'метку')} на ${e.duration} сек.; ${nth} метка: ${trigger}`;
     }
     case 'conditional': {
       let s = `${predicatePhrase(e.when)}, ${joinAnd(e.effects.map(clause))}`;
-      if (e.otherwise?.length) s += `; otherwise ${joinAnd(e.otherwise.map(clause))}`;
+      if (e.otherwise?.length) s += `; в противном случае ${joinAnd(e.otherwise.map(clause))}`;
       return s;
     }
     case 'swear':
@@ -271,19 +270,19 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
     }
     case 'wall':
       return [
-        `Raises a stone rampart (length ${spec.length}) across your aim на ${spec.duration} сек..`,
+        `Создаёт каменную стену длиной ${spec.length} на ${spec.duration} сек. в выбранном направлении.`,
         'Стена блокирует проход и рывки, но снаряды пролетают над ней.',
       ];
     case 'oathfield':
       return [
         `Требуется вражеский герой в радиусе ${spec.reach}; ближайший становится вашей клятвой.`,
-        `Raises a ring of stone (radius ${spec.radius}) around you на ${spec.duration} сек..`,
+        `Создаёт вокруг героя каменное кольцо радиусом ${spec.radius} на ${spec.duration} сек.`,
         'Через кольцо нельзя пройти или совершить рывок, но снаряды пролетают над ним.',
       ];
     case 'trap': {
       const b = spec.burst;
       const lines = [
-        `Plants a hidden pod (range ${castRange}) that lies на ${spec.duration} сек. and arms ` +
+        `Устанавливает скрытую ловушку на дальности ${castRange}. Она действует ${spec.duration} сек. и активируется ` +
           `через ${spec.armDelay} сек. Враги видят её, только если раскрывают эту область. ` +
           `Одновременно может быть установлено ловушек: ${spec.maxLive}.`,
         `Вражеский герой, наступивший на ловушку, активирует облако (радиус ${b.radius}, ` +
