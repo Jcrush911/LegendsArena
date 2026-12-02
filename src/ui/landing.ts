@@ -212,6 +212,10 @@ const CSS = `
   box-shadow: 0 0 0 1px rgba(120, 86, 20, 0.6), 0 6px 22px rgba(232, 196, 108, 0.45),
     inset 0 1px 0 rgba(255, 250, 225, 0.8);
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease; }
+.pg.land .menu-btn.pg-shop-entry { min-height: 46px; padding: 0 20px; border: 1px solid #8a7433;
+  border-radius: 8px; color: #f0dca0; background: linear-gradient(180deg, #26334a, #111b2d);
+  box-shadow: 0 5px 18px rgba(0,0,0,.3); font-weight: 800; }
+.pg.land .menu-btn.pg-shop-entry:hover { border-color: #f3d98e; filter: brightness(1.15); }
 .pg.land .menu-btn.pg-play:hover { transform: translateY(-1px); filter: brightness(1.08);
   box-shadow: 0 0 0 1px rgba(120, 86, 20, 0.6), 0 8px 34px rgba(240, 206, 120, 0.75),
     inset 0 1px 0 rgba(255, 250, 225, 0.9); }
@@ -826,6 +830,13 @@ export function showLanding(
       root.querySelector('.pg-card.plain')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
     );
     cta.appendChild(heroPlay);
+    const shopEntry = el('button', 'menu-btn pg-shop-entry', '💎 Магазин кристаллов');
+    shopEntry.type = 'button';
+    shopEntry.addEventListener('click', () => {
+      root.querySelector('.pg-card.gold')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      authControl.signIn();
+    });
+    cta.appendChild(shopEntry);
     copy.appendChild(cta);
     hero.append(title, copy);
 
