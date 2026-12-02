@@ -91,6 +91,8 @@ const CSS = `
 .pg-opens-form { display: flex; flex-direction: column; justify-content: center;
   padding: 16px; border-radius: 12px; border: 1px solid rgba(140, 168, 208, 0.28);
   background: rgba(6, 10, 20, 0.72); }
+.pg-opens-form.pg-shop-auth-focus { border-color: #e2bf64;
+  box-shadow: 0 0 0 2px rgba(226,191,100,.45), 0 0 28px rgba(226,191,100,.28); }
 /* The other way in, and its five ways to play (ui/landing_modes.ts
    LANDING_WAYS): the battle royale's two rule sets, the Thornfray, the 5v5
    and a private lobby, a row each, each a door. A row is an emblem, the kind of match in
@@ -833,7 +835,15 @@ export function showLanding(
     const shopEntry = el('button', 'menu-btn pg-shop-entry', '💎 Магазин кристаллов');
     shopEntry.type = 'button';
     shopEntry.addEventListener('click', () => {
-      root.querySelector('.pg-card.gold')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const accountCard = root.querySelector<HTMLElement>('.pg-card.gold');
+      const authPanel = root.querySelector<HTMLElement>('.pg-opens-form');
+      if (accountCard) accountCard.hidden = false;
+      if (authPanel) {
+        authPanel.classList.add('pg-shop-auth-focus');
+        authPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        accountCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       authControl.signIn();
     });
     cta.appendChild(shopEntry);
