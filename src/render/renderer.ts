@@ -2649,7 +2649,14 @@ export class Renderer {
       const isAttackTarget = id === this.attackTargetId;
       if (isAttackTarget) fillColor = 0xff4fd8;
       (t.hpFill.material as THREE.SpriteMaterial).color.set(fillColor);
-      (t.hpBack.material as THREE.SpriteMaterial).color.set(isAttackTarget ? 0x54143f : COLOR_BAR_BACK);
+      // A targeted lane minion gets a gold outer frame around its health bar;
+      // the magenta fill still marks the exact attack target at a glance.
+      const targetBack = isAttackTarget
+        ? u.kind === 'minion'
+          ? 0xffd45a
+          : 0x54143f
+        : COLOR_BAR_BACK;
+      (t.hpBack.material as THREE.SpriteMaterial).color.set(targetBack);
       // Minion bars only show once damaged, like the genre: less clutter.
       const barVisible = visible && (u.kind !== 'minion' || u.hp < u.maxHp - 1);
       t.hpFill.visible = barVisible;
