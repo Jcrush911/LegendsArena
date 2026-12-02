@@ -13,14 +13,14 @@ export interface ShopSection {
 
 export function shopSections(): ShopSection[] {
   return [
-    { title: 'Components', items: ITEM_LIST.filter((i) => i.tier === 1) },
-    { title: `Drinks, ${DRAUGHT_CARRY} carried at most`, items: CONSUMABLE_LIST },
+    { title: 'Компоненты', items: ITEM_LIST.filter((i) => i.tier === 1) },
+    { title: `Зелья лечения (не более ${DRAUGHT_CARRY})`, items: CONSUMABLE_LIST },
     {
-      title: 'Finished items, built from two components',
+      title: 'Готовые предметы',
       items: ITEM_LIST.filter((i) => i.tier === 2),
     },
     {
-      title: 'Legendary upgrades, built from a finished item',
+      title: 'Легендарные улучшения',
       items: ITEM_LIST.filter((i) => i.tier === 3),
     },
   ];
