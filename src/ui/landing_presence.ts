@@ -89,7 +89,7 @@ export function thornfrayLine(p: PresenceState): string | null {
   if (t.playing > 0) {
     return t.playing === 1
       ? 'Испытание уже началось.'
-      : `${playerCount(t.playing)} участвуют в испытании.`;
+      : `${playerCount(t.playing)} в испытании.`;
   }
   return null;
 }
