@@ -78,9 +78,13 @@ export const CSS = `
 .pg.land .pg-hero { display: flex; flex-direction: column; align-items: center;
   text-align: center; max-width: none; margin: 0 auto;
   padding-top: clamp(16px, 4vh, 40px); gap: clamp(14px, 2.4vh, 24px); }
-.pg-lockup { position: relative; flex: none; margin: 0; width: clamp(170px, 20vw, 240px); }
-.pg-lockup img { display: block; width: 100%; height: auto;
-  filter: drop-shadow(0 16px 38px rgba(0, 0, 0, 0.62)); }
+.pg-lockup { position: relative; flex: none; margin: 0; width: auto;
+  font-family: Georgia, 'Times New Roman', serif; font-size: clamp(25px, 5.6vw, 58px);
+  line-height: 1.05; font-weight: 900; letter-spacing: 0.045em; white-space: nowrap;
+  color: #f2d58a; text-transform: uppercase;
+  text-shadow: 0 2px 0 #76531e, 0 4px 0 #49300f, 0 10px 24px rgba(0,0,0,.9),
+    0 0 26px rgba(232,196,108,.32); }
+.pg-lockup::first-line { color: #f7e6b5; }
 .pg-hero-copy { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 /* First in its column now, so the gap it used to keep from the title is
    the hero's flex gap instead. */
