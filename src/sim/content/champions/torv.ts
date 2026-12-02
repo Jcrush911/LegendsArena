@@ -19,7 +19,7 @@ export const TORV: ChampionDef = {
   blurb: 'The one who starts the fight: engage, disruption, and a protective aura.',
   passive: {
     name: 'Bulwark Aura',
-    description: 'Nearby allied champions gain 8 bonus armor.',
+    description: 'Ближайшие союзные герои получают дополнительно 8 единиц брони.',
     onTick(ctx, self) {
       for (const u of ctx.units.values()) {
         if (u.kind !== 'champion' || u.team !== self.team || u.dead || ctx.dead.has(u.id)) {
