@@ -151,11 +151,11 @@ export function openNews(container: HTMLElement, o: NewsOptions = {}): () => voi
   const root = el('div', 'nw');
   const inner = el('div', 'nw-inner');
   const head = el('div', 'nw-head');
-  const back = el('button', 'nw-back', 'Back');
+  const back = el('button', 'nw-back', 'Назад');
   back.type = 'button';
   head.append(
-    el('h1', 'nw-title', 'News'),
-    el('span', 'nw-sub', 'What changed on the server'),
+    el('h1', 'nw-title', 'Новости'),
+    el('span', 'nw-sub', 'Последние новости и обновления игры'),
     back,
   );
   inner.appendChild(head);
