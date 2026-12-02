@@ -16,8 +16,8 @@ unchanged.
   account/session state, static-file delivery, queues, lobbies, classic matches,
   battle royale, Thornfray, replay storage, generation services, and the
   authoritative WebSocket endpoint.
-- `server/match.ts`, `server/matchmaker.ts`, and `src/net/protocol.ts`
-  contain reusable transport-agnostic match logic and the shared wire protocol.
+- `server/match.ts` exports a reusable `Match` class. Its public seam includes `tick()`, `handleCommand(clientId, msg)`, `buildSnapshotFor(clientId)`, `handleDisconnect()`, and `restorePlayer()`. It builds the simulation through the shared `buildMatchSim()` path in `src/net/replay.ts`, so the existing match rules and replay construction can remain the source of truth.
+- `src/net/protocol.ts` is the shared client/server wire protocol. The Worker room should speak this protocol rather than invent a second client protocol.
 - The current client defaults its WebSocket to the site origin. The production
   Cloudflare Worker does not yet implement the game's `/ws` protocol, which is
   why account registration can work while joining a match fails.
@@ -34,7 +34,10 @@ not rely on process-global state shared between Worker isolates.
 
 1. Keep production routing untouched; add the new match-room implementation
    only on this experimental branch.
-2. Extract and test the smallest classic 5v5 path first: identity handoff,
+2. First run a compatibility/bundle test that imports the existing `Match`
+   and simulation modules in the Workers runtime. Measure bundle size and
+   Worker CPU/memory behavior before adding matchmaking.
+3. Extract and test the smallest classic 5v5 path: identity handoff,
    queue/select messages, match start, client commands, authoritative ticks,
    snapshots, disconnect/rejoin, and match cleanup.
 3. Reuse the shared simulation and wire protocol where compatible. Replace
@@ -42,12 +45,12 @@ not rely on process-global state shared between Worker isolates.
    and lifecycle-safe scheduling. Do not emulate `worker_threads`: the
    existing Arena worker-thread runner is a separate feature and must remain
    disabled or be ported explicitly.
-4. Preserve authentication semantics: the game socket must validate the
+5. Preserve authentication semantics: the game socket must validate the
    existing account session (or supported guest ticket) without moving or
    weakening account credentials. The account database must not be duplicated.
-5. Add integration tests for two clients, reconnect, invalid messages, match
+6. Add integration tests for two clients, reconnect, invalid messages, match
    completion, and account/shop regression.
-6. Only after tests pass, create a separate preview deployment and verify it
+7. Only after tests pass, create a separate preview deployment and verify it
    manually. Production `/ws` routing changes only after explicit approval.
 
 ## Known blockers to resolve
@@ -57,6 +60,11 @@ not rely on process-global state shared between Worker isolates.
   is not a game-server migration.
 - The Arena runner uses `worker_threads`; Cloudflare's Node compatibility
   entry for this module is a stub, not a substitute for a Node worker thread.
+- `Match.tick()` itself advances the full simulation, but the existing 20 Hz
+  cadence is driven by a process-level timer in `server/main.ts`. A Durable
+  Object timer strategy must be proven under real Worker limits before this
+  is considered viable; a WebSocket handshake or a few successful ticks is
+  not enough.
 - Server account state currently lives in JSON-backed Node stores, while the
   new Cloudflare account API uses SQLite in `GameDatabase`. The migration must
   use one identity/session authority and must not create divergent accounts.
