@@ -37,41 +37,45 @@ const DTYPE_CLS: Record<string, string> = {
 // A value with its scaling ratios, each colored by the stat it scales on.
 function amount(base: number, adRatio: number, apRatio: number, cls: string): string {
   let s = span(cls, `${Math.round(base)}`);
-  if (adRatio) s += ` ${span('tt-phys', `(+${pct(adRatio)} AD)`)}`;
-  if (apRatio) s += ` ${span('tt-magic', `(+${pct(apRatio)} AP)`)}`;
+  if (adRatio) s += ` ${span('tt-phys', `(+${pct(adRatio)} от физ. атаки)`)}`;
+  if (apRatio) s += ` ${span('tt-magic', `(+${pct(apRatio)} от силы умений)`)}`;
   return s;
 }
 
 // "a, b and c": clauses joined the way a sentence would.
 function joinAnd(parts: string[]): string {
   if (parts.length <= 1) return parts[0] ?? '';
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')} и ${parts[parts.length - 1]}`;
 }
 
-const ORDINALS: Record<number, string> = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth' };
+const ORDINALS: Record<number, string> = { 1: 'первая', 2: 'вторая', 3: 'третья', 4: 'четвёртая' };
+
+function damageTypeLabel(dtype: string): string {
+  return dtype === 'physical' ? 'физического' : dtype === 'magic' ? 'магического' : 'чистого';
+}
 
 function predicatePhrase(p: EffectPredicate): string {
   switch (p.kind) {
     case 'distanceAtLeast':
-      return `after flying at least ${p.distance}`;
+      return `после полёта минимум на ${p.distance}`;
     case 'targetHpBelow':
-      return `against targets under ${span('tt-cc', pct(p.frac))} health`;
+      return `по целям, у которых осталось меньше ${span('tt-cc', pct(p.frac))} здоровья`;
     case 'targetDying':
-      return 'if the blow kills';
+      return 'если удар добивает цель';
     case 'targetIsolated':
-      return `against a target with no ally within ${p.radius}`;
+      return `по цели, рядом с которой нет союзников в радиусе ${p.radius}`;
     case 'targetSlowed':
-      return 'against an already impaired target';
+      return 'по уже замедленной или обездвиженной цели';
     case 'targetNearTerrain':
-      return 'against a target caught at a wall';
+      return 'по цели рядом со стеной';
     case 'targetIsChampion':
-      return 'if a champion is hit';
+      return 'если попадает по герою';
     case 'targetHasSourceDot':
-      return 'against prey you set bleeding';
+      return 'по цели с наложенным вами кровотечением';
     case 'withinCenter':
-      return `at the epicenter (within ${p.radius})`;
+      return `в центре области (радиус ${p.radius})`;
     case 'targetSworn':
-      return 'against your Sworn';
+      return 'по отмеченной вами цели';
   }
 }
 
@@ -79,77 +83,77 @@ function predicatePhrase(p: EffectPredicate): string {
 function clause(e: EffectSpec): string {
   switch (e.kind) {
     case 'damage':
-      return `deals ${amount(e.base, e.adRatio ?? 0, e.apRatio ?? 0, DTYPE_CLS[e.dtype] ?? 'tt-true')} ${e.dtype} damage`;
+      return `наносит ${amount(e.base, e.adRatio ?? 0, e.apRatio ?? 0, DTYPE_CLS[e.dtype] ?? 'tt-true')} ${damageTypeLabel(e.dtype)} урона`;
     case 'heal': {
-      let s = `restores ${amount(e.base, 0, e.apRatio ?? 0, 'tt-heal')}`;
-      if (e.maxHpPct) s += ` plus ${span('tt-heal', `${pct(e.maxHpPct)} of max health`)}`;
-      return `${s} health`;
+      let s = `восстанавливает ${amount(e.base, 0, e.apRatio ?? 0, 'tt-heal')}`;
+      if (e.maxHpPct) s += ` и дополнительно ${span('tt-heal', `${pct(e.maxHpPct)} от максимального здоровья`)}`;
+      return `${s} здоровья`;
     }
     case 'shield': {
-      let s = `grants a ${amount(e.base, 0, e.apRatio ?? 0, 'tt-shield')} shield for ${e.duration}s`;
+      let s = `даёт щит прочностью ${amount(e.base, 0, e.apRatio ?? 0, 'tt-shield')} на ${e.duration} сек.`;
       if (e.burst) {
         const onBreak = e.burst.onBreak ?? [];
         const onExpire = e.burst.onExpire ?? [];
         const when =
           onBreak.length > 0 && onExpire.length > 0
-            ? 'breaks or expires'
+            ? 'разрушается или заканчивается'
             : onBreak.length > 0
-              ? 'is broken'
-              : 'expires';
+              ? 'разрушается'
+              : 'заканчивается';
         const payload = joinAnd((onBreak.length > 0 ? onBreak : onExpire).map(clause));
-        s += `; when it ${when}, it detonates (radius ${e.burst.radius}): ${payload}`;
+        s += `; when it ${when}, он взрывается (радиус ${e.burst.radius}): ${payload}`;
       }
       return s;
     }
     case 'slow':
-      return `slows by ${span('tt-cc', pct(e.pct))} for ${e.duration}s`;
+      return `замедляет на ${span('tt-cc', pct(e.pct))} на ${e.duration} сек.`;
     case 'root':
-      return `roots for ${span('tt-cc', `${e.duration}s`)}`;
+      return `обездвиживает на ${span('tt-cc', `${e.duration} сек.`)}`;
     case 'stun':
-      return `stuns for ${span('tt-cc', `${e.duration}s`)}`;
+      return `оглушает на ${span('tt-cc', `${e.duration} сек.`)}`;
     case 'taunt':
-      return `taunts for ${span('tt-cc', `${e.duration}s`)}`;
+      return `заставляет атаковать себя на ${span('tt-cc', `${e.duration} сек.`)}`;
     case 'stealth':
-      return `grants ${span('tt-util', 'stealth')} for ${e.duration}s`;
+      return `делает невидимым на ${e.duration} сек.`;
     case 'blind':
-      return `dims their sight to ${span('tt-cc', pct(e.factor))} for ${e.duration}s`;
+      return `ухудшает обзор цели на ${span('tt-cc', pct(e.factor))} на ${e.duration} сек.`;
     case 'fumble':
-      return `makes their attacks miss for ${span('tt-cc', `${e.duration}s`)}`;
+      return `заставляет промахиваться атаками в течение ${span('tt-cc', `${e.duration} сек.`)}`;
     case 'knockback':
-      if (e.direction === 'aside') return `sweeps them ${span('tt-cc', `${e.distance}`)} aside`;
+      if (e.direction === 'aside') return `отбрасывает в сторону на ${span('tt-cc', `${e.distance}`)}`;
       if (e.direction === 'toCenter') {
-        return `hurls them ${span('tt-cc', `${e.distance}`)} back toward the center`;
+        return `отбрасывает к центру на ${span('tt-cc', `${e.distance}`)}`;
       }
-      return `knocks them back ${span('tt-cc', `${e.distance}`)}`;
+      return `отбрасывает назад на ${span('tt-cc', `${e.distance}`)}`;
     case 'pull':
-      return `drags them ${span('tt-cc', `${e.distance}`)} closer`;
+      return `притягивает на ${span('tt-cc', `${e.distance}`)} ближе`;
     case 'knockup':
-      return `knocks airborne for ${span('tt-cc', `${e.duration}s`)}`;
+      return `подбрасывает в воздух на ${span('tt-cc', `${e.duration} сек.`)}`;
     case 'untargetable':
-      return `becomes ${span('tt-util', 'untargetable')} for ${e.duration}s`;
+      return `становится ${span('tt-util', 'неуязвимым для выбора целью')} на ${e.duration} сек.`;
     case 'dot': {
       const cls = DTYPE_CLS[e.dtype] ?? 'tt-true';
       if (!e.adRatio && !e.apRatio && !e.refresh) {
-        return `deals ${span(cls, `${e.perSecond}/s`)} ${e.dtype} damage over ${e.duration}s`;
+        return `наносит ${span(cls, `${e.perSecond} в сек.`)} ${damageTypeLabel(e.dtype)} урона за ${e.duration} сек.`;
       }
       const rate = amount(e.perSecond, e.adRatio ?? 0, e.apRatio ?? 0, cls);
-      const renew = e.refresh ? ', renewed rather than stacked by a second one' : '';
-      return `deals ${rate} ${e.dtype} damage a second for ${e.duration}s${renew}`;
+      const renew = e.refresh ? ' , эффект обновляется, а не складывается' : '';
+      return `наносит ${rate} ${damageTypeLabel(e.dtype)} урона в секунду в течение ${e.duration} сек.${e.refresh ? ', обновляя эффект, а не суммируя его' : ''}`;
     }
     case 'grievous':
-      return `cuts their healing by ${span('tt-cc', pct(e.factor))} for ${e.duration}s`;
+      return `уменьшает получаемое целью лечение на ${span('tt-cc', pct(e.factor))} на ${e.duration} сек.`;
     case 'buff': {
       const parts: string[] = [];
-      if (e.msPct) parts.push(span('tt-util', `+${pct(e.msPct)} move speed`));
-      if (e.asPct) parts.push(span('tt-util', `+${pct(e.asPct)} attack speed`));
-      if (e.armor) parts.push(span('tt-util', `+${e.armor} armor`));
-      if (e.mr) parts.push(span('tt-util', `+${e.mr} magic resist`));
-      return `grants ${joinAnd(parts)} for ${e.duration}s`;
+      if (e.msPct) parts.push(span('tt-util', `+${pct(e.msPct)} к скорости передвижения`));
+      if (e.asPct) parts.push(span('tt-util', `+${pct(e.asPct)} к скорости атаки`));
+      if (e.armor) parts.push(span('tt-util', `+${e.armor} к броне`));
+      if (e.mr) parts.push(span('tt-util', `+${e.mr} к сопротивлению магии`));
+      return `даёт ${joinAnd(parts)} на ${e.duration} сек.`;
     }
     case 'mark': {
       const trigger = joinAnd(e.onTrigger.map(clause));
       const nth = ORDINALS[e.stacksToTrigger] ?? `${e.stacksToTrigger}th`;
-      return `applies a ${span('tt-util', 'mark')} for ${e.duration}s; the ${nth} mark ${trigger}`;
+      return `накладывает ${span('tt-util', 'метку')} на ${e.duration} сек.; ${nth} метка: ${trigger}`;
     }
     case 'conditional': {
       let s = `${predicatePhrase(e.when)}, ${joinAnd(e.effects.map(clause))}`;
@@ -157,19 +161,19 @@ function clause(e: EffectSpec): string {
       return s;
     }
     case 'swear':
-      return `makes it your ${span('tt-util', 'Sworn')}`;
+      return `помечает цель как ${span('tt-util', 'вашу клятву')}`;
     case 'swap':
-      return `you and it ${span('tt-util', 'trade places')}`;
+      return `вы ${span('tt-util', 'меняетесь местами')} с целью`;
     case 'cooldownRefund':
-      return `refunds ${span('tt-util', pct(e.pctOfRemaining))} of ${e.key}'s remaining cooldown`;
+      return `сокращает оставшееся время перезарядки ${e.key} на ${span('tt-util', pct(e.pctOfRemaining))}`;
     case 'empower': {
       const which =
         (e.hits ?? 1) > 1
-          ? `every attack for ${e.duration}s`
-          : `your next attack within ${e.duration}s`;
-      let s = `empowers ${which}: ${joinAnd(e.bonus.map(clause))}`;
+          ? `каждую вашу атаку в течение ${e.duration} сек.`
+          : `вашу следующую атаку в течение ${e.duration} сек.`;
+      let s = `усиливает ${which}: ${joinAnd(e.bonus.map(clause))}`;
       if (e.splash?.length) {
-        s += `; it splashes to enemies around the victim (radius ${e.splashRadius ?? 0}): ${joinAnd(
+        s += `; наносит урон и другим врагам рядом с целью (радиус ${e.splashRadius ?? 0}): ${joinAnd(
           e.splash.map(clause),
         )}`;
       }
@@ -187,24 +191,24 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
   switch (spec.kind) {
     case 'skillshot': {
       const flight = spec.pierce
-        ? 'piercing every enemy in its path'
-        : 'stopping on the first enemy hit';
-      const lines = [`Hurls a bolt up to ${spec.range} away, ${flight}: ${sentence(spec.onHit)}.`];
+        ? 'пробивает всех врагов на пути'
+        : 'останавливается на первом поражённом враге';
+      const lines = [`Выпускает снаряд на расстояние до ${spec.range}: ${flight}. Эффект попадания: ${sentence(spec.onHit)}.`];
       if (spec.allyEffects?.length) {
-        lines.push(`Allies it washes over: ${sentence(spec.allyEffects)}.`);
+        lines.push(`Союзники, которых задевает волна: ${sentence(spec.allyEffects)}.`);
       }
       if (spec.chain) {
         lines.push(
-          `The bolt then leaps to the nearest other enemy (within ${spec.chain.radius}): ` +
+          `Затем снаряд перескакивает на ближайшего другого врага (в радиусе ${spec.chain.radius}): ` +
             `${sentence(spec.chain.onHit)}.`,
         );
       }
       if (spec.leaveWall) {
-        lines.push(`The scarred line stays impassable for ${spec.leaveWall.duration}s.`);
+        lines.push(`След от снаряда остаётся непроходимым ${spec.leaveWall.duration} сек.`);
       }
       if (spec.aftershock) {
         lines.push(
-          `The whole line stays cracked and erupts again after ${spec.aftershock.delay}s: ` +
+          `Вся линия повторно взрывается через ${spec.aftershock.delay} сек.: ` +
             `${sentence(spec.aftershock.effects)}.`,
         );
       }
@@ -212,103 +216,103 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
     }
     case 'zone': {
       const lines = [
-        `Marks the ground (radius ${spec.radius}, range ${castRange})` +
-          `${spec.detonateDelay === undefined ? ` for ${spec.duration}s` : ''}.`,
+        `Отмечает область на земле (радиус ${spec.radius}, дальность ${castRange})` +
+          `${spec.detonateDelay === undefined ? ` на ${spec.duration} сек.` : ''}.`,
       ];
       if (spec.detonateDelay !== undefined) {
-        lines.push(`After ${spec.detonateDelay}s the area erupts: ${sentence(spec.onDetonate)}.`);
+        lines.push(`Через ${spec.detonateDelay} сек. область взрывается: ${sentence(spec.onDetonate)}.`);
       }
-      if (spec.onEnter?.length) lines.push(`Enemies entering it: ${sentence(spec.onEnter)}.`);
+      if (spec.onEnter?.length) lines.push(`Враги, входящие в область: ${sentence(spec.onEnter)}.`);
       if (spec.onTick?.length) {
-        lines.push(`Enemies inside, every ${spec.tickEvery ?? 0.5}s: ${sentence(spec.onTick)}.`);
+        lines.push(`Враги внутри области получают эффект каждые ${spec.tickEvery ?? 0.5} сек.: ${sentence(spec.onTick)}.`);
       }
       if (spec.allyOnTick?.length) {
-        lines.push(`Allies inside, every ${spec.tickEvery ?? 0.5}s: ${sentence(spec.allyOnTick)}.`);
+        lines.push(`Союзники внутри области каждые ${spec.tickEvery ?? 0.5} сек.: ${sentence(spec.allyOnTick)}.`);
       }
-      if (spec.reveal) lines.push('Its area is revealed, brush, stealth and hidden pods included.');
+      if (spec.reveal) lines.push('Область раскрывает кусты, невидимых героев и скрытые ловушки.');
       if (spec.boundary) {
         lines.push(
-          `Enemies walking out through the rim: ${sentence(spec.boundary.effects)} ` +
-            `(each at most once per ${spec.boundary.perUnitEvery}s; dashes and blinks pass free).`,
+          `Враги, выходящие через край области: ${sentence(spec.boundary.effects)} ` +
+            `(не чаще раза в ${spec.boundary.perUnitEvery} сек. на цель; рывки и телепортация проходят без эффекта).`,
         );
       }
       if (spec.leaveZone) {
         const inner = spec.leaveZone.onTick?.length ? `: ${sentence(spec.leaveZone.onTick)}` : '';
         lines.push(
-          `The blast leaves a field behind (radius ${spec.leaveZone.radius}, ` +
+          `После взрыва остаётся область (радиус ${spec.leaveZone.radius}, ` +
             `${spec.leaveZone.duration}s)${inner}.`,
         );
       }
       return lines;
     }
     case 'cone':
-      return [`Sweeps an arc in front of you (reach ${spec.range}): ${sentence(spec.onHit)}.`];
+      return [`Бьёт по дуге перед героем (дальность ${spec.range}): ${sentence(spec.onHit)}.`];
     case 'burst': {
-      const lines = [`Erupts around you (radius ${spec.radius}): ${sentence(spec.effects)}.`];
-      if (spec.selfEffects?.length) lines.push(`On yourself: ${sentence(spec.selfEffects)}.`);
+      const lines = [`Наносит эффект вокруг героя (радиус ${spec.radius}): ${sentence(spec.effects)}.`];
+      if (spec.selfEffects?.length) lines.push(`На самого героя: ${sentence(spec.selfEffects)}.`);
       return lines;
     }
     case 'dash': {
       const lines = [
         spec.speed
-          ? `Dashes up to ${spec.range}; the flight is real, and walls stop it.`
-          : `Blinks up to ${spec.range} instantly.`,
+          ? `Рывок на расстояние до ${spec.range}; стены останавливают героя.`
+          : `Мгновенно перемещает героя на расстояние до ${spec.range}.`,
       ];
-      if (spec.toAlly) lines.push('Jumps to an ally in reach and lands against them.');
-      if (spec.untargetableDuringTravel) lines.push('You cannot be touched while traveling.');
+      if (spec.toAlly) lines.push('Перемещает героя к союзнику в пределах дальности.');
+      if (spec.untargetableDuringTravel) lines.push('Во время перемещения герой неуязвим.');
       if (spec.passThrough?.length) {
-        lines.push(`Everyone you pass through: ${sentence(spec.passThrough)}.`);
+        lines.push(`Все враги на пути получают эффект: ${sentence(spec.passThrough)}.`);
       }
       if (spec.onLand?.length) {
-        lines.push(`On landing (radius ${spec.landRadius ?? 0}): ${sentence(spec.onLand)}.`);
+        lines.push(`При приземлении (радиус ${spec.landRadius ?? 0}): ${sentence(spec.onLand)}.`);
       }
-      if (spec.selfEffects?.length) lines.push(`On yourself: ${sentence(spec.selfEffects)}.`);
+      if (spec.selfEffects?.length) lines.push(`На самого героя: ${sentence(spec.selfEffects)}.`);
       return lines;
     }
     case 'wall':
       return [
-        `Raises a stone rampart (length ${spec.length}) across your aim for ${spec.duration}s.`,
-        'It blocks walking and dashes; shots pass over it.',
+        `Raises a stone rampart (length ${spec.length}) across your aim на ${spec.duration} сек..`,
+        'Стена блокирует проход и рывки, но снаряды пролетают над ней.',
       ];
     case 'oathfield':
       return [
-        `Needs an enemy champion within ${spec.reach}; the nearest becomes your Sworn.`,
-        `Raises a ring of stone (radius ${spec.radius}) around you for ${spec.duration}s.`,
-        'Nobody walks or dashes across it; shots pass over it.',
+        `Требуется вражеский герой в радиусе ${spec.reach}; ближайший становится вашей клятвой.`,
+        `Raises a ring of stone (radius ${spec.radius}) around you на ${spec.duration} сек..`,
+        'Через кольцо нельзя пройти или совершить рывок, но снаряды пролетают над ним.',
       ];
     case 'trap': {
       const b = spec.burst;
       const lines = [
-        `Plants a hidden pod (range ${castRange}) that lies for ${spec.duration}s and arms ` +
-          `after ${spec.armDelay}s; enemies see it only inside an area they reveal. ` +
-          `At most ${spec.maxLive} lie at once.`,
-        `An enemy champion stepping on it bursts it into a cloud (radius ${b.radius}, ` +
-          `${b.duration}s).`,
+        `Plants a hidden pod (range ${castRange}) that lies на ${spec.duration} сек. and arms ` +
+          `через ${spec.armDelay} сек. Враги видят её, только если раскрывают эту область. ` +
+          `Одновременно может быть установлено ловушек: ${spec.maxLive}.`,
+        `Вражеский герой, наступивший на ловушку, активирует облако (радиус ${b.radius}, ` +
+          `${b.duration} сек.).`,
       ];
-      if (b.onEnter?.length) lines.push(`Enemies the cloud catches: ${sentence(b.onEnter)}.`);
+      if (b.onEnter?.length) lines.push(`Враги, попавшие в облако: ${sentence(b.onEnter)}.`);
       if (b.onTick?.length) {
-        lines.push(`Enemies inside, every ${b.tickEvery ?? 0.5}s: ${sentence(b.onTick)}.`);
+        lines.push(`Враги внутри облака каждые ${b.tickEvery ?? 0.5} сек.: ${sentence(b.onTick)}.`);
       }
       return lines;
     }
     case 'champion_target': {
-      const lines = [`Reaches the champion nearest your aim, ally or enemy (range ${castRange}).`];
-      if (spec.onAlly.length) lines.push(`An ally: ${sentence(spec.onAlly)}.`);
-      if (spec.onEnemy.length) lines.push(`An enemy: ${sentence(spec.onEnemy)}.`);
-      if (spec.selfEffects?.length) lines.push(`On yourself: ${sentence(spec.selfEffects)}.`);
+      const lines = [`Действует на ближайшего к точке прицеливания героя — союзника или врага (дальность ${castRange}).`];
+      if (spec.onAlly.length) lines.push(`На союзника: ${sentence(spec.onAlly)}.`);
+      if (spec.onEnemy.length) lines.push(`На врага: ${sentence(spec.onEnemy)}.`);
+      if (spec.selfEffects?.length) lines.push(`На самого героя: ${sentence(spec.selfEffects)}.`);
       return lines;
     }
     case 'enemy_target': {
-      const lines = [`Strikes an enemy within ${castRange}: ${sentence(spec.effects)}.`];
-      if (spec.selfEffects?.length) lines.push(`On yourself: ${sentence(spec.selfEffects)}.`);
+      const lines = [`Поражает врага в радиусе ${castRange}: ${sentence(spec.effects)}.`];
+      if (spec.selfEffects?.length) lines.push(`На самого героя: ${sentence(spec.selfEffects)}.`);
       return lines;
     }
     case 'self_or_ally':
       return [
         spec.searchRadius > 0
-          ? `Blesses yourself or the ally nearest your aim (range ${castRange}): ` +
+          ? `Применяет эффект на себя или ближайшего к точке прицеливания союзника (дальность ${castRange}): ` +
             `${sentence(spec.effects)}.`
-          : `On yourself: ${sentence(spec.effects)}.`,
+          : `На себя: ${sentence(spec.effects)}.`,
       ];
     default:
       return [];
@@ -319,26 +323,26 @@ export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
   const lines = [`${escapeAuthored(def.name)} (${key})`];
   // The flavor line first, the story; the mechanics follow in the game's
   // own words, derived, the same for every champion.
-  if (def.flavor) lines.push(span('tt-flavor', escapeAuthored(def.flavor)));
+  // Flavor copy is authored in English in the champion data; omit it until localized.
   if (def.charges) {
     lines.push(
-      `${def.manaCost} mana. ${span('tt-util', `${def.charges.max} charges`)}, one back every ` +
-        `${def.charges.every}s; ${def.cooldown}s between two casts.`,
+      `${def.manaCost} маны. ${span('tt-util', `${def.charges.max} заряда`)}, один восстанавливается каждые ` +
+        `${def.charges.every} сек.; перезарядка между применениями — ${def.cooldown} сек.`,
     );
-  } else lines.push(`${def.manaCost} mana. ${def.cooldown}s cooldown.`);
+  } else lines.push(`${def.manaCost} маны. Перезарядка: ${def.cooldown} сек.`);
   if (def.windup && def.windup > 0) {
-    lines.push(`Winds up for ${def.windup}s before it fires; both teams see the telegraph.`);
+    lines.push(`Подготавливается ${def.windup} сек.; область удара заранее видна обеим командам.`);
   }
   lines.push(...describeCast(def.spec, def.castRange));
   if (def.recast) {
     lines.push(
-      `${span('tt-util', 'Recast')} within ${def.recast.window}s: return to where you cast it.`,
+      `${span('tt-util', 'Повторное применение')} в течение ${def.recast.window} сек.: вернуться в точку, откуда было применено умение.`,
     );
   }
   if (def.atRank) {
     for (const o of def.atRank) {
       lines.push(
-        `${span('tt-util', `Rank ${o.rank}`)}: ${describeCast(o.spec, def.castRange).join(' ')}`,
+        `${span('tt-util', `Уровень ${o.rank}`)}: ${describeCast(o.spec, def.castRange).join(' ')}`,
       );
     }
   }
@@ -347,8 +351,8 @@ export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
 
 export function describeSigil(def: SigilDef): string[] {
   return [
-    `${def.name} (sigil)`,
-    `${def.cooldown}s cooldown.`,
+    `${def.name} (знак)`,
+    `Перезарядка: ${def.cooldown} сек.`,
     ...describeCast(def.spec, def.castRange),
   ];
 }
@@ -366,6 +370,8 @@ export function statLabel(s: ItemStats): string {
   if (s.moveSpeed) parts.push(`+${s.moveSpeed} скорости передвижения`);
   if (s.armorPen) parts.push(`+${s.armorPen} пробивания брони`);
   if (s.mrPen) parts.push(`+${s.mrPen} пробивания магической защиты`);
+  if (s.armorPenPct) parts.push(`+${Math.round(s.armorPenPct * 100)}% пробивания брони`);
+  if (s.mrPenPct) parts.push(`+${Math.round(s.mrPenPct * 100)}% пробивания магической защиты`);
   return parts.join(', ');
 }
 
@@ -376,7 +382,10 @@ export function describeItem(def: ItemDef, statLine: string): string[] {
     lines.push(`Зелье: восстанавливает ${def.drink.heal} здоровья за ${def.drink.seconds} сек. Можно использовать по одному.`);
   }
   const passive = ITEM_PASSIVES[def.id];
-  if (passive) lines.push(`Passive, ${passive.name}: ${passive.description}`);
+  const passiveNames: Readonly<Record<string, string>> = {
+    Heartbeat: 'Сердцебиение', Deathmark: 'Метка смерти', Firstbolt: 'Первый выстрел', Gale: 'Шквал',
+  };
+  if (passive) lines.push(`Пассивный эффект «${passiveNames[passive.name] ?? passive.name}»: ${passive.description}`);
   if (def.buildsFrom) {
     const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
     lines.push(`Собирается из: ${names.join(' + ')}.`);
