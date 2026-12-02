@@ -49,7 +49,7 @@ const GALE_DURATION_S = 1.5;
 const WORLDHEART: ItemPassiveDef = {
   itemId: 'worldheart',
   name: 'Heartbeat',
-  description: 'After 5s without taking damage, regenerate 2% max health per second.',
+  description: 'Если герой не получает урон 5 сек., он восстанавливает 2% максимального здоровья каждую секунду.',
   onTick(ctx, self) {
     if (self.hp >= self.maxHp) return;
     if (ctx.time - self.lastDamagedAt < HEARTBEAT_CALM_S) return;
@@ -61,7 +61,7 @@ const WORLDHEART: ItemPassiveDef = {
 const DOOMBRAND: ItemPassiveDef = {
   itemId: 'doombrand',
   name: 'Deathmark',
-  description: 'Your damage against targets below 30% health is increased by 12%.',
+  description: 'Вы наносите на 12% больше урона целям, у которых осталось меньше 30% здоровья.',
   modifyDamage(_ctx, _self, target, amount) {
     if (target.maxHp > 0 && target.hp / target.maxHp < DEATHMARK_THRESHOLD) {
       return amount * DEATHMARK_BONUS;
@@ -75,7 +75,7 @@ const DOOMBRAND: ItemPassiveDef = {
 const TEMPEST_CORE: ItemPassiveDef = {
   itemId: 'tempest_core',
   name: 'Firstbolt',
-  description: 'Your ability damage against targets above 70% health is increased by 12%.',
+  description: 'Урон умений по целям, у которых больше 70% здоровья, увеличен на 12%.',
   modifyDamage(_ctx, _self, target, amount, _dtype, via) {
     if (via !== 'ability') return amount;
     if (target.maxHp > 0 && target.hp / target.maxHp > FIRSTBOLT_THRESHOLD) {
@@ -88,7 +88,7 @@ const TEMPEST_CORE: ItemPassiveDef = {
 const SKYSHEAR: ItemPassiveDef = {
   itemId: 'skyshear',
   name: 'Gale',
-  description: 'Attacks on champions grant 12% move speed for 1.5s.',
+  description: 'Попадание по вражескому герою увеличивает скорость передвижения на 12% на 1,5 сек.',
   onAttackHit(ctx, self, target) {
     if (target.kind !== 'champion') return;
     addStatus(self, {
