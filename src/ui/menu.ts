@@ -220,6 +220,9 @@ const CSS = `
   .menu-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 600px) {
+  .menu-skins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .menu-skin { padding: 3px; font-size: 9px; }
+
   /* A phone held upright: three columns leave a card 90px wide, and the
      desktop caption (name, role, blurb, price) covers the whole portrait;
      the player saw big names and no champions. Two columns, a smaller
@@ -237,17 +240,16 @@ const CSS = `
   color: #d8c9a0; font-size: 11px; text-align: center; cursor: pointer;
 }
 .menu-sigil.picked { border-color: #d8b45a; background: #3d3312; }
-.menu-skins { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+.menu-skins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 6px 0; }
 .menu-skin {
-  padding: 6px 10px 6px 26px; border-radius: 6px; border: 1px solid #28405e;
-  background: #0f1930; color: #c9d9ee; font-size: 11px; cursor: pointer;
-  position: relative;
+  min-width: 0; padding: 4px; border-radius: 7px; border: 1px solid #28405e;
+  background: #0f1930; color: #c9d9ee; font-size: 10px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
-.menu-skin.picked { border-color: #6aa8e8; background: #1d3a63; }
-.menu-skin-swatch {
-  position: absolute; left: 7px; top: 50%; transform: translateY(-50%);
-  width: 13px; height: 13px; border-radius: 3px; border: 1px solid #0008;
-}
+.menu-skin.picked { border-color: #e8c46c; background: #3d3312; box-shadow: 0 0 0 1px #e8c46c88; }
+.menu-skin-preview { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; background: #101a2b; }
+.menu-skin-name { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 700; }
+
 .menu-teams { display: flex; gap: 14px; font-size: 12px; margin-bottom: 6px; }
 .menu-team { flex: 1; }
 .menu-team h4 { margin: 0 0 3px; font-size: 12px; }
@@ -977,17 +979,22 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   // Skin picker: cosmetic variants of the picked champion (CONTEXT.md).
   const teamCss = team === 0 ? '#4a7dd6' : '#d65c5c';
   const skinRow = el('div', 'menu-skins');
+  const skinNames = ['Родной', 'Облик I', 'Облик II', 'Облик III'];
   const renderSkins = (): void => {
     skinRow.textContent = '';
     const list = championId ? (SKINS[championId] ?? []) : [];
     for (const [i, s] of list.entries()) {
-      const btn = el('button', 'menu-skin', s.name) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin') as HTMLButtonElement;
+      btn.type = 'button';
       btn.classList.toggle('picked', i === skinIndex);
-      const swatch = el('span', 'menu-skin-swatch');
-      const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
-      const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
-      swatch.style.background = `linear-gradient(135deg, ${body} 55%, ${accent} 55%)`;
-      btn.appendChild(swatch);
+      btn.setAttribute('aria-label', `${skinNames[i] ?? `Облик ${i}`}: ${s.name}`);
+      const preview = document.createElement('img');
+      preview.className = 'menu-skin-preview';
+      preview.alt = '';
+      preview.loading = 'lazy';
+      if (championId) setPortrait(preview, championId, team === 0 ? 0x4a7dd6 : 0xd65c5c, i);
+      const label = el('span', 'menu-skin-name', skinNames[i] ?? `Облик ${i}`);
+      btn.append(preview, label);
       btn.addEventListener('click', () => {
         skinIndex = i;
         renderSkins();
