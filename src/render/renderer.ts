@@ -324,7 +324,7 @@ const MUZZLE_BLEND_MS = 130;
 const CREATURE_FALL_MS = 3200;
 
 // Zoom bounds shared by the mouse wheel and the touch pinch.
-const ZOOM_MIN = 0.65;
+const ZOOM_MIN = 0.32;
 const ZOOM_MAX = 1.45;
 const MUZZLE_V3 = new THREE.Vector3();
 
@@ -457,7 +457,7 @@ export class Renderer {
   private readonly targetSpinner: THREE.Mesh;
   private readonly hoverRing: THREE.Mesh;
   // Slightly zoomed in by default: characters read far better up close.
-  private zoom = 0.85;
+  private zoom = 0.425;
   private followId: number | null = null;
   // The unit the camera looks at in the followed one's stead (the Death
   // beat, game/death_beat.ts), while the world draws it; null for none.
