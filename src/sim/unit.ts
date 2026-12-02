@@ -374,7 +374,7 @@ export function createChampion(id: number, team: TeamId, pos: Vec2, def: Champio
   u.championId = def.id;
   u.champion = def;
   u.radius = b.radius;
-  u.moveSpeed = b.moveSpeed;
+  u.moveSpeed = b.moveSpeed * 1.08;
   u.hp = b.hp;
   u.maxHp = b.hp;
   u.mana = b.mana;
