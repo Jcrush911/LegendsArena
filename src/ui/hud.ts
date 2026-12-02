@@ -504,7 +504,7 @@ const CSS = `
 .hud-card.suggested { border-color: #ffd94a;
   animation: hud-suggest-glow 1.6s ease-in-out infinite alternate; }
 .hud-card.suggested::before {
-  content: 'Suggested'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  content: 'Советуем'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
   z-index: 2; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
   background: #ffd94a; color: #241a08; font-size: 9.5px; font-weight: 800;
   letter-spacing: 0.6px; text-transform: uppercase;
@@ -1976,8 +1976,8 @@ export class Hud {
       own.style.display = 'none';
       const icon = document.createElement('img');
       icon.src = itemIconUrl(item);
-      icon.width = 64;
-      icon.height = 64;
+      icon.width = 48;
+      icon.height = 48;
       const recipe = el('div', 'hud-card-recipe');
       for (const compId of item.buildsFrom ?? []) {
         const comp = ITEMS[compId];
@@ -1989,7 +1989,7 @@ export class Hud {
       btn.append(
         own,
         icon,
-        el('div', 'hud-card-name', item.name),
+        el('div', 'hud-card-name', t(item.name)),
         recipe,
         el('div', 'hud-card-cost', `${item.cost}g`),
       );
@@ -3218,7 +3218,7 @@ export class Hud {
     };
 
     if (def.buildsFrom && def.buildsFrom.length > 0) {
-      d.appendChild(mk('hud-build-label', 'Build path'));
+      d.appendChild(mk('hud-build-label', 'Сборка'));
       const row = mk('hud-build-row');
       // Greedy match against the inventory so duplicates highlight one each.
       const pool = [...u.items];
@@ -3236,7 +3236,7 @@ export class Hud {
 
     const into = ITEM_LIST.filter((i) => (i.buildsFrom ?? []).includes(def.id));
     if (into.length > 0) {
-      d.appendChild(mk('hud-build-label', 'Builds into'));
+      d.appendChild(mk('hud-build-label', 'Входит в состав'));
       const row = mk('hud-build-row');
       for (const item of into) row.appendChild(buildIcon(item.id, false));
       d.appendChild(row);
@@ -3246,11 +3246,11 @@ export class Hud {
     const costBox = mk('hud-detail-cost');
     if (eff < def.cost) {
       costBox.append(
-        mk('pay', `You pay ${eff}g`),
-        mk('full', `Combined cost ${def.cost}g; your components cover the rest.`),
+        mk('pay', `${t('You pay')}: ${eff} зол.`),
+        mk('full', `Полная стоимость ${def.cost} зол.; купленные компоненты уже учтены.`),
       );
     } else {
-      costBox.appendChild(mk('pay', `Price ${def.cost}g`));
+      costBox.appendChild(mk('pay', `${t('Price')}: ${def.cost} зол.`));
     }
     d.appendChild(costBox);
 
@@ -3258,7 +3258,7 @@ export class Hud {
     const buy = document.createElement('button');
     buy.type = 'button';
     buy.className = 'hud-buy';
-    buy.textContent = `Buy (${eff}g)`;
+    buy.textContent = `${t('Buy')} (${eff} зол.)`;
     const full = def.drink !== undefined && !mayCarryDraught(u.items);
     buy.disabled = !shopOk || u.gold < eff || full;
     buy.addEventListener('click', () => this.tryBuy(def.id));
