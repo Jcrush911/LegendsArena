@@ -88,7 +88,7 @@ const TEMPEST_CORE: ItemPassiveDef = {
 const SKYSHEAR: ItemPassiveDef = {
   itemId: 'skyshear',
   name: 'Gale',
-  description: 'Попадание по вражескому герою увеличивает скорость передвижения на 12% на 1,5 сек.',
+  description: 'Попадание по вражескому герою увеличивает скорость передвижения на 12% на 1.5 сек.',
   onAttackHit(ctx, self, target) {
     if (target.kind !== 'champion') return;
     addStatus(self, {
