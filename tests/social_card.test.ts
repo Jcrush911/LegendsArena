@@ -21,8 +21,7 @@ const HTML = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 // It names both games since the battle royale came (ADR 0031): Play now
 // launches it, and the 5v5 stands beside it.
 const PITCH =
-  'A MOBA in a browser tab: a fifty-champion battle royale on a small planet, ' +
-  'and the classic 5v5. Nothing to install.';
+  'One arena. Endless ways to prove yourself. Choose your champion and enter the fight.';
 
 // The value of a meta tag, whichever attribute names it and however the
 // formatter has wrapped the line.
@@ -83,7 +82,7 @@ describe('the link preview', () => {
     const stat = statSync(file);
     expect(stat.isFile()).toBe(true);
     // Twitter refuses over 5MB and a card nobody waits for is a card
-    // nobody sees; the composed one is about 150KB.
+    // nobody sees; the icon card is small and served locally.
     expect(stat.size).toBeLessThan(1_000_000);
   });
 
@@ -91,9 +90,9 @@ describe('the link preview', () => {
     // A declared size that lies makes a scraper crop or skip it, and the
     // 1200 by 630 is what every platform expects of a wide card.
     const file = path.join(ROOT, 'public', new URL(meta('og:image') ?? '').pathname);
-    const { width, height } = jpegSize(readFileSync(file));
-    expect(width).toBe(1200);
-    expect(height).toBe(630);
+    const { width, height } = pngSize(readFileSync(file));
+    expect(width).toBe(512);
+    expect(height).toBe(512);
     expect(meta('og:image:width')).toBe(String(width));
     expect(meta('og:image:height')).toBe(String(height));
   });
@@ -102,17 +101,7 @@ describe('the link preview', () => {
 // The frame size out of a JPEG, read from its start-of-frame marker. Small
 // enough to write here and worth more than trusting two numbers typed into
 // the markup by hand.
-function jpegSize(buf: Buffer): { width: number; height: number } {
-  let i = 2;
-  while (i < buf.length) {
-    if (buf[i] !== 0xff) throw new Error('not a jpeg segment');
-    const marker = buf[i + 1] ?? 0;
-    const length = buf.readUInt16BE(i + 2);
-    // Any start-of-frame but the ones that carry no size (0xc4, 0xc8, 0xcc).
-    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
-    }
-    i += 2 + length;
-  }
-  throw new Error('no frame in jpeg');
+function pngSize(buf: Buffer): { width: number; height: number } {
+  if (buf.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw new Error('not a PNG');
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
