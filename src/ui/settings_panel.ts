@@ -55,12 +55,12 @@ export function buildSettingsPanel(): HTMLElement {
   const s = getSettings();
   const panel = document.createElement('div');
   panel.className = 'set-panel';
-  panel.appendChild(sliderRow('Sound effects', s.sfx, (v) => updateSettings({ sfx: v })));
-  panel.appendChild(sliderRow('Music', s.music, (v) => updateSettings({ music: v })));
+  panel.appendChild(sliderRow('Звуковые эффекты', s.sfx, (v) => updateSettings({ sfx: v })));
+  panel.appendChild(sliderRow('Музыка', s.music, (v) => updateSettings({ music: v })));
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'Announcer';
+  lab.textContent = 'Комментатор';
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = s.announcer;
@@ -89,7 +89,7 @@ function stepsRow(on: boolean): HTMLElement {
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'First steps guide';
+  lab.textContent = 'Обучение';
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = on;
@@ -106,7 +106,7 @@ function leftClickRow(on: boolean): HTMLElement {
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'Left click moves';
+  lab.textContent = 'Движение левой кнопкой';
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = on;
@@ -122,11 +122,11 @@ function uprightRow(rotated: boolean): HTMLElement {
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'Held upright';
+  lab.textContent = 'Ориентация телефона';
   const select = document.createElement('select');
   for (const [v, text] of [
-    ['turn', 'Turn the match'],
-    ['ask', 'Ask me to turn'],
+    ['turn', 'Повернуть игру'],
+    ['ask', 'Попросить повернуть'],
   ] as const) {
     const opt = document.createElement('option');
     opt.value = v;
@@ -145,11 +145,11 @@ function touchRow(value: 'thumbs' | 'tap'): HTMLElement {
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'Touch controls';
+  lab.textContent = 'Управление касанием';
   const select = document.createElement('select');
   for (const [v, text] of [
-    ['thumbs', 'Thumb stick'],
-    ['tap', 'Tap to walk'],
+    ['thumbs', 'Виртуальный джойстик'],
+    ['tap', 'Нажатие для движения'],
   ] as const) {
     const opt = document.createElement('option');
     opt.value = v;
@@ -171,7 +171,7 @@ function scaleRow(value: UiScaleSetting): HTMLElement {
   const row = document.createElement('div');
   row.className = 'set-row';
   const lab = document.createElement('label');
-  lab.textContent = 'Interface size';
+  lab.textContent = 'Размер интерфейса';
   const select = document.createElement('select');
   const add = (v: string, text: string): void => {
     const opt = document.createElement('option');
@@ -179,7 +179,7 @@ function scaleRow(value: UiScaleSetting): HTMLElement {
     opt.textContent = text;
     select.appendChild(opt);
   };
-  add('auto', 'Auto (fits the screen)');
+  add('auto', 'Автоматически');
   for (const c of UI_SCALE_CHOICES) add(String(c), `${Math.round(c * 100)}%`);
   select.value = value === 'auto' ? 'auto' : String(value);
   select.addEventListener('change', () => {
