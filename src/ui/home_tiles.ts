@@ -63,7 +63,7 @@ export const PLAY_TILES: readonly PlayTile[] = [
   {
     id: 'forge',
     title: 'Арена творцов',
-    line: 'The queue for champions built in the Forge, kit and all, on a ladder of its own. Bring yours, or come and meet other people\u2019s.',
+    line: 'Сражайся героями, созданными в нашей кузнице. Отдельный рейтинг и свои правила.',
     goes: { to: 'mode', mode: 'forge-queue' },
     cta: 'Вступить в бой',
     art: 'forge',
