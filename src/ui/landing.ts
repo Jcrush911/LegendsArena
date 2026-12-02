@@ -44,7 +44,7 @@ import {
 } from './landing_modes';
 import { mountPresence } from './landing_presence';
 import { revealOnScroll } from './landing_reveal';
-import { DISCORD, PRIVACY, REPO } from './links';
+import { PRIVACY, REPO } from './links';
 import { el, ensureMenuCss } from './menu';
 import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
 import { newsImageUrl } from './news_images';
@@ -587,7 +587,7 @@ const REFRESH_CSS = `/* New Legends Arena landing: cinematic hero, clear match e
 .pg.land .pg-bar-links { gap:28px; }
 .pg.land .pg-bar a,.pg.land .pg-bar button { font-size:11px; letter-spacing:1.8px; color:#a9b4c7; }
 .pg.land .pg-bar a:hover,.pg.land .pg-bar button:hover { color:#f5d98d; }
-.pg.land .pg-hero { width:100%; min-height:clamp(300px,43vh,480px); margin:0; padding:clamp(52px,8vh,100px) 0 46px; align-items:flex-start; justify-content:center; text-align:left; position:relative; isolation:isolate; }
+.pg.land .pg-hero { width:100%; min-height:clamp(300px,43vh,480px); margin:0; padding:clamp(52px,8vh,100px) 0 46px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:14px; text-align:left; position:relative; isolation:isolate; }
 .pg.land .pg-hero::before { content:''; position:absolute; z-index:-1; inset:0 -8vw; background:linear-gradient(90deg,rgba(7,11,19,.98) 0%,rgba(7,11,19,.82) 43%,rgba(7,11,19,.12) 100%),linear-gradient(0deg,#070b13 0%,transparent 42%),url('/art/royale/view_dusk.webp') 72% 38%/cover no-repeat; opacity:.92; }
 .pg.land .pg-lockup { width:auto; max-width:100%; font-family:Cinzel,Georgia,serif; font-size:clamp(42px,7.2vw,88px); line-height:.98; letter-spacing:.055em; text-align:left; color:#f4dfaa; text-shadow:0 3px 0 #64471e,0 8px 34px rgba(0,0,0,.9),0 0 42px rgba(231,185,89,.24); }
 .pg.land .pg-hero-copy { align-items:flex-start; max-width:620px; }
