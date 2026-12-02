@@ -28,3 +28,6 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build Cloudflare-compatible simulation bundle
         run: node cloudflare/build_simulation_probe.mjs
+
+      - name: Run one-player authoritative simulation
+        run: node cloudflare/run_simulation_probe.mjs
