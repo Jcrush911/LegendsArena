@@ -87,7 +87,7 @@ describe('the landing modes', () => {
   // The door that needs nothing says where the match is, not what it
   // lacks: "offline" read as a lesser game to a visitor who came to play.
   it('call the free match a match in the browser, never offline', () => {
-    expect(PLAY_NOW_CALL).toMatch(/browser/i);
+    expect(PLAY_NOW_CALL).toBe('Играть сейчас');
     expect(PLAY_NOW_CALL).not.toMatch(/offline/i);
   });
 });
@@ -107,7 +107,7 @@ describe("the landing's ways to play", () => {
     // The Thornfray (ADR 0035) stands beside the battle royale's two, on
     // the same planet, then the 5v5, then a private lobby of one's own
     // (ADR 0036), the last row.
-    expect(WAYS_LABEL).toBe('Five ways to play');
+    expect(WAYS_LABEL).toBe('Режимы игры');
     expect(LANDING_WAYS.map((w) => w.id)).toEqual([
       'respawn',
       'one_life',
@@ -120,9 +120,9 @@ describe("the landing's ways to play", () => {
       'One life',
       'Thornfray',
       CLASSIC_TITLE,
-      'Private lobby',
+      'Своя комната',
     ]);
-    expect(CLASSIC_TITLE).toBe('Classic 5v5');
+    expect(CLASSIC_TITLE).toBe('Классика 5 на 5');
     // Respawn's row is the gold button's own door, so the two cannot differ.
     expect(LANDING_WAYS[0]?.door).toBe(PLAY_NOW);
     expect(LANDING_WAYS.map((w) => w.door.play)).toEqual([
@@ -143,11 +143,11 @@ describe("the landing's ways to play", () => {
     expect(tile).toBeDefined();
     expect(LANDING_WAYS.find((w) => w.id === 'lobby')).toEqual({
       id: 'lobby',
-      kicker: 'Star Orchard',
-      title: 'Private lobby',
-      line: 'Your friends and one shared link. A 5v5 that is never rated.',
+      kicker: 'Звёздный сад',
+      title: 'Своя комната',
+      line: 'Пригласи друзей по ссылке и сыграйте командой 5 на 5 без рейтинга.',
       art: tileArtUrl(tile?.art ?? ''),
-      door: { call: 'Play with friends', kind: 'guest', play: { to: 'lobby' } },
+      door: { call: 'Играть с друзьями', kind: 'guest', play: { to: 'lobby' } },
     });
   });
 
@@ -181,14 +181,14 @@ describe("the landing's ways to play", () => {
       line: THORNFRAY_LINE,
       door: { call: THORNFRAY_CALL, kind: 'guest', play: { to: 'thornfray' } },
     });
-    expect(THORNFRAY_LABEL).toBe('Wanderseed');
-    expect(THORNFRAY_CALL).toBe('Play Thornfray');
+    expect(THORNFRAY_LABEL).toBe('Странник');
+    expect(THORNFRAY_CALL).toBe('Играть: Торнфрей');
     // The rules in a line no longer than the longest of the four: a phone
     // held sideways reads every row under the gold button.
     const longest = Math.max(RESPAWN_LINE.length, CLASSIC_LINE.length);
     expect(THORNFRAY_LINE.length).toBeLessThanOrEqual(longest);
-    expect(THORNFRAY_LINE).toMatch(/Eight champions, six short bouts/);
-    expect(THORNFRAY_LINE).toMatch(/Final pays double/);
+    expect(THORNFRAY_LINE).toMatch(/Восемь героев/);
+    expect(THORNFRAY_LINE).toMatch(/вдвое больше/);
   });
 
   it('draws the Thornfray row with its own emblem and its count', () => {
