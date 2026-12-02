@@ -114,7 +114,7 @@ describe('the two marks', () => {
     for (const kind of ['laurels', 'embers'] as const) {
       expect(BALANCE_WORD[kind].length).toBeGreaterThan(0);
     }
-    expect(BALANCE_WORD.laurels.toLowerCase()).toContain('laurel');
-    expect(BALANCE_WORD.embers.toLowerCase()).toContain('ember');
+    expect(BALANCE_WORD.laurels.toLowerCase()).toContain('кристалл');
+    expect(BALANCE_WORD.embers.toLowerCase()).toContain('эмбер');
   });
 });
