@@ -195,7 +195,7 @@ import { renderScoreboardTeam } from './scoreboard_table';
 import { SEAT_LINE_MS, type SeatLine, seatLinesPast } from './seat_lines';
 import { buildSettingsPanel } from './settings_panel';
 import { shopSections } from './shop_sections';
-import { suggestedItem } from './shop_suggestion';
+import { shopRecommendations, suggestedItem } from './shop_suggestion';
 import { rankable } from './slot_tap';
 import { SpellCall } from './spell_call';
 import { teamLook } from './team_look';
@@ -488,6 +488,25 @@ const CSS = `
 .hud-shop-grid::-webkit-scrollbar-thumb:hover, .hud-shop-detail::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #e8c862, #6e8f4a);
 }
+.hud-recommended {
+  margin: 2px 0 14px; padding: 10px 12px 12px; border: 1px solid #8d7530; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(83, 67, 24, .42), rgba(18, 27, 12, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 231, 151, .12), 0 5px 14px rgba(0,0,0,.25);
+}
+.hud-recommended-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.hud-recommended-title { color: #ffe39a; font-size: 13px; font-weight: 900; letter-spacing: .4px; }
+.hud-recommended-role { color: #b8c99a; font-size: 10px; font-weight: 700; }
+.hud-recommended-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 7px; }
+.hud-recommend-card {
+  min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px;
+  border: 1px solid #5c6032; border-radius: 8px; color: #f0e7c2; text-align: left;
+  background: linear-gradient(145deg, #29371b, #10190d); cursor: pointer;
+}
+.hud-recommend-card.next { border-color: #e8c862; box-shadow: 0 0 0 1px rgba(232,200,98,.35), 0 0 12px rgba(232,200,98,.15); }
+.hud-recommend-card img { width: 36px; height: 36px; flex: none; border-radius: 6px; }
+.hud-recommend-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hud-recommend-name { font-size: 10.5px; font-weight: 800; line-height: 1.15; }
+.hud-recommend-tag { color: #e8c862; font-size: 8px; font-weight: 900; letter-spacing: .4px; }
 .hud-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }
 .hud-card {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -1292,6 +1311,8 @@ export class Hud {
   private readonly shopStatus: HTMLElement;
   private readonly shopGoldText: HTMLElement;
   private readonly shopDetail: HTMLElement;
+  private readonly shopRecommended: HTMLElement;
+  private shopRecommendedSig = '';
   private readonly itemButtons = new Map<string, HTMLButtonElement>();
   private readonly ownBadges = new Map<string, HTMLElement>();
   private shopSelected: string | null = null;
@@ -2008,6 +2029,9 @@ export class Hud {
 
     const shopBody = el('div', 'hud-shop-body');
     const shopGrid = el('div', 'hud-shop-grid');
+    this.shopRecommended = el('section', 'hud-recommended');
+    this.shopRecommended.setAttribute('aria-label', 'Рекомендуемые предметы для героя');
+    shopGrid.appendChild(this.shopRecommended);
     const sectionHeads: HTMLElement[] = [];
     const makeCard = (item: (typeof ITEM_LIST)[number]): HTMLButtonElement => {
       // The tier class paints the card frame: stone, silver, gold.
@@ -3204,6 +3228,42 @@ export class Hud {
   // The right-hand pane of the shop: stats, the build path with owned
   // components highlighted, what an item builds into, and the price the
   // player actually pays after component discounts.
+  private updateShopRecommendations(u: Readonly<Unit>): void {
+    const rec = shopRecommendations(u.championId, u.items);
+    const signature = `${u.championId ?? ''}|${u.items.join(',')}|${rec.itemIds.join(',')}|${rec.nextItemId ?? ''}`;
+    if (signature === this.shopRecommendedSig) return;
+    this.shopRecommendedSig = signature;
+    this.shopRecommended.textContent = '';
+
+    const head = el('div', 'hud-recommended-head');
+    head.append(
+      el('span', 'hud-recommended-title', 'Рекомендуем для героя'),
+      el('span', 'hud-recommended-role', rec.role),
+    );
+    const cards = el('div', 'hud-recommended-cards');
+    for (const id of rec.itemIds) {
+      const item = ITEMS[id];
+      if (!item) continue;
+      const next = id === rec.nextItemId;
+      const btn = el('button', `hud-recommend-card${next ? ' next' : ''}`) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.title = next ? 'Следующий предмет по сборке героя' : 'Предмет из рекомендуемой сборки';
+      const img = document.createElement('img');
+      img.src = itemIconUrl(item);
+      img.alt = t(item.name);
+      const copy = el('span', 'hud-recommend-copy');
+      copy.append(
+        el('span', 'hud-recommend-name', t(item.name)),
+        el('span', 'hud-recommend-tag', next ? 'СЛЕДУЮЩИЙ ШАГ' : 'В СБОРКЕ'),
+      );
+      btn.append(img, copy);
+      btn.addEventListener('click', () => this.selectShopItem(id));
+      btn.addEventListener('dblclick', () => this.tryBuy(id));
+      cards.appendChild(btn);
+    }
+    this.shopRecommended.append(head, cards);
+  }
+
   private renderShopDetail(u: Readonly<{ gold: number; items: readonly string[] }>): void {
     const d = this.shopDetail;
     d.textContent = '';
@@ -3852,6 +3912,7 @@ export class Hud {
       // (ui/shop_suggestion.ts), lit, and shown in the detail pane with
       // its Buy button until the player picks something of their own.
       const suggestion = suggestedItem(u.championId, u.items);
+      this.updateShopRecommendations(u);
       if (
         suggestion !== null &&
         (this.shopSelected === null ||
