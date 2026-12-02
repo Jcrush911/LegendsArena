@@ -3175,7 +3175,7 @@ export class Hud {
     bigIcon.height = 72;
     const title = mk('');
     title.append(
-      mk('hud-detail-name', def.name),
+      mk('hud-detail-name', t(def.name)),
       mk(
         'hud-detail-tier',
         def.drink
