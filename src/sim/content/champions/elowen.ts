@@ -16,7 +16,7 @@ export const ELOWEN: ChampionDef = {
   blurb: 'A skirmishing mage who bends vision itself and flows between hits.',
   passive: {
     name: 'Mistborne',
-    description: 'Dealing ability damage grants a brief burst of move speed.',
+    description: 'Нанесение урона умениями ненадолго повышает скорость передвижения.',
     modifyDamage(ctx, self, _target, amount, _dtype, via) {
       if (via === 'ability' && amount > 0) {
         refreshBuff(self, ctx.time, MISTBORNE_DURATION_S, { msPct: MISTBORNE_MS_PCT });
