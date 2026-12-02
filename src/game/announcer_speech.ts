@@ -7,12 +7,7 @@
 // Preference order settled by playtest: the local female voices (Zira on
 // Windows) read as the better announcer; the remote Google ones follow.
 const PREFERRED: readonly RegExp[] = [
-  /\bzira\b/i,
-  /samantha/i,
-  /\baria\b/i,
-  /\bjenny\b/i,
-  /female/i,
-  /google us english/i,
+  /milena/i, /irina/i, /alena/i, /google.*russian/i, /russian/i,
 ];
 
 let voice: SpeechSynthesisVoice | null = null;
@@ -29,17 +24,14 @@ function pickVoice(): void {
   const voices = speechSynthesis.getVoices();
   if (voices.length === 0) return;
   voiceLoaded = true;
-  const en = voices.filter((v) => v.lang.startsWith('en'));
+  const russian = voices.filter((v) => v.lang.toLowerCase().startsWith('ru'));
   voice = null;
   for (const re of PREFERRED) {
-    const hit = en.find((v) => re.test(v.name));
-    if (hit) {
-      voice = hit;
-      break;
-    }
+    const hit = russian.find((v) => re.test(v.name));
+    if (hit) { voice = hit; break; }
   }
-  if (!voice) voice = en[0] ?? null;
-  console.info('[announcer] speech fallback voice:', voice?.name ?? 'browser default');
+  voice ??= russian[0] ?? null;
+  console.info('[announcer] Russian speech voice:', voice?.name ?? 'ru-RU system default');
 }
 
 export function speechAvailable(): boolean {
@@ -69,6 +61,7 @@ export function speakLine(text: string, intensity = 0): boolean {
   if (!speechAvailable()) return false;
   pickVoice();
   const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU';
   if (voice) u.voice = voice;
   const how = DELIVERY[Math.max(0, Math.min(DELIVERY.length - 1, intensity))] ?? DELIVERY[0];
   u.rate = how?.rate ?? 0.85;
