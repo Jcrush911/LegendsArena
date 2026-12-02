@@ -577,6 +577,76 @@ const CSS = `
 }
 `;
 
+const REFRESH_CSS = `/* New Legends Arena landing: cinematic hero, clear match entry, unified visual system. */
+.pg.land { background:#070b13; color:#e9edf6; }
+.pg.land::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+ background:radial-gradient(ellipse at 72% 18%,rgba(151,104,38,.22),transparent 34%),radial-gradient(ellipse at 12% 58%,rgba(28,73,100,.2),transparent 42%),linear-gradient(180deg,rgba(5,9,17,.12),#070b13 72%); }
+.pg.land .pg-inner { max-width:1500px; width:100%; margin:0 auto; padding:0 clamp(18px,5vw,76px) 64px; }
+.pg.land .pg-bar { min-height:76px; padding-top:18px; border-bottom:1px solid rgba(210,181,112,.18); gap:34px; }
+.pg.land .pg-brand { font-size:17px; letter-spacing:3px; }
+.pg.land .pg-bar-links { gap:28px; }
+.pg.land .pg-bar a,.pg.land .pg-bar button { font-size:11px; letter-spacing:1.8px; color:#a9b4c7; }
+.pg.land .pg-bar a:hover,.pg.land .pg-bar button:hover { color:#f5d98d; }
+.pg.land .pg-hero { width:100%; min-height:clamp(300px,43vh,480px); margin:0; padding:clamp(52px,8vh,100px) 0 46px; align-items:flex-start; justify-content:center; text-align:left; position:relative; isolation:isolate; }
+.pg.land .pg-hero::before { content:''; position:absolute; z-index:-1; inset:0 -8vw; background:linear-gradient(90deg,rgba(7,11,19,.98) 0%,rgba(7,11,19,.82) 43%,rgba(7,11,19,.12) 100%),linear-gradient(0deg,#070b13 0%,transparent 42%),url('/art/royale/view_dusk.webp') 72% 38%/cover no-repeat; opacity:.92; }
+.pg.land .pg-lockup { width:auto; max-width:100%; font-family:Cinzel,Georgia,serif; font-size:clamp(42px,7.2vw,88px); line-height:.98; letter-spacing:.055em; text-align:left; color:#f4dfaa; text-shadow:0 3px 0 #64471e,0 8px 34px rgba(0,0,0,.9),0 0 42px rgba(231,185,89,.24); }
+.pg.land .pg-hero-copy { align-items:flex-start; max-width:620px; }
+.pg.land .pg-tag { max-width:48ch; margin:14px 0 0; color:#e0e5ef; font-size:clamp(16px,1.7vw,20px); line-height:1.55; text-shadow:0 2px 16px #000; }
+.pg.land .pg-ranked { color:#e8c979; font-size:13px; letter-spacing:.7px; text-transform:uppercase; }
+.pg.land .pg-hero-cta { justify-content:flex-start; gap:18px; margin-top:22px; }
+.pg.land .pg-hero-play { min-height:48px; padding:0 30px; border-radius:7px; font-size:13px; font-weight:900; letter-spacing:1.8px; text-transform:uppercase; color:#17120a; border:1px solid #f4dc9b; background:linear-gradient(180deg,#f9e8b5,#d5a94e); box-shadow:0 8px 30px rgba(190,139,49,.28); }
+.pg.land .pg-hero-play:hover { filter:brightness(1.1); transform:translateY(-2px); }
+.pg.land .pg-stats { margin:0; }
+.pg.land .pg-stat { color:#b9c3d3; }
+.pg.land .pg-stat b { color:#f2d48c; }
+.pg.land .pg-cards { width:100%; max-width:none; margin:0 auto; gap:20px; grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr); align-items:stretch; }
+.pg.land .pg-cards > .pg-card.plain { order:0; grid-column:1; grid-row:1; }
+.pg.land .pg-cards > .pg-ladder { order:0; grid-column:2; grid-row:1; }
+.pg.land .pg-cards > .pg-card.gold { order:0; grid-column:1/-1; }
+.pg.land .pg-card { border-radius:16px; padding:clamp(18px,2.2vw,28px); border:1px solid rgba(205,174,105,.24); background:linear-gradient(145deg,rgba(17,25,39,.96),rgba(8,13,23,.96)); box-shadow:0 24px 70px rgba(0,0,0,.42); }
+.pg.land .pg-card.plain { border-color:rgba(218,177,91,.45); }
+.pg.land .pg-card h2 { color:#f0d99d; font-size:18px; letter-spacing:2px; }
+.pg.land .pg-card p { color:#aebbd0; font-size:13px; }
+.pg.land .pg-new { border-radius:12px; border-color:rgba(226,188,105,.58); min-height:116px; }
+.pg.land .pg-way { border-radius:10px; background:rgba(4,9,17,.62); border-color:rgba(153,174,205,.18); padding:11px 13px; }
+.pg.land .pg-way:hover,.pg.land .pg-way:focus-visible { border-color:#d9b45f; background:rgba(38,35,27,.82); }
+.pg.land .pg-way.lead { border-color:rgba(224,184,92,.7); }
+.pg.land .pg-way-words b { color:#f1dfb4; }
+.pg.land .pg-play { border-radius:8px; }
+.pg.land .pg-ladder { border-radius:16px; border:1px solid rgba(205,174,105,.24); background:rgba(12,19,31,.92); padding:22px; }
+.pg.land .pg-card.gold { border-color:rgba(205,174,105,.24); }
+.pg.land .pg-open-row { grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr); }
+.pg.land .pg-opens { border-radius:12px; }
+.pg.land .pg-opens-form { border-radius:12px; background:rgba(4,9,17,.72); }
+.pg.land .pg-give { margin-top:64px; padding:32px 0 12px; border-top:1px solid rgba(210,181,112,.18); }
+.pg.land .pg-give h2 { color:#f0d99d; font-family:Cinzel,Georgia,serif; letter-spacing:2px; }
+.pg.land .pg-give p { color:#aebbd0; }
+.pg.land .pg-give-way { background:rgba(14,22,35,.8); border:1px solid rgba(205,174,105,.2); border-radius:12px; }
+@media(max-width:900px) {
+ .pg.land .pg-cards { grid-template-columns:minmax(0,1fr); }
+ .pg.land .pg-cards > .pg-card.plain,.pg.land .pg-cards > .pg-ladder,.pg.land .pg-cards > .pg-card.gold { grid-column:1; grid-row:auto; }
+ .pg.land .pg-cards > .pg-card.plain { order:-2; }
+ .pg.land .pg-cards > .pg-ladder { order:-1; }
+}
+@media(max-width:720px) {
+ .pg.land .pg-inner { padding-left:16px; padding-right:16px; }
+ .pg.land .pg-bar { min-height:0; gap:8px 14px; padding:14px 0 10px; }
+ .pg.land .pg-bar-links { gap:18px; }
+ .pg.land .pg-bar-right { gap:12px; }
+ .pg.land .pg-hero { min-height:330px; padding:48px 0 36px; gap:10px; }
+ .pg.land .pg-hero::before { inset:0 -16px; background-position:62% center; background-image:linear-gradient(90deg,rgba(7,11,19,.95),rgba(7,11,19,.58)),linear-gradient(0deg,#070b13 0%,transparent 50%),url('/art/royale/view_dusk.webp'); }
+ .pg.land .pg-lockup { width:auto; font-size:clamp(38px,10vw,58px); white-space:normal; }
+ .pg.land .pg-hero-copy { align-items:flex-start; }
+ .pg.land .pg-tag { font-size:15px; max-width:34ch; }
+ .pg.land .pg-ranked { font-size:11px; line-height:1.5; }
+ .pg.land .pg-hero-cta { margin-top:14px; }
+ .pg.land .pg-hero-play { min-height:44px; padding:0 22px; }
+ .pg.land .pg-card { padding:16px; }
+ .pg.land .pg-open-row { grid-template-columns:minmax(0,1fr); }
+ .pg.land .pg-opens { min-height:140px; }
+}
+@media(prefers-reduced-motion:reduce) { .pg.land .pg-hero-play:hover { transform:none; } }`;
+
 let cssInstalled = false;
 function ensureCss(): void {
   if (cssInstalled) return;
@@ -585,7 +655,7 @@ function ensureCss(): void {
   ensureMenuCss();
   ensurePageCss();
   const style = document.createElement('style');
-  style.textContent = CSS;
+  style.textContent = `${CSS}\n${REFRESH_CSS}`;
   document.head.appendChild(style);
 }
 
@@ -696,13 +766,13 @@ export function showLanding(
     // nothing; this one scrolls to the section that actually makes the
     // case, because being open is the thing this game has that the genre
     // does not and a five letter nav link was hiding it.
-    const toGive = el('button', '', 'Contribute');
+    const toGive = el('button', '', 'About the game');
     toGive.type = 'button';
     toGive.addEventListener('click', () => {
       root.querySelector('.pg-give')?.scrollIntoView({ behavior: 'smooth' });
     });
     bar.links.appendChild(toGive);
-    bar.right.appendChild(navLink('Discord', DISCORD));
+    // Official community links will be added when Legends Arena has its own channels.
     // The repository, a word like the others: the gold starred pill it was
     // asked for a star nobody gave (the maintainer, 2026-10-02).
     bar.right.appendChild(navLink('GitHub', REPO));
@@ -724,8 +794,7 @@ export function showLanding(
       el(
         'p',
         'pg-tag',
-        'A MOBA in a browser tab: a fifty-champion battle royale on a small planet, ' +
-          'and the classic 5v5. Nothing to install.',
+        'One arena. Endless ways to prove yourself. Choose your champion and enter the fight.',
       ),
       el('p', 'pg-ranked', HERO_RANKED_LINE),
     );
@@ -733,6 +802,10 @@ export function showLanding(
     // and nobody pressed it (the maintainer, 2026-10-02); the one call on
     // the page is the Play now card's, right under the hero.
     const cta = el('div', 'pg-hero-cta');
+    const heroPlay = el('button', 'menu-btn pg-hero-play', 'Enter the arena');
+    heroPlay.type = 'button';
+    heroPlay.addEventListener('click', () => root.querySelector('.pg-card.plain')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    cta.appendChild(heroPlay);
     const stats = el('div', 'pg-stats');
     cta.append(stats);
     copy.appendChild(cta);
