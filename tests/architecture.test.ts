@@ -421,6 +421,7 @@ describe('api methods', () => {
   // which is what a method check would otherwise be standing in for.
   const READ_ONLY = new Set([
     '/api/me',
+    '/api/cosmetics',
     '/api/collection',
     '/api/bots',
     '/api/public/stats',
