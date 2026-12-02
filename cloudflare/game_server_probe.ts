@@ -48,8 +48,10 @@ export class MatchRoomProbe {
     if (new URL(request.url).pathname !== '/run' || request.method !== 'POST') {
       return json({ error: 'Not found' }, 404);
     }
-    const alreadyRan = await this.state.storage.get('probeRan');
-    if (alreadyRan) return json({ ok: true, reused: true, ...alreadyRan });
+    const sql = this.state.storage.sql;
+    sql.exec('CREATE TABLE IF NOT EXISTS probe_runs (id INTEGER PRIMARY KEY CHECK (id = 1), report TEXT NOT NULL)');
+    const row = sql.exec('SELECT report FROM probe_runs WHERE id = 1').toArray()[0];
+    if (row) return json({ ok: true, reused: true, ...JSON.parse(row.report) });
 
     const result = await runCloudflareSimulationProbe({
       fetch: (assetRequest) => this.env.ASSETS.fetch(assetRequest),
@@ -60,7 +62,7 @@ export class MatchRoomProbe {
       mapRevision: result.mapRevision,
       roomId: this.state.id?.toString?.() ?? 'durable-object-room',
     };
-    await this.state.storage.put('probeRan', report);
+    sql.exec('INSERT OR REPLACE INTO probe_runs (id, report) VALUES (1, ?)', JSON.stringify(report));
     return json({ ok: true, reused: false, ...report });
   }
 }
