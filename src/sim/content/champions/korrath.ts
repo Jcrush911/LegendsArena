@@ -17,7 +17,7 @@ export const KORRATH: ChampionDef = {
   blurb: 'An immovable frontline anchor who soaks damage and locks enemies down.',
   passive: {
     name: 'Shieldskin',
-    description: 'After 4 seconds without taking damage, gains a small shield.',
+    description: 'Если Коррат не получает урон в течение 4 секунд, он получает небольшой щит.',
     onTick(ctx, self) {
       if (ctx.time - self.lastDamagedAt < SHIELDSKIN_CALM_S) return;
       if (self.statuses.some((s) => s.kind === 'shield' && s.until > ctx.time)) return;
