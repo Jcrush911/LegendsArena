@@ -751,7 +751,7 @@ export function showLanding(
     };
 
     // --- the bar: the same one the home wears, with the little it needs ---
-    const toPlay = el('button', '', 'Play');
+    const toPlay = el('button', '', 'Играть');
     toPlay.type = 'button';
     toPlay.addEventListener('click', () => {
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
