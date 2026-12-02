@@ -273,7 +273,7 @@ const CSS = `
 @media (min-width: 561px) {
   .pg.land .pg-hero { flex-direction: row; justify-content: center; text-align: left;
     gap: clamp(16px, 2.2vw, 28px); }
-  .pg.land .pg-lockup { width: clamp(96px, 9vw, 132px); }
+  .pg.land .pg-lockup { width: auto; font-size: clamp(24px, 4.4vw, 42px); }
   .pg.land .pg-hero-copy { align-items: flex-start; }
   .pg.land .pg-hero-cta { justify-content: flex-start; }
 }
@@ -300,7 +300,7 @@ const CSS = `
    is read on the second screen rather than the third. */
 @media (max-height: 560px) {
   .pg.land .pg-hero { padding-top: 6px; gap: 20px; }
-  .pg.land .pg-lockup { width: 76px; }
+  .pg.land .pg-lockup { width: auto; font-size: 24px; }
   /* The tagline alone beside the crest: the ranked line and the count
      give their room to the own panel and the gold button under them. */
   .pg.land .pg-ranked, .pg.land .pg-hero-cta { display: none; }
@@ -394,7 +394,7 @@ const CSS = `
      one thing to press at the foot of a card that had already used the
      screen. Heading, line, button, then the picture as what it is,
      decoration under the offer. */
-  .pg.land .pg-lockup { width: 96px; }
+  .pg.land .pg-lockup { width: auto; font-size: 25px; }
   .pg.land .pg-card.plain > .own { order: 0; min-height: 214px; }
   .pg.land .pg-card.plain > .pg-new { order: 1; }
   .pg.land .pg-card.plain > .pg-presence { order: 3; margin-top: 2px; }
@@ -532,7 +532,7 @@ const CSS = `
 /* Breathing: the crest floats on a pool of gold light. The float is on
    the image and the arrival on its heading, so the two transforms never
    fight over one element. */
-.pg.land .pg-lockup img { animation: land-float 6.5s ease-in-out 1.2s infinite; }
+.pg.land .pg-lockup { animation: land-float 6.5s ease-in-out 1.2s infinite; }
 .pg.land .pg-lockup::before { content: ''; position: absolute; left: 50%; top: 42%; z-index: -1;
   width: 150%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(232, 196, 108, 0.32) 0%, rgba(232, 196, 108, 0.1) 38%,
@@ -714,16 +714,8 @@ export function showLanding(
     // The name is art here rather than text: the lockup carries the crest
     // over the wordmark, so the bar needs no crest of its own. Still an h1,
     // because the page's heading is the game's name either way.
-    const logo = el('img', '');
-    logo.src = '/logo.webp';
-    logo.alt = 'Legends Arena';
-    logo.width = 960;
-    logo.height = 1181;
-    logo.decoding = 'async';
-    // The one image above the fold, and the largest thing on the page.
-    logo.fetchPriority = 'high';
     const title = el('h1', 'pg-lockup');
-    title.appendChild(logo);
+    title.textContent = 'Legends Arena';
 
     const copy = el('div', 'pg-hero-copy');
     // What the game is, then the news under it in gold: every match is on
