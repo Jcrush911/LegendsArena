@@ -211,8 +211,7 @@ export function unrootedMoveSpeed(u: Unit, time: number): number {
   // and so does a mode's own out of combat share (Unit.outOfCombatBonus,
   // zero outside the battle royale: adding it leaves the sum as it was).
   const swift = outOfCombat(u, time) ? favorBonus(u.favors, 'swiftness') + u.outOfCombatBonus : 0;
-  const championSpeed = u.kind === 'champion' ? 1.08 : 1;
-  return u.moveSpeed * championSpeed * (1 - slowPct(u, time)) * (1 + moveSpeedBonusPct(u, time) + swift);
+  return u.moveSpeed * (1 - slowPct(u, time)) * (1 + moveSpeedBonusPct(u, time) + swift);
 }
 
 // Sight multiplier from blinds: the strongest (smallest factor) wins.
