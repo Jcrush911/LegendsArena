@@ -17,7 +17,7 @@ export const MAERA: ChampionDef = {
   blurb: 'Sustain and wave-shaped utility: keeps the team standing.',
   passive: {
     name: 'Spring Tide',
-    description: 'Her heals splash 35 percent of the amount onto the nearest other ally.',
+    description: 'Каждое лечение дополнительно восстанавливает ближайшему другому союзнику 35% от исходного объёма здоровья.',
     onHealGiven(ctx, self, target, amount) {
       let best: typeof target | null = null;
       let bestD = SPRING_TIDE_RANGE;
