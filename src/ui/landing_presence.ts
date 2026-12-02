@@ -43,6 +43,13 @@ export interface PresenceState {
   thornfray?: ThornfrayPresence;
 }
 
+function playerCount(n: number): string {
+  const lastTwo = n % 100;
+  const last = n % 10;
+  const noun = lastTwo >= 11 && lastTwo <= 14 ? 'игроков' : last === 1 ? 'игрок' : last >= 2 && last <= 4 ? 'игрока' : 'игроков';
+  return `${n} ${noun}`;
+}
+
 function clock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -53,7 +60,7 @@ export function presenceLine(p: PresenceState): string | null {
   if (r?.joinable && r.playing > 0) {
     return r.playing === 1
       ? 'Кто-то сейчас сражается на Страннике. Присоединяйся!'
-      : `${r.playing} игроков сейчас сражаются на Страннике. Присоединяйся!`;
+      : `${playerCount(r.playing)} сейчас сражаются на Страннике. Присоединяйся!`;
   }
   if (r?.joinable && r.endsInS !== null && r.endsInS > 0) {
     return `Королевская битва уже идёт. Осталось ${clock(r.endsInS)}. Присоединяйся!`;
@@ -61,12 +68,12 @@ export function presenceLine(p: PresenceState): string | null {
   if (p.joinable && p.playing > 0) {
     return p.playing === 1
       ? 'Матч уже идёт. Присоединяйся к сражению!'
-      : `${p.playing} игроков сейчас в матче. Присоединяйся!`;
+      : `${playerCount(p.playing)} сейчас в матче. Присоединяйся!`;
   }
   if (p.queued > 0) {
     return p.queued === 1
       ? 'Игрок ожидает начала матча.'
-      : `${p.queued} игроков ожидают начала матча.`;
+      : `${playerCount(p.queued)} ожидают начала матча.`;
   }
   return null;
 }
@@ -82,7 +89,7 @@ export function thornfrayLine(p: PresenceState): string | null {
   if (t.playing > 0) {
     return t.playing === 1
       ? 'Испытание уже началось.'
-      : `${t.playing} игроков участвуют в испытании.`;
+      : `${playerCount(t.playing)} участвуют в испытании.`;
   }
   return null;
 }
