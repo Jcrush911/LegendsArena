@@ -61,7 +61,7 @@ describe('the invitation, by the answer', () => {
       expect(inviteState(none)).toBe('waiting');
       expect(inviteWords(none)).toEqual({ state: 'waiting', title: INVITE_TITLE, line: '' });
     }
-    expect(INVITE_TITLE).toBe('You are invited to a private lobby');
+    expect(INVITE_TITLE).toBe('Тебя пригласили в игровую комнату');
   });
 
   it('names the host and says how many are in', () => {
@@ -148,23 +148,23 @@ describe('the invitation, by the answer', () => {
 describe('its buttons', () => {
   it('joins the lobby by its code as a Guest', () => {
     expect(inviteDoor('KMNPQR')).toEqual({
-      call: 'Join the lobby',
+      call: 'Войти в комнату',
       kind: 'guest',
       play: { to: 'lobby', code: 'KMNPQR' },
     });
-    expect(INVITE_CALL).toBe('Join the lobby');
+    expect(INVITE_CALL).toBe('Войти в комнату');
   });
 
   it('opens a lobby of your own from a closed or full one', () => {
-    expect(OPEN_OWN_DOOR).toEqual({ call: 'Open a lobby', kind: 'guest', play: { to: 'lobby' } });
-    expect(INVITE_OPEN_OWN).toBe('Open a lobby');
+    expect(OPEN_OWN_DOOR).toEqual({ call: 'Создать комнату', kind: 'guest', play: { to: 'lobby' } });
+    expect(INVITE_OPEN_OWN).toBe('Создать комнату');
   });
 
   it('says its quiet links and its field in these words', () => {
-    expect(INVITE_SIGN_IN).toBe('Sign in');
-    expect(INVITE_REGISTER).toBe('Create an account');
-    expect(INVITE_NOT_NOW).toBe('Not now');
-    expect(INVITE_FIELD_LABEL).toBe('Your name (also your name on the ladder)');
+    expect(INVITE_SIGN_IN).toBe('Войти');
+    expect(INVITE_REGISTER).toBe('Создать аккаунт');
+    expect(INVITE_NOT_NOW).toBe('Не сейчас');
+    expect(INVITE_FIELD_LABEL).toBe('Твоё имя в игре и таблице рейтинга');
   });
 
   it('keeps the code through a sign-in, and drops it on every other way out', () => {
