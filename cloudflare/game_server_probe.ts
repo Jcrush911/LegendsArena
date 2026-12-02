@@ -1,4 +1,7 @@
-import { runCloudflareSimulationProbe } from './simulation_probe';
+import {
+  createCloudflareSimulation,
+  runCloudflareSimulationProbe,
+} from './simulation_probe';
 
 interface ProbeEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -29,6 +32,19 @@ ws.onclose=()=>{if(!echoed&&status.textContent!=='FAIL: WebSocket error')status.
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+function tickTestPage(): Response {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena 20 Hz probe</title><body style="font:16px system-ui;max-width:720px;margin:32px auto;padding:0 16px"><h2>Legends Arena — real simulation tick test</h2><p id="status">Connecting…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+const status=document.querySelector('#status'),log=document.querySelector('#log');
+const ws=new WebSocket('wss://'+location.host+'/ws?room=simulation-20hz-probe');
+function add(v){log.textContent+=JSON.stringify(v)+'\\n'}
+ws.onopen=()=>{status.textContent='Connected; starting 5-second simulation test';ws.send(JSON.stringify({type:'start-tick-test',durationMs:5000}))};
+ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{d=e.data}add(d);if(d&&d.type==='tick-test-result'){status.textContent=(d.passed?'PASS':'CHECK')+': '+d.achievedHz.toFixed(2)+' ticks/sec; '+d.ticks+' ticks in '+Math.round(d.elapsedMs)+' ms'}};
+ws.onerror=()=>{status.textContent='FAIL: WebSocket error'};
+ws.onclose=()=>{if(!log.textContent.includes('tick-test-result'))status.textContent='FAIL: connection closed before test completed'};
+</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 // Isolated preview Worker. It does not replace or route production traffic.
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
@@ -37,6 +53,7 @@ export default {
       return json({ ok: true, service: 'legends-arena-game-probe', isolated: true });
     }
     if (url.pathname === '/ws-test') return websocketTestPage();
+    if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       const room = (url.searchParams.get('room') ?? 'ws-probe').slice(0, 64);
       const id = env.MATCH_ROOM.idFromName(room);
@@ -47,15 +64,17 @@ export default {
       const id = env.MATCH_ROOM.idFromName(room);
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/run', { method: 'POST' }));
     }
-    return json({ error: 'Use GET /health, /probe?room=demo, /ws-test, or WebSocket /ws?room=demo' }, 404);
+    return json({ error: 'Use GET /health, /probe?room=demo, /ws-test, /tick-test, or WebSocket /ws?room=demo' }, 404);
   },
 };
 
-// Isolated Durable Object probe: persistent simulation report plus a WebSocket
-// echo test. This does not yet run a live match or the game's 20 Hz loop.
+// Isolated Durable Object probe: persisted one-tick report, WS echo, and a
+// short-lived in-memory 20 Hz simulation loop. This is not production match code.
 export class MatchRoomProbe {
   private readonly state: any;
   private readonly env: ProbeEnv;
+  private tickInterval: ReturnType<typeof setInterval> | null = null;
+  private activeSimulation: Awaited<ReturnType<typeof createCloudflareSimulation>> | null = null;
 
   constructor(state: any, env: ProbeEnv) {
     this.state = state;
@@ -94,10 +113,90 @@ export class MatchRoomProbe {
   }
 
   webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): void {
-    socket.send(JSON.stringify({
-      type: 'echo',
-      message: typeof message === 'string' ? message : '[binary message]',
-    }));
+    if (typeof message !== 'string') {
+      socket.send(JSON.stringify({ type: 'error', message: 'Only JSON text messages are supported by this probe' }));
+      return;
+    }
+    let data: any;
+    try { data = JSON.parse(message); } catch {
+      socket.send(JSON.stringify({ type: 'error', message: 'Invalid JSON' }));
+      return;
+    }
+    if (data?.type !== 'start-tick-test') {
+      socket.send(JSON.stringify({ type: 'echo', message }));
+      return;
+    }
+    void this.startTickTest(socket, data.durationMs);
+  }
+
+  private async startTickTest(socket: WebSocket, requestedDuration: unknown): Promise<void> {
+    if (this.tickInterval) clearInterval(this.tickInterval);
+    this.tickInterval = null;
+    try {
+      const durationMs = typeof requestedDuration === 'number'
+        ? Math.max(1000, Math.min(5000, requestedDuration))
+        : 5000;
+      this.activeSimulation = await createCloudflareSimulation({
+        fetch: (assetRequest) => this.env.ASSETS.fetch(assetRequest),
+      });
+      const startedAt = performance.now();
+      let ticks = 0;
+      let lastTickAt = startedAt;
+      let intervalTotal = 0;
+      let intervalSamples = 0;
+      this.tickInterval = setInterval(() => {
+        try {
+          this.activeSimulation?.sim.tick();
+          const now = performance.now();
+          ticks += 1;
+          if (ticks > 1) {
+            intervalTotal += now - lastTickAt;
+            intervalSamples += 1;
+          }
+          lastTickAt = now;
+          socket.send(JSON.stringify({
+            type: 'tick',
+            tick: ticks,
+            elapsedMs: now - startedAt,
+          }));
+          if (now - startedAt >= durationMs) {
+            if (this.tickInterval) clearInterval(this.tickInterval);
+            this.tickInterval = null;
+            const elapsedMs = now - startedAt;
+            const achievedHz = ticks / (elapsedMs / 1000);
+            const averageIntervalMs = intervalSamples ? intervalTotal / intervalSamples : 0;
+            socket.send(JSON.stringify({
+              type: 'tick-test-result',
+              passed: achievedHz >= 18 && achievedHz <= 22,
+              ticks,
+              elapsedMs,
+              achievedHz,
+              averageIntervalMs,
+              units: this.activeSimulation?.units ?? 0,
+              mapRevision: this.activeSimulation?.mapRevision ?? 0,
+              targetHz: 20,
+            }));
+            this.activeSimulation = null;
+          }
+        } catch (error) {
+          if (this.tickInterval) clearInterval(this.tickInterval);
+          this.tickInterval = null;
+          this.activeSimulation = null;
+          try {
+            socket.send(JSON.stringify({
+              type: 'tick-test-error',
+              message: error instanceof Error ? error.message : String(error),
+            }));
+          } catch { /* socket already closed */ }
+        }
+      }, 50);
+    } catch (error) {
+      this.activeSimulation = null;
+      socket.send(JSON.stringify({
+        type: 'tick-test-error',
+        message: error instanceof Error ? error.message : String(error),
+      }));
+    }
   }
 
   webSocketClose(socket: WebSocket, code: number, reason: string, wasClean: boolean): void {
