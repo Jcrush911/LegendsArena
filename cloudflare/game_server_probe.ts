@@ -49,11 +49,11 @@ ws.onclose=()=>{if(!log.textContent.includes('tick-test-result'))status.textCont
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/' || url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'legends-arena-game-probe', isolated: true });
     }
     if (url.pathname === '/ws-test') return websocketTestPage();
-    if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       const room = (url.searchParams.get('room') ?? 'ws-probe').slice(0, 64);
       const id = env.MATCH_ROOM.idFromName(room);
