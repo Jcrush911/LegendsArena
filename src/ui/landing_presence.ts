@@ -85,7 +85,7 @@ export function presenceLine(p: PresenceState): string | null {
 export function thornfrayLine(p: PresenceState): string | null {
   const t = p.thornfray;
   if (!t) return null;
-  if (t.gathering > 0) return `Сбор игроков: ${t.gathering} из ${BOUT_SEATS}. Присоединяйся!`;
+  if (t.gathering > 0) return `Сбор: ${t.gathering}/${BOUT_SEATS}. Войти!`;
   if (t.playing > 0) {
     return t.playing === 1
       ? 'Испытание уже началось.'
