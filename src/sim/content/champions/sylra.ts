@@ -25,7 +25,7 @@ export const SYLRA: ChampionDef = {
   // passive entry is descriptive only.
   passive: {
     name: 'Barbed Marks',
-    description: 'Her abilities mark enemies; the third mark on a target roots it briefly.',
+    description: 'Умения Сильры накладывают на врагов метки. Третья метка ненадолго обездвиживает цель.',
   },
   base: {
     hp: 570,
