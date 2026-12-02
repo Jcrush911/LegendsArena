@@ -18,8 +18,7 @@ export const DAIN: ChampionDef = {
   passive: {
     name: 'Heat',
     description:
-      'Attacks build Heat (up to 4); Ember Flurry adds one. At full Heat, the next ability ' +
-      'deals 25 percent bonus damage. A kill moments after his strike resets Blazing Jab.',
+      'Атаки накапливают жар (до 4 зарядов), а «Огненный шквал» добавляет ещё один. При 4 зарядах следующее умение наносит на 25% больше урона. Убийство вскоре после удара мгновенно перезаряжает «Пылающий выпад».',
     onAttackHit(_ctx, self) {
       self.passiveStacks = Math.min(HEAT_MAX, self.passiveStacks + 1);
     },
