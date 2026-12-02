@@ -31,16 +31,35 @@ function illustrationUrl(championId: string): string {
 // figure used to stand in for every card while the illustration loaded,
 // and on a slow connection a player saw the old cards come up before the
 // new ones.
-export function setPortrait(img: HTMLImageElement, championId: string, teamColor: number): void {
+export function setPortrait(
+  img: HTMLImageElement,
+  championId: string,
+  teamColor: number,
+  skin = 0,
+): void {
   img.style.opacity = '0';
   img.style.transition = 'opacity 0.25s ease';
   img.onload = () => {
     img.style.opacity = '1';
   };
+  if (skin > 0) {
+    // Alternate skins must show the recolored champion, not the unmodified
+    // splash illustration. The procedural portrait appears immediately;
+    // the cinematic rig replaces it once its GLB is ready.
+    try {
+      img.src = championPortraitUrl(championId, skin, teamColor);
+    } catch {
+      img.src = illustrationUrl(championId);
+    }
+    void cinematicPortraitUrl(championId, skin, teamColor).then((url) => {
+      if (url && img.isConnected) img.src = url;
+    });
+    return;
+  }
   img.onerror = () => {
     img.onerror = null;
-    img.src = championPortraitUrl(championId, 0, teamColor);
-    void cinematicPortraitUrl(championId, 0, teamColor).then((url) => {
+    img.src = championPortraitUrl(championId, skin, teamColor);
+    void cinematicPortraitUrl(championId, skin, teamColor).then((url) => {
       if (url) img.src = url;
     });
   };
