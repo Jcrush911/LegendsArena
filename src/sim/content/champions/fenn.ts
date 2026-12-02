@@ -18,8 +18,7 @@ export const FENN: ChampionDef = {
   passive: {
     name: 'Opportunist',
     description:
-      'Deals 15 percent bonus damage to enemies below 35 percent health. Takedowns on ' +
-      'recently struck champions reset Lunge.',
+      'Наносит на 15% больше урона врагам, у которых осталось меньше 35% здоровья. Убийство героя, которого Фенн недавно атаковал, мгновенно перезаряжает «Рывок».',
     modifyDamage(_ctx, _self, target, amount) {
       if (target.maxHp <= 0 || target.hp / target.maxHp >= OPPORTUNIST_THRESHOLD) return amount;
       return amount * OPPORTUNIST_BONUS;
