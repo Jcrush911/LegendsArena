@@ -85,10 +85,10 @@ describe('the presence line', () => {
     expect(thornfrayLine({ ...none, thornfray: { playing: 0, gathering: 0 } })).toBeNull();
     // A gathering to join comes first: the way in joins it.
     expect(thornfrayLine({ ...none, thornfray: { playing: 5, gathering: 2 } })).toBe(
-      'Сбор игроков: 2 из 8. Присоединяйся!',
+      'Сбор: 2/8. Войти!',
     );
     expect(thornfrayLine({ ...none, thornfray: { playing: 0, gathering: 1 } })).toBe(
-      'Сбор игроков: 1 из 8. Присоединяйся!',
+      'Сбор: 1/8. Войти!',
     );
     expect(thornfrayLine({ ...none, thornfray: { playing: 1, gathering: 0 } })).toBe(
       'Испытание уже началось.',
