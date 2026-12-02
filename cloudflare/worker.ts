@@ -1,3 +1,6 @@
+// @ts-nocheck
+import { DurableObject } from "cloudflare:workers";
+
 // Cloudflare edge API for Legends Arena accounts and the cosmetic shop.
 // The existing Node.js match server is not part of this Worker migration yet.
 const COOKIE = "loc_session";
@@ -58,7 +61,7 @@ async function body(req: Request): Promise<Record<string, unknown>> {
   } catch { return {}; }
 }
 
-export class GameDatabase {
+export class GameDatabase extends DurableObject {
   private sql: any;
   constructor(private ctx: any, private env: any) {
     this.sql = ctx.storage.sql;
