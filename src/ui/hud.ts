@@ -1184,14 +1184,14 @@ ${thumbClusterCss()}
 .hud.compact .hud-shop-grid h4 { top: -8px; font-size: 11px; }
 .hud.compact .hud-cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
 .hud.compact .hud-card { padding: 7px 4px 6px; font-size: 11px; gap: 3px; }
-.hud.compact .hud-card img { width: 40px; height: 40px; }
+.hud.compact .hud-card img { width: 34px; height: 34px; }
 .hud.compact .hud-card-recipe { min-height: 0; }
 .hud.compact .hud-card-recipe img { width: 14px; height: 14px; }
 .hud.compact .hud-card-cost { font-size: 11.5px; }
-.hud.compact .hud-shop-detail { width: 176px; padding: 10px; font-size: 11px; }
+.hud.compact .hud-shop-detail { width: 156px; padding: 8px; font-size: 10.5px; }
 .hud.compact .hud-detail-name { font-size: 13px; }
 .hud.compact .hud-detail-head { gap: 8px; margin-bottom: 8px; padding-bottom: 8px; }
-.hud.compact .hud-detail-head img { width: 38px; height: 38px; }
+.hud.compact .hud-detail-head img { width: 32px; height: 32px; }
 .hud.compact .hud-build-icon, .hud.compact .hud-build-icon img { width: 34px; height: 34px; }
 /* The touch bar (ui/touch_bar.ts) rides the screen edge above the HUD's
    own layer, so it floated over the first column of items. It stands
