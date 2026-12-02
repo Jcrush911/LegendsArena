@@ -434,10 +434,10 @@ const CSS = `
 .hud-shop-head .hud-gold { font-size: 18px; }
 .hud-shop-status { font-size: 11.5px; color: #93a87c; flex: 1; }
 .hud-shop-close {
-  pointer-events: auto; border: 1px solid #6e5a24; color: #e8dfb4;
+  pointer-events: auto; width: 42px; height: 42px; padding: 0;
+  display: grid; place-items: center; border: 1px solid #b89b3e; color: #ffe8a0;
   background: linear-gradient(180deg, #33401f, #1a2410);
-  border-radius: 6px; font-size: 12px; font-weight: 700; padding: 6px 14px; cursor: pointer;
-  letter-spacing: 0.5px;
+  border-radius: 10px; font-size: 25px; font-weight: 800; cursor: pointer;
 }
 .hud-shop-close:hover { border-color: #e8c862; color: #fff3cf; }
 .hud-shop-body { display: flex; min-height: 0; }
@@ -1709,7 +1709,10 @@ export class Hud {
       const charges = el('div', 'hud-slot-charges');
       charges.style.display = 'none';
       slot.appendChild(charges);
-      const up = el('div', 'hud-slot-up', '+');
+      const up = el('button', 'hud-slot-up', '+') as HTMLButtonElement;
+      up.type = 'button';
+      up.title = `Улучшить способность ${key}`;
+      up.setAttribute('aria-label', `Улучшить способность ${key}`);
       up.style.display = 'none';
       up.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3237,8 +3240,7 @@ export class Hud {
       mk(
         'hud-detail-stats',
         def.drink
-          ? `${def.drink.heal} health over ${def.drink.seconds} s. Click it in your bag, ` +
-              'or press its number, to drink it anywhere.'
+          ? `${def.drink.heal} ед. здоровья за ${def.drink.seconds} сек. Нажми на зелье в инвентаре, чтобы выпить его.'
           : statLabel(def.stats),
       ),
     );
@@ -3302,15 +3304,15 @@ export class Hud {
     const buy = document.createElement('button');
     buy.type = 'button';
     buy.className = 'hud-buy';
-    buy.textContent = `${t('Buy')} (${eff} зол.)`;
+    buy.textContent = `Купить (${eff} зол.)`;
     const full = def.drink !== undefined && !mayCarryDraught(u.items);
     buy.disabled = !shopOk || u.gold < eff || full;
     buy.addEventListener('click', () => this.tryBuy(def.id));
     d.appendChild(buy);
-    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Return to your fountain to buy.'));
-    else if (full) d.appendChild(mk('hud-buy-why', `You carry ${DRAUGHT_CARRY} already.`));
+    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Чтобы купить предмет, вернись на базу.'));
+    else if (full) d.appendChild(mk('hud-buy-why', `У тебя уже есть ${DRAUGHT_CARRY} зелья.`));
     else if (u.gold < eff)
-      d.appendChild(mk('hud-buy-why', `You need ${Math.ceil(eff - u.gold)} more gold.`));
+      d.appendChild(mk('hud-buy-why', `Не хватает ${Math.ceil(eff - u.gold)} золота.`));
   }
 
   // One feed line per champion death, team-colored.
