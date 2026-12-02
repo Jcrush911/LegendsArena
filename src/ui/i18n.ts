@@ -118,8 +118,6 @@ const RU: Record<string, string> = {
   'If that address is on a confirmed account, a reset link is on its way.':
     'Если адрес привязан к подтверждённому аккаунту, ссылка для сброса уже отправлена.',
   'Both fields, please.': 'Заполните оба поля.',
-  Shop: 'Магазин',
-  'Close (P)': 'Закрыть (P)',
   Components: 'Компоненты',
   'Drinks, 2 carried at most': 'Зелья лечения (не более 2)',
   'Finished items, built from two components': 'Готовые предметы',
