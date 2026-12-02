@@ -268,10 +268,10 @@ describe('the pause menu', () => {
     const hud = readFileSync(path.join(ROOT, 'src/ui/hud.ts'), 'utf8');
     expect(hud).toContain('fillPauseMenu(this.escapeOverlay, {');
     expect([PAUSE_TITLE, PAUSE_RESUME, PAUSE_FULLSCREEN, PAUSE_LEAVE]).toEqual([
-      'Paused view',
-      'Resume (Esc)',
-      'Toggle fullscreen',
-      'Leave match',
+      'Пауза',
+      'Продолжить (Esc)',
+      'Полноэкранный режим',
+      'Покинуть матч',
     ]);
   });
 
