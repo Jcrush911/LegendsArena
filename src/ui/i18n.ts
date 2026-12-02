@@ -110,7 +110,6 @@ const RU: Record<string, string> = {
   ATK: 'АТК',
   'Team 1': 'Команда 1',
 'Right-click to sell (70 percent back, at fountain).': 'Продать у фонтана за 70% стоимости.',
-    'Щёлкните правой кнопкой, чтобы продать (возврат 70% у фонтана).',
   'Not rated: rating needs a public queue match with humans on both sides.':
     'Без рейтинга: для изменения рейтинга нужен матч в открытой очереди с людьми в обеих командах.',
 'Build path': 'Сборка предметов',
