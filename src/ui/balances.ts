@@ -40,8 +40,8 @@ export type BalanceKind = 'laurels' | 'embers';
 // mark is that the word stops being printed, not that it stops existing:
 // an icon nobody can name is a worse label than the word it replaced.
 export const BALANCE_WORD: Readonly<Record<BalanceKind, string>> = {
-  laurels: 'Laurels, earned by playing',
-  embers: 'Embers, the weekly grant the Forge and the Academy spend',
+  laurels: 'Кристаллы Арены — зарабатываются в матчах',
+  embers: 'Эмберы — недельный запас для Кузницы и Академии',
 };
 
 export const BALANCE_COLOR: Readonly<Record<BalanceKind, string>> = {
@@ -211,7 +211,7 @@ export function balanceTag(kind: BalanceKind, n: number, size = 14): HTMLSpanEle
   const span = document.createElement('span');
   span.className = `bal bal-${kind}`;
   span.title = BALANCE_WORD[kind];
-  span.setAttribute('aria-label', `${n} ${kind}`);
+  span.setAttribute('aria-label', kind === 'laurels' ? `${n} кристаллов Арены` : `${n} эмберов`);
   span.appendChild(balanceIcon(kind, size));
   const value = document.createElement('b');
   value.textContent = format(n);
@@ -222,7 +222,7 @@ export function balanceTag(kind: BalanceKind, n: number, size = 14): HTMLSpanEle
 // Updates a tag built above, so a balance that changes does not rebuild
 // its own icon.
 export function setBalanceTag(span: HTMLElement, kind: BalanceKind, n: number): void {
-  span.setAttribute('aria-label', `${n} ${kind}`);
+  span.setAttribute('aria-label', kind === 'laurels' ? `${n} кристаллов Арены` : `${n} эмберов`);
   const value = span.querySelector('b');
   if (value) value.textContent = format(n);
 }
