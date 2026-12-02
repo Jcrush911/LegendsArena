@@ -49,6 +49,7 @@ export interface ApiProfile {
   // embers, absent on another player's card.
   laurels?: number;
   collection?: string[];
+  equippedFrame?: string | null;
   createdAt: number;
   rating: number;
   ratedGames: number;
@@ -100,7 +101,23 @@ const NO_CAREER = 'Play an online match to start your career.';
 // Shared by the own-career panel and the ladder's public profiles.
 export function renderProfile(box: HTMLElement, data: ApiProfile): void {
   box.textContent = '';
-  box.append(el('div', 'prof-name', data.name));
+  const nameLine = el('div', 'prof-name', data.name);
+  const frameColors: Record<string, { color: string; glow: string }> = {
+    frame_bronze: { color: '#bd8755', glow: 'rgba(189,135,85,.35)' },
+    frame_azure: { color: '#55b8ef', glow: 'rgba(85,184,239,.4)' },
+    frame_emerald: { color: '#57d6a0', glow: 'rgba(87,214,160,.4)' },
+    frame_crimson: { color: '#e36b83', glow: 'rgba(227,107,131,.45)' },
+    frame_royal: { color: '#f0cf70', glow: 'rgba(240,207,112,.5)' },
+  };
+  const frame = data.equippedFrame ? frameColors[data.equippedFrame] : undefined;
+  if (frame) {
+    nameLine.style.display = 'inline-block';
+    nameLine.style.padding = '3px 12px';
+    nameLine.style.border = `1px solid ${frame.color}`;
+    nameLine.style.borderRadius = '8px';
+    nameLine.style.boxShadow = `0 0 14px ${frame.glow}`;
+  }
+  box.append(nameLine);
   const rated =
     data.ratedGames > 0
       ? `${tierOf(data.rating).name}, rating ${data.rating} over ${data.ratedGames} rated match${data.ratedGames > 1 ? 'es' : ''}.`
