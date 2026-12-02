@@ -56,7 +56,8 @@ ws.onclose=()=>{if(!log.textContent.includes('tick-test-result'))status.textCont
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/' || url.pathname === '/tick-test') return tickTestPage();
+    if (url.pathname === '/') return multiRoomTestPage();
+    if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/multi-room-test') {
       if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
       const rooms = Math.max(1, Math.min(5, Number(url.searchParams.get('rooms')) || 5));
