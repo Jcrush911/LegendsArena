@@ -29,9 +29,7 @@ export const RHOKA: ChampionDef = {
   passive: {
     name: 'Rend',
     description:
-      'Attacks apply a stacking short bleed. Abilities deal 15 percent more damage per bleed ' +
-      'on the target (up to 3); three bleeds fester, cutting healing. During Apex Frenzy her ' +
-      'attacks on bleeding targets restore health.',
+      'Атаки накладывают суммирующееся кровотечение. Умения наносят на 15% больше урона за каждый эффект кровотечения на цели (до 3). Три эффекта усиливаются и снижают получаемое целью лечение. Во время «Первобытной ярости» атаки по истекающим кровью врагам восстанавливают здоровье.,
     onAttackHit(ctx, self, target) {
       if (target.kind === 'tower' || target.kind === 'sanctum') return;
       addStatus(target, {
