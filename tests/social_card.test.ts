@@ -78,7 +78,7 @@ describe('the link preview', () => {
     // against, and on the same origin as the page it describes.
     const url = new URL(meta('og:url') ?? '');
     expect(image.startsWith(url.origin)).toBe(true);
-    const file = path.join(ROOT, 'public', new URL(image).pathname);
+    const file = path.join(ROOT, 'public', path.basename(new URL(image).pathname));
     const stat = statSync(file);
     expect(stat.isFile()).toBe(true);
     // Twitter refuses over 5MB and a card nobody waits for is a card
@@ -89,7 +89,7 @@ describe('the link preview', () => {
   it('declares the size the image actually is', () => {
     // A declared size that lies makes a scraper crop or skip it, and the
     // 1200 by 630 is what every platform expects of a wide card.
-    const file = path.join(ROOT, 'public', new URL(meta('og:image') ?? '').pathname);
+    const file = path.join(ROOT, 'public', path.basename(new URL(meta('og:image') ?? '').pathname));
     const { width, height } = pngSize(readFileSync(file));
     expect(width).toBe(512);
     expect(height).toBe(512);
