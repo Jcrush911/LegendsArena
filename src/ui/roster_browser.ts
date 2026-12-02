@@ -7,6 +7,7 @@ import { CHAMPION_LIST, type ChampionDef } from '../sim/content/champions';
 import type { AbilityKey } from '../sim/types';
 import { BALANCE_CSS, balanceTag, format } from './balances';
 import { ROLE_COLORS, setPortrait } from './champion_art';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import {
   affordable,
   type CollectionState,
@@ -163,14 +164,14 @@ export function openRosterBrowser(container: HTMLElement): () => void {
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'rb-head');
-  const back = el('button', 'rb-back', 'Back');
+  const back = el('button', 'rb-back', 'Назад');
   back.addEventListener('click', close);
   // The balance belongs where the spending happens, and says nothing at
   // all until the account has answered (ADR 0018).
   const balance = el('span', 'rb-balance');
   head.append(
-    el('h1', 'rb-title', 'The champions'),
-    el('span', 'rb-sub', 'Pick a card to read the full kit'),
+    el('h1', 'rb-title', 'Герои'),
+    el('span', 'rb-sub', 'Выберите героя, чтобы посмотреть его умения'),
     balance,
     back,
   );
@@ -218,8 +219,8 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     setPortrait(portrait, c.id, 0x4a7dd6);
     portrait.alt = '';
     detail.appendChild(portrait);
-    detail.appendChild(el('h2', 'rb-detail-name', c.name));
-    const role = el('div', 'rb-detail-role', c.role);
+    detail.appendChild(el('h2', 'rb-detail-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'rb-detail-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     detail.appendChild(role);
     detail.appendChild(el('p', 'rb-detail-blurb', c.blurb));
@@ -301,8 +302,8 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     portrait.alt = '';
     card.appendChild(portrait);
     const body = el('div', 'rb-card-body');
-    body.appendChild(el('div', 'rb-card-name', c.name));
-    const role = el('div', 'rb-card-role', c.role);
+    body.appendChild(el('div', 'rb-card-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'rb-card-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
     const standing = el('div', 'rb-standing');
