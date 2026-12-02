@@ -21,7 +21,7 @@ export const GHOST_NAME = 'Твоё имя может быть здесь';
 export const JOIN_CALL = 'Занять место';
 
 export function pointsText(points: number): string {
-  return points === 1 ? '1 point' : `${points.toLocaleString('en-US')} points`;
+  return points === 1 ? '1 очко' : `${points.toLocaleString('ru-RU')} очков`;
 }
 
 // A row's number. The lead over the rows says they are points, so each row
