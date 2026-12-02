@@ -226,7 +226,15 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       const id = env.GAME_DB.idFromName("legends-arena-main");
-      return env.GAME_DB.get(id).fetch(request);
+      try {
+        return await env.GAME_DB.get(id).fetch(request);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        console.error("Legends Arena API failure:", error);
+        // Temporary diagnostic response so registration failures are readable
+        // by the client instead of becoming an opaque Cloudflare error page.
+        return json({ error: `Ошибка API: ${detail}` }, 500);
+      }
     }
     return env.ASSETS.fetch(request);
   },
