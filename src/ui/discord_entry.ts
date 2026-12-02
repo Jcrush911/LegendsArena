@@ -82,16 +82,16 @@ export function buildDiscordEntry(
   ensureCss();
   const row = el('div', 'dsc-row');
   row.hidden = true;
-  const go = el('button', 'menu-btn dsc-btn', 'Continue with Discord');
+  const go = el('button', 'menu-btn dsc-btn', 'Продолжить через Discord');
   const said = el('p', 'dsc-said');
   said.textContent =
     result === 'failed'
-      ? 'That did not go through. Nothing was created or changed; you can try again.'
+      ? 'Не удалось выполнить вход. Ничего не изменилось. Попробуй ещё раз.'
       : '';
   row.append(go, said);
   go.addEventListener('click', () => {
     go.disabled = true;
-    go.textContent = 'Off to Discord...';
+    go.textContent = 'Переход в Discord...';
     onDeparture?.();
     window.location.assign('/api/discord/start');
   });
