@@ -52,21 +52,21 @@ export function presenceLine(p: PresenceState): string | null {
   const r = p.royale;
   if (r?.joinable && r.playing > 0) {
     return r.playing === 1
-      ? 'Someone is on the Wanderseed right now. Jump in.'
-      : `${r.playing} people are on the Wanderseed right now. Jump in.`;
+      ? 'Кто-то сейчас сражается на Страннике. Присоединяйся!'
+      : `${r.playing} игроков сейчас сражаются на Страннике. Присоединяйся!`;
   }
   if (r?.joinable && r.endsInS !== null && r.endsInS > 0) {
-    return `A battle royale is on right now, ${clock(r.endsInS)} left. Jump in.`;
+    return `Королевская битва уже идёт. Осталось ${clock(r.endsInS)}. Присоединяйся!`;
   }
   if (p.joinable && p.playing > 0) {
     return p.playing === 1
-      ? 'Someone is in a match right now. Jump in against them.'
+      ? 'Матч уже идёт. Присоединяйся к сражению!'
       : `${p.playing} people are in a match right now. Jump in.`;
   }
   if (p.queued > 0) {
     return p.queued === 1
-      ? 'Someone is waiting for a match right now.'
-      : `${p.queued} people are waiting for a match right now.`;
+      ? 'Игрок ожидает начала матча.'
+      : `${p.queued} игроков ожидают начала матча.`;
   }
   return null;
 }
@@ -78,11 +78,11 @@ export function presenceLine(p: PresenceState): string | null {
 export function thornfrayLine(p: PresenceState): string | null {
   const t = p.thornfray;
   if (!t) return null;
-  if (t.gathering > 0) return `Gathering now: ${t.gathering} of ${BOUT_SEATS}. Join in.`;
+  if (t.gathering > 0) return `Сбор игроков: ${t.gathering} из ${BOUT_SEATS}. Присоединяйся!`;
   if (t.playing > 0) {
     return t.playing === 1
-      ? 'Someone is playing one now.'
-      : `${t.playing} people are playing one now.`;
+      ? 'Испытание уже началось.'
+      : `${t.playing} игроков участвуют в испытании.`;
   }
   return null;
 }
