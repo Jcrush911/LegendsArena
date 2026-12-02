@@ -642,6 +642,39 @@ const REFRESH_CSS = `/* New Legends Arena landing: cinematic hero, clear match e
  .pg.land .pg-open-row { grid-template-columns:minmax(0,1fr); }
  .pg.land .pg-opens { min-height:140px; }
 }
+/* Legends Arena front page refresh: three clear doors, no oversized empty account strip. */
+.pg.land .pg-inner { max-width: 1600px; padding-left: clamp(18px,4vw,64px); padding-right: clamp(18px,4vw,64px); }
+.pg.land .pg-bar { min-height: 64px; border-bottom: 1px solid rgba(218,184,105,.22); }
+.pg.land .pg-brand { color:#f0d99d; letter-spacing:2.2px; }
+.pg.land .pg-hero { min-height: clamp(320px,48vh,560px); padding-top: clamp(42px,7vh,84px); padding-bottom: clamp(30px,5vh,56px); }
+.pg.land .pg-hero::before { inset:0 -5vw; background-position:68% 36%; }
+.pg.land .pg-lockup { font-size:clamp(46px,7vw,94px); letter-spacing:.04em; }
+.pg.land .pg-tag { max-width:620px; font-size:clamp(16px,1.7vw,21px); }
+.pg.land .pg-hero-play { min-height:52px; padding:0 34px; border-radius:8px; box-shadow:0 10px 34px rgba(190,139,49,.34); }
+.pg.land .pg-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:stretch; margin-top:0; }
+.pg.land .pg-cards > .pg-card.plain,
+.pg.land .pg-cards > .pg-ladder,
+.pg.land .pg-cards > .pg-card.gold { grid-column:auto; grid-row:auto; order:0; min-width:0; }
+.pg.land .pg-card { min-height:100%; padding:clamp(16px,1.8vw,24px); border-radius:14px; }
+.pg.land .pg-card.gold { border-color:rgba(218,177,91,.5); }
+.pg.land .pg-new { min-height:88px; }
+.pg.land .pg-way { padding:9px 10px; gap:9px; }
+.pg.land .pg-way > .pg-way-art { width:42px; height:42px; --planet:42px; }
+.pg.land .pg-way-words b { font-size:13px; }
+.pg.land .pg-way-words span { font-size:11px; line-height:1.3; }
+.pg.land .pg-ladder { padding:18px; }
+@media(max-width:900px) {
+ .pg.land .pg-cards { grid-template-columns:minmax(0,1fr); }
+ .pg.land .pg-cards > .pg-card.plain,
+ .pg.land .pg-cards > .pg-ladder,
+ .pg.land .pg-cards > .pg-card.gold { grid-column:1; grid-row:auto; }
+}
+@media(max-width:720px) {
+ .pg.land .pg-hero { min-height:310px; padding-top:36px; }
+ .pg.land .pg-lockup { font-size:clamp(38px,10vw,58px); }
+ .pg.land .pg-card { min-height:0; }
+ .pg.land .pg-way > .pg-way-art { width:38px; height:38px; --planet:38px; }
+}
 @media(prefers-reduced-motion:reduce) { .pg.land .pg-hero-play:hover { transform:none; } }`;
 
 let cssInstalled = false;
