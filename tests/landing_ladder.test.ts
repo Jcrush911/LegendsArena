@@ -19,7 +19,7 @@ describe('the ladder on the landing', () => {
     expect(pointsText(0)).toBe('0 очков');
     expect(pointsText(1240)).toMatch(/1.240 очков/);
     expect(rowPoints(1240)).toBe('1,240');
-    expect(ladderLead({ total: 37 })).toMatch(/очков/);
+    expect(ladderLead({ total: 37 })).toBe('37 игроков, по очкам, заработанным в матчах.');
   });
 
   it('speaks to a fresh server rather than counting to zero', () => {
