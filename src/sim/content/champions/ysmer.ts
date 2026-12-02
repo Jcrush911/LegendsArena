@@ -28,8 +28,7 @@ export const YSMER: ChampionDef = {
   passive: {
     name: 'Homeward Glow',
     description:
-      'Ysmer and allied champions within 6 of her move 20 percent faster while under 35 ' +
-      'percent health.',
+      'Когда здоровье Йсмер или союзных героев в радиусе 6 единиц падает ниже 35%, их скорость передвижения увеличивается на 20%.',
     onTick(ctx, self) {
       for (const u of ctx.units.values()) {
         if (u.kind !== 'champion' || u.neutral || u.dead || ctx.dead.has(u.id)) continue;
