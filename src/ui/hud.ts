@@ -3240,7 +3240,7 @@ export class Hud {
       mk(
         'hud-detail-stats',
         def.drink
-          ? `${def.drink.heal} ед. здоровья за ${def.drink.seconds} сек. Нажми на зелье в инвентаре, чтобы выпить его.'
+          ? `${def.drink.heal} ед. здоровья за ${def.drink.seconds} сек. Нажми на зелье в инвентаре, чтобы выпить его.`
           : statLabel(def.stats),
       ),
     );
