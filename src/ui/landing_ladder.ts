@@ -1,4 +1,4 @@
-// The ladder on the landing: the ladder of every human (ADR 0027), the
+// Таблица рейтинга on the landing: the ladder of every human (ADR 0027), the
 // accounts and the Guests ranked by the points their matches banked, shown
 // to a visitor as the reason to press Play: one match puts their name on
 // it, with no account. Read from the landing's one request
@@ -14,11 +14,11 @@
 import type { LandingLadder, LandingLadderMe, LandingPage } from '../net/landing';
 import { el } from './menu';
 
-export const LADDER_HEADING = 'The ladder';
+export const LADDER_HEADING = 'Таблица рейтинга';
 // What an empty ladder shows: its first places, open.
 export const GHOST_ROWS = 6;
-export const GHOST_NAME = 'Open: your name here';
-export const JOIN_CALL = 'Take your place';
+export const GHOST_NAME = 'Твоё имя может быть здесь';
+export const JOIN_CALL = 'Занять место';
 
 export function pointsText(points: number): string {
   return points === 1 ? '1 point' : `${points.toLocaleString('en-US')} points`;
@@ -37,16 +37,16 @@ export function rowPoints(points: number): string {
 // ladder says it no second time, and neither does it tell Guests from
 // accounts, which a visitor reading names has no use for.
 export function ladderLead(ladder: Pick<LandingLadder, 'total'>): string {
-  if (ladder.total === 0) return 'Nobody is on it yet. The first name here could be yours.';
-  const who = ladder.total === 1 ? '1 player' : `${ladder.total} players`;
-  return `${who}, ranked by the points their matches earned.`;
+  if (ladder.total === 0) return 'Пока здесь никого нет. Первым можешь стать ты.';
+  const who = ladder.total === 1 ? '1 игрок' : `${ladder.total} игроков`;
+  return `${who}, по очкам, заработанным в матчах.`;
 }
 
 // The button under the rows, which starts the match the gold button starts:
 // a line not on the ladder yet takes its place there, a line on it climbs.
 // The reader's own place is the own panel's to say (ui/own_panel.ts), at the
 // top of the Play now card.
-export const CLIMB_CALL = 'Play to climb';
+export const CLIMB_CALL = 'Играть и повышать рейтинг';
 export function joinCall(me: LandingLadderMe | null): string {
   return me === null || me.rank === null ? JOIN_CALL : CLIMB_CALL;
 }
@@ -104,7 +104,7 @@ function ensureCss(): void {
 export function renderLandingLadder(
   host: HTMLElement,
   page: LandingPage,
-  onJoin: () => void,
+  onВойти в игру: () => void,
 ): void {
   ensureCss();
   host.textContent = '';
@@ -142,7 +142,7 @@ export function renderLandingLadder(
   const join = el('div', 'pg-ladder-join');
   const btn = el('button', 'menu-btn primary', joinCall(ladder.me));
   btn.type = 'button';
-  btn.addEventListener('click', onJoin);
+  btn.addEventListener('click', onВойти в игру);
   join.appendChild(btn);
   host.appendChild(join);
 }
@@ -160,7 +160,7 @@ export function markOwnRow(host: HTMLElement, name: string): void {
 export function mountLandingLadder(
   host: HTMLElement,
   page: Promise<LandingPage | null>,
-  onJoin: () => void,
+  onВойти в игру: () => void,
 ): void {
   host.hidden = true;
   void page.then((answer) => {
@@ -171,7 +171,7 @@ export function mountLandingLadder(
     // The box opens on the top of the ladder, whoever reads it: the
     // reader's own place is the own panel's line, and the box scrolled down
     // to it read as a ladder opened at its foot (the maintainer, 2026-10-02).
-    renderLandingLadder(host, answer, onJoin);
+    renderLandingLadder(host, answer, onВойти в игру);
     host.hidden = false;
   });
 }
