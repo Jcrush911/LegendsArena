@@ -2643,7 +2643,13 @@ export class Renderer {
           fillColor = 0xffd94a;
         }
       }
+      // A manually selected attack target gets a vivid magenta health bar
+      // and matching dark backing. This stays distinct from both team colors
+      // and the gold last-hit hint, so the focused enemy is obvious on phones.
+      const isAttackTarget = id === this.attackTargetId;
+      if (isAttackTarget) fillColor = 0xff4fd8;
       (t.hpFill.material as THREE.SpriteMaterial).color.set(fillColor);
+      (t.hpBack.material as THREE.SpriteMaterial).color.set(isAttackTarget ? 0x54143f : COLOR_BAR_BACK);
       // Minion bars only show once damaged, like the genre: less clutter.
       const barVisible = visible && (u.kind !== 'minion' || u.hp < u.maxHp - 1);
       t.hpFill.visible = barVisible;
