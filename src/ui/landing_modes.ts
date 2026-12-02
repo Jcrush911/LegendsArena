@@ -74,8 +74,7 @@ export const ACCOUNT_LINE =
 export const ACCOUNT_TITLE = 'Создать аккаунт';
 export const KEEP_TITLE = 'Сохрани прогресс';
 export const KEEP_LINE =
-  'A free account carries your points, your level and your best to every device behind a ' +
-  'password, and opens ranked, bots and the Кузница.';
+  'Аккаунт сохранит очки, уровень и достижения на любом устройстве и откроет рейтинговые матчи, ботов и кузницу.';
 export function accountCardWords(own: LandingOwn | null): { title: string; line: string } | null {
   if (own?.account) return null;
   if (own && kept(own)) return { title: KEEP_TITLE, line: KEEP_LINE };
@@ -185,7 +184,7 @@ export const LANDING_WAYS: readonly LandingWay[] = [
   },
   {
     id: 'lobby',
-    kicker: 'Star Orchard',
+    kicker: 'Звёздный сад',
     title: 'Своя комната',
     line: 'Пригласи друзей по ссылке и сыграйте командой 5 на 5 без рейтинга.',
     // The home's lobby tile wears it: the door and the lobby look alike.
