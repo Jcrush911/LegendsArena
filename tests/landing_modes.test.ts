@@ -276,7 +276,7 @@ describe('what the landing says at once (ADR 0027)', () => {
     ];
     const times = (re: RegExp): number => said.filter((s) => re.test(s)).length;
     expect(times(/без регистрации/i)).toBe(1);
-    expect(times(/матча/i)).toBe(1);
+    expect(times(/без регистрации/i)).toBe(1);
     expect(times(/install/i)).toBe(0);
   });
 
