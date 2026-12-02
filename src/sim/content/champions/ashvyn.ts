@@ -16,8 +16,7 @@ export const ASHVYN: ChampionDef = {
   passive: {
     name: 'Twinshot',
     description:
-      'Every third attack strikes twice (the echo deals 50 percent damage). ' +
-      "Casting Hunter's Step readies the echo instantly.",
+      'Каждая третья атака наносит два удара (второй наносит 50% урона). Применение «Шага охотника» мгновенно подготавливает второй удар.',
     onAttackHit(ctx, self, target) {
       self.passiveStacks += 1;
       if (self.passiveStacks < TWINSHOT_EVERY) return;
