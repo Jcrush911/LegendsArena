@@ -70,7 +70,7 @@ describe('the One life end screen', () => {
 
   it('offers the same rule set again, Respawn, and home', () => {
     const end = royaleEnd(result());
-    expect([end.again, end.other, end.home]).toEqual(['Play again', 'Try Respawn', 'Back home']);
+    expect([end.again, end.other, end.home]).toEqual(['Play again', 'Try Возрождение', 'Back home']);
   });
 });
 
@@ -82,7 +82,7 @@ describe('the Respawn end screen', () => {
     expect(end.rows).toHaveLength(RESPAWN_TOP);
     expect(end.rows[2]?.self).toBe(true);
     expect(end.lines).toEqual(['9 takedowns', 'Kestrel won with 20 takedowns']);
-    expect(end.other).toBe('Try One life');
+    expect(end.other).toBe('Try Одна жизнь');
   });
 
   it('names the best score a win', () => {
@@ -95,7 +95,7 @@ describe('the Respawn end screen', () => {
     const end = royaleEnd(result({ v: 'respawn' }));
     expect([end.again, end.other, end.home]).toEqual([
       'Play the next match',
-      'Try One life',
+      'Try Одна жизнь',
       'Back home',
     ]);
   });
