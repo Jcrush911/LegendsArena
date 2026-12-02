@@ -807,35 +807,32 @@ const CSS = `
 }
 .hud-target {
   position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
-  display: none; align-items: center; gap: 9px; min-width: 200px;
-  background: rgba(14, 20, 9, 0.9); border: 1px solid #466030; border-radius: 8px;
-  padding: 6px 10px;
+  display: none; align-items: center; min-width: 230px;
+  background: rgba(14, 20, 9, 0.94); border: 1px solid #b89b3e; border-radius: 8px;
+  padding: 7px 12px; box-shadow: 0 2px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(232,200,98,.16);
 }
 .hud-target.open { display: flex; }
-.hud-target img { width: 38px; height: 38px; border-radius: 6px; border: 1px solid #3a4f28; }
-.hud-target-body { flex: 1; }
-.hud-target-name { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+.hud-target-body { flex: 1; min-width: 0; }
+.hud-target-name { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .hud-target-bar {
-  position: relative; height: 10px; border-radius: 3px;
-  background: #10160c; overflow: hidden;
+  position: relative; height: 11px; border-radius: 3px;
+  background: #10160c; overflow: hidden; outline: 1px solid rgba(232,200,98,.55);
 }
-.hud-target-bar .hud-bar-text { line-height: 10px; }
-/* A phone only needs a compact target readout; keep the fight visible. */
+.hud-target-bar .hud-bar-text { line-height: 11px; }
+/* Slightly larger phone readout, with no portrait stealing screen space. */
 .hud.compact .hud-target {
   top: calc(36px + var(--safe-top, env(safe-area-inset-top, 0px)));
-  gap: 4px; min-width: 0; max-width: 132px; padding: 0;
-  background: transparent; border: 0; border-radius: 0; box-shadow: none;
-}
-.hud.compact .hud-target img {
-  width: 18px; height: 18px; border: 0; border-radius: 50%;
+  min-width: 0; width: min(170px, 44vw); max-width: 170px; padding: 4px 7px;
+  background: rgba(14, 20, 9, 0.9); border: 1px solid #b89b3e;
+  border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.5);
 }
 .hud.compact .hud-target-body { min-width: 0; }
 .hud.compact .hud-target-name {
-  margin: 0; font-size: 8px; line-height: 1.1; text-shadow: 0 1px 2px #000;
+  margin: 0 0 3px; font-size: 10px; line-height: 1.2; text-shadow: 0 1px 2px #000;
 }
-.hud.compact .hud-target-bar { height: 4px; background: rgba(0,0,0,.25); }
+.hud.compact .hud-target-bar { height: 6px; background: rgba(0,0,0,.45); }
 .hud.compact .hud-target-bar .hud-bar-text {
-  top: -2px; font-size: 7px; line-height: 8px; white-space: nowrap;
+  top: -1px; font-size: 8px; line-height: 8px; white-space: nowrap;
   text-shadow: 0 1px 2px #000;
 }
 .hud-kda {
@@ -1388,7 +1385,6 @@ export class Hud {
   private readonly endLadder: LadderBox;
   private readonly pauseLadder: LadderBox;
   private readonly targetFrame: HTMLElement;
-  private readonly targetPortrait: HTMLImageElement;
   private readonly targetName: HTMLElement;
   private readonly targetHpFill: HTMLElement;
   private readonly targetHpText: HTMLElement;
@@ -2041,7 +2037,6 @@ export class Hud {
     // The attacked target's frame: portrait, name, and health at
     // the top of the screen while an attack order stands.
     this.targetFrame = el('div', 'hud-target');
-    this.targetPortrait = document.createElement('img');
     const targetBody = el('div', 'hud-target-body');
     this.targetName = el('div', 'hud-target-name');
     const targetBar = el('div', 'hud-target-bar');
@@ -2050,7 +2045,7 @@ export class Hud {
     this.targetHpText = el('div', 'hud-bar-text');
     targetBar.append(this.targetHpFill, this.targetHpText);
     targetBody.append(this.targetName, targetBar);
-    this.targetFrame.append(this.targetPortrait, targetBody);
+    this.targetFrame.append(targetBody);
 
     // The shop: a large centered window (clear of the minimap) laid out like
     // the genre expects. Components and drinks on top (ui/shop_sections.ts),
@@ -4029,11 +4024,9 @@ export class Hud {
       const key = `${target.id}|${target.level}`;
       if (this.targetKey !== key) {
         this.targetKey = key;
-        const tint = TEAM_PORTRAIT_COLORS[this.look(target.team)] ?? 0xd65c5c;
         if (target.kind === 'champion' && target.championId) {
-          this.targetPortrait.src = championPortraitUrl(target.championId, target.skin, tint);
           const row = this.world.scoreboard().find((r) => r.unitId === target.id);
-          this.targetName.textContent = `${row?.name ?? target.championId} (Lv ${target.level})`;
+          this.targetName.textContent = row?.name ?? target.championId;
         } else {
           const label =
             target.kind === 'tower'
@@ -4049,15 +4042,6 @@ export class Hud {
                       : target.kind === 'post'
                         ? STRIKEPOSTS[target.postKind ?? 'bare'].name
                         : 'Minion';
-          const look = aspectColor(target.aspect);
-          this.targetPortrait.src =
-            target.kind === 'warden'
-              ? iconDataUrl('W', '#3d2a5a', '#a06ae8')
-              : target.kind === 'creature'
-                ? iconDataUrl(label[0] ?? '?', look.dark, look.css)
-                : target.kind === 'post'
-                  ? iconDataUrl(label[0] ?? '?', '#4a3a22', POST_CSS)
-                  : iconDataUrl(label[0] ?? '?', '#5a1f1f', '#a04040');
           this.targetName.textContent =
             target.kind === 'creature' && target.aspect
               ? `${label} (${ASPECTS[target.aspect].name})`
