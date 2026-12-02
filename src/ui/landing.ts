@@ -804,7 +804,9 @@ export function showLanding(
     const cta = el('div', 'pg-hero-cta');
     const heroPlay = el('button', 'menu-btn pg-hero-play', 'Enter the arena');
     heroPlay.type = 'button';
-    heroPlay.addEventListener('click', () => root.querySelector('.pg-card.plain')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    heroPlay.addEventListener('click', () =>
+      root.querySelector('.pg-card.plain')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    );
     cta.appendChild(heroPlay);
     const stats = el('div', 'pg-stats');
     cta.append(stats);
