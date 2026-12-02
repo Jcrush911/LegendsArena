@@ -800,18 +800,18 @@ export class Renderer {
     const reticleRing = new THREE.Mesh(
       new THREE.RingGeometry(1.0, 1.14, 32),
       new THREE.MeshBasicMaterial({
-        color: 0xff5040,
+        color: 0xff3b32,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.98,
         side: THREE.DoubleSide,
       }),
     );
     this.targetSpinner = new THREE.Mesh(
       new THREE.RingGeometry(1.3, 1.44, 4),
       new THREE.MeshBasicMaterial({
-        color: 0xff5040,
+        color: 0xffd45a,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.95,
         side: THREE.DoubleSide,
       }),
     );
