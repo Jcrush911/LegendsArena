@@ -18,7 +18,7 @@ export const VESK: ChampionDef = {
   blurb: 'Artillery range, immobile and terrifying: punishes anything held still.',
   passive: {
     name: 'Deadstill',
-    description: 'Attacks deal 15 percent bonus damage to slowed or immobilized targets.',
+    description: 'Атаки наносят на 15% больше урона замедленным или обездвиженным целям.',
     modifyDamage(ctx, _self, target, amount, _dtype, via) {
       if (via !== 'attack') return amount;
       if (slowPct(target, ctx.time) <= 0 && !isRooted(target, ctx.time)) return amount;
