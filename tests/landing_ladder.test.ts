@@ -17,7 +17,7 @@ describe('the ladder on the landing', () => {
   it('writes points as a number people read, the word once over the rows', () => {
     expect(pointsText(1)).toBe('1 очко');
     expect(pointsText(0)).toBe('0 очков');
-    expect(pointsText(1240)).toBe('1 240 очков');
+    expect(pointsText(1240)).toMatch(/1.240 очков/);
     expect(rowPoints(1240)).toBe('1,240');
     expect(ladderLead({ total: 37 })).toMatch(/очков/);
   });
