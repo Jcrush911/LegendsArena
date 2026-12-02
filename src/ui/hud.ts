@@ -370,7 +370,7 @@ const CSS = `
 .hud-slot-pip.on { background: #e8c862; border-color: #b89b3e; }
 .hud-slot-up {
   position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
-  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
   display: grid; place-items: center; pointer-events: auto; z-index: 20;
   background: linear-gradient(145deg, #ffe78c, #b58a26); color: #17200c;
   border: 2px solid #fff0b0; box-shadow: 0 2px 10px rgba(0,0,0,.75), 0 0 0 2px rgba(232,200,98,.35);
@@ -1714,7 +1714,18 @@ export class Hud {
       up.title = `Улучшить способность ${key}`;
       up.setAttribute('aria-label', `Улучшить способность ${key}`);
       up.style.display = 'none';
+      // Keep skill upgrades independent from the ability slot's touch-to-cast
+      // handlers: a finger can buy the rank while the other thumb keeps moving.
+      up.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      up.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
       up.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         this.world.levelAbility(this.selfId, key);
       });
