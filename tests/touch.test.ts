@@ -90,6 +90,6 @@ describe('TouchGestures', () => {
 
 describe('mobile match stage input', () => {
   it('keeps browser gestures from cancelling a second game touch', () => {
-    expect(MATCH_STAGE_CSS).toMatch(/\\.match-stage\\s*\\{[^}]*touch-action:\\s*none/s);
+    expect(MATCH_STAGE_CSS).toMatch(/\.match-stage\s*\{[^}]*touch-action:\s*none/s);
   });
 });
