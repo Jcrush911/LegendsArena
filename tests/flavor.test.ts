@@ -32,17 +32,16 @@ describe('the flavor line', () => {
     if (!wrong.ok) expect(wrong.errors.join(' ')).toContain('passive.flavor');
   });
 
-  it('shows above the derived text, escaped, and the roster reads as before', () => {
+  it('keeps non-localized flavor out of the Russian ability tooltip', () => {
     const def = twin();
     const before = describeAbility('Q', def.abilities.Q);
     def.abilities.Q.flavor = 'Night <falls> & "shatters"';
     def.abilities.Q.name = 'Sh<ard';
     const lines = describeAbility('Q', def.abilities.Q);
     expect(lines[0]).toBe('Sh&lt;ard (Q)');
-    expect(lines[1]).toContain('tt-flavor');
-    expect(lines[1]).toContain('Night &lt;falls&gt; &amp; &quot;shatters&quot;');
-    expect(lines[1]).not.toContain('<falls>');
-    expect(lines.slice(2)).toEqual(before.slice(1));
+    expect(lines[1]).toContain('маны. Перезарядка:');
+    expect(lines.join(' ')).not.toContain('Night');
+    expect(lines.slice(1)).toEqual(before.slice(1));
   });
 
   it('rides the resolved passive ahead of what the template does', () => {
