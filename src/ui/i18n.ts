@@ -207,6 +207,28 @@ const RU: Record<string, string> = {
   ' of ': ' из ',
   '. Join in.': '. Присоединяйся!',
   'News · ': 'Новости · ',
+  'Shop': 'Магазин',
+  'Close (P)': 'Закрыть магазин (P)',
+  'Close': 'Закрыть',
+  'Paused view': 'Пауза',
+  'Resume (Esc)': 'Продолжить (Esc)',
+  'Toggle fullscreen': 'Полноэкранный режим',
+  'Leave match': 'Покинуть матч',
+  'Settings': 'Настройки',
+  'Scoreboard': 'Таблица счёта',
+  'You': 'Вы',
+  'Press Enter to send, Esc to cancel': 'Enter — отправить, Esc — отменить',
+  'Not enough mana: ': 'Недостаточно маны: ',
+  'health': 'здоровья',
+  'Move': 'Передвижение',
+  'Attack': 'Атака',
+  'Drink': 'Зелье',
+  'Buy': 'Купить',
+  'Price': 'Цена',
+  'You pay': 'К оплате',
+  'Return to your fountain to buy.': 'Чтобы купить предмет, вернись на базу',
+  'Select an item to see its stats, build path, and price.': 'Выбери предмет, чтобы увидеть характеристики, сборку и цену',
+
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
