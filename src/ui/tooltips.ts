@@ -25,11 +25,15 @@ let tip: HTMLDivElement | null = null;
 function ensureTip(): HTMLDivElement {
   if (tip) return tip;
   tip = document.createElement('div');
-  tip.style.cssText =
-    'position:fixed;z-index:30;max-width:300px;background:rgba(10,14,6,0.97);' +
-    'border:1px solid #7ca050;border-radius:6px;padding:8px 10px;color:#e4efce;' +
-    'font-family:system-ui,sans-serif;font-size:12px;line-height:1.45;' +
-    'pointer-events:none;display:none;';
+  tip.style.cssText = COARSE_POINTER
+    ? 'position:fixed;z-index:30;max-width:min(170px,45vw);max-height:88px;overflow:hidden;' +
+      'background:transparent;border:0;border-radius:0;padding:2px 3px;color:#fff;' +
+      'font-family:system-ui,sans-serif;font-size:9px;line-height:1.15;' +
+      'text-shadow:0 1px 2px #000;pointer-events:none;display:none;'
+    : 'position:fixed;z-index:30;max-width:300px;background:rgba(10,14,6,0.97);' +
+      'border:1px solid #7ca050;border-radius:6px;padding:8px 10px;color:#e4efce;' +
+      'font-family:system-ui,sans-serif;font-size:12px;line-height:1.45;' +
+      'pointer-events:none;display:none;';
   document.body.appendChild(tip);
   return tip;
 }
@@ -75,7 +79,11 @@ function showTooltip(el: HTMLElement, lines: () => readonly string[]): void {
   t.style.top = `${y}px`;
 }
 
-export function attachTooltip(el: HTMLElement, lines: () => readonly string[]): void {
+export function attachTooltip(
+  el: HTMLElement,
+  lines: () => readonly string[],
+  onLongPress?: () => void,
+): void {
   if (COARSE_POINTER) {
     // Touch: show while held, hide on lift, and never on the synthesized
     // mouse events a tap produces (no mouse listeners at all).
@@ -88,7 +96,10 @@ export function attachTooltip(el: HTMLElement, lines: () => readonly string[]): 
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'touch') return;
       if (timer !== null) clearTimeout(timer);
-      timer = setTimeout(() => showTooltip(el, lines), LONG_PRESS_MS);
+      timer = setTimeout(() => {
+        showTooltip(el, lines);
+        onLongPress?.();
+      }, LONG_PRESS_MS);
     });
     el.addEventListener('pointerup', clear);
     el.addEventListener('pointercancel', clear);
