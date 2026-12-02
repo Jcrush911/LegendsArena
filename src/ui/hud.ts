@@ -820,6 +820,24 @@ const CSS = `
   background: #10160c; overflow: hidden;
 }
 .hud-target-bar .hud-bar-text { line-height: 10px; }
+/* A phone only needs a compact target readout; keep the fight visible. */
+.hud.thumbs .hud-target {
+  top: calc(36px + var(--safe-top, env(safe-area-inset-top, 0px)));
+  gap: 4px; min-width: 0; max-width: 132px; padding: 0;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+.hud.thumbs .hud-target img {
+  width: 18px; height: 18px; border: 0; border-radius: 50%;
+}
+.hud.thumbs .hud-target-body { min-width: 0; }
+.hud.thumbs .hud-target-name {
+  margin: 0; font-size: 8px; line-height: 1.1; text-shadow: 0 1px 2px #000;
+}
+.hud.thumbs .hud-target-bar { height: 4px; background: rgba(0,0,0,.25); }
+.hud.thumbs .hud-target-bar .hud-bar-text {
+  top: -2px; font-size: 7px; line-height: 8px; white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
 .hud-kda {
   position: absolute; top: calc(12px + var(--safe-top, env(safe-area-inset-top, 0px)));
   right: calc(12px + var(--safe-right, env(safe-area-inset-right, 0px))); text-align: right;
@@ -1735,28 +1753,45 @@ export class Hud {
       up.title = `Улучшить способность ${key}`;
       up.setAttribute('aria-label', `Улучшить способность ${key}`);
       up.style.display = 'none';
-      // Keep skill upgrades independent from the ability slot's touch-to-cast
-      // handlers: a finger can buy the rank while the other thumb keeps moving.
+      // Upgrade on pointerup itself, not on the synthesized click: mobile
+      // browsers can drop that click when another finger is steering.
+      // Capture this pointer only, so the movement stick remains independent.
+      let upgradePointer: number | null = null;
       up.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        upgradePointer = e.pointerId;
+        up.setPointerCapture(e.pointerId);
       });
       up.addEventListener('pointerup', (e) => {
         e.preventDefault();
+        e.stopPropagation();
+        if (upgradePointer !== e.pointerId) return;
+        upgradePointer = null;
+        this.world.levelAbility(this.selfId, key);
+      });
+      up.addEventListener('pointercancel', (e) => {
+        if (upgradePointer === e.pointerId) upgradePointer = null;
         e.stopPropagation();
       });
       up.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.world.levelAbility(this.selfId, key);
+        // Pointer activation was already handled above; detail 0 is keyboard.
+        if (e.detail === 0) this.world.levelAbility(this.selfId, key);
       });
       slot.appendChild(up);
       slot.dataset.key = key;
       // Names live in the tooltip only; labels under the bar collided with
       // the inventory row below. Under the thumb a held slot is an aim,
       // not a read: no tooltip there.
-      if (def && (!thumbs || !casts)) {
-        attachTooltip(slot, () => describeAbility(key, def.abilities[key]));
+      let abilityLongPress = false;
+      if (def && casts) {
+        attachTooltip(
+          slot,
+          () => describeAbility(key, def.abilities[key]),
+          () => { abilityLongPress = true; },
+        );
       }
       // Touch has no keyboard: a QUICK tap on the slot arms the two-step
       // cast (game/touch.ts). A press held past LONG_PRESS_MS is a read,
@@ -1776,6 +1811,7 @@ export class Hud {
         }
         if (e.target === up) return;
         e.preventDefault();
+        abilityLongPress = false;
         downAt = performance.now();
         if (thumbs) {
           slot.setPointerCapture(e.pointerId);
@@ -1798,14 +1834,23 @@ export class Hud {
         }
         if (e.target === up) return;
         if (thumbs) {
+          if (abilityLongPress || performance.now() - downAt >= LONG_PRESS_MS) {
+            abilityLongPress = false;
+            this.castTouch?.abilityCancel(key);
+            return;
+          }
           const p = pointOnStage(slot, e.clientX, e.clientY);
           this.castTouch?.abilityUp(key, p.x, p.y);
           return;
         }
-        if (performance.now() - downAt >= LONG_PRESS_MS) return;
+        if (abilityLongPress || performance.now() - downAt >= LONG_PRESS_MS) {
+          abilityLongPress = false;
+          return;
+        }
         this.castTaps?.ability(key);
       });
       slot.addEventListener('pointercancel', (e) => {
+        abilityLongPress = false;
         if (casts && thumbs && e.pointerType === 'touch') this.castTouch?.abilityCancel(key);
       });
       slots.appendChild(slot);
