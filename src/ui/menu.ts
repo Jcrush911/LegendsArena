@@ -28,6 +28,7 @@ import { resolveForgedChampion } from '../sim/forge/resolve';
 import type { LanePreference, PlaybookDef } from '../sim/playbook/types';
 import type { AbilityKey, TeamId } from '../sim/types';
 import { ROLE_COLORS, setPortrait } from './champion_art';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import {
   type CollectionState,
   matchesAway,
@@ -1006,14 +1007,14 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     portrait.alt = '';
     btn.appendChild(portrait);
     const body = el('div', 'menu-champ-body');
-    body.appendChild(el('div', 'menu-champ-name', c.name));
-    const role = el('div', 'menu-champ-role', c.role);
+    body.appendChild(el('div', 'menu-champ-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
     body.appendChild(el('div', 'menu-champ-blurb', c.blurb));
     btn.appendChild(body);
     attachTooltip(btn, () => [
-      `${c.name} (${c.role})`,
+      `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
       c.blurb,
       `Passive, ${c.passive.name}: ${c.passive.description}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
@@ -1032,7 +1033,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       if (standing === 'locked') {
         const away = matchesAway(collection ?? null, c.id);
         wallNote.textContent =
-          `${c.name.split(',')[0]} is not in your collection: ` +
+          `${championDisplayName(c.id, c.name)}: нет в вашей коллекции. ` +
           `${standingLine(collection ?? null, c.id)}` +
           (away > 0
             ? `, about ${away} more won match${away > 1 ? 'es' : ''} away. Recruit it under Champions.`
@@ -1045,7 +1046,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       skinIndex = 0;
       renderSkins();
       for (const [id, b] of champButtons) b.classList.toggle('picked', id === c.id);
-      laneFor(c.role, c.name.split(',')[0] ?? c.name);
+      laneFor(c.role, championDisplayName(c.id, c.name));
       lock.disabled = false;
     });
     champButtons.set(c.id, btn);
