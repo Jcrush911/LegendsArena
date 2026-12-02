@@ -61,7 +61,7 @@ export function presenceLine(p: PresenceState): string | null {
   if (p.joinable && p.playing > 0) {
     return p.playing === 1
       ? 'Матч уже идёт. Присоединяйся к сражению!'
-      : `${p.playing} people are in a match right now. Jump in.`;
+      : `${p.playing} игроков сейчас в матче. Присоединяйся!`;
   }
   if (p.queued > 0) {
     return p.queued === 1
