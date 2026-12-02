@@ -239,7 +239,7 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
         const inner = spec.leaveZone.onTick?.length ? `: ${sentence(spec.leaveZone.onTick)}` : '';
         lines.push(
           `После взрыва остаётся область (радиус ${spec.leaveZone.radius}, ` +
-            `${spec.leaveZone.duration}s)${inner}.`,
+            `${spec.leaveZone.duration} сек.)${inner}.`,
         );
       }
       return lines;
@@ -375,7 +375,20 @@ export function statLabel(s: ItemStats): string {
 }
 
 export function describeItem(def: ItemDef, statLine: string): string[] {
-  const lines = [`${def.name} (${def.cost} зол.)`];
+  const itemNames: Readonly<Record<string, string>> = {
+    iron_blade: 'Железный клинок', spark_rod: 'Искровой жезл', guard_plate: 'Защитная пластина',
+    null_cloak: 'Плащ пустоты', heart_gem: 'Камень жизни', mind_gem: 'Камень разума',
+    swift_fang: 'Быстрый клык', traveler_soles: 'Сапоги путника', warbrand: 'Клеймо войны',
+    storm_staff: 'Посох бури', sunder_axe: 'Секира раскола', void_crystal: 'Кристалл пустоты',
+    stone_bulwark: 'Каменный бастион', spirit_ward: 'Духовный оберег', colossus_heart: 'Сердце колосса',
+    archmind: 'Архимудрец', windrazor: 'Ветрорез', titan_cleaver: 'Секач титанов',
+    runeblade: 'Рунный клинок', swiftplate: 'Быстрая броня', clarity_stone: 'Камень ясности',
+    swift_treads: 'Стремительные сапоги', doombrand: 'Клеймо гибели', tempest_core: 'Ядро бури',
+    rendfang: 'Клык рассечения', null_engine: 'Двигатель пустоты', skyshear: 'Небесный разрез',
+    worldheart: 'Сердце мира', sapdraught: 'Живительный эликсир',
+  };
+  const itemName = (id: string): string => itemNames[id] ?? ITEMS[id]?.name ?? id;
+  const lines = [`${itemName(def.id)} (${def.cost} зол.)`];
   if (statLine) lines.push(statLine);
   if (def.drink) {
     lines.push(`Зелье: восстанавливает ${def.drink.heal} здоровья за ${def.drink.seconds} сек. Можно использовать по одному.`);
@@ -386,7 +399,7 @@ export function describeItem(def: ItemDef, statLine: string): string[] {
   };
   if (passive) lines.push(`Пассивный эффект «${passiveNames[passive.name] ?? passive.name}»: ${passive.description}`);
   if (def.buildsFrom) {
-    const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
+    const names = def.buildsFrom.map(itemName);
     lines.push(`Собирается из: ${names.join(' + ')}.`);
   }
   return lines;
