@@ -15,7 +15,7 @@
     "start": "vite build && node scripts/build_server.mjs && node --env-file-if-exists=.env dist-server/server.cjs",
     "test": "vitest run",
     "check": "tsc --noEmit",
-    "lint": "biome check .",
+    "lint": "biome check --write .",
     "build:env": "node scripts/build_env.mjs",
     "env": "node scripts/build_env.mjs && node dist-env/env.cjs"
   },
