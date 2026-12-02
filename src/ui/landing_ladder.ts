@@ -38,7 +38,10 @@ export function rowPoints(points: number): string {
 // accounts, which a visitor reading names has no use for.
 export function ladderLead(ladder: Pick<LandingLadder, 'total'>): string {
   if (ladder.total === 0) return 'Пока здесь никого нет. Первым можешь стать ты.';
-  const who = ladder.total === 1 ? '1 игрок' : `${ladder.total} игроков`;
+  const lastTwo = ladder.total % 100;
+  const last = ladder.total % 10;
+  const noun = lastTwo >= 11 && lastTwo <= 14 ? 'игроков' : last === 1 ? 'игрок' : last >= 2 && last <= 4 ? 'игрока' : 'игроков';
+  const who = `${ladder.total} ${noun}`;
   return `${who}, по очкам, заработанным в матчах.`;
 }
 
