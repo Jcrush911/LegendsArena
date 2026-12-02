@@ -3235,27 +3235,38 @@ export class Hud {
     this.shopRecommendedSig = signature;
     this.shopRecommended.textContent = '';
 
-    const head = el('div', 'hud-recommended-head');
-    head.append(
-      el('span', 'hud-recommended-title', 'Рекомендуем для героя'),
-      el('span', 'hud-recommended-role', rec.role),
-    );
-    const cards = el('div', 'hud-recommended-cards');
+    const head = document.createElement('div');
+    head.className = 'hud-recommended-head';
+    const title = document.createElement('span');
+    title.className = 'hud-recommended-title';
+    title.textContent = 'Рекомендуем для героя';
+    const role = document.createElement('span');
+    role.className = 'hud-recommended-role';
+    role.textContent = rec.role;
+    head.append(title, role);
+
+    const cards = document.createElement('div');
+    cards.className = 'hud-recommended-cards';
     for (const id of rec.itemIds) {
       const item = ITEMS[id];
       if (!item) continue;
       const next = id === rec.nextItemId;
-      const btn = el('button', `hud-recommend-card${next ? ' next' : ''}`) as HTMLButtonElement;
+      const btn = document.createElement('button');
+      btn.className = `hud-recommend-card${next ? ' next' : ''}`;
       btn.type = 'button';
       btn.title = next ? 'Следующий предмет по сборке героя' : 'Предмет из рекомендуемой сборки';
       const img = document.createElement('img');
       img.src = itemIconUrl(item);
       img.alt = t(item.name);
-      const copy = el('span', 'hud-recommend-copy');
-      copy.append(
-        el('span', 'hud-recommend-name', t(item.name)),
-        el('span', 'hud-recommend-tag', next ? 'СЛЕДУЮЩИЙ ШАГ' : 'В СБОРКЕ'),
-      );
+      const copy = document.createElement('span');
+      copy.className = 'hud-recommend-copy';
+      const name = document.createElement('span');
+      name.className = 'hud-recommend-name';
+      name.textContent = t(item.name);
+      const tag = document.createElement('span');
+      tag.className = 'hud-recommend-tag';
+      tag.textContent = next ? 'СЛЕДУЮЩИЙ ШАГ' : 'В СБОРКЕ';
+      copy.append(name, tag);
       btn.append(img, copy);
       btn.addEventListener('click', () => this.selectShopItem(id));
       btn.addEventListener('dblclick', () => this.tryBuy(id));
