@@ -241,11 +241,9 @@ export function buildAuthForm(
     alt.textContent = next === 'forgot' ? 'Вернуться ко входу' : 'Забыли пароль?';
     note.textContent =
       next === 'register'
-        ? 'Letters, digits, _ and - , 3 to 16 characters. No email needed: you can add one ' +
-          'later, from your account, to be able to reset a forgotten password.'
+        ? 'Имя: от 3 до 16 символов. Можно использовать буквы, цифры, _ и -. Почту можно добавить позже.'
         : next === 'forgot'
-          ? 'A link goes to the address on the account, if there is one and it has been ' +
-            'confirmed. An unconfirmed address cannot receive one, because it might not be yours.'
+          ? 'Ссылка будет отправлена на подтверждённую почту, привязанную к аккаунту.'
           : '';
     error.textContent = '';
     if (focus) (next === 'forgot' ? email : name).focus();
@@ -255,7 +253,7 @@ export function buildAuthForm(
     if (busy) return;
     const typedName = name.value.trim();
     const typedEmail = email.value.trim();
-    const typedПароль = password.value;
+    const typedPassword = password.value;
 
     if (mode === 'forgot') {
       if (typedEmail.length === 0) {
@@ -274,21 +272,20 @@ export function buildAuthForm(
         }
         // Deliberately the same words whether or not anything was found.
         note.textContent =
-          'If that address is on a confirmed account, a reset link is on its way. ' +
-          'The link works once and expires in an hour.';
+          'Если этот адрес привязан к подтверждённому аккаунту, ссылка для сброса пароля уже отправлена. Она действует один час.';
         go.disabled = true;
       });
       return;
     }
 
-    if (typedName.length === 0 || typedПароль.length === 0) {
+    if (typedName.length === 0 || typedPassword.length === 0) {
       error.textContent = 'Заполните оба поля.';
       return;
     }
     busy = true;
     go.textContent = LABELS[mode].busy;
     error.textContent = '';
-    void submit(mode, typedName, typedПароль, typedEmail).then((result) => {
+    void submit(mode, typedName, typedPassword, typedEmail).then((result) => {
       busy = false;
       go.textContent = LABELS[mode].go;
       if (result.ok) {
