@@ -1,0 +1,53 @@
+name: Deploy isolated Cloudflare game DO preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated experiment
+        uses: actions/checkout@v7
+        with:
+          ref: cloudflare-game-server-experiment
+          lfs: true
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.5
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prepare Cloudflare-sized map asset
+        run: |
+          node --input-type=module <<'NODE'
+          import { copyFileSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+          const dir = 'public/map/star-orchard';
+          const light = `${dir}/map-light.glb`;
+          const full = `${dir}/map.glb`;
+          const manifestPath = `${dir}/manifest.json`;
+          const bytes = statSync(light).size;
+          if (bytes > 25 * 1024 * 1024) throw new Error(`Light map exceeds Cloudflare asset limit: ${bytes} bytes`);
+          copyFileSync(light, full);
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+          manifest.visualReport = { ...manifest.visualReport, glbBytes: bytes };
+          writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\\n`);
+          console.log(`Preview map size: ${(bytes / 1024 / 1024).toFixed(2)} MiB`);
+          NODE
+      - name: Build browser assets
+        run: pnpm build
+      - name: Validate isolated Worker bundle
+        run: node cloudflare/build_game_server_probe.mjs
+      - name: Deploy isolated preview Worker only
+        run: pnpm dlx wrangler@4 deploy --config wrangler.game-probe.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
