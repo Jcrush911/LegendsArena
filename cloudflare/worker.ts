@@ -33,7 +33,7 @@ function randomHex(bytes: number): string {
 }
 async function passwordHash(password: string, saltHex: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: Uint8Array.from(saltHex.match(/.{2}/g) ?? [], (x) => parseInt(x, 16)), iterations: 210000 }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: Uint8Array.from(saltHex.match(/.{2}/g) ?? [], (x) => parseInt(x, 16)), iterations: 100000 }, key, 256);
   return [...new Uint8Array(bits)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 function safeEqual(a: string, b: string): boolean {
