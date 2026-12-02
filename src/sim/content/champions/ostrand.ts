@@ -27,9 +27,7 @@ export const OSTRAND: ChampionDef = {
   passive: {
     name: 'Sworn',
     description:
-      'The first enemy champion he damages becomes his Sworn for 8 seconds, renewed by every ' +
-      'hit. He moves faster near his Sworn and deals it more damage; a takedown on it heals ' +
-      'him and refreshes Lance Drive.',
+      'Первый вражеский герой, которому Остренд наносит урон, становится его целью клятвы на 8 секунд. Каждое попадание продлевает эффект. Рядом с этой целью Остренд быстрее передвигается и наносит ей больше урона. Убийство отмеченной цели восстанавливает ему здоровье и перезаряжает «Удар копьём».,
     modifyDamage(ctx, self, target, amount) {
       if (target.kind !== 'champion' || !hostile(self, target)) return amount;
       swear(ctx, self, target, false);
