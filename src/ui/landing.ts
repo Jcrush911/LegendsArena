@@ -24,7 +24,6 @@ import { setPortrait } from './champion_art';
 import type { DiscordResult } from './discord_entry';
 import { startBackdrop } from './home_backdrop';
 import { type InviteCard, mountInviteCard } from './invite_card';
-import { CONTRIBUTE_LEAD, CONTRIBUTE_TITLE, CONTRIBUTE_WAYS } from './landing_contribute';
 import { mountEmbers } from './landing_embers';
 import { CODE_JOIN, CODE_PROMPT, CODE_WRONG, codePlay } from './landing_invite';
 import { markOwnRow, mountLandingLadder } from './landing_ladder';
@@ -43,7 +42,6 @@ import {
   WAYS_LABEL,
 } from './landing_modes';
 import { mountPresence } from './landing_presence';
-import { revealOnScroll } from './landing_reveal';
 import { PRIVACY, REPO } from './links';
 import { el, ensureMenuCss } from './menu';
 import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
@@ -51,9 +49,8 @@ import { newsImageUrl } from './news_images';
 import { openNews } from './news_section';
 import { kept, weekLine } from './own_panel';
 import { mountOwnPanel, type OwnPanel } from './own_panel_view';
-import { buildPage, ensurePageCss, mountLiveStats, navLink } from './page';
+import { buildPage, ensurePageCss, navLink } from './page';
 import { planetEmblem } from './planet_emblem';
-import { buildRepoLink } from './repo_link';
 import { ROYALE_LABEL, royaleArtUrl } from './royale_modes';
 
 // Only what the landing page adds to the shared chrome: the bento, which
@@ -688,15 +685,13 @@ export function showLanding(
     const { root, inner, bar, hero } = buildPage('land', true);
     const stopBackdrop = startBackdrop(root);
     const stopEmbers = mountEmbers(root);
-    let stopReveal = (): void => {};
-    container.appendChild(root);
+      container.appendChild(root);
 
     let leaving = false;
     const finish = (result: LandingResult): void => {
       if (leaving) return;
       leaving = true;
       const leave = (): void => {
-        stopReveal();
         stopEmbers();
         stopBackdrop();
         root.remove();
@@ -766,16 +761,9 @@ export function showLanding(
     // nothing; this one scrolls to the section that actually makes the
     // case, because being open is the thing this game has that the genre
     // does not and a five letter nav link was hiding it.
-    const toGive = el('button', '', 'About the game');
-    toGive.type = 'button';
-    toGive.addEventListener('click', () => {
-      root.querySelector('.pg-give')?.scrollIntoView({ behavior: 'smooth' });
-    });
-    bar.links.appendChild(toGive);
     // Official community links will be added when Legends Arena has its own channels.
     // The repository, a word like the others: the gold starred pill it was
     // asked for a star nobody gave (the maintainer, 2026-10-02).
-    bar.right.appendChild(navLink('GitHub', REPO));
     // Last, and quiet, but on the page a first-time visitor actually
     // reads: a site that counts anything owes them somewhere to look.
     bar.right.appendChild(navLink('Privacy', PRIVACY));
@@ -794,7 +782,7 @@ export function showLanding(
       el(
         'p',
         'pg-tag',
-        'One arena. Endless ways to prove yourself. Choose your champion and enter the fight.',
+        'Одна арена — бесконечные битвы. Выбери героя и докажи, на что способен.',
       ),
       el('p', 'pg-ranked', HERO_RANKED_LINE),
     );
@@ -802,16 +790,13 @@ export function showLanding(
     // and nobody pressed it (the maintainer, 2026-10-02); the one call on
     // the page is the Play now card's, right under the hero.
     const cta = el('div', 'pg-hero-cta');
-    const heroPlay = el('button', 'menu-btn pg-hero-play', 'Enter the arena');
+    const heroPlay = el('button', 'menu-btn pg-hero-play', 'Войти на арену');
     heroPlay.type = 'button';
     heroPlay.addEventListener('click', () =>
       root.querySelector('.pg-card.plain')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
     );
     cta.appendChild(heroPlay);
-    const stats = el('div', 'pg-stats');
-    cta.append(stats);
     copy.appendChild(cta);
-    mountLiveStats(stats);
     hero.append(title, copy);
 
     // --- the two ways in ---
@@ -1089,26 +1074,5 @@ export function showLanding(
       if (own.account || kept(own)) root.classList.add('own-back');
     });
 
-    // --- and the thing the genre does not offer ---
-    const give = el('section', 'pg-give');
-    give.append(
-      el('h2', '', CONTRIBUTE_TITLE),
-      el('p', '', CONTRIBUTE_LEAD),
-      buildRepoLink('Open the repository'),
-    );
-    const giveRow = el('div', 'pg-give-row');
-    for (const way of CONTRIBUTE_WAYS) {
-      const card = el('article', 'pg-give-way');
-      const link = el('a', '', way.cta) as HTMLAnchorElement;
-      link.href = way.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      card.append(el('h3', '', way.title), el('p', '', way.line), link);
-      giveRow.appendChild(card);
-    }
-    give.appendChild(giveRow);
-    inner.appendChild(give);
-    // A screen down, so it arrives when scrolled to rather than unseen.
-    stopReveal = revealOnScroll(root, [give]);
   });
 }
