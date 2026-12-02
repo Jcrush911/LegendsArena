@@ -39,7 +39,7 @@ describe('the presence line', () => {
     const someone = { ...none, royale: { playing: 1, joinable: true, endsInS: 372 } };
     expect(presenceLine(someone)).toBe('Кто-то сейчас сражается на Страннике. Присоединяйся!');
     const two = { ...none, royale: { playing: 2, joinable: true, endsInS: 372 } };
-    expect(presenceLine(two)).toMatch(/^2 игроков сейчас сражаются на Страннике/);
+    expect(presenceLine(two)).toMatch(/^2 игрока сейчас сражаются на Страннике/);
     // Nothing to drop into: the 5v5's line, or nothing.
     const shut = { ...none, royale: { playing: 0, joinable: false, endsInS: null } };
     expect(presenceLine(shut)).toBeNull();
@@ -94,7 +94,7 @@ describe('the presence line', () => {
       'Испытание уже началось.',
     );
     expect(thornfrayLine({ ...none, thornfray: { playing: 3, gathering: 0 } })).toBe(
-      '3 игрока участвуют в испытании.',
+      '3 игрока в испытании.',
     );
     // One line in a phone's column held upright, as scripts/e2e_landing.mjs
     // measures it: 32 characters at most.
