@@ -29,6 +29,7 @@
 // it is how that account's owner gets back in.
 
 import { foldName, nameWordsBlocked, validateName } from './account_name';
+import { COSMETIC_FRAMES } from './cosmetics';
 import { deriveName } from './discord_name';
 import type { DiscordIdentity } from './discord_oauth';
 import { foldEmail, validateEmail } from './email_address';
@@ -94,6 +95,9 @@ export interface Account {
   // rewriting anyone's file. collectionOf() is what reads as the
   // collection (CONTEXT.md).
   recruited?: string[];
+  // Owned profile frames bought with earned laurels.
+  cosmetics?: string[];
+  equippedFrame?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
   lastWinDay?: number;
@@ -163,6 +167,8 @@ export interface SelfAccount extends PublicAccount {
   // on the public shape.
   laurels: number;
   collection: string[];
+  cosmetics: string[];
+  equippedFrame: string | null;
 }
 
 export function selfAccount(a: Account): SelfAccount {
@@ -173,6 +179,8 @@ export function selfAccount(a: Account): SelfAccount {
     discord: a.discord?.username ?? null,
     laurels: a.laurels ?? 0,
     collection: collectionOf(a),
+    cosmetics: [...(a.cosmetics ?? [])],
+    equippedFrame: a.equippedFrame ?? null,
   };
 }
 
@@ -648,6 +656,31 @@ export class AccountRegistry {
     a.recruited = [...(a.recruited ?? []), championId];
     this.persist();
     return { ok: true, value: a.laurels };
+  }
+
+  // Buy and equip account-bound cosmetic profile frames. Prices and ids
+  // are server-owned; the client never supplies a price.
+  buyFrame(id: number, frameId: string): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'not_enough_laurels'> {
+    const a = this.byId.get(id);
+    if (!a) return { ok: false, error: 'unknown_account' };
+    const item = COSMETIC_FRAMES.find((frame) => frame.id === frameId);
+    if (!item) return { ok: false, error: 'not_for_sale' };
+    if ((a.cosmetics ?? []).includes(frameId)) return { ok: false, error: 'already_owned' };
+    const balance = a.laurels ?? 0;
+    if (balance < item.price) return { ok: false, error: 'not_enough_laurels' };
+    a.laurels = balance - item.price;
+    a.cosmetics = [...(a.cosmetics ?? []), frameId];
+    this.persist();
+    return { ok: true, value: a.laurels };
+  }
+
+  equipFrame(id: number, frameId: string | null): boolean {
+    const a = this.byId.get(id);
+    if (!a) return false;
+    if (frameId !== null && !(a.cosmetics ?? []).includes(frameId)) return false;
+    a.equippedFrame = frameId ?? undefined;
+    this.persist();
+    return true;
   }
 
   all(): Account[] {
