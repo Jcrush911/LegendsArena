@@ -821,20 +821,20 @@ const CSS = `
 }
 .hud-target-bar .hud-bar-text { line-height: 10px; }
 /* A phone only needs a compact target readout; keep the fight visible. */
-.hud.thumbs .hud-target {
+.hud.compact .hud-target {
   top: calc(36px + var(--safe-top, env(safe-area-inset-top, 0px)));
   gap: 4px; min-width: 0; max-width: 132px; padding: 0;
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
-.hud.thumbs .hud-target img {
+.hud.compact .hud-target img {
   width: 18px; height: 18px; border: 0; border-radius: 50%;
 }
-.hud.thumbs .hud-target-body { min-width: 0; }
-.hud.thumbs .hud-target-name {
+.hud.compact .hud-target-body { min-width: 0; }
+.hud.compact .hud-target-name {
   margin: 0; font-size: 8px; line-height: 1.1; text-shadow: 0 1px 2px #000;
 }
-.hud.thumbs .hud-target-bar { height: 4px; background: rgba(0,0,0,.25); }
-.hud.thumbs .hud-target-bar .hud-bar-text {
+.hud.compact .hud-target-bar { height: 4px; background: rgba(0,0,0,.25); }
+.hud.compact .hud-target-bar .hud-bar-text {
   top: -2px; font-size: 7px; line-height: 8px; white-space: nowrap;
   text-shadow: 0 1px 2px #000;
 }
