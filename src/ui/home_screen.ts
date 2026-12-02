@@ -45,7 +45,7 @@ const CSS = `
 .pg.home .pg-inner { padding-bottom: 16px; }
 .home-col { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1180px;
   margin: 0 auto; }
-.pg.home .home-main { display: flex; flex-direction: column; padding: 18px 0 0; }
+.pg.home .home-main { display: flex; flex-direction: column; padding: 18px 0 0; }\n@media (max-width: 560px) {\n  .pg.home .pg-inner { padding-left: 12px; padding-right: 12px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }\n  .pg.home .home-main { padding-top: 12px; }\n  .home-kicker { font-size: 12px; letter-spacing: 2px; margin-bottom: 9px; }\n  .home-foot { padding-top: 18px; }\n}
 .home-kicker { font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 800;
   letter-spacing: 3.5px; text-transform: uppercase; color: #9fb4d2; margin: 0 0 12px; }
 .home-foot { display: flex; align-items: baseline; gap: 26px; flex-wrap: wrap;
@@ -281,14 +281,14 @@ export function showHome(
         }),
       );
     const barSections: HomeSection[] = [
-      { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
-      { key: 'ladder', label: 'Ladder', open: () => showLadder() },
-      { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Forge', open: showForge },
-      { key: 'gallery', label: 'Gallery', open: () => showGallery() },
+      { key: 'news', label: 'Новости', mark: isFresh(allNews(), Date.now()), open: showNews },
+      { key: 'ladder', label: 'Рейтинг', open: () => showLadder() },
+      { key: 'academy', label: 'Академия', open: () => showAcademy() },
+      { key: 'forge', label: 'Кузница', open: showForge },
+      { key: 'gallery', label: 'Коллекция', open: () => showGallery() },
       {
         key: 'champions',
-        label: 'Champions',
+        label: 'Герои',
         open: () => sections.open('champions', spending(openRosterBrowser)),
       },
     ];
