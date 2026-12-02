@@ -56,12 +56,15 @@ export const TOUCH_BAR_CSS = `
   display: flex; flex-direction: column; gap: ${TOUCH_BAR_GAP_PX}px; z-index: 30;
 }
 .touchbar-btn {
-  min-width: 56px; min-height: ${MIN_TAP_PX}px; padding: 0 8px;
-  border-radius: 8px; border: 1px solid #466030;
-  background: rgba(20, 30, 12, 0.72); color: #d8e6c0;
-  font: 700 10px system-ui, sans-serif; letter-spacing: 0;
+  width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0;
+  display: grid; place-items: center; border-radius: 12px; border: 1px solid #8b7131;
+  background: linear-gradient(155deg, rgba(48, 58, 34, 0.96), rgba(13, 22, 13, 0.96));
+  color: #f3d98e; font: 700 23px/1 system-ui, sans-serif;
+  box-shadow: 0 3px 10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
+.touchbar-btn:focus-visible { outline: 2px solid #f3d98e; outline-offset: 2px; }
+.touchbar-btn.drink { font-size: 21px; }
 .touchbar-btn:active { background: rgba(70, 96, 48, 0.9); }
 /* With the thumb controls the right edge belongs to the casting thumb. Its
    width is set, so what keeps clear of it knows where it ends. */
@@ -103,19 +106,21 @@ export function buildTouchBar(
   document.head.appendChild(style);
   const root = document.createElement('div');
   root.className = opts.side === 'left' ? 'touchbar left' : 'touchbar';
-  const add = (label: string, onTap: () => void): HTMLButtonElement => {
+  const add = (icon: string, label: string, onTap: () => void): HTMLButtonElement => {
     const btn = document.createElement('button');
     btn.className = 'touchbar-btn';
-    btn.textContent = label;
+    btn.textContent = icon;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
     btn.addEventListener('click', onTap);
     root.appendChild(btn);
     return btn;
   };
-  add('Menu', actions.onToggleMenu);
-  if (actions.onToggleShop) add('Shop', actions.onToggleShop);
-  if (actions.onRecall) add('Recall', actions.onRecall);
-  add('Center', actions.onRecenterCamera);
-  const drink = actions.onDrink ? add('Drink', actions.onDrink) : null;
+  add('☰', 'Меню', actions.onToggleMenu);
+  if (actions.onToggleShop) add('🛒', 'Магазин', actions.onToggleShop);
+  if (actions.onRecall) add('⌂', 'Возврат на базу', actions.onRecall);
+  add('◎', 'Центрировать камеру', actions.onRecenterCamera);
+  const drink = actions.onDrink ? add('🧪', 'Выпить зелье', actions.onDrink) : null;
   if (drink) {
     drink.classList.add('drink');
     drink.style.display = 'none';
