@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "legends-arena-game-probe",
+  "main": "cloudflare/game_server_probe.ts",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "MATCH_ROOM", "class_name": "MatchRoomProbe" }
+    ]
+  },
+  "migrations": [
+    { "tag": "probe-v1", "new_sqlite_classes": ["MatchRoomProbe"] }
+  ]
+}
