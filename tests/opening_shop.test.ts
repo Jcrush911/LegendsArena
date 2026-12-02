@@ -56,6 +56,6 @@ describe('closesAfterBuy', () => {
   });
 
   it('tells the opening shop that the buy is the way in', () => {
-    expect(OPENING_SHOP_LINE).toMatch(/closes/);
+    expect(OPENING_SHOP_LINE).toContain('магазин закроется');
   });
 });
