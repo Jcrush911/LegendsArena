@@ -63,12 +63,8 @@ async function body(req: Request): Promise<Record<string, unknown>> {
 
 export class GameDatabase extends DurableObject {
   private sql: any;
-  private ctx: any;
-  private env: any;
   constructor(ctx: any, env: any) {
     super(ctx, env);
-    this.ctx = ctx;
-    this.env = env;
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS accounts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
