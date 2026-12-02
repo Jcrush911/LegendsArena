@@ -42,7 +42,7 @@ import {
   WAYS_LABEL,
 } from './landing_modes';
 import { mountPresence } from './landing_presence';
-import { PRIVACY, REPO } from './links';
+import { PRIVACY } from './links';
 import { el, ensureMenuCss } from './menu';
 import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
 import { newsImageUrl } from './news_images';
@@ -766,7 +766,7 @@ export function showLanding(
     // asked for a star nobody gave (the maintainer, 2026-10-02).
     // Last, and quiet, but on the page a first-time visitor actually
     // reads: a site that counts anything owes them somewhere to look.
-    bar.right.appendChild(navLink('Privacy', PRIVACY));
+    bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
     // --- hero: the lockup, and the copy beside it ---
     // The name is art here rather than text: the lockup carries the crest
@@ -960,7 +960,7 @@ export function showLanding(
         latest.at !== undefined && isPinned(latest, now)
           ? countdownText(latest.at, now)
           : dayText(latest.day);
-      words.append(el('small', '', `News · ${when}`), el('b', '', latest.title));
+      words.append(el('small', '', `Новости · ${when}`), el('b', '', latest.title));
       line.append(words, el('span', 'pg-news-go', '›'));
       line.addEventListener('click', () => {
         const host = el('div', 'pg-news-host');
