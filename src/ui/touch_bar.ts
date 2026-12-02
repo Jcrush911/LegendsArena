@@ -75,6 +75,12 @@ export const TOUCH_BAR_CSS = `
 /* On the right, Drink sits beside the bottom button so the column keeps its
    height between the score box and the minimap; on the left the column has
    the room, and beside it is the stick's. */
+.touchbar.left .touchbar-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  width: 68px; min-width: 68px; height: 48px; min-height: 48px; padding: 3px 2px;
+  font-size: 19px; line-height: 1;
+}
+.touchbar-label { display: block; font: 800 8px/1 system-ui, sans-serif; letter-spacing: .15px; color: #fff0bc; }
 .touchbar-btn.drink { position: absolute; bottom: 0; right: calc(100% + 8px); }
 .touchbar.left .touchbar-btn.drink { position: static; }
 .touchbar-btn.drink.busy { opacity: 0.45; filter: grayscale(1); }
@@ -110,6 +116,14 @@ export function buildTouchBar(
     const btn = document.createElement('button');
     btn.className = 'touchbar-btn';
     btn.textContent = icon;
+    if (opts.side === 'left') {
+      const caption = document.createElement('span');
+      caption.className = 'touchbar-label';
+      caption.textContent = label === 'Возврат на базу' ? 'БАЗА' :
+        label === 'Центрировать камеру' ? 'ЦЕНТР' :
+        label === 'Выпить зелье' ? 'ЗЕЛЬЕ' : label.toUpperCase();
+      btn.appendChild(caption);
+    }
     btn.title = label;
     btn.setAttribute('aria-label', label);
     btn.addEventListener('click', onTap);
