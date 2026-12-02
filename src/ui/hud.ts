@@ -310,7 +310,7 @@ const CSS = `
 .hud-bar-text { position: absolute; inset: 0; text-align: center; font-size: 9px; line-height: 12px; color: #fff; text-shadow: 0 1px 2px #000; }
 .hud-slots { display: flex; gap: 6px; pointer-events: auto; }
 .hud-slot {
-  position: relative; width: 46px; height: 46px; border-radius: 6px;
+  position: relative; touch-action: none; width: 46px; height: 46px; border-radius: 6px;
   background: #1d2a14; border: 1px solid #466030; color: #d8e6c0;
   display: flex; align-items: center; justify-content: center;
   font-size: 19px; font-weight: 700;
@@ -1873,11 +1873,23 @@ export class Hud {
       // The cluster: the slots around the attack button, under the right
       // thumb, placed by the .hud.thumbs rules; the bar keeps the rest.
       const attack = el('div', 'hud-attack', 'ATK');
+      // Capture this finger independently from the movement stick and spell
+      // slots. Without capture, a second or third touch can end on another
+      // element and the browser may cancel the attack press.
+      let attackPointer: number | null = null;
       attack.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') e.preventDefault();
+        if (e.pointerType !== 'touch' || attackPointer !== null) return;
+        e.preventDefault();
+        attackPointer = e.pointerId;
+        attack.setPointerCapture(e.pointerId);
       });
       attack.addEventListener('pointerup', (e) => {
-        if (e.pointerType === 'touch') this.castTouch?.attack();
+        if (e.pointerType !== 'touch' || attackPointer !== e.pointerId) return;
+        attackPointer = null;
+        this.castTouch?.attack();
+      });
+      attack.addEventListener('pointercancel', (e) => {
+        if (attackPointer === e.pointerId) attackPointer = null;
       });
       slots.appendChild(attack);
       root.appendChild(slots);
