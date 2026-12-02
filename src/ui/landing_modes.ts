@@ -212,7 +212,7 @@ export const LANDING_MODES: readonly LandingMode[] = [
     id: 'forge',
     call: 'Создать героя',
     title: 'Кузница',
-    line: 'Build a champion from scratch, kit and all, then take it into the Кузница queue.',
+    line: 'Создай собственного героя, подбери ему способности и испытай его в бою.',
     art: tileArtUrl('forge'),
   },
 ];
