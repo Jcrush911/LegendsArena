@@ -116,11 +116,11 @@ export function buildTouchBar(
     const btn = document.createElement('button');
     btn.className = 'touchbar-btn';
     btn.textContent = icon;
-    if (opts.side === 'left') {
+    if (opts.side === 'left' && label !== 'Меню') {
       const caption = document.createElement('span');
       caption.className = 'touchbar-label';
       caption.textContent = label === 'Возврат на базу' ? 'БАЗА' :
-        label === 'Центрировать камеру' ? 'ЦЕНТР' :
+        label === 'Центрировать камеру' ? 'КАМЕРА' :
         label === 'Выпить зелье' ? 'ЗЕЛЬЕ' : label.toUpperCase();
       btn.appendChild(caption);
     }
