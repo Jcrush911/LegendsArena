@@ -30,11 +30,22 @@ jobs:
         run: pnpm check
       - name: Run tests
         run: pnpm test
-      - name: Optimize oversized GLB map for Cloudflare Assets
+      - name: Use the existing mobile-optimized map for Cloudflare's asset limit
         run: |
-          pnpm dlx @gltf-transform/cli optimize public/map/star-orchard/map.glb /tmp/star-orchard-optimized.glb --compress meshopt
-          mv /tmp/star-orchard-optimized.glb public/map/star-orchard/map.glb
-          node -e "const fs=require('node:fs'); const size=fs.statSync('public/map/star-orchard/map.glb').size; console.log('Optimized map:', (size/1024/1024).toFixed(2), 'MiB'); if (size > 25*1024*1024) { console.error('Map still exceeds Cloudflare 25 MiB asset limit'); process.exit(1); }"
+          node --input-type=module <<'NODE'
+          import { copyFileSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+          const dir = 'public/map/star-orchard';
+          const light = `${dir}/map-light.glb`;
+          const full = `${dir}/map.glb`;
+          const manifestPath = `${dir}/manifest.json`;
+          const bytes = statSync(light).size;
+          if (bytes > 25 * 1024 * 1024) throw new Error(`Light map still exceeds Cloudflare limit: ${bytes} bytes`);
+          copyFileSync(light, full);
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+          manifest.visualReport = { ...manifest.visualReport, glbBytes: bytes };
+          writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\\n`);
+          console.log(`Cloudflare map: ${(bytes / 1024 / 1024).toFixed(2)} MiB (existing 384px mobile version)`);
+          NODE
       - name: Build browser game
         run: pnpm build
       - name: Deploy Worker and static game
