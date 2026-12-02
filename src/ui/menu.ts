@@ -525,9 +525,9 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = 'Link copied!';
+      copy.textContent = 'Ссылка скопирована!';
       window.setTimeout(() => {
-        copy.textContent = 'Copy invite link';
+        copy.textContent = 'Скопировать ссылку-приглашение';
       }, 1600);
     });
   });
