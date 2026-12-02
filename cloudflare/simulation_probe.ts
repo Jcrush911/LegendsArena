@@ -18,12 +18,7 @@ async function assetJson<T>(assets: ProbeAssets, path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function runCloudflareSimulationProbe(assets: ProbeAssets): Promise<{
-  ok: true;
-  ticks: number;
-  units: number;
-  mapRevision: number;
-}> {
+export async function createCloudflareSimulation(assets: ProbeAssets) {
   const [manifest, layout, navigationResponse] = await Promise.all([
     assetJson<StarOrchardManifest>(assets, 'manifest.json'),
     assetJson<StarOrchardLayout>(assets, 'gameplay.json'),
@@ -39,8 +34,18 @@ export async function runCloudflareSimulationProbe(assets: ProbeAssets): Promise
     championId: 'fenn',
     sigils: ['riftstep', 'mend'],
   }]);
-  // A single real authoritative simulation tick. This is a bundle/runtime
-  // compatibility check, not evidence that a 20 Hz 5v5 server is viable.
+  return { sim, units: sim.units.size, mapRevision: orchard.revision };
+}
+
+export async function runCloudflareSimulationProbe(assets: ProbeAssets): Promise<{
+  ok: true;
+  ticks: number;
+  units: number;
+  mapRevision: number;
+}> {
+  const { sim, units, mapRevision } = await createCloudflareSimulation(assets);
+  // One real authoritative simulation tick; this is a bundle/runtime check,
+  // not evidence that a 20 Hz 5v5 server is viable.
   sim.tick();
-  return { ok: true, ticks: sim.tickCount, units: sim.units.size, mapRevision: orchard.revision };
+  return { ok: true, ticks: sim.tickCount, units, mapRevision };
 }
