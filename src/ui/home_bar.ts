@@ -36,7 +36,7 @@ const CSS = `${BALANCE_CSS}
 .pg-place { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 .pg-place b { font-family: Cinzel, Georgia, serif; font-size: 12px; letter-spacing: 1px; color: #e6d7a8; }
 .pg-place span { font-size: 11px; color: #8ba1c0; font-variant-numeric: tabular-nums; }
-@media (max-width: 720px) { .pg-place { display: none; } }
+@media (max-width: 720px) { .pg-place { display: none; } }\n@media (max-width: 560px) {\n  .pg-bar .pg-account { min-height: 40px; padding: 4px 8px; }\n  .pg-bar-links { gap: 8px; margin: 0 -2px; padding: 8px 2px 10px; scroll-snap-type: x proximity; }\n  .pg-bar-links button { min-height: 38px; padding: 0 10px; border: 1px solid #263a57; border-radius: 9px; background: rgba(10, 17, 32, .72); font-size: 11px; letter-spacing: .5px; scroll-snap-align: start; }\n  .pg-bar-links button.on { color: #f5dda0; border-color: #9a7c3b; background: rgba(92, 67, 24, .28); }\n}
 `;
 
 let cssInstalled = false;
