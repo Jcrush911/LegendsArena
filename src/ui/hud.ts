@@ -369,10 +369,12 @@ const CSS = `
 }
 .hud-slot-pip.on { background: #e8c862; border-color: #b89b3e; }
 .hud-slot-up {
-  position: absolute; left: 50%; top: -20px; transform: translateX(-50%);
-  width: 18px; height: 18px; border-radius: 4px; cursor: pointer;
-  background: #b89b3e; color: #14200c; border: 1px solid #e8c862;
-  font-size: 14px; font-weight: 800; line-height: 16px; text-align: center;
+  position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; pointer-events: auto; z-index: 20;
+  background: linear-gradient(145deg, #ffe78c, #b58a26); color: #17200c;
+  border: 2px solid #fff0b0; box-shadow: 0 2px 10px rgba(0,0,0,.75), 0 0 0 2px rgba(232,200,98,.35);
+  font-size: 23px; font-weight: 900; line-height: 1;
   animation: hud-up-pulse 1s ease-in-out infinite alternate;
 }
 @keyframes hud-up-pulse { from { filter: brightness(0.85); } to { filter: brightness(1.25); } }
@@ -439,6 +441,16 @@ const CSS = `
 }
 .hud-shop-close:hover { border-color: #e8c862; color: #fff3cf; }
 .hud-shop-body { display: flex; min-height: 0; }
+.hud-shop-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hud-shop-tab {
+  width: 42px; height: 42px; flex: none; display: grid; place-items: center;
+  border: 1px solid #52683a; border-radius: 10px; color: #e9dcae;
+  background: linear-gradient(180deg, #28391d, #111b0d); font-size: 21px;
+  cursor: pointer; touch-action: manipulation;
+}
+.hud-shop-tab[aria-current="true"] { border-color: #f0d16e; background: linear-gradient(180deg,#6b5721,#30250e); box-shadow: 0 0 10px rgba(232,200,98,.35); }
+.hud-shop-tab:active { transform: scale(.96); }
+
 .hud-shop-grid { flex: 1; overflow-y: auto; padding: 12px 18px 18px; }
 /* Section headings stay pinned while the list scrolls: the grid is twice the
    pane tall, so the tier you are looking at should always name itself. */
@@ -1115,7 +1127,10 @@ ${compactTapsCss()}
   border: 2px solid #e8c862; box-shadow: 0 0 0 3px rgba(232, 200, 98, 0.6), 0 0 16px #e8c862;
 }
 .hud.thumbs .hud-slot-key { font-size: 9px; }
-.hud.thumbs .hud-slot-up { font-size: 17px; line-height: 20px; border-radius: 50%; }
+.hud.thumbs .hud-slot-up {
+  width: 40px; height: 40px; top: -38px; font-size: 25px; line-height: 1;
+  border-radius: 50%; z-index: 25; touch-action: manipulation;
+}
 .hud.thumbs .hud-attack {
   position: absolute; border-radius: 50%;
   border: 2px solid #c9a84a; background: rgba(60, 40, 12, 0.85); color: #f0d890;
@@ -1178,8 +1193,16 @@ ${thumbClusterCss()}
    itself to the corner where a thumb goes looking for it. */
 .hud.compact .hud-shop-status { display: none; }
 .hud.compact .hud-shop-close {
-  margin-left: auto; font-size: 13px; padding: 10px 16px; min-height: 40px;
+  margin-left: auto; width: 42px; height: 42px; min-height: 42px; padding: 0; font-size: 25px;
 }
+.hud.compact .hud-shop-tabs { gap: 4px; }
+.hud.compact .hud-shop-tab { width: 38px; height: 38px; font-size: 19px; }
+.hud.compact .hud-shop-head h3 { font-size: 12px; letter-spacing: .5px; }
+.hud.compact .hud-shop-grid { scroll-behavior: smooth; }
+.hud.compact .hud-shop-detail { flex: 0 0 190px; }
+.hud.compact .hud-card { min-height: 88px; }
+.hud.compact .hud-card img { width: 38px; height: 38px; }
+
 .hud.compact .hud-shop-grid { padding: 8px 10px 12px; }
 .hud.compact .hud-shop-grid h4 { top: -8px; font-size: 11px; }
 .hud.compact .hud-cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
@@ -1956,18 +1979,22 @@ export class Hud {
     // path, the discounted price, and a Buy button.
     this.shop = el('div', 'hud-shop');
     const shopHead = el('div', 'hud-shop-head');
-    shopHead.appendChild(el('h3', '', 'Shop'));
+    shopHead.appendChild(el('h3', '', 'Магазин'));
     const shopGoldBox = el('div', 'hud-gold');
     this.shopGoldText = el('span', '', '0g');
     shopGoldBox.append(el('span', 'hud-coin'), this.shopGoldText);
     this.shopStatus = el('div', 'hud-shop-status');
-    const shopClose = el('button', 'hud-shop-close', 'Close (P)') as HTMLButtonElement;
+    const shopTabs = el('div', 'hud-shop-tabs');
+    const shopClose = el('button', 'hud-shop-close', '×') as HTMLButtonElement;
     shopClose.type = 'button';
+    shopClose.title = 'Закрыть магазин';
+    shopClose.setAttribute('aria-label', 'Закрыть магазин');
     shopClose.addEventListener('click', () => this.toggleShop());
-    shopHead.append(shopGoldBox, this.shopStatus, shopClose);
+    shopHead.append(shopGoldBox, shopTabs, this.shopStatus, shopClose);
 
     const shopBody = el('div', 'hud-shop-body');
     const shopGrid = el('div', 'hud-shop-grid');
+    const sectionHeads: HTMLElement[] = [];
     const makeCard = (item: (typeof ITEM_LIST)[number]): HTMLButtonElement => {
       // The tier class paints the card frame: stone, silver, gold.
       const btn = el('button', `hud-card tier${item.tier}`) as HTMLButtonElement;
@@ -2000,13 +2027,31 @@ export class Hud {
       this.ownBadges.set(item.id, own);
       return btn;
     };
+    const categoryIcons = ['⚔️', '🧪', '🛡️', '✨'];
+    const sections = shopSections();
     const addSection = (title: string, items: readonly (typeof ITEM_LIST)[number][]): void => {
-      shopGrid.appendChild(el('h4', '', title));
+      const heading = el('h4', '', title);
+      sectionHeads.push(heading);
+      shopGrid.appendChild(heading);
       const cards = el('div', 'hud-cards');
       for (const item of items) cards.appendChild(makeCard(item));
       shopGrid.appendChild(cards);
     };
-    for (const section of shopSections()) addSection(section.title, section.items);
+    sections.forEach((section, index) => {
+      addSection(section.title, section.items);
+      const tab = el('button', 'hud-shop-tab', categoryIcons[index] ?? '✦') as HTMLButtonElement;
+      tab.type = 'button';
+      tab.title = section.title;
+      tab.setAttribute('aria-label', section.title);
+      tab.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+      tab.addEventListener('click', () => {
+        sectionHeads[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        for (const [i, child] of [...shopTabs.children].entries()) {
+          child.setAttribute('aria-current', i === index ? 'true' : 'false');
+        }
+      });
+      shopTabs.appendChild(tab);
+    });
     this.shopDetail = el('div', 'hud-shop-detail');
     shopBody.append(shopGrid, this.shopDetail);
     this.shop.append(shopHead, shopBody);
@@ -3159,10 +3204,9 @@ export class Hud {
       d.appendChild(
         mk(
           'hud-detail-empty',
-          'Select an item to see its stats, build path, and price. ' +
-            'Finished items combine two components; owning a component discounts the upgrade. ' +
-            'Attack Damage powers basic attacks and physical abilities; Ability Power boosts ' +
-            'ability scaling; Armor cuts physical damage taken and Magic Resist cuts magic.',
+          'Выбери предмет, чтобы увидеть характеристики, сборку и стоимость. ' +
+            'Готовые предметы собираются из компонентов, а купленные компоненты уменьшают цену. ' +
+            'Физический урон усиливает обычные атаки, сила умений — способности; броня защищает от физического урона, сопротивление магии — от магического.',
         ),
       );
       return;
@@ -3179,12 +3223,12 @@ export class Hud {
       mk(
         'hud-detail-tier',
         def.drink
-          ? 'Drink'
+          ? 'Зелье'
           : def.tier === 1
-            ? 'Component'
+            ? 'Компонент'
             : def.tier === 2
-              ? 'Finished item'
-              : 'Legendary upgrade',
+              ? 'Готовый предмет'
+              : 'Легендарное улучшение',
       ),
     );
     head.append(bigIcon, title);
