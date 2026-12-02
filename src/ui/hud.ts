@@ -1984,7 +1984,7 @@ export class Hud {
     const shopHead = el('div', 'hud-shop-head');
     shopHead.appendChild(el('h3', '', 'Магазин'));
     const shopGoldBox = el('div', 'hud-gold');
-    this.shopGoldText = el('span', '', '0g');
+    this.shopGoldText = el('span', '', '0 зол.');
     shopGoldBox.append(el('span', 'hud-coin'), this.shopGoldText);
     this.shopStatus = el('div', 'hud-shop-status');
     const shopTabs = el('div', 'hud-shop-tabs');
@@ -2021,7 +2021,7 @@ export class Hud {
         icon,
         el('div', 'hud-card-name', t(item.name)),
         recipe,
-        el('div', 'hud-card-cost', `${item.cost}g`),
+        el('div', 'hud-card-cost', `${item.cost} зол.`),
       );
       attachTooltip(btn, () => describeItem(item, statLabel(item.stats)));
       btn.addEventListener('click', () => this.selectShopItem(item.id));
@@ -3137,18 +3137,18 @@ export class Hud {
     if (!u) return;
     if (!this.canShop()) {
       playSfx('deny');
-      this.toast('You must be at your fountain to buy.');
+      this.toast('Покупать предметы можно только на базе.');
       return;
     }
     if (ITEMS[itemId]?.drink && !mayCarryDraught(u.items)) {
       playSfx('deny');
-      this.toast(`You carry ${DRAUGHT_CARRY} drinks already.`);
+      this.toast(`У тебя уже есть ${DRAUGHT_CARRY} зелья.`);
       return;
     }
     const cost = effectiveItemCost(itemId, u.items);
     if (u.gold < cost) {
       playSfx('deny');
-      this.toast(`Not enough gold: ${cost}g needed.`);
+      this.toast(`Недостаточно золота: нужно ${cost}.`);
       return;
     }
     if (this.world.buyItem(this.selfId, itemId)) {
@@ -3158,7 +3158,7 @@ export class Hud {
       if (this.openingShopUp && closesAfterBuy(u.gold - cost, [...u.items, itemId])) {
         this.setShopOpen(false);
         const name = ITEMS[itemId]?.name ?? 'Item';
-        this.toast(`${name} bought. ${this.coarsePointer ? 'Tap Shop' : 'Press P'} to shop again.`);
+        this.toast(`${t(name)} куплен. ${this.coarsePointer ? 'Нажми на значок магазина' : 'Нажми P'}, чтобы открыть магазин снова.`);
       }
     }
     this.update();
@@ -3851,15 +3851,15 @@ export class Hud {
         this.lastDetailSig = '';
       }
       this.shopStatus.textContent = u.dead
-        ? 'Dead, so spend the wait: buying works from here.'
+        ? 'Ты погиб, но можешь покупать предметы, пока ждёшь возрождения.'
         : shopOk
           ? suggestion !== null
             ? this.openingShopUp
               ? OPENING_SHOP_LINE
-              : 'The glowing item suits your champion: Buy, or double-click an item.'
-            : 'Click an item to inspect it; Buy or double-click to purchase.'
-          : 'Browse anywhere; buying needs your fountain.';
-      this.shopGoldText.textContent = `${Math.floor(u.gold)}g`;
+              : 'Советуем этот предмет для твоего героя. Нажми «Купить» или дважды нажми на предмет.'
+            : 'Выбери предмет, чтобы посмотреть свойства, затем нажми «Купить».'
+          : 'Предметы можно смотреть везде, покупать — только на базе.';
+      this.shopGoldText.textContent = `${Math.floor(u.gold)} зол.`;
       for (const item of [...ITEM_LIST, ...CONSUMABLE_LIST]) {
         const btn = this.itemButtons.get(item.id);
         if (btn) {
