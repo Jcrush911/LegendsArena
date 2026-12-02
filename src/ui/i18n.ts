@@ -2,10 +2,34 @@
 // is selected at boot; browser language is the fallback outside the platform.
 export type GameLanguage = 'en' | 'ru';
 
-let language: GameLanguage = 'en';
+let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
   Play: 'Играть',
+  'About the game': 'Об игре',
+  'Enter the arena': 'Войти на арену',
+  News: 'Новости',
+  'The ladder': 'Таблица рейтинга',
+  'Five ways to play': 'Режимы игры',
+  'Play the 5v5': 'Играть 5 на 5',
+  'Play with friends': 'Играть с друзьями',
+  'Private lobby': 'Своя комната',
+  'Respawn': 'Возрождение',
+  'One life': 'Одна жизнь',
+  'Battle royale': 'Королевская битва',
+  'Classic 5v5': 'Классика 5 на 5',
+  'Star Orchard': 'Звёздный сад',
+  'Wanderseed': 'Странник',
+  'Thornfray': 'Торнфрей',
+  'Solo': 'Одиночка',
+  'Trios': 'Тройки',
+  'Fives': 'Пятёрки',
+  'Play Respawn': 'Играть: Возрождение',
+  'Play One life': 'Играть: Одна жизнь',
+  'Play Thornfray': 'Играть: Торнфрей',
+  'Open the repository': 'Открыть репозиторий',
+  'Create a free account': 'Создать аккаунт',
+  'Keep it on every device': 'Сохранить прогресс',
   'Play online': 'Играть онлайн',
   'Play now': 'Играть сейчас',
   'Play with friends': 'Играть с друзьями',
@@ -98,8 +122,9 @@ const RU: Record<string, string> = {
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
-  language = value?.toLowerCase().startsWith('ru') ? 'ru' : 'en';
-  if (typeof document !== 'undefined') document.documentElement.lang = language;
+  void value;
+  language = 'ru';
+  if (typeof document !== 'undefined') document.documentElement.lang = 'ru';
 }
 
 export function getGameLanguage(): GameLanguage {
