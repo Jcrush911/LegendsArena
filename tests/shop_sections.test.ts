@@ -3,11 +3,12 @@ import { CONSUMABLE_LIST, ITEM_LIST } from '../src/sim/content/items';
 import { shopSections } from '../src/ui/shop_sections';
 
 describe('the shop sections', () => {
-  it('shows the drinks right after the components, above the finished items', () => {
-    const titles = shopSections().map((s) => s.title);
-    expect(titles[0]).toBe('Components');
-    expect(titles[1]).toMatch(/^Drinks/);
-    expect(shopSections()[1]?.items).toEqual(CONSUMABLE_LIST);
+  it('shows healing potions right after components, above finished items', () => {
+    const sections = shopSections();
+    const titles = sections.map((s) => s.title);
+    expect(titles[0]).toBe('Компоненты');
+    expect(titles[1]).toMatch(/^Зелья лечения/);
+    expect(sections[1]?.items).toEqual(CONSUMABLE_LIST);
   });
 
   it('sells every item in exactly one section', () => {
