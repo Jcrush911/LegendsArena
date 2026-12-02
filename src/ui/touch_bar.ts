@@ -59,7 +59,7 @@ export const TOUCH_BAR_CSS = `
   min-width: 56px; min-height: ${MIN_TAP_PX}px; padding: 0 8px;
   border-radius: 8px; border: 1px solid #466030;
   background: rgba(20, 30, 12, 0.72); color: #d8e6c0;
-  font: 700 12px system-ui, sans-serif; letter-spacing: 0.04em;
+  font: 700 10px system-ui, sans-serif; letter-spacing: 0;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .touchbar-btn:active { background: rgba(70, 96, 48, 0.9); }
