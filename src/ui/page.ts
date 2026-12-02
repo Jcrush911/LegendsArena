@@ -168,7 +168,7 @@ export function renderStats(into: HTMLElement, s: PublicStats): void {
   const box = el('div', 'pg-stat');
   box.append(
     el('b', '', String(s.accounts)),
-    el('span', '', s.accounts === 1 ? 'account' : 'accounts'),
+    el('span', '', s.accounts === 1 ? 'игрок' : 'игроков'),
   );
   into.appendChild(box);
 }
