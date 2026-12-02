@@ -62,7 +62,7 @@ export const CSS = `
    second row that scrolls sideways, so nothing is squeezed out. */
 @media (max-width: 720px) {
   .pg-bar { flex-wrap: wrap; gap: 6px 16px; padding-top: 12px; }
-  .pg-bar-links { order: 3; flex-basis: 100%; gap: 18px; }
+  .pg-bar-links { order: 3; flex-basis: 100%; gap: 18px; }\n  .pg-inner { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }\n  .pg-bar { min-height: 56px; }\n  .pg-bar-links { -webkit-overflow-scrolling: touch; }\n  .pg-bar a, .pg-bar button { min-height: 36px; }
 }
 
 .pg-hero { padding: clamp(28px, 7vh, 72px) 0 0; max-width: 720px; }
