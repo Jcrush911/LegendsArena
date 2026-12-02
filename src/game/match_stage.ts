@@ -41,9 +41,11 @@ const EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
 const insets = (turned: boolean): string =>
   EDGES.map((e) => `--safe-${e}: env(safe-area-inset-${pageEdgeOf(turned, e)}, 0px);`).join(' ');
 
-const CSS = `
+export const MATCH_STAGE_CSS = `
 .match-stage {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden;
+  /* Keep simultaneous movement + ability touches in the game, not browser gestures. */
+  touch-action: none;
   --vw: 1vw; --vh: 1vh; ${insets(false)}
 }
 .match-stage.turned {
@@ -75,7 +77,7 @@ export function buildMatchStage(
 ): MatchStage {
   const enabled = opts.enabled ?? ((): boolean => getSettings().rotatedView);
   const style = document.createElement('style');
-  style.textContent = CSS;
+  style.textContent = MATCH_STAGE_CSS;
   document.head.appendChild(style);
   const el = document.createElement('div');
   el.className = STAGE_CLASS;
