@@ -147,8 +147,7 @@ export const WAYS_LABEL = 'Режимы игры';
 export const NEW_TAG = 'НОВОЕ';
 export const NEW_TITLE = 'Странник';
 export const NEW_LINE =
-  'Fifty champions on a small planet you can walk all the way round. Drop into a match under ' +
-  'way, a fair fight a few steps off; loot, and stay in the light.';
+  'Сражайся на маленькой планете, исследуй её, собирай добычу и вступай в уже начавшиеся битвы.';
 
 export const LANDING_WAYS: readonly LandingWay[] = [
   {
@@ -178,7 +177,7 @@ export const LANDING_WAYS: readonly LandingWay[] = [
   },
   {
     id: 'classic',
-    kicker: 'Star Orchard',
+    kicker: 'Звёздный сад',
     title: CLASSIC_TITLE,
     line: CLASSIC_LINE,
     art: CLASSIC_ART,
