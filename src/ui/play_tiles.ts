@@ -98,8 +98,8 @@ const CSS = `
   .tile.tall h3 { font-size: 15px; letter-spacing: 1.6px; }
 }
 @media (max-width: 480px) {
-  .tile.tall p { font-size: 10.5px; }
-  .tile.tall .tile-cta { margin-top: 8px; padding: 6px 12px; font-size: 11px; }
+  .tile.tall p { font-size: 12px; line-height: 1.4; }
+  .tile.tall .tile-cta { margin-top: 8px; padding: 8px 10px; font-size: 11.5px; }\n  .tiles { gap: 8px; }\n  .tile { border-radius: 12px; min-height: 0; }\n  .tile.tall { aspect-ratio: 0.82; }\n  .tile-body { padding: 46px 10px 12px; }\n  .tile.tall .tile-body { padding: 48px 10px 12px; }\n  .tile h3, .tile.tall h3 { font-size: 14px; letter-spacing: .7px; line-height: 1.15; }\n  .home-join { gap: 8px; font-size: 13px; }\n  .home-join .menu-input { flex: 1; min-width: 0; width: auto; min-height: 42px; }\n  .home-join .menu-btn { min-height: 42px; padding: 8px 16px; }
   .tile.hero h3 { font-size: 24px; }
   .tile.hero p { font-size: 12px; }
 }
@@ -152,7 +152,7 @@ export function buildJoinLine(
 ): HTMLElement {
   ensureCss();
   const line = el('div', 'home-join');
-  const label = el('label', '', 'Have a code?');
+  const label = el('label', '', 'Есть код комнаты?');
   const code = el('input', 'menu-input');
   code.id = 'home-join-code';
   label.htmlFor = code.id;
@@ -161,7 +161,7 @@ export function buildJoinLine(
   code.autocomplete = 'off';
   code.spellcheck = false;
   code.setAttribute('autocapitalize', 'characters');
-  const join = el('button', 'menu-btn', 'Join');
+  const join = el('button', 'menu-btn', 'Войти');
   join.type = 'button';
   const submit = (): void => {
     const normalized = normalizeJoinCode(code.value);
