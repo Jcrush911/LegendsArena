@@ -26,8 +26,6 @@ import { buildHomePanels } from './home_panels';
 import { PLAY_TILES, type PlayTile } from './home_tiles';
 import { type LadderTab, openLadderPage } from './ladder_page';
 import { el, ensureMenuCss } from './menu';
-import { allNews, isFresh } from './news';
-import { openNews } from './news_section';
 import { buildPage, ensurePageCss, fetchStats, renderStats } from './page';
 import { buildJoinLine, buildPlayTiles } from './play_tiles';
 import { openRosterBrowser } from './roster_browser';
@@ -264,24 +262,7 @@ export function showHome(
       };
     };
     const showForge = (): void => sections.open('forge', spending(openForgeEditor));
-    // The news (CONTEXT.md: News): first in the bar, with a dot while the
-    // newest entry is under a week old. A link in an entry goes where the
-    // entry talks about, on this page.
-    const showNews = (): void =>
-      sections.open('news', (host) =>
-        openNews(host, {
-          onLink: (to) => {
-            if (to === 'play') sections.close();
-            else if (to === 'forge') showForge();
-            else if (to === 'academy') showAcademy();
-            else if (to === 'ladder') showLadder();
-            else if (to === 'gallery') showGallery();
-            else sections.open('champions', spending(openRosterBrowser));
-          },
-        }),
-      );
     const barSections: HomeSection[] = [
-      { key: 'news', label: 'Новости', mark: isFresh(allNews(), Date.now()), open: showNews },
       { key: 'ladder', label: 'Рейтинг', open: () => showLadder() },
       { key: 'academy', label: 'Академия', open: () => showAcademy() },
       { key: 'forge', label: 'Кузница', open: showForge },
