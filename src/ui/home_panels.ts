@@ -318,15 +318,15 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
   ensureCss();
   const root = el('section', 'home-panels');
   const you = panel('hp-you gold', o.name);
-  const ladder = panel('hp-ladder', 'The ladder');
-  const bots = panel('hp-bots', 'Top bots');
-  const forged = panel('hp-forged', 'Latest from the Forge');
+  const ladder = panel('hp-ladder', 'Таблица рейтинга');
+  const bots = panel('hp-bots', 'Лучшие бойцы');
+  const forged = panel('hp-forged', 'Новые герои');
   root.append(you.root, ladder.root, bots.root, forged.root);
 
   const renderYou = (page: HomePage): void => {
     const me = page.me;
-    you.sub.textContent = 'Your place';
-    setMore(you, 'Career', o.openCareer);
+    you.sub.textContent = 'Твоё место';
+    setMore(you, 'Профиль', o.openCareer);
     you.body.textContent = '';
     const hand = me.places.hand;
     const tier = tierOf(hand.rating);
@@ -337,7 +337,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     const next = nextTier(hand.rating);
     rating.append(
       document.createTextNode(
-        next ? `, ${next.min - hand.rating} to ${next.name}` : ', the top tier',
+        next ? `, до ${next.name}: ${next.min - hand.rating}` : ', высшая лига',
       ),
     );
     text.append(
@@ -354,35 +354,35 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     const c = me.career;
     if (c.games > 0) {
       cells.append(
-        cell(String(c.games), c.games === 1 ? 'match' : 'matches'),
-        cell(`${Math.round((100 * c.wins) / c.games)}%`, 'won'),
+        cell(String(c.games), c.games === 1 ? 'бой' : 'боёв'),
+        cell(`${Math.round((100 * c.wins) / c.games)}%`, 'побед'),
       );
       if (c.favorite) {
         const n = c.favorite.games;
         cells.append(
           cell(
             champName(c.favorite.championId),
-            `most played, ${n} ${n === 1 ? 'match' : 'matches'}`,
+            `любимый герой · ${n} боёв`,
           ),
         );
       }
       cells.append(
-        cell(kdaPerMatch(c.kills, c.deaths, c.assists, c.games), 'K/D/A per match', true),
+        cell(kdaPerMatch(c.kills, c.deaths, c.assists, c.games), 'У/С/П за бой', true),
       );
     }
     if (me.bots.total > 0) {
       cells.append(
         cell(
           String(me.bots.total),
-          `${me.bots.total === 1 ? 'bot' : 'bots'}, ${me.bots.ranked} ranked`,
+          `бойцов · в рейтинге: ${me.bots.ranked}`,
         ),
       );
     }
-    if (me.forged > 0) cells.append(cell(String(me.forged), 'forged'));
+    if (me.forged > 0) cells.append(cell(String(me.forged), 'создано героев'));
     if (cells.childElementCount > 0) you.body.append(cells);
     else {
       you.body.append(
-        el('p', 'hp-empty', 'No online match yet. Play online to start your career.'),
+        el('p', 'hp-empty', 'Пока нет сыгранных боёв. Сражайся онлайн, чтобы начать карьеру.'),
       );
     }
 
@@ -404,12 +404,12 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
 
   const renderLadder = (page: HomePage): void => {
     const l = page.ladder;
-    ladder.sub.textContent = l.total > 0 ? `By hand, ${l.total} placed` : 'By hand';
-    setMore(ladder, 'Open', () => o.openLadder('hand'));
+    ladder.sub.textContent = l.total > 0 ? `Игроки · в рейтинге: ${l.total}` : 'Игроки';
+    setMore(ladder, 'Открыть', () => o.openLadder('hand'));
     ladder.body.textContent = '';
     if (l.rows.length === 0) {
       ladder.body.append(
-        el('p', 'hp-empty', `Nobody has placed yet. ${MIN_RATED_GAMES} rated matches place you.`),
+        el('p', 'hp-empty', `Пока никто не попал в таблицу. Сыграй рейтинговые бои: ${MIN_RATED_GAMES} — и появишься здесь.`),
       );
       return;
     }
@@ -423,21 +423,21 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
 
   const renderBots = (page: HomePage): void => {
     const b = page.bots;
-    const where = b.way === 'arena' ? 'The Arena' : 'Live';
-    bots.sub.textContent = b.total > 0 ? `${where}, ${b.total} placed` : where;
+    const where = b.way === 'arena' ? 'Арена' : 'Сейчас';
+    bots.sub.textContent = b.total > 0 ? `${where} · участников: ${b.total}` : where;
     bots.body.textContent = '';
     if (b.rows.length === 0) {
-      setMore(bots, 'Academy', o.openAcademy);
+      setMore(bots, 'Академия', o.openAcademy);
       bots.body.append(
         el(
           'p',
           'hp-empty',
-          'No bot has placed in the Arena yet. Write one in the Academy, mark it Ranked, and the Arena plays it on the hour.',
+          'Пока нет бойцов в рейтинге. Создай бойца в Академии и выставь его на арену.',
         ),
       );
       return;
     }
-    setMore(bots, 'Ladder', () => o.openLadder(b.way));
+    setMore(bots, 'Рейтинг', () => o.openLadder(b.way));
     for (const r of b.rows) {
       const img = document.createElement('img');
       img.alt = '';
@@ -461,15 +461,15 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
   const renderForged = (page: HomePage): void => {
     forged.body.textContent = '';
     if (page.forged.length === 0) {
-      forged.sub.textContent = 'Champions sealed in the Forge';
-      setMore(forged, 'Forge', o.openForge);
+      forged.sub.textContent = 'Герои нашей кузницы';
+      setMore(forged, 'Кузница', o.openForge);
       forged.body.append(
-        el('p', 'hp-empty', 'Nothing forged yet. Build a champion in the Forge and seal it.'),
+        el('p', 'hp-empty', 'Пока здесь пусто. Создай своего героя в кузнице и добавь его в коллекцию.'),
       );
       return;
     }
-    forged.sub.textContent = 'The newest champions sealed, from every creator';
-    setMore(forged, 'Gallery', () => o.openGallery());
+    forged.sub.textContent = 'Последние герои, созданные игроками';
+    setMore(forged, 'Коллекция', () => o.openGallery());
     const cards = el('div', 'hp-cards');
     for (const f of page.forged) {
       const card = el('button', 'hp-card');
@@ -484,13 +484,13 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
       } else {
         card.append(el('div', 'hp-mono', (f.name[0] ?? '?').toUpperCase()));
       }
-      if (f.mine) card.append(el('span', 'hp-mine', 'Yours'));
-      card.append(el('span', 'hp-likes', `${f.likes} ${f.likes === 1 ? 'like' : 'likes'}`));
+      if (f.mine) card.append(el('span', 'hp-mine', 'Твой герой'));
+      card.append(el('span', 'hp-likes', `${f.likes} ${f.likes === 1 ? 'лайк' : 'лайков'}`));
       const body = el('div', 'hp-card-body');
       const meta = el('div', 'hp-card-meta');
       const role = el('b', '', f.role);
       role.style.color = ROLE_COLORS[f.role as ChampionRole] ?? '#c9d8ae';
-      meta.append(role, document.createTextNode(`, by ${f.creator}`));
+      meta.append(role, document.createTextNode(` · автор: ${f.creator}`));
       body.append(el('div', 'hp-card-name', f.name), meta);
       card.append(body);
       card.addEventListener('click', () => o.openGallery(f.id));
