@@ -204,11 +204,10 @@ describe("the landing's ways to play", () => {
 
   it('says the rules of each in a line, the same words the home uses', () => {
     expect(RESPAWN_LINE).toBe(
-      'Fifty champions on a small planet, alone or in crews. Come back five seconds after a ' +
-        'death; the most takedowns when the last light goes out wins.',
+      'Пятьдесят героев сражаются в одиночку или командами. После гибели возвращайся через пять секунд. Побеждает тот, кто наберёт больше всего убийств.',
     );
     expect(ONE_LIFE_LINE).toBe(
-      'Fifty champions, one life each, alone or in crews. The last one standing wins.',
+      'Пятьдесят героев, одна жизнь на каждого. Побеждает последний выживший.',
     );
     expect(LANDING_WAYS[0]?.line).toBe(RESPAWN_LINE);
     expect(LANDING_WAYS[1]?.line).toBe(ONE_LIFE_LINE);
