@@ -20,6 +20,7 @@ import { buildDiscordWelcome } from './discord_welcome';
 import { buildEmailNotice, type ConfirmResult } from './email_status';
 import { openForgeEditor } from './forge_editor';
 import { openGallery } from './gallery';
+import { openCosmeticShop } from './cosmetic_shop';
 import { startBackdrop } from './home_backdrop';
 import { type HomeSection, mountHomeBar } from './home_bar';
 import { buildHomePanels } from './home_panels';
@@ -72,6 +73,7 @@ export const HOME_SECTION_KEYS = [
   'forge',
   'gallery',
   'champions',
+  'shop',
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
@@ -271,6 +273,11 @@ export function showHome(
         key: 'champions',
         label: 'Герои',
         open: () => sections.open('champions', spending(openRosterBrowser)),
+      },
+      {
+        key: 'shop',
+        label: 'Магазин',
+        open: () => sections.open('shop', spending(openCosmeticShop)),
       },
     ];
     const showAccount = (): void =>
