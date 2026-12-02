@@ -39,7 +39,7 @@ jobs:
           copyFileSync(light, full);
           const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
           manifest.visualReport = { ...manifest.visualReport, glbBytes: bytes };
-          writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\\n`);
+          writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
           console.log(`Preview map size: ${(bytes / 1024 / 1024).toFixed(2)} MiB`);
           NODE
       - name: Build browser assets
