@@ -41,10 +41,10 @@ export interface Place {
 export type Places = Record<'hand' | 'bot' | 'arena' | 'forge', Place>;
 
 export const WAY_LABELS: Readonly<Record<keyof Places, string>> = {
-  hand: 'By hand',
-  bot: 'Bots, live',
-  arena: 'Arena',
-  forge: 'Forge',
+  hand: 'Игроки',
+  bot: 'Бойцы',
+  arena: 'Арена',
+  forge: 'Кузница',
 };
 
 export const MIN_RATED_GAMES = 3;
@@ -53,7 +53,7 @@ export const MIN_RATED_GAMES = 3;
 // where the line stands alone.
 export function placeLine(p: Place, way?: keyof Places): string {
   if (p.placed && p.rank !== null) {
-    return `Rank ${p.rank} of ${p.total}${way ? `, ${WAY_LABELS[way].toLowerCase()}` : ''}`;
+    return `Место ${p.rank} из ${p.total}${way ? ` · ${WAY_LABELS[way].toLowerCase()}` : ''}`;
   }
   if (p.games > 0) return `Placement: ${p.games} of ${MIN_RATED_GAMES} rated matches`;
   return 'Unplaced: three rated matches place you.';
