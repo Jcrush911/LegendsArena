@@ -11,13 +11,13 @@ import type { LandingInvite, LandingOwn } from '../net/landing';
 import type { LandingDoor, LandingPlay } from './landing_modes';
 import { editValue, nameShapeError } from './own_panel';
 
-export const INVITE_TITLE = 'You are invited to a private lobby';
-export const INVITE_CALL = 'Join the lobby';
-export const INVITE_FIELD_LABEL = 'Your name (also your name on the ladder)';
-export const INVITE_SIGN_IN = 'Sign in';
-export const INVITE_REGISTER = 'Create an account';
-export const INVITE_NOT_NOW = 'Not now';
-export const INVITE_OPEN_OWN = 'Open a lobby';
+export const INVITE_TITLE = 'Тебя пригласили в игровую комнату';
+export const INVITE_CALL = 'Войти в комнату';
+export const INVITE_FIELD_LABEL = 'Твоё имя в игре и таблице рейтинга';
+export const INVITE_SIGN_IN = 'Войти';
+export const INVITE_REGISTER = 'Создать аккаунт';
+export const INVITE_NOT_NOW = 'Не сейчас';
+export const INVITE_OPEN_OWN = 'Создать комнату';
 
 // The band's state, by the answer: no answer yet (or none came), an open
 // lobby, a full one, a closed one (unknown, expired and closed read alike),
