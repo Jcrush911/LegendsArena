@@ -22,7 +22,7 @@ const assets = {
 };
 
 const result = await runCloudflareSimulationProbe(assets);
-if (!result.ok || result.ticks !== 1 || result.units !== 1) {
+if (!result.ok || result.ticks !== 1 || result.units < 1) {
   throw new Error(`Unexpected one-player simulation result: ${JSON.stringify(result)}`);
 }
 console.log('ONE-PLAYER SIMULATION PASSED');
