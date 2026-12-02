@@ -16,14 +16,13 @@ import { clockText, ordinal } from './royale_text';
 
 // The mode's name and what it is, for the quick pick and the gathering,
 // under the planet it is played on.
-export const THORNFRAY_LABEL = 'Wanderseed';
-export const THORNFRAY_TITLE = 'Thornfray';
+export const THORNFRAY_LABEL = 'Странник';
+export const THORNFRAY_TITLE = 'Торнфрей';
 export const THORNFRAY_LINE =
-  'Eight champions, six short bouts, each to a rule of its own. Places pay bushels; the Final ' +
-  'pays double, and the most bushels wins.';
+  'Восемь героев, шесть коротких испытаний с разными правилами. За места дают награды, в финале — вдвое больше. Побеждает набравший больше всех.';
 // What its button says where it has one of its own: the landing's way in
 // and the home's tile (ui/landing_modes.ts, ui/royale_tiles.ts).
-export const THORNFRAY_CALL = 'Play Thornfray';
+export const THORNFRAY_CALL = 'Играть: Торнфрей';
 
 // Whether a bout is the Final (the sixth, every place paying double).
 export function isFinal(b: number): boolean {
