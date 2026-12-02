@@ -44,9 +44,6 @@ import {
 import { mountPresence } from './landing_presence';
 import { PRIVACY } from './links';
 import { el, ensureMenuCss } from './menu';
-import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
-import { newsImageUrl } from './news_images';
-import { openNews } from './news_section';
 import { kept, weekLine } from './own_panel';
 import { mountOwnPanel, type OwnPanel } from './own_panel_view';
 import { buildPage, ensurePageCss, navLink } from './page';
@@ -971,56 +968,8 @@ export function showLanding(
     // goes, and the card stands as it did.
     const ownHost = el('div', 'own own-wait');
     playCard.prepend(ownHost);
-    // The newest news in one line (CONTEXT.md: News): a site whose last
-    // word is from yesterday reads inhabited before anything is clicked.
-    // It opens the section over the landing, with the nav told, so Back
-    // closes it the way it closes a drawer.
-    const now = Date.now();
-    const latest = newestOf(allNews(), now);
-    if (latest) {
-      const line = el('button', 'pg-news');
-      line.type = 'button';
-      if (latest.image) {
-        const thumb = el('img', '');
-        thumb.src = newsImageUrl(latest.image) ?? '';
-        thumb.alt = '';
-        thumb.loading = 'lazy';
-        thumb.decoding = 'async';
-        line.appendChild(thumb);
-      }
-      const words = el('span', 'pg-news-words');
-      const when =
-        latest.at !== undefined && isPinned(latest, now)
-          ? countdownText(latest.at, now)
-          : dayText(latest.day);
-      words.append(el('small', '', `Новости · ${when}`), el('b', '', latest.title));
-      line.append(words, el('span', 'pg-news-go', '›'));
-      line.addEventListener('click', () => {
-        const host = el('div', 'pg-news-host');
-        root.appendChild(host);
-        root.classList.add('pg-news-open');
-        const stop = openNews(host, {
-          onLink: () => {
-            remove();
-            frame.closed();
-            root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
-          },
-          onClosed: () => {
-            host.remove();
-            root.classList.remove('pg-news-open');
-            frame.closed();
-          },
-        });
-        const remove = (): void => {
-          stop();
-          host.remove();
-          root.classList.remove('pg-news-open');
-        };
-        const frame = appNav().push('news', remove);
-      });
-      playCard.appendChild(line);
-    }
-
+    // The news slot is intentionally left empty for Legends Arena's own
+    // community group and announcements, which will be added later.
     // The ladder of every human, to a visitor (ui/landing_ladder.ts): the
     // names already standing there and the promise that one match puts
     // theirs beside them. In the doors' own grid, beside the Play now card
