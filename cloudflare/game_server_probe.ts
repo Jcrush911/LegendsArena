@@ -32,6 +32,13 @@ ws.onclose=()=>{if(!echoed&&status.textContent!=='FAIL: WebSocket error')status.
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+function multiRoomTestPage(): Response {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena multi-room load test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — concurrent room load test</h2><p id="status">Running 5 rooms × 10 units × 20 Hz for 5 seconds…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+fetch('/multi-room-test?rooms=5&players=10&durationMs=5000',{cache:'no-store'}).then(async r=>{const d=await r.json();document.querySelector('#status').textContent=(d.passed?'PASS':'CHECK')+': '+d.roomsCompleted+'/'+d.roomsRequested+' rooms; '+d.totalTicks+' ticks';document.querySelector('#log').textContent=JSON.stringify(d,null,2)}).catch(e=>{document.querySelector('#status').textContent='FAIL: '+e});
+</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 function tickTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena 20 Hz probe</title><body style="font:16px system-ui;max-width:720px;margin:32px auto;padding:0 16px"><h2>Legends Arena — real simulation tick test</h2><p id="status">Connecting…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
@@ -50,6 +57,27 @@ export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/' || url.pathname === '/tick-test') return tickTestPage();
+    if (url.pathname === '/multi-room-test') {
+      if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
+      const rooms = Math.max(1, Math.min(5, Number(url.searchParams.get('rooms')) || 5));
+      const players = Math.max(2, Math.min(10, Number(url.searchParams.get('players')) || 10));
+      const durationMs = Math.max(1000, Math.min(5000, Number(url.searchParams.get('durationMs')) || 5000));
+      const startedAt = Date.now();
+      const reports = await Promise.all(Array.from({ length: rooms }, async (_, i) => {
+        const room = `load-${Date.now()}-${i}`;
+        const id = env.MATCH_ROOM.idFromName(room);
+        const response = await env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/load-test', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ players, durationMs }),
+        }));
+        return response.json() as Promise<any>;
+      }));
+      const totalTicks = reports.reduce((sum, report) => sum + (report.ticks ?? 0), 0);
+      const roomsCompleted = reports.filter(report => report.passed).length;
+      return json({ passed: roomsCompleted === rooms, roomsRequested: rooms, roomsCompleted,
+        playersPerRoom: players, totalPlayers: rooms * players, durationMs,
+        wallElapsedMs: Date.now() - startedAt, totalTicks, rooms: reports });
+    }
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'legends-arena-game-probe', isolated: true });
     }
@@ -90,6 +118,47 @@ export class MatchRoomProbe {
       this.state.acceptWebSocket(server);
       server.send(JSON.stringify({ type: 'ready', roomId: this.state.id?.toString?.() ?? 'durable-object-room' }));
       return new Response(null, { status: 101, webSocket: client });
+    }
+    if (url.pathname === '/load-test' && request.method === 'POST') {
+      const input = await request.json() as { players?: number; durationMs?: number };
+      const players = Math.max(2, Math.min(10, Math.floor(input.players ?? 10)));
+      const durationMs = Math.max(1000, Math.min(5000, Math.floor(input.durationMs ?? 5000)));
+      const [manifest, layout, navigationResponse] = await Promise.all([
+        (async () => { const r = await this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/manifest.json')); if (!r.ok) throw new Error('manifest unavailable'); return r.json(); })(),
+        (async () => { const r = await this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/gameplay.json')); if (!r.ok) throw new Error('gameplay unavailable'); return r.json(); })(),
+        this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/navigation.bin')),
+      ]);
+      if (!navigationResponse.ok) throw new Error('navigation.bin unavailable');
+      const { assembleStarOrchard } = await import('../src/sim/content/star_orchard');
+      const { buildMatchSim } = await import('../src/net/replay');
+      const orchard = assembleStarOrchard(layout as any, manifest as any, await navigationResponse.arrayBuffer());
+      const picks = Array.from({ length: players }, (_, i) => ({
+        name: 'Load unit ' + (i + 1), team: (i < Math.ceil(players / 2) ? 0 : 1) as 0 | 1,
+        championId: 'fenn', sigils: ['riftstep', 'mend'] as [string, string],
+      }));
+      const { sim } = buildMatchSim(orchard, 20261202, picks);
+      const startedAt = Date.now();
+      const targetTicks = Math.round(durationMs / 50);
+      let ticks = 0;
+      let lastTickAt = performance.now();
+      let intervalTotal = 0;
+      await new Promise<void>((resolve, reject) => {
+        const timer = setInterval(() => {
+          try {
+            sim.tick(); ticks++;
+            const now = performance.now();
+            if (ticks > 1) intervalTotal += now - lastTickAt;
+            lastTickAt = now;
+            if (ticks >= targetTicks) { clearInterval(timer); resolve(); }
+          } catch (error) { clearInterval(timer); reject(error); }
+        }, 50);
+      });
+      const elapsedMs = Date.now() - startedAt;
+      const achievedHz = ticks / (elapsedMs / 1000);
+      return json({ passed: ticks >= targetTicks && achievedHz >= 18 && achievedHz <= 22,
+        roomId: this.state.id?.toString?.() ?? 'room', players, ticks, elapsedMs, achievedHz,
+        averageIntervalMs: ticks > 1 ? intervalTotal / (ticks - 1) : 0,
+        units: sim.units.size, mapRevision: orchard.revision });
     }
     if (url.pathname !== '/run' || request.method !== 'POST') {
       return json({ error: 'Not found' }, 404);
