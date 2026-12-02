@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP_PX, TouchGestures } from '../src/game/touch';
+import { MATCH_STAGE_CSS } from '../src/game/match_stage';
 
 describe('TouchGestures', () => {
   it('classifies a still press as a tap on release, however long it was held', () => {
@@ -84,5 +85,11 @@ describe('TouchGestures', () => {
     g.down(1, 100, 100);
     g.cancel(1);
     expect(g.up(1, 100, 100)).toBeNull();
+  });
+});
+
+describe('mobile match stage input', () => {
+  it('keeps browser gestures from cancelling a second game touch', () => {
+    expect(MATCH_STAGE_CSS).toMatch(/\\.match-stage\\s*\\{[^}]*touch-action:\\s*none/s);
   });
 });
