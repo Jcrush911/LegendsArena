@@ -17,14 +17,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('the presence line', () => {
   it('says so when a match someone can join has people in it', () => {
-    expect(presenceLine({ playing: 1, queued: 0, joinable: true })).toMatch(/Кто-то.*Присоединяйся/);
-    expect(presenceLine({ playing: 3, queued: 0, joinable: true })).toMatch(/^3 игроков/);
+    expect(presenceLine({ playing: 1, queued: 0, joinable: true })).toMatch(/Матч уже идёт.*Присоединяйся/);
+    expect(presenceLine({ playing: 3, queued: 0, joinable: true })).toMatch(/^3 игрока/);
   });
 
   it('falls back to the queue, and says nothing when nobody is on', () => {
-    expect(presenceLine({ playing: 2, queued: 1, joinable: false })).toMatch(/ожидают/);
+    expect(presenceLine({ playing: 2, queued: 1, joinable: false })).toMatch(/ожидает/);
     expect(presenceLine({ playing: 0, queued: 2, joinable: false })).toMatch(
-      /^2 игроков ожидают/,
+      /^2 игрока ожидают/,
     );
     expect(presenceLine({ playing: 2, queued: 0, joinable: false })).toBeNull();
     expect(presenceLine({ playing: 0, queued: 0, joinable: false })).toBeNull();
