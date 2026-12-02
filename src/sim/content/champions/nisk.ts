@@ -28,10 +28,7 @@ export const NISK: ChampionDef = {
   passive: {
     name: 'Lie Low',
     description:
-      'After keeping still for 1.5 seconds, or keeping to one brush as long, Nisk is hidden ' +
-      'from enemies until it acts, moves in the open or leaves the brush; taking damage ' +
-      'restarts the count. Its first attack out of hiding swings 60 percent faster, for 2.5 ' +
-      'seconds. Once Hightail is learned Nisk is always a little faster: 4 percent, one more ' +
+      'Если Ниск стоит неподвижно или остаётся в одном кусте 1,5 секунды, он становится невидимым для врагов, пока не атакует, не выйдет на открытое место или не покинет куст. Получение урона запускает отсчёт заново. Первая атака из невидимости выполняется на 60% быстрее в течение 2,5 сек. После изучения «Быстрого отступления» Ниск постоянно передвигается на 4% быстрее, а в кустах получает ещё 
       'per rank.',
     lurk: { after: 1.5, burst: { asPct: 0.6, duration: 2.5 } },
     onTick(ctx, self) {
