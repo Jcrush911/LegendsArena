@@ -134,7 +134,7 @@ function clause(e: EffectSpec): string {
       }
       const rate = amount(e.perSecond, e.adRatio ?? 0, e.apRatio ?? 0, cls);
       const renew = e.refresh ? ', эффект обновляется, а не суммируется' : '';
-      return `наносит ${rate} ${e.dtype === 'physical' ? 'физического' : e.dtype === 'magic' ? 'магического' : 'чистого'} урона в секунду в течение ${e.duration} с${renew ? ', эффект обновляется, а не суммируется' : ''}`;
+      return `наносит ${rate} ${e.dtype === 'physical' ? 'физического' : e.dtype === 'magic' ? 'магического' : 'чистого'} урона в секунду в течение ${e.duration} с${renew}`;
     }
     case 'grievous':
       return `уменьшает получаемое лечение на ${span('tt-cc', pct(e.factor))} на ${e.duration} с`;
