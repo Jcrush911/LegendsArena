@@ -77,7 +77,7 @@ const run = async () => {
   // Bob walks out mid-match.
   await bob.keyboard.press('Escape');
   await sleep(300);
-  await clickButton(bob, 'Leave match');
+  await clickButton(bob, 'Покинуть матч');
   await waitFor(bob, HOME_UP, 'bob home after walk-out');
   await sleep(500);
   const after = (await apiFromPage(bob, '/api/me')).body;
