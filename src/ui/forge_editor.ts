@@ -717,7 +717,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const btn = el('button', cls, label) as HTMLButtonElement;
     const n = priceOf(act) * times;
     if (n > 0) {
-      btn.appendChild(document.createTextNode(' '));
+      btn.appendChild(document.createTextNode(t(' ')));
       btn.appendChild(balanceTag('embers', n, 12));
     }
     return btn;
@@ -745,7 +745,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     div.appendChild(balanceTag('embers', embers, 12));
     div.append(
-      document.createTextNode(' осталось. Пополнение каждую неделю; неиспользованные искры переносятся.'),
+      document.createTextNode(t(' осталось. Пополнение каждую неделю; неиспользованные искры переносятся.')),
     );
     return div;
   };
@@ -754,7 +754,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const span = el('span', 'fe-quota', '');
     if (embers < 0) return span;
     span.appendChild(balanceTag('embers', embers, 12));
-    span.appendChild(document.createTextNode(' осталось'));
+    span.appendChild(document.createTextNode(t(' осталось')));
     return span;
   };
 
@@ -1195,7 +1195,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       delete refineFrom[kind];
       renderMain();
     });
-    badge.append(img, document.createTextNode('на основе этого изображения'), clear);
+    badge.append(img, document.createTextNode(t('на основе этого изображения')), clear);
     return badge;
   };
 
@@ -1438,7 +1438,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             if (job.status === 'success') {
               finalizing = false;
               status.textContent =
-                'Модель собрана и подготовлена. Проверьте её в мастерской, добавьте оружие и анимации (шаг 5).';
+                t('Модель собрана и подготовлена. Проверьте её в мастерской, добавьте оружие и анимации (шаг 5).');
               // Once the fresh rows land, the workshop opens on the new
               // static model: validating it is exactly the point.
               void loadDrafts().then(() => {
@@ -1490,7 +1490,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     status.textContent = t('Applying the animations...');
     const settle = (message: string): void => {
       animating = false;
-      status.textContent = message;
+      status.textContent = t(message);
       renderMain();
     };
     void api<{ ok: boolean; jobId?: number; error?: string }>('/api/forge/animate', {
@@ -1569,7 +1569,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           if (job.status === 'success') {
             weaponForging = false;
             status.textContent =
-              'The weapon is forged and placed in your hand: check it in the workshop and save the tuning.';
+              t('The weapon is forged and placed in your hand: check it in the workshop and save the tuning.');
             // Straight to where it is held: the placement is a proposal
             // and it is only kept once the creator saves it.
             void loadDrafts().then(() => {
@@ -1619,7 +1619,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (p.splash.trim() !== '') artLines.splash = p.splash;
     briefProposal = null;
     status.textContent =
-      'On the form. Change anything you like, then generate the splash art (Step 1).';
+      t('On the form. Change anything you like, then generate the splash art (Step 1).');
     renderMain();
     refresh();
   };
@@ -1656,11 +1656,11 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (p.next === null) {
       tail.textContent = t('Sealed and playable: nothing left to do.');
     } else {
-      tail.append(document.createTextNode(`${p.done} of ${p.total} done. Next: ${p.next}.`));
+      tail.append(document.createTextNode(`Выполнено ${p.done} из ${p.total}. Далее: ${t(p.next)}.`));
       if (p.remaining > 0) {
-        tail.append(document.createTextNode(' Finishing costs '));
+        tail.append(document.createTextNode(t(' Finishing costs ')));
         tail.append(balanceTag('embers', p.remaining, 11));
-        tail.append(document.createTextNode(' more.'));
+        tail.append(document.createTextNode(t(' more.')));
       }
     }
     progressBox.append(tail);
@@ -1778,7 +1778,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   ): HTMLInputElement {
     const input = el('input', 'fe-input fe-flavor') as HTMLInputElement;
     input.maxLength = FLAVOR_MAX;
-    input.placeholder = 'One line of story (optional): the image of the spell, not its numbers';
+    input.placeholder = t('One line of story (optional): the image of the spell, not its numbers');
     input.value = get() ?? '';
     input.addEventListener('input', () => {
       const v = input.value;
@@ -1795,7 +1795,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     maxLength: number,
   ): HTMLInputElement {
     const input = el('input', 'fe-input') as HTMLInputElement;
-    input.placeholder = placeholder;
+    input.placeholder = t(placeholder);
     input.maxLength = maxLength;
     input.value = get();
     input.addEventListener('input', () => {
@@ -1943,7 +1943,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             };
           },
           report: (message) => {
-            status.textContent = message;
+            status.textContent = t(message);
           },
           rerender: renderMain,
           changed: () => persistChat('brief'),
@@ -1963,7 +1963,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         prop.append(head);
         const tpl = PASSIVE_TEMPLATES[p.passive.template];
         const pass = el('div', 'fe-prop-spell');
-        pass.append(el('strong', '', `Passive: ${p.passive.name || 'Passive'}`));
+        pass.append(el('strong', '', `${t('Passive')}: ${t(p.passive.name || 'Passive')}`));
         if (p.passive.flavor) pass.append(el('p', 'fe-desc fe-flavor', p.passive.flavor));
         if (tpl) pass.append(el('p', 'fe-desc', tpl.describe(p.passive.params)));
         prop.append(pass);
@@ -2273,7 +2273,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       // its rig, and the weapon when one is waiting to be forged with it
       // (ADR 0017: a control that costs says so on its face).
       const build = el('button', 'fe-gen', 'Build the 3D model') as HTMLButtonElement;
-      build.append(document.createTextNode(' '), balanceTag('embers', buildPrice(), 12));
+      build.append(document.createTextNode(t(' ')), balanceTag('embers', buildPrice(), 12));
       const blocker = forgeBlocker();
       build.disabled = blocker !== null;
       build.title =
@@ -2301,7 +2301,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         ),
       );
       const anyway = el('button', 'fe-mini', 'Build anyway') as HTMLButtonElement;
-      anyway.title = 'Runs the build on this exact reference, check skipped';
+      anyway.title = t('Runs the build on this exact reference, check skipped');
       anyway.addEventListener('click', () => runForge(true));
       said.append(anyway);
       buildPanel.append(said);
@@ -2406,7 +2406,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           });
           rowEl.append(sel);
           const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
-          play.title = 'Play this pick on the mannequin';
+          play.title = t('Play this pick on the mannequin');
           play.addEventListener('click', () => animPreview?.show(sel.value, role));
           rowEl.append(play);
           const bakedId = bakedNow?.[role];
@@ -2443,11 +2443,11 @@ export function openForgeEditor(container: HTMLElement): () => void {
         // to open the bake and a rate per clip on top. Both wear the mark.
         const bake = el('button', 'fe-gen', 'Animate the champion') as HTMLButtonElement;
         bake.append(
-          document.createTextNode(' '),
+          document.createTextNode(t(' ')),
           balanceTag('embers', priceOf('bakeBase'), 12),
-          document.createTextNode(' plus '),
+          document.createTextNode(t(' plus ')),
           balanceTag('embers', priceOf('bakePerClip'), 12),
-          document.createTextNode(' a clip'),
+          document.createTextNode(t(' a clip')),
         );
         bake.disabled = !row?.model || busy || finalizing || weaponForging;
         bake.title = !row?.model
@@ -2485,7 +2485,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           `Apply the ${changedRoles.length} changed animations (free)`,
         ) as HTMLButtonElement;
         bake.disabled = busy || finalizing || weaponForging;
-        bake.title = 'Replaces only the changed animations; spends nothing';
+        bake.title = t('Replaces only the changed animations; spends nothing');
         bake.addEventListener('click', () => {
           const picks: Record<string, string> = {};
           for (const role of changedRoles) {
@@ -2631,7 +2631,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       }
       if (!sealed) {
         const apply = el('button', 'fe-gen small', 'Apply this kit (free)') as HTMLButtonElement;
-        apply.title = 'Fills the form with this kit; nothing is saved until you save';
+        apply.title = t('Fills the form with this kit; nothing is saved until you save');
         apply.addEventListener('click', () => {
           current.passive = structuredClone(p.passive);
           // The kit is the conversation's; the sounds stay the creator's.
@@ -2643,7 +2643,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
               current.abilities[key].sound = sound;
             }
           }
-          status.textContent = 'The proposed kit is on the form: review, tweak, then save.';
+          status.textContent = t('The proposed kit is on the form: review, tweak, then save.');
           renderMain();
           refresh();
         });
@@ -2718,7 +2718,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       }
       if (!sealed) {
         const apply = el('button', 'fe-gen small', 'Apply these looks (free)') as HTMLButtonElement;
-        apply.title = 'Puts these effects on your spells; nothing is saved until you save';
+        apply.title = t('Puts these effects on your spells; nothing is saved until you save');
         apply.addEventListener('click', () => {
           for (const key of ['Q', 'W', 'E', 'R'] as const) {
             const look = looks[key];
@@ -2726,7 +2726,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             else delete current.abilities[key].look;
           }
           status.textContent =
-            'The spell looks are on the form: save, then test drive to see them.';
+            t('The spell looks are on the form: save, then test drive to see them.');
           renderMain();
           refresh();
         });
@@ -2814,7 +2814,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       refresh();
     });
     const atkHear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
-    atkHear.title = 'Hear the basic attack';
+    atkHear.title = t('Hear the basic attack');
     atkHear.addEventListener('click', () => playSfx(attackSoundOf(current, false)));
     atkRow.append(atkSel, atkHear);
     slotsPanel.append(atkRow);
@@ -2825,7 +2825,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       // what the string surgery here used to do.
       const genAll = pricedBtn('fe-gen small', 'Generate all four icons', 'image', 4);
       genAll.disabled = generating !== null;
-      genAll.title = 'One icon per spell, in order, each drawn from what that spell does';
+      genAll.title = t('One icon per spell, in order, each drawn from what that spell does');
       genAll.addEventListener('click', () =>
         generateArtKinds(
           (['Q', 'W', 'E', 'R'] as const).map((k) => ({ kind: `icon_${k}`, line: '' })),
@@ -2848,7 +2848,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         small.width = 24;
         small.height = 24;
         small.alt = '';
-        small.title = 'At in-match size';
+        small.title = t('At in-match size');
         iconRow.append(small);
       }
       const badge = refineBadge(kind);
@@ -2907,7 +2907,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const nameInput = el('input', 'fe-input') as HTMLInputElement;
     nameInput.style.marginBottom = '0';
     nameInput.maxLength = 40;
-    nameInput.placeholder = 'Passive name';
+    nameInput.placeholder = t('Passive name');
     nameInput.value = current.passive.name;
     nameInput.addEventListener('input', () => {
       current.passive.name = nameInput.value;
@@ -3140,7 +3140,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (bakedPick !== undefined && choices.some((c) => c.id === bakedPick)) sel.value = bakedPick;
     rowEl.append(sel);
     const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
-    play.title = 'Play this pick on the mannequin';
+    play.title = t('Play this pick on the mannequin');
     play.addEventListener('click', () => {
       if (sel.value !== '') animPreview?.show(sel.value, 'cast');
     });
@@ -3196,7 +3196,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       refresh();
     });
     const hear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
-    hear.title = 'Hear this cast';
+    hear.title = t('Hear this cast');
     hear.addEventListener('click', () => playCastSfx(castSoundOf(ability)));
     soundRow.append(soundSel, hear);
     panel.append(soundRow);
@@ -3419,12 +3419,12 @@ export function openForgeEditor(container: HTMLElement): () => void {
       }
       if (!sealed) {
         const apply = el('button', 'fe-gen small', 'Apply these stats (free)') as HTMLButtonElement;
-        apply.title = 'Puts these stats on the polygons; nothing is saved until you save';
+        apply.title = t('Puts these stats on the polygons; nothing is saved until you save');
         apply.addEventListener('click', () => {
           current.base = { ...p.base };
           current.growth = { ...p.growth };
           status.textContent =
-            'The proposed stats are on the polygons: pull any vertex to adjust, then save.';
+            t('The proposed stats are on the polygons: pull any vertex to adjust, then save.');
           renderMain();
           refresh();
         });
@@ -3456,8 +3456,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const rangedBtn = el('button', `fe-mini${ranged ? ' on' : ''}`, 'Ranged') as HTMLButtonElement;
     meleeBtn.disabled = sealed;
     rangedBtn.disabled = sealed;
-    meleeBtn.title = 'Strike up close; reach pinned, off the polygon';
-    rangedBtn.title = 'Every basic attack fires a bolt; reach becomes an axis';
+    meleeBtn.title = t('Strike up close; reach pinned, off the polygon');
+    rangedBtn.title = t('Every basic attack fires a bolt; reach becomes an axis');
     meleeBtn.addEventListener('click', () => {
       if (!ranged) return;
       current.base.attackRange = MELEE_REACH;
