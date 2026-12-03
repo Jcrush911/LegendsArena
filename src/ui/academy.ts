@@ -1881,7 +1881,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         );
         if (t.of.length > 1) {
           const rm = el('button', 'ac-btn mini', 'x');
-          rm.title = t('Remove this condition');
+          rm.title = 'Убрать это условие';
           rm.addEventListener('click', () =>
             onChange({ kind: t.kind, of: t.of.filter((_, j) => j !== i) }),
           );
