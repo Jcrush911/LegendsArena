@@ -526,7 +526,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = t('Link copied!');
+      copy.textContent = t('Ссылка скопирована!');
       window.setTimeout(() => {
         copy.textContent = t('Скопировать ссылку-приглашение');
       }, 1600);
