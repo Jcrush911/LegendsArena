@@ -63,7 +63,7 @@ const completed = new Promise((resolve, reject) => {
         player.started = true;
         player.selfId = message.selfUnitId;
       player.foeId = message.combatTargetId ?? null;
-      player.isTester = message.combatTargetId !== undefined;
+      player.isTester = message.abilityTestSeat === true;
       }
       if (message.t !== 'snap') return;
       player.ticks++;
