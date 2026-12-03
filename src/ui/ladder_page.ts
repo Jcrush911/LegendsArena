@@ -319,7 +319,7 @@ function climb(rating: number): { pct: number; text: string } {
   const step = TIERS[2]!.min - TIERS[1]!.min;
   const floor = Number.isFinite(tier.min) ? tier.min : next.min - step;
   const pct = Math.max(0, Math.min(1, (rating - floor) / (next.min - floor)));
-  return { pct, text: `${next.min - rating} to ${next.name}` };
+  return { pct, text: `ещё ${next.min - rating} до ранга «${next.name}»` };
 }
 
 export function openLadderPage(
@@ -511,8 +511,8 @@ export function openLadderPage(
     const record = el('div', 'lp-you-line');
     if (me.wins + me.losses > 0) {
       record.append(
-        el('b', '', `${me.wins} won, ${me.losses} lost`),
-        document.createTextNode(`, ${winPct(me.wins, me.losses)}. Form: `),
+        el('b', '', `Побед: ${me.wins}, поражений: ${me.losses}`),
+        document.createTextNode(`, ${winPct(me.wins, me.losses)}. Серия: `),
         formEl(me.form),
       );
     } else record.textContent = 'Рейтинговых матчей в этом режиме пока нет.';
@@ -597,7 +597,7 @@ export function openLadderPage(
           'div',
           'lp-pod-line',
           `${tier.name} ${r.rating}` +
-            (games > 0 ? `, ${winPct(r.wins, r.losses)} of ${games}` : '') +
+            (games > 0 ? `, ${winPct(r.wins, r.losses)} из ${games}` : '') +
             (fav ? `, ${fav.forged ? fav.forged.name : champName(fav.championId)}` : ''),
         ),
       );
