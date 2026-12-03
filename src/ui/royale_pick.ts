@@ -366,6 +366,6 @@ export function showRoyaleJoining(
 
 // What the joining card says while the server seats the person.
 export function joiningLine(crew: 1 | 3 | 5): string {
-  if (crew === 1) return 'Finding fifty seats on the planet, bots in the empty ones.';
-  return `Finding you a crew of ${crew === 3 ? 'three' : 'five'}, bots in the empty seats.`;
+  if (crew === 1) return 'Подбираем игроков на планете. Свободные места займут боты.';
+  return `Подбираем команду из ${crew === 3 ? 'трёх' : 'пяти'} игроков. Свободные места займут боты.`;
 }
