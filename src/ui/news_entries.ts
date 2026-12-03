@@ -38,13 +38,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-12-01',
     title: 'Пять героев получили новое оружие',
     body: [
-      'Ysmer, Ostrand, Fenn, Ashvyn and Nisk have put down the plain shapes they used to carry. ' +
-        "Ysmer's pole now ends in an iron crook with a caged lantern hung from a chain, its " +
-        'panes lit amber. Ostrand holds a broad longsword with a swept guard, Fenn a pair of ' +
-        'daggers, Ashvyn a strung recurve bow, and Nisk a jointed reed blowgun with a ' +
-        'dart tucked in its binding.',
-      "Every skin still colors its champion's weapon: the fuller of the sword, the bow's limbs, " +
-        "the dagger guards and the lantern's cap all take the skin's own color.",
+      "Исмер, Остранд, Фенн, Эшвин и Ниск получили новое оружие вместо прежних упрощённых моделей. У Исмера теперь железный посох с изогнутым навершием и фонарём на цепи. Оружие героев стало детальнее и светится янтарным светом: Остранд держит широкий длинный меч, Фенн — два кинжала, Эшвин — натянутый рекурсивный лук, а Ниск — составную духовую трубку с дротиком.",
+      "Цвет оружия по-прежнему зависит от выбранного облика героя: окрашиваются дол меча, плечи лука, гарды кинжалов и навершие фонаря.",
     ],
     image: 'armory.webp',
     link: { label: 'Герои', to: 'champions' },
@@ -53,10 +48,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-28',
     title: 'Магазин закрывается после первой покупки',
     body: [
-      'A 5v5 match opens with the shop over your base, so the first item is never ' +
-        'forgotten. It used to stay there until you found its Close button. Now, once you ' +
-        'buy an item and the gold left buys nothing but a drink, the shop closes by itself ' +
-        'and the match is in front of you. Press P, or tap Shop on a phone, to open it again.',
+      "В начале матча 5 на 5 магазин открывается поверх вашей базы, чтобы вы сразу могли купить первый предмет. Раньше он оставался открытым, пока вы не нажимали кнопку закрытия. Теперь после покупки первого предмета магазин автоматически закрывается, если оставшегося золота хватает только на расходник, и больше не мешает обзору.",
+      "Чтобы снова открыть магазин, нажмите P или коснитесь кнопки «Магазин» на телефоне.",
     ],
     link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
@@ -64,15 +57,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-28',
     title: 'Маулдрам — новая схватка в Терновнике',
     body: [
-      'A fourth kind of bout joins the Thornfray. Mauldrum is fought in the Cliffs, where the ' +
-        'Voidmaul rises twelve seconds after the landing, and the bout is a race on it: every ' +
-        'blow you land on the Voidmaul counts its damage, and the blow that fells it counts ' +
-        '400 more.',
-      "Everyone else is racing you to it. A takedown takes a fifth of the fallen champion's " +
-        'count, and a fall costs five seconds and the walk back, so the fight around the ' +
-        'creature matters as much as the blows on it. Watch its slam. The most struck when ' +
-        'the clock runs out at 1:40 wins the bout.',
-      'The house bots come for the Voidmaul like everyone else.',
+      "В Терновнике появился четвёртый тип схватки — Маулдрам. Бой проходит на Утёсах: через двенадцать секунд после высадки появляется Чернокрушитель, и начинается гонка за нанесённый ему урон. Каждый ваш удар засчитывается, а игрок, нанёсший последний удар, получает ещё 400 очков.",
+      "Соперники тоже стремятся добраться до чудовища. Устранение противника приносит пятую часть его набранного счёта. После гибели вы теряете пять секунд и время на возвращение, поэтому схватка вокруг чудовища не менее важна, чем атаки по нему. Следите за его ударом по земле: побеждает тот, кто нанёс больше всего урона к окончанию раунда на отметке 1:40.",
+      "Боты также сражаются за Чернокрушителя.",
     ],
     link: { label: 'Играть в Терновник', to: 'play' },
   },
@@ -80,10 +67,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-27',
     title: 'Классический режим 5 на 5 запускается автоматически',
     body: [
-      'Pressing Classic 5v5 used to leave you on a queue card that read 1 / 10, waiting ' +
-        'until you found Start now with bots. Now the queue starts on its own eight seconds ' +
-        'after you join it, filled with bots, and the card counts the seconds down. Anyone ' +
-        'who queues in those seconds plays in the same match, and Start still skips the wait.',
+      "Раньше после выбора классического режима 5 на 5 вы попадали в очередь и ждали, пока соберутся игроки, либо вручную запускали матч с ботами. Теперь матч автоматически начинается через восемь секунд после входа в очередь: свободные места занимают боты, а на карточке отображается обратный отсчёт.",
+      "Все игроки, которые присоединятся в течение этих восьми секунд, попадут в один матч. Кнопка запуска по-прежнему позволяет не ждать и начать сразу.",
     ],
     link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
@@ -91,19 +76,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-27',
     title: 'Исмер — Фонарь перемен',
     body: [
-      'A thirteenth champion takes the field: Ysmer, the Turnlamp, a hooded lamplighter ' +
-        'whose lantern trades places. She and another champion stand, in one beat, each ' +
-        'where the other stood, with a thread of amber light between the two spots.',
-      'Wick Shot is a bolt of lamplight that slows. Hung Lantern hangs a lantern just ahead ' +
-        'of her that mends allies and shows enemies under it; press it again and she is back ' +
-        'where she stood when she hung it. Changeling Spark trades her with the first enemy champion it ' +
-        'strikes, so their marksman suddenly stands among her team. And In My Stead reaches ' +
-        'the champion nearest her aim, friend or foe: an ally in trouble is taken out under ' +
-        'a shield while she takes their place, an enemy is pulled in and held. Allies near ' +
-        'her move faster while badly hurt.',
-      'She plays bot lane as a Support, in 5v5 and on the Wanderseed alike, and the house ' +
-        'bots play her too. She costs 500 laurels and comes with four looks: Default, ' +
-        'Ashlantern, Mirelamp and Gloamglass.',
+      "На поле выходит тринадцатый герой — Исмер, Фонарь перемен. Её фонарь позволяет меняться местами с другими героями: за одно мгновение она и выбранная цель оказываются на местах друг друга, а между точками остаётся янтарный след.",
+      "«Искра фитиля» выпускает замедляющий луч света. «Подвешенный фонарь» размещает впереди фонарь, который лечит союзников и раскрывает врагов; повторное применение возвращает Исмер на исходное место. «Искра подмены» меняет её местами с первым вражеским героем, которого заденет. «Вместо меня» находит ближайшего к прицелу героя — союзника или врага: союзника Исмер укрывает щитом и занимает его место, а врага притягивает и удерживает. Раненые союзники рядом с ней передвигаются быстрее.",
+      "Исмер играет на нижней линии в роли поддержки в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать её. Герой стоит 500 лавров и доступен в четырёх обликах: стандартном, «Пепельный фонарь», «Болотный свет» и «Сумрачное стекло».",
     ],
     image: 'ysmer.webp',
     link: { label: 'Герои', to: 'champions' },
@@ -112,11 +87,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-26',
     title: 'Королевская битва и Терновник работают плавнее',
     body: [
-      'The 5v5 has played its updates out at the pace the match runs for a few days. The ' +
-        'battle royale, the Thornfray and watching a live match now do the same: over a long ' +
-        'connection, champions, bots and spells on the planet move smoothly instead of ' +
-        'jumping and pausing.',
-      'Your own champion still answers your click at once.',
+      "Режим 5 на 5 уже несколько дней обрабатывает обновления с той же скоростью, с какой идёт матч. Теперь так же работают королевская битва, Терновник и просмотр текущих матчей.",
+      "Даже при нестабильном или медленном соединении герои, боты и умения на планете движутся плавно, без рывков и остановок. Ваш герой по-прежнему мгновенно реагирует на ваши нажатия.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
