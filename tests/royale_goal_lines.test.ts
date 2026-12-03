@@ -152,7 +152,7 @@ describe('every place the level shows, for the same points', () => {
       expect(levelText(points)).toBe(line.text);
       // The note under a pop that lands on this total without a new level.
       if (points > step.from)
-        expect(goalPopNote(points - 1, points)).toBe(`${left} to Level ${line.next}`);
+        expect(goalPopNote(points - 1, points)).toBe(`${pointsText(left)} до уровня ${line.next}`);
       // Respawn's end card, its bar and its Play the next match, for a
       // match that brought the line here without a new level.
       const card = goalModel(step.from, points - step.from);
@@ -166,7 +166,7 @@ describe('every place the level shows, for the same points', () => {
     expect(goalLine(19_475).text).toBe('Уровень 39 · 1 000 очков до уровня 40');
     expect(goalPopNote(19_000, 19_475)).toBe('Достигнут уровень 39');
     expect(goalPopNote(19_475, 19_476)).toBe('999 очков до уровня 40');
-    expect(goalPopNote(19_474, 19_475)).toBe('Level 39 reached');
+    expect(goalPopNote(19_474, 19_475)).toBe('Достигнут уровень 39');
     expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1 000 до уровня 40');
     expect(goalModel(0, 1_200).line).toMatch(/^\+1 200 очков за матч · /);
   });
