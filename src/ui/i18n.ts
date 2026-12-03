@@ -5,6 +5,12 @@ export type GameLanguage = 'en' | 'ru';
 let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
+  Pyrefang: 'Пламенный клык',
+  Voidmaul: 'Чернокрушитель',
+  Warden: 'Страж',
+  Spinecrest: 'Шипогрив',
+  Brackenlings: 'Терновники',
+  Barkmaw: 'Короед',
   Might: 'Мощь',
   Tide: 'Прилив',
   Tempo: 'Темп',
