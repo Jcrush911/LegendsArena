@@ -13,6 +13,7 @@ import { nextTier, TIERS, tierOf } from '../net/tiers';
 import { CHAMPIONS } from '../sim/content/champions';
 import { openBotPage } from './bot_page';
 import { setPortrait } from './champion_art';
+import { championDisplayName } from './champion_localization';
 import { type BotChip, botChips, buildPool, type WatchReplay } from './ladder_bots';
 import { MIN_RATED_GAMES, placeLine, WAY_LABELS } from './ladder_card';
 import { el } from './menu';
@@ -272,7 +273,7 @@ async function post<T>(path: string, body: unknown): Promise<Outcome<T>> {
 }
 
 function champName(id: string): string {
-  return CHAMPIONS[id]?.name.split(',')[0] ?? id;
+  return CHAMPIONS[id] ? championDisplayName(id, CHAMPIONS[id].name) : id;
 }
 
 function formEl(form: readonly Result[]): HTMLElement {
