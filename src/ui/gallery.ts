@@ -329,7 +329,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
           note.textContent = r?.ok
             ? r.takenDown === true
               ? 'Reported; this champion is now down pending review.'
-              : 'Reported. Thank you.'
+              : t('Reported. Thank you.')
             : String(r?.error ?? 'Could not send the report.');
           if (r?.ok) reason.value = '';
         });
