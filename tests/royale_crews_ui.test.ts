@@ -90,7 +90,7 @@ describe('the top line and the win line in Crews', () => {
     expect(winLine(oneLife, 100, true)).toBe('Последняя команда побеждает');
     expect(winCardWords('respawn', true).title).toBe('Побеждает команда с большим счётом');
     expect(winCardWords('one_life', true).title).toBe('Последняя команда побеждает');
-    expect(winCardWords('one_life').title).toBe('Побеждает последний');
+    expect(winCardWords('one_life').title).toBe('Последний выживший');
   });
 
   it('tells a champion out for good where its crew placed, or that it watches it', () => {
