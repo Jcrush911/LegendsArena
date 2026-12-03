@@ -31,6 +31,7 @@ interface DraftState {
   humanSeats: Map<number, number>;
   locked: Set<number>;
   left: Set<number>;
+  intentional: Set<number>;
   deadline: number;
   startAt: number;
   startTimer: ReturnType<typeof setTimeout>;
@@ -324,7 +325,7 @@ export class LiveMatchRoom extends DurableObject {
       const seat = [...this.sockets.values()].find((candidate) => candidate.clientId === clientId);
       if (!seat || draft.left.has(clientId)) {
         const reserved = match.handleDisconnect(clientId);
-        if (reserved && !draft.left.has(clientId)) this.reconnectSeats.set(pick.accountId ?? clientId, reserved);
+        if (reserved && !draft.intentional.has(clientId)) this.reconnectSeats.set(pick.accountId ?? clientId, reserved);
         continue;
       }
       const player = match.players.get(clientId);
@@ -351,8 +352,21 @@ export class LiveMatchRoom extends DurableObject {
       }
       return;
     }
-    if (msg.t === 'queue' || msg.t === 'start_now') {
+    if (msg.t === 'queue') {
       await this.queue(seat);
+      return;
+    }
+    if (msg.t === 'start_now') {
+      if (this.draft) await this.finishDraft(this.draft);
+      else await this.queue(seat);
+      return;
+    }
+    if (msg.t === 'pick') {
+      this.lockDraftPick(seat, msg);
+      return;
+    }
+    if (msg.t === 'lane') {
+      this.setDraftLane(seat, msg.lane);
       return;
     }
     if (msg.t === 'leave') {
@@ -394,6 +408,10 @@ export class LiveMatchRoom extends DurableObject {
 
   private removeSeat(seat: LiveSeat): void {
     if (!this.sockets.delete(seat.socket)) return;
+    if (this.draft?.humanSeats.has(seat.clientId)) {
+      this.draft.left.add(seat.clientId);
+      if (seat.intentionalLeave) this.draft.intentional.add(seat.clientId);
+    }
     const match = this.match;
     if (match?.players.has(seat.clientId)) {
       const reserved = match.handleDisconnect(seat.clientId);
