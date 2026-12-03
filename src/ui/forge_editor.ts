@@ -489,7 +489,7 @@ const EXAMPLE_LINES = [
 // The prefix a build's error wears when the reference check is what
 // stopped it (server/reference_check.ts holds the same string; the
 // client cannot import server code, and a wire marker is the seam).
-const REFERENCE_REFUSAL = 'Эта ссылка не подходит для сборки:';
+const REFERENCE_REFUSAL = 'this reference will not build:';
 
 const BRIEF_EXAMPLES = [
   'Инженер осады, который устанавливает турели и меняет позицию в каждом бою',
@@ -1438,7 +1438,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             if (job.status === 'success') {
               finalizing = false;
               status.textContent =
-                'Built and rigged: check it in the workshop, hang its weapon, then give it its animations (Step 5).';
+                'Модель собрана и подготовлена. Проверьте её в мастерской, добавьте оружие и анимации (шаг 5).';
               // Once the fresh rows land, the workshop opens on the new
               // static model: validating it is exactly the point.
               void loadDrafts().then(() => {
@@ -1453,15 +1453,15 @@ export function openForgeEditor(container: HTMLElement): () => void {
               // it keeps its own place on the panel with a way past it.
               if (why.startsWith(REFERENCE_REFUSAL)) {
                 refusedReference = why.slice(REFERENCE_REFUSAL.length).trim();
-                settle('Your reference was read before spending: nothing was spent.');
+                settle('Ссылка проверена до списания ресурсов: ничего не потрачено.');
                 return;
               }
-              settle(`The build failed (${why}); your embers came back.`);
+              settle(`Не удалось собрать героя (${why}). Ресурсы возвращены.`);
               return;
             }
             currentStage = job.stage ?? '';
             const named = stageList.find((s) => s.key === currentStage);
-            status.textContent = `Building: ${named?.label.toLowerCase() ?? currentStage}...`;
+            status.textContent = `Сборка: ${named?.label.toLowerCase() ?? currentStage}...`;
             applyStageState();
             window.setTimeout(poll, 2000);
           });
