@@ -78,12 +78,12 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-27',
-    title: 'The classic 5v5 starts by itself',
+    title: 'Классический режим 5 на 5 запускается автоматически',
     body: [
-      'Pressing Classic 5v5 used to leave you on a queue card that read 1 / 10, waiting ' +
-        'until you found Start now with bots. Now the queue starts on its own eight seconds ' +
-        'after you join it, filled with bots, and the card counts the seconds down. Anyone ' +
-        'who queues in those seconds plays in the same match, and Start still skips the wait.',
+      'Раньше после выбора классического режима 5 на 5 вы попадали в очередь и ждали, пока наберутся игроки или вы нажмёте '
+        '«Начать с ботами». Теперь матч автоматически запускается через восемь секунд '
+        'после входа в очередь, свободные места занимают боты, а таймер показывает оставшееся время. Любой игрок, '
+        'который присоединится за это время, попадёт в тот же матч. Кнопка запускает игру немедленно.',
     ],
     link: { label: 'Play the classic 5v5', to: 'play' },
   },
