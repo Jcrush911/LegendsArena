@@ -51,12 +51,12 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-28',
-    title: 'The opening shop steps aside after your first item',
+    title: 'Магазин закрывается после первой покупки',
     body: [
-      'A 5v5 match opens with the shop over your base, so the first item is never ' +
-        'forgotten. It used to stay there until you found its Close button. Now, once you ' +
-        'buy an item and the gold left buys nothing but a drink, the shop closes by itself ' +
-        'and the match is in front of you. Press P, or tap Shop on a phone, to open it again.',
+      'В матче 5 на 5 магазин открывается сразу у вашей базы, чтобы вы не забыли купить первый предмет. '
+        'Раньше он оставался на экране, пока вы не нажмёте кнопку закрытия. Теперь, когда вы '
+        'покупаете предмет и оставшегося золота хватает только на расходник, магазин закрывается автоматически '
+        'и больше не мешает игре. Нажмите P или кнопку «Магазин» на телефоне, чтобы открыть его снова.',
     ],
     link: { label: 'Play the classic 5v5', to: 'play' },
   },
