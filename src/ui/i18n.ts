@@ -420,6 +420,23 @@ const RU: Record<string, string> = {
   'Version': 'Версия',
   'When': 'Когда',
   'The Record of': 'История матчей: ',
+  'Riftstep': 'Шаг разлома',
+  'Zephyr': 'Зефир',
+  'Mend': 'Исцеление',
+  'Sear': 'Опаление',
+  'Riftstep:': 'Шаг разлома:',
+  'Zephyr:': 'Зефир:',
+  'Mend:': 'Исцеление:',
+  'Sear:': 'Опаление:',
+  'Gentle': 'Щадящий режим',
+  'Normal': 'Обычный режим',
+  'None (Range)': 'Без ботов (Полигон)',
+  'Enemy bots': 'Боты противника',
+  'The coach': 'Тренер',
+  'Your bot': 'Ваш бот',
+  'Playbook': 'Тактика',
+  'Queue': 'Очередь',
+  'Ready': 'Готово',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
