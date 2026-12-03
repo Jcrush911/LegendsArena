@@ -169,10 +169,10 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-15',
     title: 'Играйте с друзьями без регистрации',
     body: [
-      'A private lobby no longer needs an account. Press Play with friends on the front page, or the Private lobby tile on your home, and share the invite link or its six-letter code.',
-      'A friend who opens the link sees whose lobby it is and how many are already in. They pick the name they will play under, which is also their name on the ladder, and press Join the lobby. If they would rather sign in or make an account first, the invitation waits for them. A code typed under the ways to play on the front page works too.',
-      'The lobby also stays open after its match. On the end screen, Back to the lobby takes you back to the same lobby with the same code, on the side you played, and the host starts the next one. The link keeps working: a friend who opens it during a match waits in the lobby and plays the next one. A party you queue from the lobby comes back to it after its match too.',
-      'As host, you can remove someone from your lobby. As before, a lobby match is never rated and scores no points on the ladder.',
+      "Теперь для создания приватного лобби не нужен аккаунт. Нажмите «Играть с друзьями» на главной странице или выберите карточку «Своя комната» и поделитесь ссылкой-приглашением либо шестизначным кодом.",
+      "Друг, открывший ссылку, увидит, кому принадлежит комната и сколько игроков уже внутри. Он сможет выбрать имя, под которым будет играть и которое появится в рейтинге, а затем нажать «Войти в комнату». Если он сначала захочет войти в аккаунт или создать его, приглашение будет ждать. Можно также ввести код в разделе режимов на главной странице.",
+      "Комната остаётся открытой и после завершения матча. На экране результатов кнопка «Назад в комнату» возвращает всех в то же лобби с прежним кодом и на ту же сторону. Хозяин комнаты запускает следующий матч. Ссылка продолжает работать: если друг откроет её во время матча, он попадёт в лобби и сможет сыграть следующую игру. Группа, созданная в комнате, тоже возвращается туда после матча.",
+      "Хозяин комнаты может исключить участника. Как и прежде, матчи в лобби не влияют на рейтинг и не приносят очков.",
     ],
     link: { label: 'Играть с друзьями', to: 'play' },
   },
@@ -180,8 +180,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-15',
     title: 'Сумрачное стекло: четвёртый облик каждого героя',
     body: [
-      'All twelve champions now have a fourth skin, Gloamglass: a body of dark glass lit from within, each champion in their own glow. It is the same line across the whole roster, so a crew can match.',
-      'Pick it under the champion card before a match, in the battle royale, in Thornfray and in a 5v5, or for your own bot in the Academy. In the battle royale, the house bots wear it too.',
+      "Теперь у всех двенадцати героев появился четвёртый облик — «Сумрачное стекло». Это тела из тёмного стекла с внутренним свечением; у каждого героя свой оттенок. Единая стилистика позволяет всей команде подобрать сочетающиеся облики.",
+      "Выберите облик под карточкой героя перед матчем: он доступен в королевской битве, Терновнике и режиме 5 на 5, а также для вашего бота в Академии. В королевской битве этот облик могут использовать и штатные боты.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -277,22 +277,10 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-20',
     title: 'Терновник: восемь героев и шесть схваток',
     body: [
-      'A new way to play on the Wanderseed. Eight champions land on a Thornyard, a small part ' +
-        "of the planet around one region's heart, and play a bout of a minute and a half or so " +
-        'to a rule of its own. Each bout pays bushels by place, five to the first down to none ' +
-        'for the last three. Five bouts, then the Final, where every place pays double, and the ' +
-        'most bushels wins the Thornfray.',
-      'Two kinds of bout to start with. In Lastwick you have one life, the light closes fast, ' +
-        'and the last one standing wins. In Starglean a fall costs five seconds: open caches for ' +
-        'one each, a golden one for two and a Seedfall cache for three, take one from whoever ' +
-        'you bring down, and the most gleaned when the clock runs out wins.',
-      'You keep your champion for the whole match, and every bout lands you a level higher with ' +
-        "more of your build. Between two bouts, ten seconds over the globe show everyone's " +
-        'bushels and the next rule while you pick where to land, and the last winner picks a ' +
-        'Graft for the next bout. House bots take every seat nobody does.',
-      'Takedowns, assists and caches score on the ladder as in the battle royale, and the end ' +
-        'pays the top three. Press Thornfray under the gold button on the front page, or its ' +
-        'tile on your home.',
+      "Новый режим на Вандерсиде. Восемь героев высаживаются в Терновом саду — небольшом участке планеты вокруг сердца одного из регионов — и сражаются около полутора минут по особым правилам. За место начисляются корзины урожая: пять за первое место и ни одной за три последних. После пяти схваток начинается Финал, где награда за каждое место удваивается. Побеждает тот, кто соберёт больше всего урожая.",
+      "Для начала доступны два типа схваток. В «Последнем фитиле» у вас одна жизнь, свет быстро сужается, а победителем становится последний выживший. В «Сборе звёзд» гибель отнимает пять секунд: открывайте тайники, получая по одному очку за обычный, два за золотой и три за тайник высадки семян. Очко также можно забрать у поверженного противника. Побеждает тот, кто соберёт больше всего к окончанию таймера.",
+      "Вы играете одним и тем же героем весь матч, а после каждой схватки получаете уровень и дополнительные предметы сборки. Между схватками есть десять секунд на глобусе: можно посмотреть урожай всех игроков, узнать следующее правило и выбрать место высадки. Победитель предыдущей схватки выбирает прививку для следующей. Все свободные места занимают штатные боты.",
+      "Устранения, помощь и открытые тайники приносят очки рейтинга так же, как в королевской битве; в конце награждаются три лучших игрока. Чтобы начать, выберите «Терновник» под золотой кнопкой на главной странице или соответствующую карточку в меню.",
     ],
     image: 'thornfray.webp',
     link: { label: 'Играть в Терновник', to: 'play' },
