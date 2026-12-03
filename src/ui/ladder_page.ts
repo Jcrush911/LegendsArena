@@ -319,7 +319,7 @@ function climb(rating: number): { pct: number; text: string } {
   const step = TIERS[2]!.min - TIERS[1]!.min;
   const floor = Number.isFinite(tier.min) ? tier.min : next.min - step;
   const pct = Math.max(0, Math.min(1, (rating - floor) / (next.min - floor)));
-  return { pct, text: `ещё ${next.min - rating} до ранга «${next.name}»` };
+  return { pct, text: `ещё ${next.min - rating} до ранга «${t(next.name)}»` };
 }
 
 export function openLadderPage(
@@ -481,7 +481,7 @@ export function openLadderPage(
     const tier = tierOf(me.rating);
     const box = el('div', 'lp-you');
     const left = el('div', 'lp-you-tier');
-    left.append(emblem(tier, 96), el('span', 'lp-tier-name', tier.name));
+    left.append(emblem(tier, 96), el('span', 'lp-tier-name', t(tier.name)));
     const mid = el('div', '');
     mid.append(el('div', 'lp-you-rating', String(me.rating)));
     const place = el('div', 'lp-you-line');
@@ -527,7 +527,7 @@ export function openLadderPage(
     tr.append(el('td', 'lp-rank', String(r.rank)));
     const name = el('td', 'lp-name');
     const line = el('div', 'lp-name-line');
-    line.append(emblem(tier, 20), document.createTextNode(r.name), el('span', 'tier', tier.name));
+    line.append(emblem(tier, 20), document.createTextNode(r.name), el('span', 'tier', t(tier.name)));
     name.append(line);
     // A bot row names whose bot it is; by hand the name is the account's
     // own and there is nothing to add.
