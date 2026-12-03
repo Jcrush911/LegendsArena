@@ -45,6 +45,6 @@ describe('the Discord welcome', () => {
     // Being asked to join a server you are standing in reads as a bug.
     expect(welcomeWords('created').link).toBe('Перейти в Discord');
     expect(welcomeWords('joined').link).toBe('Открыть сервер');
-    expect(welcomeWords('joined').lead).toContain('you are in the Discord');
+    expect(welcomeWords('joined').lead).toContain('уже на сервере Discord');
   });
 });
