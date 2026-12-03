@@ -23,12 +23,12 @@ describe('the crew size on the quick pick', () => {
 
   it('offers Solo, Trios and Fives, Solo first', () => {
     expect(CREW_CHOICES.map((c) => [c.crew, c.title])).toEqual([
-      [1, 'Solo'],
-      [3, 'Trios'],
-      [5, 'Fives'],
+      [1, 'Соло'],
+      [3, 'Тройки'],
+      [5, 'Пятёрки'],
     ]);
-    expect(crewChoice(undefined).title).toBe('Solo');
-    expect(crewChoice(5).title).toBe('Fives');
+    expect(crewChoice(undefined).title).toBe('Соло');
+    expect(crewChoice(5).title).toBe('Пятёрки');
   });
 
   it('keeps Solo off the pick, as on the wire, and sends the size it holds', () => {
@@ -52,8 +52,8 @@ describe('the crew size on the quick pick', () => {
   });
 
   it('says what the joining card waits on', () => {
-    expect(joiningLine(1)).toMatch(/fifty seats/);
-    expect(joiningLine(3)).toBe('Finding you a crew of three, bots in the empty seats.');
+    expect(joiningLine(1)).toMatch(/Подбираем игроков/);
+    expect(joiningLine(3)).toBe('Подбираем команду из трёх игроков. Свободные места займут боты.');
   });
 });
 
@@ -90,7 +90,7 @@ describe('the top line and the win line in Crews', () => {
     expect(winLine(oneLife, 100, true)).toBe('Последняя команда побеждает');
     expect(winCardWords('respawn', true).title).toBe('Побеждает команда с большим счётом');
     expect(winCardWords('one_life', true).title).toBe('Последняя команда побеждает');
-    expect(winCardWords('one_life').title).toBe('Побеждает последний выживший');
+    expect(winCardWords('one_life').title).toBe('Побеждает последний');
   });
 
   it('tells a champion out for good where its crew placed, or that it watches it', () => {
