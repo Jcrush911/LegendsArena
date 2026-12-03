@@ -1,4 +1,4 @@
-name: Deploy isolated Cloudflare game DO preview # Deploys only the separate probe Worker
+name: Deploy isolated Cloudflare game DO preview # Deploys the isolated live-protocol probe Worker only
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
       - name: Checkout isolated experiment
         uses: actions/checkout@v7
         with:
-          ref: cloudflare-game-server-experiment
+          ref: cloudflare-live-protocol-experiment
           lfs: true
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
