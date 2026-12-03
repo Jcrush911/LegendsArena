@@ -1,4 +1,4 @@
-name: Deploy isolated Cloudflare game DO preview
+name: Deploy isolated Cloudflare game DO preview # Deploys only the separate probe Worker
 
 on:
   workflow_dispatch:
