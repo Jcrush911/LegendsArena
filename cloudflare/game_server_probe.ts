@@ -96,7 +96,7 @@ for(let i=0;i<10;i++){
    state[i].ticks++;
    if(i===0&&m.self){
     for(const k of keys) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
-    const nextLearn=keys.find(k=>!ranked[k]&&k!=='R');
+    const nextLearn=keys.find(k=>!ranked[k]);
     if(nextLearn) ws.send(JSON.stringify({t:'skill',key:nextLearn}));
     const nextCast=keys.find(k=>ranked[k]&&!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=12));
     if(nextCast){
