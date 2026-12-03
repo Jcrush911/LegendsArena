@@ -56,11 +56,15 @@ function sproutDelta(id: string, me: GraftReader | null): string | null {
   };
   if (stat.ad) {
     const n = Math.round(of(me.ad, stat.ad));
-    return n > 0 ? `+${n} attack damage now` : null;
+    return n > 0 ? `+${n} к физическому урону` : null;
   }
   if (stat.hp) {
     const n = Math.round(of(me.maxHp, stat.hp));
-    return n > 0 ? `+${n} health now` : null;
+    return n > 0 ? `+${n} к здоровью` : null;
+  }
+  if (stat.attackSpeed) {
+    const n = Math.round(stat.attackSpeed * 100);
+    return n > 0 ? `+${n}% к скорости атаки` : null;
   }
   return null;
 }
@@ -91,7 +95,7 @@ export function prizeSubtitle(lasts: 'next' | 'all'): string {
     : 'Усиление на весь матч. Не торопитесь.';
 }
 export const GRADE_HINTS: Readonly<Record<GraftGrade, string>> = {
-  sprout: 'Усиление характеристик, складывается дважды',
+  sprout: 'Характеристики +15% ×2',
   bough: 'Меняет правило',
   heartwood: 'Меняет ваши умения',
 };
