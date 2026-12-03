@@ -38,87 +38,87 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-12-01',
     title: 'Пять героев получили новое оружие',
     body: [
-      'Исмер, Остранд, Фенн, Эшвин и Ниск сменили прежнее оружие. '
+      'Ysmer, Ostrand, Fenn, Ashvyn and Nisk have put down the plain shapes they used to carry. ' +
         "Ysmer's pole now ends in an iron crook with a caged lantern hung from a chain, its " +
-        'Оружие теперь детализировано и подсвечено янтарным светом. Остранд сражается широким длинным мечом, Фенн — парой '
-        'кинжалов, Эшвин — изогнутым луком, а Ниск — составной духовой трубкой с '
-        'дротиком.'
-      "Каждый облик меняет цвет оружия героя: дол меча, плечи лука, " +
-        "гарды кинжалов и навершие фонаря окрашиваются в цвета выбранного облика.",
+        'panes lit amber. Ostrand holds a broad longsword with a swept guard, Fenn a pair of ' +
+        'daggers, Ashvyn a strung recurve bow, and Nisk a jointed reed blowgun with a ' +
+        'dart tucked in its binding.',
+      "Every skin still colors its champion's weapon: the fuller of the sword, the bow's limbs, " +
+        "the dagger guards and the lantern's cap all take the skin's own color.",
     ],
     image: 'armory.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-11-28',
     title: 'Магазин закрывается после первой покупки',
     body: [
-      'В матче 5 на 5 магазин открывается сразу у вашей базы, чтобы вы не забыли купить первый предмет. '
-        'Раньше он оставался на экране, пока вы не нажмёте кнопку закрытия. Теперь, когда вы '
-        'покупаете предмет и оставшегося золота хватает только на расходник, магазин закрывается автоматически '
-        'и больше не мешает игре. Нажмите P или кнопку «Магазин» на телефоне, чтобы открыть его снова.',
+      'A 5v5 match opens with the shop over your base, so the first item is never ' +
+        'forgotten. It used to stay there until you found its Close button. Now, once you ' +
+        'buy an item and the gold left buys nothing but a drink, the shop closes by itself ' +
+        'and the match is in front of you. Press P, or tap Shop on a phone, to open it again.',
     ],
-    link: { label: 'Play the classic 5v5', to: 'play' },
+    link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
   {
     day: '2026-11-28',
-    title: 'Маулдрам — новый режим схватки в Терновнике',
+    title: 'Маулдрам — новая схватка в Терновнике',
     body: [
-      'В Терновнике появился четвёртый тип схватки. Маулдрам проходит на Утёсах, где '
-        'Чернокрушитель появляется через 12 секунд после высадки. Главная цель — нанести ему как можно больше урона: каждый '
-        'удар по Чернокрушителю засчитывается, а последний удар приносит '
-        'дополнительные 400 очков.',
+      'A fourth kind of bout joins the Thornfray. Mauldrum is fought in the Cliffs, where the ' +
+        'Voidmaul rises twelve seconds after the landing, and the bout is a race on it: every ' +
+        'blow you land on the Voidmaul counts its damage, and the blow that fells it counts ' +
+        '400 more.',
       "Everyone else is racing you to it. A takedown takes a fifth of the fallen champion's " +
         'count, and a fall costs five seconds and the walk back, so the fight around the ' +
         'creature matters as much as the blows on it. Watch its slam. The most struck when ' +
         'the clock runs out at 1:40 wins the bout.',
       'The house bots come for the Voidmaul like everyone else.',
     ],
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-11-27',
     title: 'Классический режим 5 на 5 запускается автоматически',
     body: [
-      'Раньше после выбора классического режима 5 на 5 вы попадали в очередь и ждали, пока наберутся игроки или вы нажмёте '
-        '«Начать с ботами». Теперь матч автоматически запускается через восемь секунд '
-        'после входа в очередь, свободные места занимают боты, а таймер показывает оставшееся время. Любой игрок, '
-        'который присоединится за это время, попадёт в тот же матч. Кнопка запускает игру немедленно.',
+      'Pressing Classic 5v5 used to leave you on a queue card that read 1 / 10, waiting ' +
+        'until you found Start now with bots. Now the queue starts on its own eight seconds ' +
+        'after you join it, filled with bots, and the card counts the seconds down. Anyone ' +
+        'who queues in those seconds plays in the same match, and Start still skips the wait.',
     ],
-    link: { label: 'Play the classic 5v5', to: 'play' },
+    link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
   {
     day: '2026-11-27',
     title: 'Исмер — Фонарь перемен',
     body: [
-      'На поле выходит тринадцатый герой — Исмер, Фонарь перемен, таинственная хранительница фонаря, '
-        'способная меняться местами с другими героями. За одно мгновение она и выбранная цель оказываются '
-        'на местах друг друга, а между точками остаётся янтарный след.',
-      '«Искра фитиля» выпускает замедляющий луч света. «Подвешенный фонарь» размещает фонарь впереди: он лечит союзников и раскрывает врагов; повторное применение возвращает Исмер на исходное место. '
-        ''
-        '«Искра подмены» меняет её местами с первым вражеским героем, которого заденет. '
-        'В результате стрелок противника может оказаться прямо среди её союзников. «Вместо меня» достигает '
-        'ближайшего к прицелу героя — друга или врага: союзника она укрывает щитом и занимает его место, '
-        'а врага притягивает и удерживает. Союзники рядом с ней '
-        'быстрее передвигаются, если их здоровье на исходе.',
-      'Исмер играет на нижней линии в роли поддержки в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать её. '
-        'Она стоит 500 лавров и доступна в четырёх обликах: стандартном, '
-        'Пепельный фонарь, Болотный свет и Сумрачное стекло.',
+      'A thirteenth champion takes the field: Ysmer, the Turnlamp, a hooded lamplighter ' +
+        'whose lantern trades places. She and another champion stand, in one beat, each ' +
+        'where the other stood, with a thread of amber light between the two spots.',
+      'Wick Shot is a bolt of lamplight that slows. Hung Lantern hangs a lantern just ahead ' +
+        'of her that mends allies and shows enemies under it; press it again and she is back ' +
+        'where she stood when she hung it. Changeling Spark trades her with the first enemy champion it ' +
+        'strikes, so their marksman suddenly stands among her team. And In My Stead reaches ' +
+        'the champion nearest her aim, friend or foe: an ally in trouble is taken out under ' +
+        'a shield while she takes their place, an enemy is pulled in and held. Allies near ' +
+        'her move faster while badly hurt.',
+      'She plays bot lane as a Support, in 5v5 and on the Wanderseed alike, and the house ' +
+        'bots play her too. She costs 500 laurels and comes with four looks: Default, ' +
+        'Ashlantern, Mirelamp and Gloamglass.',
     ],
     image: 'ysmer.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-11-26',
     title: 'Королевская битва и Терновник работают плавнее',
     body: [
-      'Несколько дней режим 5 на 5 уже обрабатывает обновления с той же скоростью, с какой идёт матч. Теперь '
-        'королевская битва, Терновник и просмотр текущих матчей работают так же. Даже при долгом '
-        'соединении герои, боты и умения на планете движутся плавно, без '
-        'рывков и остановок.',
-      'Ваш герой по-прежнему мгновенно реагирует на нажатия.',
+      'The 5v5 has played its updates out at the pace the match runs for a few days. The ' +
+        'battle royale, the Thornfray and watching a live match now do the same: over a long ' +
+        'connection, champions, bots and spells on the planet move smoothly instead of ' +
+        'jumping and pausing.',
+      'Your own champion still answers your click at once.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-26',
@@ -131,7 +131,7 @@ export const NEWS: readonly NewsEntry[] = [
       'It waits until you close the shop, and if you close the card with its button it stays ' +
         'away for the rest of the match.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-25',
@@ -147,7 +147,7 @@ export const NEWS: readonly NewsEntry[] = [
       'And it remembers: after two such matches, even short ones, the next starts lighter from ' +
         'its very first frame.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
@@ -159,7 +159,7 @@ export const NEWS: readonly NewsEntry[] = [
         'hundredths of a second when it must, so champions, minions and spells move smoothly. ' +
         'Your own champion still answers your click at once.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
@@ -171,7 +171,7 @@ export const NEWS: readonly NewsEntry[] = [
       'It also says when you stand at your fountain again, and the pause menu opened over a ' +
         'fall counts the same seconds.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
@@ -187,7 +187,7 @@ export const NEWS: readonly NewsEntry[] = [
       'The ring is gold while you are the one nearest its heart, red while someone else is, ' +
         'and the house bots come for it like everyone else.',
     ],
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-11-22',
@@ -196,7 +196,7 @@ export const NEWS: readonly NewsEntry[] = [
       "The mages' finished item now has a signature of its own. Firstbolt: your abilities deal 12% more damage to a target above 70% of its health. Deathmark finishes a fight; Firstbolt starts one, so the spell you open with hits hardest.",
       'Tempest Core gives 160 ability power instead of 175 to make room for it. The house bots that build it get Firstbolt too, in the lanes and on the Wanderseed.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-19',
@@ -205,7 +205,7 @@ export const NEWS: readonly NewsEntry[] = [
       'In Respawn, a champion who falls and picks no point on the globe now comes back a step from a cache, at least ten meters from every enemy, instead of at the edge of the light. Stand still for a second and a half and your next piece is on its way while you get your bearings.',
       'The house bots come back the same way. Tap the globe during the wait and you return exactly where you chose, as before; with no cache standing in the light, you return at its edge.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-17',
@@ -214,7 +214,7 @@ export const NEWS: readonly NewsEntry[] = [
       'On the Wanderseed, a champion who picks no landing point during the drop now comes down a step from a cache instead of in an empty field. Take one step, stand still for a second and a half, and the first piece of your build is yours.',
       'Your company lands close by as always, so you may have to win that cache first. Pick a point on the globe and you land exactly where you chose, as before.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-15',
@@ -225,7 +225,7 @@ export const NEWS: readonly NewsEntry[] = [
       'The lobby also stays open after its match. On the end screen, Back to the lobby takes you back to the same lobby with the same code, on the side you played, and the host starts the next one. The link keeps working: a friend who opens it during a match waits in the lobby and plays the next one. A party you queue from the lobby comes back to it after its match too.',
       'As host, you can remove someone from your lobby. As before, a lobby match is never rated and scores no points on the ladder.',
     ],
-    link: { label: 'Play with friends', to: 'play' },
+    link: { label: 'Играть с друзьями', to: 'play' },
   },
   {
     day: '2026-11-15',
@@ -234,7 +234,7 @@ export const NEWS: readonly NewsEntry[] = [
       'All twelve champions now have a fourth skin, Gloamglass: a body of dark glass lit from within, each champion in their own glow. It is the same line across the whole roster, so a crew can match.',
       'Pick it under the champion card before a match, in the battle royale, in Thornfray and in a 5v5, or for your own bot in the Academy. In the battle royale, the house bots wear it too.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-10',
@@ -243,7 +243,7 @@ export const NEWS: readonly NewsEntry[] = [
       'In Respawn, the two big creatures of the Wanderseed now rise at 1:40 instead of 3:00. They are called at 1:10, just after the first Seedfall lands, and their markers count down at the edge of your screen.',
       'The last hit pays two pieces of your build, all your health and mana, and a Heartwood Graft, and everyone sees who took it. Coming back is cheap in Respawn, so go for the steal. Once one falls, it rises again two and a half minutes later. One life keeps its 3:00.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-09',
@@ -252,7 +252,7 @@ export const NEWS: readonly NewsEntry[] = [
       'In a 5v5 with other people in it, a champion left without orders for two minutes goes to a bot, so the match stays fair for everyone else. Until now that happened without a word.',
       'Now, after a minute and a half of silence, the game tells you so, and the tab title says "Still there?" if you are on another tab. Any order in the next 30 seconds keeps your champion yours.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-06',
@@ -261,7 +261,7 @@ export const NEWS: readonly NewsEntry[] = [
       'On the Wanderseed, a champion that only swings loses most duels. Now, when you take a hit and have not cast a spell yet this match, every spell you could cast right then glows gold on your bar.',
       'Press it, or tap it on a phone, and the glow is gone for the rest of the match.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-05',
@@ -270,7 +270,7 @@ export const NEWS: readonly NewsEntry[] = [
       'Clicking the ground is still how most of us walk, but now the arrow keys walk too. Hold one and your champion keeps going that way on the screen; hold two for a diagonal, and let go to stop.',
       'It works in 5v5, on the Wanderseed and in Thornfray. Q W E R, A, S and the sigils keep their keys.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-03',
@@ -287,7 +287,7 @@ export const NEWS: readonly NewsEntry[] = [
       'The battle royale pick now lays all twelve champions in two rows. On a phone held sideways, Nisk and Ostrand had slipped below the card and could not be chosen; now they sit beside the rest.',
       'On a short desktop window the rows no longer overlap, and Random and Back stay on the card.',
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-01',
@@ -308,7 +308,7 @@ export const NEWS: readonly NewsEntry[] = [
         'Winterpledge.',
     ],
     image: 'ostrand.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-10-28',
@@ -362,7 +362,7 @@ export const NEWS: readonly NewsEntry[] = [
         'tile on your home.',
     ],
     image: 'thornfray.webp',
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-10-18',
@@ -374,7 +374,7 @@ export const NEWS: readonly NewsEntry[] = [
         'Graft for whoever opens it first. The five Seedfalls that follow keep their times, and One ' +
         'life keeps its calm.',
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-18',
@@ -385,7 +385,7 @@ export const NEWS: readonly NewsEntry[] = [
         'cache in the light, with how far it is.',
       'Walk up to it and stand still beside it: the ring fills, and the piece is yours.',
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-15',
@@ -402,7 +402,7 @@ export const NEWS: readonly NewsEntry[] = [
         'and the last crew standing wins.',
     ],
     image: 'crews.webp',
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-15',
@@ -415,7 +415,7 @@ export const NEWS: readonly NewsEntry[] = [
         'so you can see how a spell lands on a carry and on a tank. Neither ever falls: leave ' +
         'one alone for four seconds and it fills up again.',
     ],
-    link: { label: 'Open Practice', to: 'play' },
+    link: { label: 'Открыть тренировку', to: 'play' },
   },
   {
     day: '2026-10-11',
@@ -432,7 +432,7 @@ export const NEWS: readonly NewsEntry[] = [
         'Voidmaul is a fight with the ground too.',
     ],
     image: 'voidmaul.webp',
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-06',
@@ -445,7 +445,7 @@ export const NEWS: readonly NewsEntry[] = [
         'the touch bar while you carry one. The house bots drink by the same rule: they leave ' +
         'the fountain with one and reach for it when a fight goes badly.',
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-03',
@@ -462,7 +462,7 @@ export const NEWS: readonly NewsEntry[] = [
         'Respawn, and the classic 5v5 is one click away.',
     ],
     image: 'wanderseed.webp',
-    link: { label: 'Play the battle royale', to: 'play' },
+    link: { label: 'Играть в королевскую битву', to: 'play' },
   },
   {
     day: '2026-09-30',
@@ -479,7 +479,7 @@ export const NEWS: readonly NewsEntry[] = [
         'you; against the gentle bots a first match meets, they count half. An account keeps your ' +
         'points on every device, and making one in the same browser brings them along.',
     ],
-    link: { label: 'See the ladder', to: 'ladder' },
+    link: { label: 'Рейтинг', to: 'ladder' },
   },
   {
     day: '2026-09-30',
@@ -497,7 +497,7 @@ export const NEWS: readonly NewsEntry[] = [
         'rewards are the ones you fought yesterday.',
     ],
     image: 'pyrefang.webp',
-    link: { label: 'Play now', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-30',
@@ -516,7 +516,7 @@ export const NEWS: readonly NewsEntry[] = [
         "arrive. Joining a match in progress in place of a bot tells you that bot's lane the " +
         'same way.',
     ],
-    link: { label: 'Play now', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-18',
@@ -538,7 +538,7 @@ export const NEWS: readonly NewsEntry[] = [
         'one at a time.',
     ],
     image: 'elowen.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-09-16',
@@ -558,7 +558,7 @@ export const NEWS: readonly NewsEntry[] = [
         'theirs one at a time.',
     ],
     image: 'sylra.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-09-11',
@@ -576,7 +576,7 @@ export const NEWS: readonly NewsEntry[] = [
         'creatures: a clock is public, a body is seen only with sight on the ring.',
     ],
     image: 'forest.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-11',
@@ -595,7 +595,7 @@ export const NEWS: readonly NewsEntry[] = [
         'under a fifth of its health, and every hit burns.',
     ],
     image: 'rings.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-03',
@@ -610,7 +610,7 @@ export const NEWS: readonly NewsEntry[] = [
       'Three ladders rank the three ways to play: by hand, your bot, and a forged champion.',
     ],
     image: 'bots.webp',
-    link: { label: 'Open the Academy', to: 'academy' },
+    link: { label: 'Открыть Академию', to: 'academy' },
   },
   {
     day: '2026-09-01',
@@ -625,7 +625,7 @@ export const NEWS: readonly NewsEntry[] = [
         'priced in embers, on one ledger, with every failure refunded.',
     ],
     image: 'forge.webp',
-    link: { label: 'Open the Forge', to: 'forge' },
+    link: { label: 'Открыть Кузницу', to: 'forge' },
   },
   {
     day: '2026-08-30',
@@ -639,6 +639,6 @@ export const NEWS: readonly NewsEntry[] = [
         'the build log.',
     ],
     image: 'open.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
 ];
