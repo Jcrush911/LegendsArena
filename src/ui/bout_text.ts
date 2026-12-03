@@ -198,7 +198,7 @@ export const END_BEAT_S = 2;
 // bout, and where it placed once the server says, "6th of 8".
 export function boutOutLine(place: number | undefined, final: boolean): string {
   const next = final ? 'Выбыли из финала' : 'Выбыли до следующего раунда';
-  return place ? `${next} · ${ordinal(place)} место из ${BOUT_SEATS}` : next;
+  return place ? `${next} · ${place}-е место из ${BOUT_SEATS}` : next;
 }
 
 // The gathering's card: "2 of 8 people · starts in 14 s".
