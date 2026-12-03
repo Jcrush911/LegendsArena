@@ -136,7 +136,7 @@ describe('the lane board', () => {
     const board = laneBoard(claims, players, 0, 'bot');
     expect(board.map((r) => r.label)).toEqual(['Верхняя линия', 'Центральная линия', 'Нижняя линия', 'Лес']);
     // The player's own claim is not repeated: they are where their row says.
-    expect(board.map((r) => r.who)).toEqual([[], ['Wanderer 0421'], ['You'], []]);
+    expect(board.map((r) => r.who)).toEqual([[], ['Wanderer 0421'], ['Вы'], []]);
     expect(board.map((r) => r.own)).toEqual([false, false, true, false]);
   });
 
