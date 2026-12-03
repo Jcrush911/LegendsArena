@@ -262,7 +262,7 @@ const RU: Record<string, string> = {
   'Return to your fountain to buy.': 'Чтобы купить предмет, вернись на базу',
   'Select an item to see its stats, build path, and price.': 'Выбери предмет, чтобы увидеть характеристики, сборку и цену',
   'Ranked from your first match: every match scores on the ladder. No account needed.': 'Рейтинг с первого матча: каждая игра приносит очки в таблицу. Аккаунт не нужен.',
-  'A MOBA in a browser tab: a fifty-champion battle royale on a small planet, and the classic 5v5. Nothing to install.': 'MOBA прямо в браузере: королевская битва с пятьюдесятью героями на маленькой планете и классические бои 5 на 5. Ничего устанавливать не нужно.',
+  'A MOBA in a browser tab: a fifty-champion battle royale on a small planet, and the classic 5v5. Nothing to install.': 'Legends Arena — многопользовательская боевая арена прямо в браузере. Королевская битва и классические матчи 5 на 5. Ничего не нужно устанавливать.',
   'Your Guest name. No sign-up: one match or a name of your own keeps it.': 'Ваше имя гостя. Регистрация не нужна: сыграйте матч или выберите собственное имя.',
   'Change': 'Изменить',
   'Not yet': 'Пока нет',
