@@ -14,14 +14,14 @@
 import type { LandingLadder, LandingLadderMe, LandingPage } from '../net/landing';
 import { el } from './menu';
 
-export const LADDER_HEADING = 'The ladder';
+export const LADDER_HEADING = 'Рейтинг';
 // What an empty ladder shows: its first places, open.
 export const GHOST_ROWS = 6;
-export const GHOST_NAME = 'Open: your name here';
-export const JOIN_CALL = 'Take your place';
+export const GHOST_NAME = 'Здесь может быть ваше имя';
+export const JOIN_CALL = 'Занять место';
 
 export function pointsText(points: number): string {
-  return points === 1 ? '1 point' : `${points.toLocaleString('en-US')} points`;
+  return points === 1 ? '1 очко' : `${points.toLocaleString('ru-RU')} очков`;
 }
 
 // A row's number. The lead over the rows says they are points, so each row
@@ -37,16 +37,16 @@ export function rowPoints(points: number): string {
 // ladder says it no second time, and neither does it tell Guests from
 // accounts, which a visitor reading names has no use for.
 export function ladderLead(ladder: Pick<LandingLadder, 'total'>): string {
-  if (ladder.total === 0) return 'Nobody is on it yet. The first name here could be yours.';
-  const who = ladder.total === 1 ? '1 player' : `${ladder.total} players`;
-  return `${who}, ranked by the points their matches earned.`;
+  if (ladder.total === 0) return 'Пока в рейтинге никого нет. Возможно, первым будете вы.';
+  const who = ladder.total === 1 ? '1 игрок' : `${ladder.total} игроков`;
+  return `${who} в рейтинге по очкам, заработанным в матчах.`;
 }
 
 // The button under the rows, which starts the match the gold button starts:
 // a line not on the ladder yet takes its place there, a line on it climbs.
 // The reader's own place is the own panel's to say (ui/own_panel.ts), at the
 // top of the Play now card.
-export const CLIMB_CALL = 'Play to climb';
+export const CLIMB_CALL = 'Играть, чтобы подняться';
 export function joinCall(me: LandingLadderMe | null): string {
   return me === null || me.rank === null ? JOIN_CALL : CLIMB_CALL;
 }
