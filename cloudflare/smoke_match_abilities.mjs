@@ -5,7 +5,7 @@ const keys = ['Q', 'W', 'E', 'R'];
 const room = 'ci-abilities-' + Date.now();
 const sockets = [];
 const players = Array.from({ length: 10 }, () => ({
-  opened: false, started: false, ticks: 0, selfId: null, ack: 0,
+  opened: false, started: false, ticks: 0, selfId: null, foeId: null, ack: 0,
 }));
 const ranked = {}, castSeen = {}, learnSent = {}, castSentAt = {}, castAttempts = {};
 let castCursor = 0;
@@ -59,6 +59,7 @@ const completed = new Promise((resolve, reject) => {
       if (message.t === 'match_start') {
         player.started = true;
         player.selfId = message.selfUnitId;
+      player.foeId = message.combatTargetId ?? null;
       }
       if (message.t !== 'snap') return;
       player.ticks++;
@@ -76,8 +77,8 @@ const completed = new Promise((resolve, reject) => {
             const key = keys[(castCursor + step) % keys.length];
             if (!castSeen[key] && (castSentAt[key] === undefined || player.ticks - castSentAt[key] >= 24)) {
               const own = message.units?.find((unit) => unit.i === player.selfId);
-              const foe = message.units?.find((unit) => unit.i === 5);
-              const aim = key === 'E' || key === 'Q' || key === 'R' ? (own || { x: 50, z: 50 }) : (foe || own || { x: 50, z: 50 });
+              const foe = message.units?.find((unit) => unit.i === player.foeId);
+              const aim = key === 'E' ? (own || { x: 50, z: 50 }) : (foe || own || { x: 50, z: 50 });
               castSentAt[key] = player.ticks;
               castAttempts[key] = (castAttempts[key] || 0) + 1;
               castCursor = (keys.indexOf(key) + 1) % keys.length;
