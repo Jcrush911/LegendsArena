@@ -22,7 +22,8 @@ export function popText(delta: number, reason: PointsReason): string {
 
 export function pointsWord(points: number): string {
   const n = Math.abs(points) % 100;
-  const last = n % 10;\n  return n >= 11 && n <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
+  const last = n % 10;
+  return n >= 11 && n <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
 }
 
 export function pointsCount(points: number): string {
