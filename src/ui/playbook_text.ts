@@ -16,10 +16,11 @@ import type {
   Trigger,
 } from '../sim/playbook/types';
 import { laneWords } from './lane_select';
+import { championDisplayName } from './champion_localization';
 import { t } from './i18n';
 
 export const itemName = (id: string): string => t(ITEMS[id]?.name ?? id);
-export const championName = (id: string): string => t(CHAMPIONS[id]?.name.split(',')[0] ?? id);
+export const championName = (id: string): string => championDisplayName(id, CHAMPIONS[id]?.name ?? id);
 const sideName = (side: 'own' | 'enemy'): string => (side === 'own' ? 'наша команда' : 'команда противника');
 const creatureName = (which: CreatureName | undefined): string =>
   which === undefined || which === 'any'
