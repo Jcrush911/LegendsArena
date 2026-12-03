@@ -48,6 +48,7 @@ export class LiveMatchRoom extends DurableObject {
   private sockets = new Map<WebSocket, LiveSeat>();
   private reconnectSeats = new Map<number, { name: string; team: TeamId; unitId: number; coach?: true }>();
   private tickTimer: ReturnType<typeof setInterval> | null = null;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private matchEnded = false;
   private queueTail: Promise<void> = Promise.resolve();
 
@@ -83,6 +84,7 @@ export class LiveMatchRoom extends DurableObject {
       }
     }
 
+    if (this.idleTimer) { clearTimeout(this.idleTimer); this.idleTimer = null; }
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
@@ -454,9 +456,24 @@ export class LiveMatchRoom extends DurableObject {
         }
       }
     }
-    if (this.sockets.size === 0 && this.tickTimer) {
-      clearInterval(this.tickTimer);
-      this.tickTimer = null;
+    if (this.sockets.size === 0) {
+      if (this.tickTimer) {
+        clearInterval(this.tickTimer);
+        this.tickTimer = null;
+      }
+      if (this.idleTimer) clearTimeout(this.idleTimer);
+      this.idleTimer = setTimeout(() => {
+        this.idleTimer = null;
+        if (this.sockets.size !== 0) return;
+        if (this.draft) {
+          clearTimeout(this.draft.startTimer);
+          clearTimeout(this.draft.deadlineTimer);
+          this.draft = null;
+        }
+        this.match = null;
+        this.reconnectSeats.clear();
+        this.matchEnded = false;
+      }, 30_000);
     }
   }
 
