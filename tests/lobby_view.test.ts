@@ -51,9 +51,9 @@ describe('the lobby rows', () => {
     );
     expect(rows.map((r) => [r.n, r.name, r.tags])).toEqual([
       [1, 'Ilsa', ['host']],
-      [2, 'Bram', ['(you)']],
-      [3, 'Cato', ['in the match']],
-      [4, 'Dara', ['coming back']],
+      [2, 'Bram', ['(вы)']],
+      [3, 'Cato', ['в матче']],
+      [4, 'Dara', ['возвращается']],
     ]);
   });
 
@@ -80,9 +80,9 @@ describe('the lobby rows', () => {
     );
     expect(rows.map((r) => [r.n, r.tags])).toEqual([
       [1, ['host', '(you)']],
-      [2, ['reconnecting']],
+      [2, ['переподключается']],
     ]);
-    expect(LOBBY_AWAY_TAG).toBe('reconnecting');
+    expect(LOBBY_AWAY_TAG).toBe('переподключается');
   });
 
   it('counts a side by who holds a seat, not who is coming back', () => {
@@ -121,7 +121,7 @@ describe('the lobby status line', () => {
         { ...FRIEND, you: true },
       ],
     });
-    expect(lobbyStatus(view).line).toBe('Waiting for Ilsa to start.');
+    expect(lobbyStatus(view).line).toBe('Ожидаем, когда Ilsa начнёт игру.');
   });
 
   it('counts who is coming back from the match', () => {
@@ -130,13 +130,13 @@ describe('the lobby status line', () => {
       { n: 2, name: 'b', team: 1, back: true },
       { n: 3, name: 'c', team: 1, back: true },
     ] satisfies LobbyPlayer[];
-    expect(lobbyStatus(msg({ players: back })).line).toBe('2 coming back from the match.');
+    expect(lobbyStatus(msg({ players: back })).line).toBe('2 игрок(а) возвращается после матча.');
     const waiting = msg({
       host: false,
       players: back.map((p, i) => (i === 0 ? { ...p, you: undefined } : p)),
     });
     expect(lobbyStatus(waiting).line).toBe(
-      'Waiting for Ilsa to start. 2 coming back from the match.',
+      'Ожидаем, когда Ilsa начнёт игру. 2 игрок(а) возвращается после матча.',
     );
   });
 
@@ -146,7 +146,7 @@ describe('the lobby status line', () => {
       { n: 2, name: 'b', team: 1, away: true },
       { n: 3, name: 'c', team: 1, back: true },
     ] satisfies LobbyPlayer[];
-    expect(lobbyStatus(msg({ players })).line).toBe('1 coming back from the match.');
+    expect(lobbyStatus(msg({ players })).line).toBe('1 игрок(а) возвращается после матча.');
     const onlyAway = [ME, { n: 2, name: 'b', team: 1, away: true }] satisfies LobbyPlayer[];
     expect(lobbyStatus(msg({ players: onlyAway })).line).toBe('');
   });
@@ -159,25 +159,25 @@ describe('the lobby status line', () => {
         { ...FRIEND, you: true },
       ],
     });
-    expect(lobbyStatus(view).line).toBe('Waiting for Ilsa to start.');
+    expect(lobbyStatus(view).line).toBe('Ожидаем, когда Ilsa начнёт игру.');
     expect(lobbyRows(view, false)[0]!.tags).toEqual(['host', 'reconnecting']);
   });
 
   it('tells a waiter what the lobby is doing', () => {
     expect(lobbyStatus(msg({ host: false, phase: 'select' })).line).toBe(
-      'Your lobby is choosing champions. You will play the next match.',
+      'В лобби выбирают героев. Вы сыграете в следующем матче.',
     );
     expect(lobbyStatus(msg({ host: false, phase: 'match' })).line).toBe(
-      'Your lobby is in a match. You will play the next one.',
+      'В лобби идёт матч. Вы сыграете в следующем.',
     );
     expect(lobbyStatus(msg({ host: false, phase: 'queue' })).line).toBe(
-      'Your lobby is queued for a match. You will play the next one.',
+      'Лобби ожидает начала матча. Вы сыграете в следующем.',
     );
   });
 
   it('offers a held seat back', () => {
     expect(lobbyStatus(msg({ host: false, phase: 'match', seat: true }))).toEqual({
-      line: 'Your seat in this match is kept for you.',
+      line: 'Ваше место в этом матче сохранено.',
       rejoin: true,
     });
     expect(lobbyStatus(msg({ host: false, phase: 'select', seat: true })).rejoin).toBe(true);
@@ -192,7 +192,7 @@ describe("a Guest's name in the lobby", () => {
   it('tells a Guest host with a handed-out name to pick one', () => {
     const view = msg({ players: [{ ...ME, name: 'Wanderer 0042' }, FRIEND] });
     expect(lobbyHint(view, true)).toBe(
-      'Friends see you as Wanderer 0042. Change it so they know it is you.',
+      'Друзья видят ваше имя: Wanderer 0042. Измените его, чтобы вас узнавали.',
     );
     // A name of its own, an account, or a Guest who does not host: no hint.
     expect(lobbyHint(msg(), true)).toBeNull();
@@ -211,14 +211,14 @@ describe("a Guest's name in the lobby", () => {
 describe('the words around a lobby session', () => {
   it('says a lobby closed in friendly words, by the way the reader came', () => {
     expect(lobbyClosedWords(true, false)).toEqual({
-      title: 'Your lobby has closed',
-      line: 'It stayed empty too long, or the game was updated. Open a new one and send the new link.',
-      button: 'Back to menu',
+      title: 'Ваше лобби закрыто',
+      line: 'Лобби слишком долго пустовало или игра обновилась. Создайте новое лобби и отправьте друзьям новую ссылку.',
+      button: 'В меню',
     });
     expect(lobbyClosedWords(false, true)).toEqual({
-      title: 'This lobby has closed',
-      line: 'Ask your friend for a new link, or open your own.',
-      button: 'Back',
+      title: 'Это лобби закрыто',
+      line: 'Попросите друга прислать новую ссылку или создайте своё лобби.',
+      button: 'Назад',
     });
   });
 
