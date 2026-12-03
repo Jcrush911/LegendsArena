@@ -520,6 +520,8 @@ export type ServerMsg =
       t: 'match_start';
       selfUnitId: number;
       team: TeamId;
+      // Cloudflare protocol harness only: the one seat used for ability assertions.
+      abilityTestSeat?: true;
       // This seat is the account's own bot: the client coaches it and the
       // hands-on verbs are refused (ADR 0013).
       coach?: true;
