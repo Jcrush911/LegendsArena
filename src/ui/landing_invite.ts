@@ -58,13 +58,13 @@ export function inviteWords(invite: LandingInvite | null | undefined): InviteWor
     case 'member':
       return {
         state,
-        title: 'Back to your private lobby',
-        line: 'Your place is kept. Join to go back in.',
+        title: 'Вернуться в свою комнату',
+        line: 'Ваше место сохранено. Войдите, чтобы вернуться.',
       };
     case 'full':
       return {
         state,
-        title: 'This lobby is full',
+        title: 'В комнате нет свободных мест',
         line: 'Ask your friend to make room, or open your own.',
       };
     case 'closed':
