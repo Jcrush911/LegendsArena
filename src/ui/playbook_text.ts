@@ -16,217 +16,143 @@ import type {
   Trigger,
 } from '../sim/playbook/types';
 import { laneWords } from './lane_select';
+import { t } from './i18n';
 
-export const itemName = (id: string): string => ITEMS[id]?.name ?? id;
-export const championName = (id: string): string => CHAMPIONS[id]?.name.split(',')[0] ?? id;
-const sideName = (side: 'own' | 'enemy'): string => (side === 'own' ? 'my team' : 'the enemy');
+export const itemName = (id: string): string => t(ITEMS[id]?.name ?? id);
+export const championName = (id: string): string => t(CHAMPIONS[id]?.name.split(',')[0] ?? id);
+const sideName = (side: 'own' | 'enemy'): string => (side === 'own' ? 'наша команда' : 'команда противника');
 const creatureName = (which: CreatureName | undefined): string =>
   which === undefined || which === 'any'
-    ? 'a ring creature'
+    ? 'существо леса'
     : which === 'ascendant'
-      ? 'the Ascendant'
-      : `the ${CREATURES[which].name}`;
-const roleCount = (t: { atLeast?: number; atMost?: number }): string => {
+      ? 'Вознесённый'
+      : t(CREATURES[which].name);
+const roleName = (role: string): string => ({
+  Tank: 'Танк', Fighter: 'Боец', Mage: 'Маг', Battlemage: 'Боевой маг',
+  Assassin: 'Убийца', Marksman: 'Стрелок', Support: 'Поддержка', Skirmisher: 'Дуэлянт',
+}[role] ?? role);
+const roleCount = (v: { atLeast?: number; atMost?: number }): string => {
   const parts: string[] = [];
-  if (t.atLeast !== undefined) parts.push(`at least ${t.atLeast}`);
-  if (t.atMost !== undefined) parts.push(`at most ${t.atMost}`);
-  return parts.join(' and ');
+  if (v.atLeast !== undefined) parts.push(`не менее ${v.atLeast}`);
+  if (v.atMost !== undefined) parts.push(`не более ${v.atMost}`);
+  return parts.join(' и ');
 };
-
 const pct = (v: number): string => `${Math.round(v * 100)}%`;
-
-function range(t: { below?: number; atLeast?: number }, fmt: (v: number) => string): string {
+function range(v: { below?: number; atLeast?: number }, fmt: (n: number) => string): string {
   const parts: string[] = [];
-  if (t.atLeast !== undefined) parts.push(`at least ${fmt(t.atLeast)}`);
-  if (t.below !== undefined) parts.push(`below ${fmt(t.below)}`);
-  return parts.join(' and ');
+  if (v.atLeast !== undefined) parts.push(`не менее ${fmt(v.atLeast)}`);
+  if (v.below !== undefined) parts.push(`менее ${fmt(v.below)}`);
+  return parts.join(', ');
+}
+function count(v: { within: number; atLeast?: number; atMost?: number }, what: string): string {
+  const parts: string[] = [];
+  if (v.atLeast !== undefined) parts.push(`не менее ${v.atLeast}`);
+  if (v.atMost !== undefined) parts.push(`не более ${v.atMost}`);
+  return `${parts.join(', ') || 'любое количество'}: ${what} в радиусе ${v.within}`;
 }
 
-function count(t: { within: number; atLeast?: number; atMost?: number }, what: string): string {
-  const parts: string[] = [];
-  if (t.atLeast !== undefined) parts.push(`at least ${t.atLeast}`);
-  if (t.atMost !== undefined) parts.push(`at most ${t.atMost}`);
-  return `${parts.join(' and ') || 'any number of'} ${what} within ${t.within}`;
-}
-
-export function describeTrigger(t: Trigger): string {
-  switch (t.kind) {
-    case 'always':
-      return 'always';
-    case 'hp':
-      return `health ${range(t, pct)}`;
-    case 'mana':
-      return `mana ${range(t, pct)}`;
-    case 'level':
-      return `level ${range(t, String)}`;
-    case 'gold':
-      return `gold ${range(t, String)}`;
-    case 'time':
-      return `time ${range(t, (v) => `${Math.round(v)} s`)}`;
-    case 'enemies':
-      return count(t, 'enemy champions');
-    case 'allies':
-      return count(t, 'allied champions');
-    case 'enemyVisible':
-      return 'an enemy champion is in sight';
-    case 'struck':
-      return `an enemy champion hit me within ${t.within ?? 3} s`;
-    case 'atFountain':
-      return 'at the fountain';
-    case 'underTower':
-      return 'under an enemy tower';
+export function describeTrigger(v: Trigger): string {
+  switch (v.kind) {
+    case 'always': return 'всегда';
+    case 'hp': return `здоровье: ${range(v, pct)}`;
+    case 'mana': return `мана: ${range(v, pct)}`;
+    case 'level': return `уровень: ${range(v, String)}`;
+    case 'gold': return `золото: ${range(v, String)}`;
+    case 'time': return `время матча: ${range(v, (n) => `${Math.round(n)} с`)}`;
+    case 'enemies': return count(v, 'вражеские герои');
+    case 'allies': return count(v, 'союзные герои');
+    case 'enemyVisible': return 'вражеский герой в поле зрения';
+    case 'struck': return `вражеский герой атаковал меня за последние ${v.within ?? 3} с`;
+    case 'atFountain': return 'на базе';
+    case 'underTower': return 'под вражеской башней';
     case 'warden':
-      if (t.state === 'up') return 'the Warden is up';
-      if (t.state === 'down') return 'no Warden is up';
-      return `the Warden spawns within ${t.within ?? 20} s`;
+      if (v.state === 'up') return 'Страж жив';
+      if (v.state === 'down') return 'Страж повержен';
+      return `Страж появится через ${v.within ?? 20} с`;
     case 'creature': {
-      const name = creatureName(t.which);
-      if (t.state === 'up') return `${name} is up`;
-      if (t.state === 'down')
-        return `${name === 'a ring creature' ? 'no ring creature' : `no ${name.slice(4)}`} is up`;
-      return `${name} rises within ${t.within ?? 20} s`;
+      const name = creatureName(v.which);
+      if (v.state === 'up') return `${name} появился`;
+      if (v.state === 'down') return `${name} повержен`;
+      return `${name} появится через ${v.within ?? 20} с`;
     }
-    case 'abilityReady':
-      return `${t.key} is ready`;
-    case 'sigilReady':
-      return `${t.id} is ready`;
-    case 'lane':
-      return `assigned to ${laneWords(t.is)}`;
-    case 'order':
-      return t.is === undefined ? 'the coach gave an order' : `the coach ordered ${t.is}`;
-    case 'allyFighting':
-      return `an ally within ${t.within} is fighting`;
+    case 'abilityReady': return `умение ${v.key} готово`;
+    case 'sigilReady': return `печать «${t(v.id)}» готова`;
+    case 'lane': return `назначена линия: ${laneWords(v.is)}`;
+    case 'order': return v.is === undefined ? 'тренер отдал приказ' : `тренер приказал: ${v.is}`;
+    case 'allyFighting': return `союзник сражается рядом (радиус ${v.within})`;
     case 'numbers': {
       const parts: string[] = [];
-      if (t.atLeast !== undefined) parts.push(`at least ${t.atLeast > 0 ? '+' : ''}${t.atLeast}`);
-      if (t.atMost !== undefined) parts.push(`at most ${t.atMost > 0 ? '+' : ''}${t.atMost}`);
-      return `the numbers within ${t.within} are ${parts.join(' and ')}`;
+      if (v.atLeast !== undefined) parts.push(`не менее ${v.atLeast > 0 ? '+' : ''}${v.atLeast}`);
+      if (v.atMost !== undefined) parts.push(`не более ${v.atMost > 0 ? '+' : ''}${v.atMost}`);
+      return `перевес сил в радиусе ${v.within}: ${parts.join(', ')}`;
     }
     case 'odds': {
       const parts: string[] = [];
-      if (t.below !== undefined) parts.push(`below ${pct(t.below)}`);
-      if (t.atLeast !== undefined) parts.push(`at least ${pct(t.atLeast)}`);
-      return `the odds within ${t.within ?? 20} are ${parts.join(' and ')}`;
+      if (v.below !== undefined) parts.push(`менее ${pct(v.below)}`);
+      if (v.atLeast !== undefined) parts.push(`не менее ${pct(v.atLeast)}`);
+      return `соотношение сил в радиусе ${v.within ?? 20}: ${parts.join(', ')}`;
     }
     case 'minions': {
       const parts: string[] = [];
-      if (t.atLeast !== undefined) parts.push(`at least ${t.atLeast}`);
-      if (t.atMost !== undefined) parts.push(`at most ${t.atMost}`);
-      return `${sideName(t.side)} has ${parts.join(' and ')} minions within ${t.within}`;
+      if (v.atLeast !== undefined) parts.push(`не менее ${v.atLeast}`);
+      if (v.atMost !== undefined) parts.push(`не более ${v.atMost}`);
+      return `${sideName(v.side)}: миньоны в радиусе ${v.within} (${parts.join(', ')})`;
     }
-    case 'towerThreatened':
-      return `an allied tower within ${t.within ?? 200} is under threat`;
-    case 'champion':
-      return `${sideName(t.side)} has ${championName(t.is)}`;
-    case 'roles':
-      return `${sideName(t.side)} fields ${roleCount(t)} ${t.role.toLowerCase()}`;
-    case 'enemyDamage':
-      return `the enemy deals mostly ${t.mostly} damage`;
-    case 'enemyItem':
-      return `a visible enemy wears ${itemName(t.item)}`;
-    case 'laneOpponent':
-      return `the lane opponent is ${championName(t.is)}`;
-    case 'lanePartner':
-      return `the lane partner is ${championName(t.is)}`;
-    case 'not':
-      return `not (${describeTrigger(t.of)})`;
-    case 'all':
-      return t.of.map(describeTrigger).join(' and ');
-    case 'any':
-      return t.of.map(describeTrigger).join(' or ');
+    case 'towerThreatened': return `союзная башня под угрозой в радиусе ${v.within ?? 200}`;
+    case 'champion': return `${sideName(v.side)}: герой ${championName(v.is)} участвует в матче`;
+    case 'roles': return `${sideName(v.side)}: ${roleCount(v)} — ${roleName(v.role)}`;
+    case 'enemyDamage': return `противник наносит преимущественно ${v.mostly === 'magic' ? 'магический' : 'физический'} урон`;
+    case 'enemyItem': return `у видимого врага есть предмет «${itemName(v.item)}»`;
+    case 'laneOpponent': return `соперник на линии: ${championName(v.is)}`;
+    case 'lanePartner': return `союзник на линии: ${championName(v.is)}`;
+    case 'not': return `не (${describeTrigger(v.of)})`;
+    case 'all': return v.of.map(describeTrigger).join(' и ');
+    case 'any': return v.of.map(describeTrigger).join(' или ');
   }
 }
 
-export function describeBehavior(b: Behavior): string {
-  switch (b.kind) {
-    case 'retreat':
-      return 'run home';
-    case 'hold':
-      return 'hold still';
-    case 'shop':
-      return 'buy the next item';
-    case 'goShop':
-      return 'go home to shop';
-    case 'drink':
-      return 'drink a Sapdraught';
-    case 'avoidTower':
-      return `step out of tower reach (escort under ${b.escortMin ?? 3} or health below ${pct(
-        b.hpBelow ?? 0.65,
-      )})`;
-    case 'finishSanctum':
-      return 'finish the Sanctum';
+export function describeBehavior(v: Behavior): string {
+  switch (v.kind) {
+    case 'retreat': return 'вернуться на базу';
+    case 'hold': return 'стоять на месте';
+    case 'shop': return 'купить следующий предмет';
+    case 'goShop': return 'вернуться на базу за покупками';
+    case 'drink': return 'выпить живительный настой';
+    case 'avoidTower': return `выйти из зоны башни (сопровождение: ${v.escortMin ?? 3} миньона или здоровье ниже ${pct(v.hpBelow ?? 0.65)})`;
+    case 'finishSanctum': return 'уничтожить Святилище';
     case 'fight': {
-      const whom =
-        b.target === 'lowest'
-          ? 'the lowest enemy champion'
-          : b.target === 'squishiest'
-            ? 'the squishiest enemy champion'
-            : b.target === 'order'
-              ? "the coach's focus, else the nearest enemy"
-              : 'the nearest enemy champion';
-      const how =
-        b.stance === 'kite'
-          ? ', kiting'
-          : b.stance === 'front'
-            ? ', walking in'
-            : b.stance === 'poke'
-              ? ', poking'
-              : '';
-      const alone = b.alone === 'hold' ? ', holding when alone' : '';
-      const commit = b.commitAt === undefined ? '' : `, walking in only at odds ${pct(b.commitAt)}`;
-      return `fight ${whom}${how}${alone}${commit}`;
+      const target = v.target === 'lowest' ? 'герой с наименьшим здоровьем'
+        : v.target === 'squishiest' ? 'самый уязвимый герой'
+        : v.target === 'order' ? 'цель тренера, иначе ближайший враг' : 'ближайший вражеский герой';
+      const stance = v.stance === 'kite' ? ', держать дистанцию'
+        : v.stance === 'front' ? ', идти в атаку'
+        : v.stance === 'poke' ? ', атаковать издалека' : '';
+      const alone = v.alone === 'hold' ? ', не вступать в бой в одиночку' : '';
+      const commit = v.commitAt === undefined ? '' : `, вступать в бой при перевесе от ${pct(v.commitAt)}`;
+      return `атаковать: ${target}${stance}${alone}${commit}`;
     }
-    case 'sell':
-      return `sell ${itemName(b.item)}`;
-    case 'hunt':
-      return `hunt a dying enemy out of sight (health above ${pct(b.hpAbove ?? 0.5)})`;
-    case 'answerVanish':
-      return `answer a vanished enemy (walk in when health at least ${pct(b.hpAtLeast ?? 0.55)})`;
-    case 'contestWarden':
-      return `contest the Warden (health at least ${pct(b.hpAtLeast ?? 0.5)}, prepare ${
-        b.prepSeconds ?? 20
-      } s early, with ${b.partyAtLeast ?? 3} or more)`;
-    case 'contestCreature':
-      return `contest ${creatureName(b.which)} (health at least ${pct(b.hpAtLeast ?? 0.5)}, prepare ${
-        b.prepSeconds ?? 20
-      } s early, within ${b.within ?? 40}, with ${
-        b.partyAtLeast ?? (b.which === 'ascendant' ? 3 : 2)
-      } or more)`;
-    case 'farm':
-      return b.mode === 'lastHit' ? 'last hit the wave' : 'farm the nearest minion';
-    case 'manageWave':
-      return b.intent === 'freeze'
-        ? 'freeze the wave in front of my tower'
-        : 'shove the wave at the enemy tower';
-    case 'takeCamp':
-      return 'take a jungle camp';
-    case 'jungle':
-      return b.side === 'any' ? 'clear the camps, either forest' : 'clear the camps of my forest';
-    case 'siege':
-      return `siege a structure with ${b.escortMin ?? 3} minions`;
-    case 'obeyOrder':
-      return 'do what the coach ordered';
+    case 'sell': return `продать предмет «${itemName(v.item)}»`;
+    case 'hunt': return `преследовать скрывшегося раненого врага (здоровье выше ${pct(v.hpAbove ?? 0.5)})`;
+    case 'answerVanish': return `ответить на исчезновение врага (вступать в бой при здоровье от ${pct(v.hpAtLeast ?? 0.55)})`;
+    case 'contestWarden': return `атаковать Стража (здоровье от ${pct(v.hpAtLeast ?? 0.5)}, подготовка за ${v.prepSeconds ?? 20} с, союзников: ${v.partyAtLeast ?? 3}+)`;
+    case 'contestCreature': return `атаковать ${creatureName(v.which)} (здоровье от ${pct(v.hpAtLeast ?? 0.5)}, подготовка за ${v.prepSeconds ?? 20} с, радиус ${v.within ?? 40}, союзников: ${v.partyAtLeast ?? (v.which === 'ascendant' ? 3 : 2)}+)`;
+    case 'farm': return v.mode === 'lastHit' ? 'добивать миньонов' : 'фармить ближайшую волну';
+    case 'manageWave': return v.intent === 'freeze' ? 'удерживать волну перед своей башней' : 'продвигать волну к башне противника';
+    case 'takeCamp': return 'зачистить лагерь лесных монстров';
+    case 'jungle': return v.side === 'any' ? 'зачистить лагеря в любом лесу' : 'зачистить лагеря в своём лесу';
+    case 'siege': return `атаковать строение с поддержкой ${v.escortMin ?? 3} миньонов`;
+    case 'obeyOrder': return 'выполнить приказ тренера';
     case 'push': {
-      // A lane is always said in full: a bare "bot" is the owned bot
-      // (CONTEXT.md, Bot lane).
-      const lane =
-        b.lane === undefined || b.lane === 'assigned' ? 'the assigned lane' : `${b.lane} lane`;
-      const regroup =
-        b.regroupAt === null ? ', never regrouping' : `, regrouping mid at ${b.regroupAt ?? 720} s`;
-      return `push ${lane}${regroup}`;
+      const lane = v.lane === undefined || v.lane === 'assigned' ? 'назначенная линия' : `${laneWords(v.lane)} линия`;
+      const regroup = v.regroupAt === null ? ', не перегруппировываться' : `, перегруппироваться в центре через ${v.regroupAt ?? 720} с`;
+      return `продвигать волну по линии: ${lane}${regroup}`;
     }
-    case 'followAlly':
-      return `follow the nearest ally within ${b.keep ?? 3}`;
-    case 'joinAlly':
-      return `join an ally fighting within ${b.within ?? 40}`;
-    case 'fallBack':
-      return 'fall back under the nearest tower';
-    case 'defendTower':
-      return `collapse on a threatened allied tower within ${b.within ?? 200}`;
-    case 'splitPush':
-      return 'split push the quietest lane';
-    case 'holdPosition':
-      return `hold position at ${Math.round(b.x)}, ${Math.round(b.z)}`;
+    case 'followAlly': return `следовать за ближайшим союзником (дистанция ${v.keep ?? 3})`;
+    case 'joinAlly': return `помочь союзнику в бою (радиус ${v.within ?? 40})`;
+    case 'fallBack': return 'отступить под ближайшую башню';
+    case 'defendTower': return `защитить союзную башню под угрозой (радиус ${v.within ?? 200})`;
+    case 'splitPush': return 'продвигать волну по самой свободной линии';
+    case 'holdPosition': return `удерживать позицию: ${Math.round(v.x)}, ${Math.round(v.z)}`;
   }
 }
 
