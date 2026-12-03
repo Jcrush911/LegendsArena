@@ -158,7 +158,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
     left.append(document.createTextNode(`${champName(c.championId)} (${c.games})`));
     if (c.mastery > 0) {
       left.append(document.createTextNode(' '));
-      left.append(el('span', 'prof-mastery', c.masteryTitle));
+      left.append(el('span', 'prof-mastery', t(c.masteryTitle)));
     }
     line.append(
       left,
