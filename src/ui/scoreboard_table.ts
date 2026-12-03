@@ -13,11 +13,11 @@ import { itemIconUrl } from './icons';
 import { attachTooltip } from './tooltips';
 
 const COLUMNS: readonly (readonly [string, string])[] = [
-  ['hud-score-player', 'Player'],
-  ['hud-score-champ', 'Champion'],
+  ['hud-score-player', 'Игрок'],
+  ['hud-score-champ', 'Герой'],
   ['hud-score-kda', 'K / D / A'],
   ['hud-score-cs', 'CS'],
-  ['hud-score-build', 'Build'],
+  ['hud-score-build', 'Сборка'],
 ];
 
 function span(className: string, text?: string): HTMLSpanElement {
@@ -76,7 +76,7 @@ export function renderScoreboardTeam(
     row.className = r.unitId === selfId ? 'hud-score-row self' : 'hud-score-row';
     // Player and champion are two different facts and get two columns:
     // offline nobody is named, so the seat says what it is.
-    const player = span('hud-score-player', r.player ?? (r.unitId === selfId ? 'You' : 'Bot'));
+    const player = span('hud-score-player', r.player ?? (r.unitId === selfId ? 'Вы' : 'Бот'));
     const champ = span('hud-score-champ');
     champ.append(document.createTextNode(r.name), span('lv', ` Lv ${r.level}`));
     const kda = span('hud-score-kda', `${r.kills} / ${r.deaths} / ${r.assists ?? 0}`);
