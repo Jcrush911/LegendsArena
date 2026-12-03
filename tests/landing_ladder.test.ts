@@ -15,23 +15,23 @@ import {
 
 describe('the ladder on the landing', () => {
   it('writes points as a number people read, the word once over the rows', () => {
-    expect(pointsText(1)).toBe('1 point');
-    expect(pointsText(0)).toBe('0 points');
-    expect(pointsText(1240)).toBe('1,240 points');
-    expect(rowPoints(1240)).toBe('1,240');
+    expect(pointsText(1)).toBe('1 очко');
+    expect(pointsText(0)).toBe('0 очков');
+    expect(pointsText(1240)).toBe('1 240 очков');
+    expect(rowPoints(1240)).toBe('1 240');
     expect(ladderLead({ total: 37 })).toMatch(/points/);
   });
 
   it('speaks to a fresh server rather than counting to zero', () => {
     expect(ladderLead({ total: 0 })).toBe(
-      'Nobody is on it yet. The first name here could be yours.',
+      'Пока в рейтинге никого нет. Возможно, первым будете вы.',
     );
   });
 
   // The hero says that one match puts a name here, with no account; the
   // ladder says it no second time (the maintainer, 2026-10-02).
   it('counts everyone on it, and repeats nothing the hero says', () => {
-    expect(ladderLead({ total: 1 })).toBe('1 player, ranked by the points their matches earned.');
+    expect(ladderLead({ total: 1 })).toBe('1 игрок в рейтинге по очкам, заработанным в матчах.');
     expect(ladderLead({ total: 37 })).toMatch(/^37 players, ranked/);
     expect(ladderLead({ total: 37 })).not.toMatch(/account|guest/i);
   });
