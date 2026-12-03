@@ -104,7 +104,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
   box.append(el('div', 'prof-name', data.name));
   const rated =
     data.ratedGames > 0
-      ? `${tierOf(data.rating).name}, rating ${data.rating} over ${data.ratedGames} rated match${data.ratedGames > 1 ? 'es' : ''}.`
+      ? `${t(tierOf(data.rating).name)}, рейтинг ${data.rating}, рейтинговых матчей: ${data.ratedGames}.`
       : 'Без рейтинга: для рейтингового матча нужен хотя бы один живой игрок в каждой команде.';
   box.append(el('div', 'prof-sub', rated));
   // The balance lives here, on the account, because the Forge and the
@@ -147,7 +147,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       'div',
       'prof-sub',
       `Матчей: ${p.games}, побед: ${winPct}%, ` +
-        `${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)} K/D/A per match`,
+        `${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)} У/С/П за матч`,
     ),
   );
   box.append(el('div', 'prof-section', 'Герои'));
@@ -164,7 +164,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       el(
         'span',
         '',
-        `${Math.round((100 * c.wins) / c.games)}% wins, ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)}`,
+        `${Math.round((100 * c.wins) / c.games)}% побед, ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)} У/С/П`,
       ),
     );
     box.appendChild(line);
@@ -205,7 +205,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       el(
         'span',
         '',
-        `${m.kills}/${m.deaths}/${m.assists}, ${m.cs} CS, ${mins}:${secs}, ` +
+        `${m.kills}/${m.deaths}/${m.assists}, фарм: ${m.cs}, ${mins}:${secs}, ` +
           new Date(m.at).toLocaleDateString(),
       ),
     );
