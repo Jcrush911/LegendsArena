@@ -16,7 +16,7 @@ import { nextLootPiece, seatBuild } from '../sim/royale/loot';
 import { CACHE_OPEN_S, MARK_SHOWN_S, type MarkKind } from '../sim/royale/types';
 
 // The calm's word while the outside of the light already burns.
-export const OUTSIDE_BURNS = 'Outside burns';
+export const OUTSIDE_BURNS = 'За пределами света горит';
 
 // Seconds as a clock, rounded up so it reads 0:01 until the moment passes.
 export function clockText(seconds: number): string {
@@ -42,19 +42,19 @@ export function duskLine(
   tone: DuskTone;
 } {
   const d = r.dusk;
-  if (r.st === 'over' || d.p >= 6) return { text: 'Last light', tone: 'dark' };
+  if (r.st === 'over' || d.p >= 6) return { text: 'Последний свет', tone: 'dark' };
   const left = clockText(d.pe - time);
   // The calm says what it is waiting for: the Dusk, holding off.
   if (d.p === 0) {
-    const text = d.b > 0 && !compact ? `${OUTSIDE_BURNS} · Dusk in ${left}` : `Dusk in ${left}`;
+    const text = d.b > 0 && !compact ? `${OUTSIDE_BURNS} · Сумрак через ${left}` : `Сумрак через ${left}`;
     return { text, tone: 'calm' };
   }
-  if (d.sh === 1) return { text: `The Dusk closes ${left}`, tone: 'close' };
-  return { text: `Light holds ${left}`, tone: 'hold' };
+  if (d.sh === 1) return { text: `Сумрак сгущается: ${left}`, tone: 'close' };
+  return { text: `Свет держится: ${left}`, tone: 'hold' };
 }
 
 export function peopleText(n: number): string {
-  return n === 1 ? '1 person' : `${n} people`;
+  return n === 1 ? '1 игрок' : `${n} игроков`;
 }
 
 // The count beside the Dusk line. One life: who is still in and the own
@@ -74,27 +74,27 @@ export function countLine(
   compact = false,
 ): string {
   if (r.cw) return crewCountLine(r, r.cw, compact);
-  if (r.st === 'drop') return `${r.alive} in the match, ${peopleText(r.people)}`;
+  if (r.st === 'drop') return `В матче: ${r.alive} · ${peopleText(r.people)}`;
   const takedowns = takedownsText(r.score ?? 0);
-  if (r.v === 'one_life') return `${r.alive} left · ${takedowns}`;
+  if (r.v === 'one_life') return `Осталось: ${r.alive} · ${takedowns}`;
   if (r.rk === undefined) return takedowns;
   const gap = gapText(r.rk, r.gap ?? 0);
   if (r.rs === 1) {
-    const rank = `#${r.rk} since you landed`;
+    const rank = `№${r.rk} с момента высадки`;
     return compact ? rank : `${rank} · ${takedowns} · ${gap}`;
   }
-  const rank = `#${r.rk} of ${r.alive}`;
+  const rank = `№${r.rk} из ${r.alive}`;
   return compact ? `${rank} · ${gap}` : `${rank} · ${takedowns} · ${gap}`;
 }
 
 // One life in Crews, on the wash of a champion out for good: where its crew
 // placed once the crew is out, else that it watches the crew fight on.
 export function crewOutLine(place: number | undefined): string {
-  return place ? `Your crew placed ${ordinal(place)}` : 'Your crew fights on: watching them';
+  return place ? `Ваша команда заняла ${ordinal(place)} место` : 'Ваша команда продолжает бой — наблюдайте за ней';
 }
 
 export function crewsText(n: number): string {
-  return n === 1 ? '1 crew' : `${n} crews`;
+  return n === 1 ? '1 команда' : `${n} команд`;
 }
 
 // The count in Crews (ADR 0034). Before anyone lands, the champions and
@@ -109,15 +109,15 @@ export function crewCountLine(
   compact = false,
 ): string {
   if (r.st === 'drop') {
-    return `${r.alive} in the match, ${peopleText(r.people)} · ${crewsText(cw.n)}`;
+    return `В матче: ${r.alive} · ${peopleText(r.people)} · ${crewsText(cw.n)}`;
   }
   const takedowns = takedownsText(cw.s);
   if (r.v === 'one_life') {
-    const left = `${crewsText(cw.n)} left`;
+    const left = `Осталось команд: ${crewsText(cw.n)}`;
     return compact ? left : `${left} · ${takedowns}`;
   }
   if (r.rk === undefined) return takedowns;
-  const rank = `Crew #${r.rk} of ${cw.n}`;
+  const rank = `Команда №${r.rk} из ${cw.n}`;
   const gap = gapText(r.rk, r.gap ?? 0);
   return compact ? `${rank} · ${gap}` : `${rank} · ${takedowns} · ${gap}`;
 }
@@ -142,12 +142,12 @@ export function royaleRecap(
   killerName: string,
   killer: { champion: string; level: number; hpShare: number } | null,
 ): string {
-  if (!killer) return `Taken down by ${killerName}`;
+  if (!killer) return `Победил: ${killerName}`;
   const champion = killer.champion.split(',')[0]?.trim() || killer.champion;
   const pct = Math.min(100, Math.max(1, Math.round(killer.hpShare * 100)));
   const body =
     champion === killerName ? `level ${killer.level}` : `a level ${killer.level} ${champion}`;
-  return `Taken down by ${killerName}, ${body} on ${pct}% health`;
+  return `Вас победил ${killerName}: ${body}, здоровье ${pct}%`;
 }
 
 // A life's length on the wash: seconds under a minute, "42 s", the clock
@@ -158,7 +158,7 @@ function lifeClock(seconds: number): string {
 }
 
 export function assistsText(n: number): string {
-  return n === 1 ? '1 assist' : `${n} assists`;
+  return n === 1 ? '1 помощь' : `${n} помощи`;
 }
 
 // When a Respawn death comes back, the wash's subtitle: "Back in 4.3 s".
@@ -166,14 +166,14 @@ export function assistsText(n: number): string {
 // (CONTEXT.md: Respawn, "with everything it had"), which nothing else on
 // the wash tells.
 export function backLine(left: number, first: boolean): string {
-  const back = `Back in ${Math.max(0, left).toFixed(1)} s`;
-  return first ? `${back} with your level and build` : back;
+  const back = `Возвращение через ${Math.max(0, left).toFixed(1)} с`;
+  return first ? `${back}. Уровень и предметы сохранятся` : back;
 }
 
 // What the Respawn life that just ended held, under the wash's subtitle:
 // "This life: 42 s · 1 takedown · 2 assists", a count of zero left out.
 export function lifeLine(seconds: number, takedowns: number, assists: number): string {
-  const parts = [`This life: ${lifeClock(seconds)}`];
+  const parts = [`Эта жизнь: ${lifeClock(seconds)}`];
   if (takedowns > 0) parts.push(takedownsText(takedowns));
   if (assists > 0) parts.push(assistsText(assists));
   return parts.join(' · ');
@@ -182,8 +182,8 @@ export function lifeLine(seconds: number, takedowns: number, assists: number): s
 // The gap of the rank line: behind the seat above, level with it, or the
 // lead when first.
 export function gapText(rank: number, gap: number): string {
-  if (rank <= 1) return gap > 0 ? `Leading by ${gap}` : 'Tied for the lead';
-  return gap > 0 ? `${gap} behind #${rank - 1}` : `Level with #${rank - 1}`;
+  if (rank <= 1) return gap > 0 ? `Лидируете на ${gap}` : 'Борьба за первое место';
+  return gap > 0 ? `Отставание: ${gap} от №${rank - 1}` : `Наравне с №${rank - 1}`;
 }
 
 // The drop's banner: the ask, in the words of the hands on the screen, and
@@ -196,7 +196,7 @@ export function dropBanner(
   if (r.st !== 'drop') return null;
   const left = `${Math.max(0, Math.ceil(r.de - time))} s`;
   const picked = r.drop !== undefined;
-  const verb = touch ? 'tap' : 'click';
+  const verb = touch ? 'коснитесь' : 'нажмите';
   return {
     text: picked
       ? `Landing there: ${verb} the planet to change it`
@@ -220,9 +220,12 @@ export function openingFraction(r: Pick<SnapRoyale, 'opening'>, time: number): n
 // first that applies, and whether the globe shows them right now (for
 // MARK_SHOWN_S after each show). Null when they carry none.
 const MARK_BADGE: Readonly<Partial<Record<MarkKind, [string, string]>>> = {
-  lodestar: ['You are the Lodestar', 'Lodestar'],
-  wrath: ['You hold the Wrath', 'Wrath'],
-  ablaze: ['You are Ablaze', 'Ablaze'],
+  lodestar: ['Вы — Путеводная звезда', 'Путеводная звезда'], 
+
+  wrath: ['Вы несёте Гнев', 'Гнев'],
+
+  ablaze: ['Вы в пламени', 'Пламя'],
+
 };
 
 export function markBadge(
@@ -248,18 +251,18 @@ export function lootText(itemName: string, gain = ''): string {
 }
 
 const STAT_WORDS: readonly [keyof ItemStats, string, boolean][] = [
-  ['ad', 'attack damage', false],
-  ['ap', 'ability power', false],
-  ['hp', 'health', false],
-  ['mana', 'mana', false],
-  ['armor', 'armor', false],
-  ['mr', 'magic resist', false],
-  ['attackSpeedPct', 'attack speed', true],
-  ['moveSpeed', 'move speed', false],
-  ['armorPen', 'armor penetration', false],
-  ['mrPen', 'magic penetration', false],
-  ['armorPenPct', 'armor penetration', true],
-  ['mrPenPct', 'magic penetration', true],
+  ['ad', 'физический урон', false],
+  ['ap', 'сила умений', false],
+  ['hp', 'здоровье', false],
+  ['mana', 'мана', false],
+  ['armor', 'броня', false],
+  ['mr', 'сопротивление магии', false],
+  ['attackSpeedPct', 'скорость атаки', true],
+  ['moveSpeed', 'скорость передвижения', false],
+  ['armorPen', 'пробивание брони', false],
+  ['mrPen', 'пробивание магии', false],
+  ['armorPenPct', 'пробивание брони', true],
+  ['mrPenPct', 'пробивание магии', true],
 ];
 
 // Stats in words, "+10 attack damage, +12% attack speed"; only what rises.
@@ -312,7 +315,7 @@ export function completedText(def: ItemDef, compact = false): string | null {
   const tail = compact
     ? (ITEM_PASSIVES[def.id]?.name ?? null)
     : (passiveLine(def.id) ?? statText(itemGain(def)));
-  return tail ? `Completed: ${def.name} · ${tail}` : `Completed: ${def.name}`;
+  return tail ? `Собрано: ${def.name} · ${tail}` : `Собрано: ${def.name}`;
 }
 
 // The loot notice for a piece by id: the plain line for a component, the
@@ -336,26 +339,26 @@ export function buildComplete(championId: string | null, bag: readonly string[])
 
 // The pill while the champion stands in the Dusk: what it costs a second.
 export function duskPill(burn: number): string {
-  return `In the Dusk -${Math.max(1, Math.round(burn * 100))}%/s`;
+  return `Урон Сумрака: -${Math.max(1, Math.round(burn * 100))}%/с`;
 }
 
 export function levelText(level: number): string {
-  return `Level ${level}`;
+  return `Уровень ${level}`;
 }
 
 export function ordinal(n: number): string {
   const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
+  if (tens >= 11 && tens <= 13) return `${n}-е`;
   const last = n % 10;
-  return `${n}${last === 1 ? 'st' : last === 2 ? 'nd' : last === 3 ? 'rd' : 'th'}`;
+  return `${n}-е`;
 }
 
 export function placeText(place: number, of: number): string {
-  return `${ordinal(place)} of ${of}`;
+  return `${ordinal(place)} место из ${of}`;
 }
 
 export function takedownsText(n: number): string {
-  return n === 1 ? '1 takedown' : `${n} takedowns`;
+  return n === 1 ? '1 устранение' : `${n} устранений`;
 }
 
 // A seat played by a bot: the flag the server sets on a snapshot unit's
@@ -397,14 +400,14 @@ export function duskTurn(
   next: Pick<SnapDusk, 'p' | 'sh'>,
 ): string | null {
   if (!prev) return null;
-  if (next.p >= 6) return prev.p < 6 ? 'The last light is out' : null;
+  if (next.p >= 6) return prev.p < 6 ? 'Последний свет погас' : null;
   if (prev.p === 0 && next.p >= 1) {
     return next.sh === 1
       ? 'The calm is over: the Dusk closes'
       : 'The calm is over: stay in the light';
   }
   if (next.sh === 1 && prev.sh === 0) {
-    return next.p >= 5 ? 'The Dusk closes on the last light' : 'The Dusk closes';
+    return next.p >= 5 ? 'Сумрак поглощает последний свет' : 'Сумрак сгущается';
   }
   return null;
 }
@@ -436,7 +439,7 @@ export function royaleHints(input: 'mouse' | 'tap' | 'thumbs', leftClickMoves: b
 
 // The bag of loot under the bar: its label, and what an empty place in it
 // says when asked.
-export const LOOT_LABEL = 'Loot';
+export const LOOT_LABEL = 'Добыча';
 export const LOOT_EMPTY: readonly string[] = [
   'Loot',
   'Caches, camps and takedowns fill this bag with the next piece of your build, equipped at once.',
