@@ -228,7 +228,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     detail.textContent = '';
     const def = entry.def;
     detail.appendChild(el('h2', 'gal-detail-name', `${def.name}, ${def.title}`));
-    const role = el('div', 'gal-detail-role', def.role);
+    const role = el('div', 'gal-detail-role', t(def.role));
     role.style.color = ROLE_COLORS[def.role as ChampionRole] ?? '#c9d8ae';
     detail.appendChild(role);
     detail.appendChild(el('p', 'gal-detail-creator', `Создатель: ${entry.creator}`));
