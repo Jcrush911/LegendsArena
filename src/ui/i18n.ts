@@ -5,6 +5,11 @@ export type GameLanguage = 'en' | 'ru';
 let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
+  Recruit: 'Новобранец',
+  Regular: 'Боец',
+  Veteran: 'Ветеран',
+  Elite: 'Элита',
+  Legend: 'Легенда',
   Play: 'Играть',
   'About the game': 'Об игре',
   'Enter the arena': 'Войти на арену',
