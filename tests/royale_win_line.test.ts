@@ -19,19 +19,19 @@ const snap = (over: Partial<SnapRoyale> = {}): SnapRoyale => ({
 
 describe('the win line', () => {
   it('says Respawn: most takedowns wins, the time to the last light, the own rank', () => {
-    expect(winLine(snap({ rk: 11 }), 358)).toBe('Most takedowns wins · 4:12 left · you are 11th');
-    expect(winLine(snap({ rk: 1 }), 600)).toBe('Most takedowns wins · 0:10 left · you are 1st');
-    expect(winLine(snap({ rk: 22 }), 0)).toBe('Most takedowns wins · 10:10 left · you are 22nd');
+    expect(winLine(snap({ rk: 11 }), 358)).toBe('Больше устранений — победа · осталось 4:12 · ваше место: 11-е');
+    expect(winLine(snap({ rk: 1 }), 600)).toBe('Больше устранений — победа · осталось 0:10 · ваше место: 1-е');
+    expect(winLine(snap({ rk: 22 }), 0)).toBe('Больше устранений — победа · осталось 10:10 · ваше место: 22-е');
   });
 
   it('leaves the rank out before the server sends one', () => {
     // A drop-in's rank comes from its first takedown since landing.
-    expect(winLine(snap(), 358)).toBe('Most takedowns wins · 4:12 left');
+    expect(winLine(snap(), 358)).toBe('Больше устранений — победа · осталось 4:12');
     expect(winLine(snap({ rk: 0 }), 358)).toBe('Most takedowns wins · 4:12 left');
   });
 
   it('reads 0:00 once the light is out, never a negative clock', () => {
-    expect(winLine(snap({ rk: 3 }), 640)).toBe('Most takedowns wins · 0:00 left · you are 3rd');
+    expect(winLine(snap({ rk: 3 }), 640)).toBe('Больше устранений — победа · осталось 0:00 · ваше место: 3-е');
   });
 
   it('says One life: last one standing wins, and how many are left', () => {
