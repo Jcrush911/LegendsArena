@@ -81,7 +81,7 @@ export function levelTile(own: LandingOwn): OwnLevelTile {
   return {
     label: t('Level'),
     value: String(own.level.level),
-    line: `${pointsCount(left(own))} до уровня ${t(next)}`, 
+    line: `${pointsCount(left(own))} до уровня ${next}`, 
     share: goalShare(own.points, own.level),
   };
 }
