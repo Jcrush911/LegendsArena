@@ -81,13 +81,13 @@ export function levelTile(own: LandingOwn): OwnLevelTile {
   return {
     label: t('Level'),
     value: String(own.level.level),
-    line: `${pointsCount(left(own))} до уровня ${next}`,
+    line: `${pointsCount(left(own))} до уровня ${t(next)}`, 
     share: goalShare(own.points, own.level),
   };
 }
 
 export function bestTile(own: LandingOwn): OwnTile {
-  if (own.best === 0) return { label: t('Best'), value: '0', line: t('Set one in Respawn') };
+  if (own.best === 0) return { label: t('Best'), value: '0', line: 'Сыграйте матч в режиме «Возрождение»' };
   return {
     label: t('Best'),
     value: count(own.best),
