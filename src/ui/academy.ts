@@ -767,7 +767,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         ),
       );
       btn.addEventListener('click', () => {
-        if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
+        if (dirty && !window.confirm('Отменить несохранённые изменения этого бота?')) return;
         select(b);
       });
       list.append(btn);
@@ -814,7 +814,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       const p = el('div', 'ac-panel');
       p.append(
         el('h3', '', 'Бот'),
-        el('p', 'ac-lead', 'Pick one of your bots on the left, or make a new one.'),
+        el('p', 'ac-lead', 'Выберите бота слева или создайте нового.'),
       );
       main.append(p);
       syncSide();
@@ -922,7 +922,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const head = el('div', 'ac-stephead');
     const st = stepOf(step);
     head.append(el('h2', '', st.label), el('p', 'ac-lead', st.lead));
-    const save = el('button', 'ac-btn primary', dirty ? 'Save' : 'Saved') as HTMLButtonElement;
+    const save = el('button', 'ac-btn primary', dirty ? 'Сохранить' : 'Сохранено') as HTMLButtonElement;
     save.disabled = !dirty || coaching;
     save.title = dirty ? t('Save this bot as its next version') : t('Nothing to save');
     save.addEventListener('click', () => {
@@ -1036,8 +1036,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       if (at >= 0) card.append(el('span', 'ac-sigil-n', String(at + 1)));
       card.title =
         at >= 0
-          ? 'Held; picking another swaps the older one out'
-          : 'Pick it, in place of the older one';
+          ? 'Выбрано; новый выбор заменит предыдущий'
+          : 'Выбрать вместо предыдущего';
       card.addEventListener('click', () => onChange(pickSigil(held, sig.id)));
       grid.append(card);
     }
@@ -1048,16 +1048,12 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   // rail never had, and the way a bot works said once above it.
   function newBotForm(): HTMLElement {
     const panel = el('div', 'ac-panel');
-    panel.append(el('h3', '', 'A new bot'));
+    panel.append(el('h3', '', 'Новый бот'));
     panel.append(
       el(
         'p',
         'ac-lead',
-        'A bot plays a seat instead of you: in the live queue while you coach it, or in the ' +
-          'Arena while you are away. Its whole brain is a play list, and it starts as the ' +
-          'Laner, the default playbook, on the champion you pick here; it becomes yours from ' +
-          'the first edit. Name it, pick its champion and its two sigils, and the next steps ' +
-          'open.',
+        'Бот играет вместо вас: в общей очереди вы управляете им, а на Арене он сражается самостоятельно. Его поведение задаётся списком тактик. Изначально бот использует стандартную тактику бойца линии и выбранного вами героя. Дайте ему имя, выберите героя и две печати, затем настройте умения и тактику.',
       ),
     );
     if (botCollection === null) {
@@ -1066,7 +1062,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         if (creating || (!current && bots.length === 0)) renderMain();
       });
     }
-    panel.append(el('div', 'ac-fieldlabel', 'Name'));
+    panel.append(el('div', 'ac-fieldlabel', 'Имя'));
     const name = el('input', 'ac-input ac-name wide') as HTMLInputElement;
     name.placeholder = t('Name');
     name.maxLength = 24;
@@ -1081,7 +1077,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // made in, and one written on a borrowed champion would stop being
     // fieldable on the turn of the week. The list is unwalled until the
     // account answers, and the server refuses either way.
-    panel.append(el('div', 'ac-fieldlabel', 'Champion'));
+    panel.append(el('div', 'ac-fieldlabel', 'Герой'));
     const owned = CHAMPION_LIST.filter((c) => !botCollection || botCollection.includes(c.id));
     if (draft.championId === null || !owned.some((c) => c.id === draft.championId)) {
       draft.championId = owned[0]?.id ?? null;
@@ -1102,7 +1098,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         'p',
         'ac-champ-blurb',
         (picked ? `${picked.name}: ${picked.blurb} ` : '') +
-          'A bot plays a champion from your collection; the Champions section holds the rest.',
+          'Бот может использовать героя из вашей коллекции. Остальные герои доступны в разделе «Герои».',
       ),
     );
 
@@ -1114,7 +1110,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       }),
     );
 
-    const create = el('button', 'ac-btn primary', 'Create') as HTMLButtonElement;
+    const create = el('button', 'ac-btn primary', 'Создать') as HTMLButtonElement;
     create.addEventListener('click', () => {
       const championId = draft.championId;
       if (!championId) return;
@@ -1135,8 +1131,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         step = 'kit';
         void load(made.id).then(() => {
           say(
-            `${made.name} is made: it starts as the Laner on ` +
-              `${CHAMPIONS[made.championId]?.name.split(',')[0] ?? made.championId}. Now its kit.`,
+            `Бот ${made.name} создан. Герой: ${CHAMPIONS[made.championId]?.name.split(',')[0] ?? made.championId}. Теперь настройте набор умений.`,
           );
         });
       });
@@ -1151,7 +1146,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const box = el('div', '');
     const who = el('div', 'ac-panel');
     who.append(el('h3', '', 'Профиль бота'));
-    who.append(el('div', 'ac-fieldlabel', 'Name'));
+    who.append(el('div', 'ac-fieldlabel', 'Имя'));
     const name = el('input', 'ac-input ac-name wide') as HTMLInputElement;
     name.value = bot.name;
     name.maxLength = 24;
@@ -1160,7 +1155,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       dirty = true;
     });
     who.append(name);
-    who.append(el('div', 'ac-fieldlabel', 'Champion'));
+    who.append(el('div', 'ac-fieldlabel', 'Герой'));
     const champ = CHAMPIONS[bot.championId];
     const one = el('div', 'ac-champs');
     one.append(champCard(bot.championId, true, null));
@@ -1169,8 +1164,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-champ-blurb',
-        (champ ? `${champ.name}: ${champ.blurb} ` : '') +
-          'A bot keeps its champion; make another bot for another one.',
+        (champ ? `${champ.name}: ${t(champ.blurb)} ` : '') +
+          'Герой бота не меняется. Чтобы использовать другого героя, создайте отдельного бота.',
       ),
     );
     who.append(el('div', 'ac-fieldlabel', 'Печати: две из четырёх'));
@@ -1181,7 +1176,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         renderMain();
       }),
     );
-    who.append(el('div', 'ac-fieldlabel', 'Skin'));
+    who.append(el('div', 'ac-fieldlabel', 'Облик'));
     const skin = el('select', 'ac-select') as HTMLSelectElement;
     for (const [i, s] of (SKINS[bot.championId] ?? []).entries()) {
       const o = document.createElement('option');
@@ -1221,13 +1216,13 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     });
     const openText = el('span', '');
     openText.append(
-      el('b', '', 'Open playbook'),
+      el('b', '', 'Открытая тактика'),
       document.createTextNode('Любой игрок может открыть эту тактику на странице бота в рейтинге.'),
     );
     open.append(openBox, openText);
     own.append(open);
     const row = el('div', 'ac-row');
-    const history = el('button', 'ac-btn', versions ? 'Hide history' : 'History');
+    const history = el('button', 'ac-btn', versions ? 'Скрыть историю' : 'История версий');
     history.title = t('Every saved version, and the way back to one');
     history.addEventListener('click', () => {
       if (versions) {
@@ -1247,7 +1242,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         renderMain();
       });
     });
-    const del = el('button', 'ac-btn danger', confirmDelete ? 'Really delete?' : 'Delete');
+    const del = el('button', 'ac-btn danger', confirmDelete ? 'Точно удалить?' : 'Удалить');
     del.addEventListener('click', () => {
       if (!confirmDelete) {
         confirmDelete = true;
@@ -1267,7 +1262,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     if (versions) {
       const table = el('table', 'ac-table');
       const hr = el('tr', '');
-      for (const h of ['Version', 'By', 'Условие', '']) hr.append(el('th', '', h));
+      for (const h of ['Версия', 'Автор', 'Условие', '']) hr.append(el('th', '', h));
       table.append(hr);
       for (const v of [...versions].reverse()) {
         const tr = el('tr', '');
@@ -1278,7 +1273,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         );
         const cell = el('td', '');
         if (v.version !== bot.version) {
-          const revert = el('button', 'ac-btn mini', 'Revert to this');
+          const revert = el('button', 'ac-btn mini', 'Восстановить эту версию');
           revert.addEventListener('click', () => {
             void api<{ bot: BotView }>('/api/bots/revert', { id: bot.id, version: v.version }).then(
               (r) => {
@@ -1289,7 +1284,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
                 bots = bots.map((b) => (b.id === r.bot.id ? r.bot : b));
                 versions = null;
                 select(r.bot);
-                say(`Back to v${v.version}, saved as v${r.bot.version}.`);
+                say(`Возврат к версии ${v.version}. Сохранено как версия ${r.bot.version}.`);
                 renderRail();
               },
             );
@@ -1314,16 +1309,13 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-lead',
-        'Top to bottom, the first play whose condition holds and that can act this slot is ' +
-          'the one that acts; a play that cannot act (nothing to farm, nothing to buy) passes ' +
-          'the turn down. Dodging, skill points and recall discipline are reflexes the engine ' +
-          'keeps for every bot.',
+        'Тактики проверяются сверху вниз. Выполняется первая тактика, условие которой соблюдено и действие которой доступно. Если действие сейчас невозможно — например, нечего покупать или добивать, — бот проверяет следующую тактику. Уклонение, распределение очков умений и возврат на базу движок контролирует автоматически.',
       ),
     );
     def.plays.forEach((play, index) => {
       list.append(playRow(play, index));
     });
-    const add = el('button', 'ac-btn', '+ Add a play');
+    const add = el('button', 'ac-btn', '+ Добавить тактику');
     add.disabled = coaching;
     add.addEventListener('click', () => {
       const id = uniqueId('new-play');
@@ -1355,25 +1347,23 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         }
         bot.deposited = r.bot.deposited;
         bots = bots.map((b) => (b.id === bot.id ? { ...b, deposited: bot.deposited } : b));
-        say(bot.deposited ? `${bot.name} is ranked.` : `${bot.name} only spars now.`);
+        say(bot.deposited ? `Бот ${bot.name} участвует в рейтинговых матчах.` : `Бот ${bot.name} теперь участвует только в тренировках.`);
         renderRail();
         void loadArena();
       });
     });
     const text = el('span', '');
     text.append(
-      el('b', '', bot.deposited ? 'Ranked: available for rated play' : 'Not ranked: it only spars'),
+      el('b', '', bot.deposited ? 'В рейтинге: доступен для рейтинговых матчей' : 'Без рейтинга: участвует только в тренировках'),
       document.createTextNode(
-        'Ranked, the Arena plays it on the hour and whenever someone presses Play now, and ' +
-          'the live queue seats it in place of a house bot. Its rating on both ladders moves ' +
-          'from there. Off, it spars and nothing else.',
+        'В рейтинговом режиме бот участвует в матчах Арены каждый час и по запросу, а также может заменить обычного бота в общей очереди. Его рейтинг будет изменяться по результатам матчей. Если режим выключен, бот участвует только в тренировках.',
       ),
     );
     sw.append(box, text);
     panel.append(sw);
     const live = el('div', 'ac-row');
     if (opts.onPlay) {
-      const queue = el('button', 'ac-btn', 'Queue with this bot');
+      const queue = el('button', 'ac-btn', 'Встать в очередь с этим ботом');
       queue.title = t('The live queue: pick this bot at champion select, then coach it from the bar');
       queue.addEventListener('click', () => {
         if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
@@ -1386,8 +1376,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'span',
         'ac-sub',
-        'In the live queue you pick the bot at champion select; it plays the seat and you ' +
-          'coach it from the bar.',
+        'В общей очереди выберите этого бота на этапе выбора героя. Он займёт ваше место в матче, а вы сможете управлять им с помощью панели тренера.',
       ),
     );
     panel.append(live);
