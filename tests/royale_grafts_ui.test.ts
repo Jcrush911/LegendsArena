@@ -57,9 +57,9 @@ describe('the cards', () => {
     const cards = graftCards(OFFER, null);
     expect(cards.map((c) => c.key)).toEqual(['1', '2', '3']);
     expect(cards[0]).toMatchObject({
-      name: 'Keen Edge',
+      name: 'Острый клинок',
       grade: 'sprout',
-      text: '+15% attack damage and ability power',
+      text: '+15% физического урона и силы умений',
     });
     for (const g of GRAFT_LIST) {
       expect(g.text.length).toBeLessThanOrEqual(56);
@@ -74,15 +74,15 @@ describe('the cards', () => {
     const me = { ad: 115, maxHp: 2000, grafts: ['keen_edge'] };
     const cards = graftCards(OFFER, me);
     // 115 is 100 with one stack: one more adds 15.
-    expect(cards[0]!.delta).toBe('+15 attack damage now');
+    expect(cards[0]!.delta).toBe('+15 к физическому урону');
     expect(cards[1]!.delta).toBeNull();
-    expect(cards[2]!.delta).toBe('+300 health now');
+    expect(cards[2]!.delta).toBe('+300 к здоровью');
   });
 
   it('say what they are and what each grade does, with no clock: the offer waits', () => {
     // The maintainer (2026-10-04): the cards were not understood, and a
     // card taken after ten seconds left no time to read them.
-    expect(GRAFT_TITLE).toBe('Choose a Graft');
+    expect(GRAFT_TITLE).toBe('Выберите усиление');
     expect(graftChip()).toBe('Choose a Graft');
     expect(Object.values(GRADE_HINTS).every((h) => h.length > 0 && h.length <= 26)).toBe(true);
   });
@@ -128,8 +128,8 @@ describe('the cards', () => {
 
   it('list the Grafts taken on the end card, a second stack once', () => {
     expect(graftNames(['keen_edge', 'chainsap', 'keen_edge'])).toEqual([
-      'Keen Edge x2',
-      'Chainsap',
+      'Острый клинок x2',
+      'Цепной сок',
     ]);
     const base = {
       t: 'royale_result' as const,
@@ -141,7 +141,7 @@ describe('the cards', () => {
       top: [],
     };
     expect(royaleEnd({ ...base, grafts: ['bloodsap', 'chainsap'] }).grafts).toBe(
-      'Усиления: Bloodsap, Chainsap',
+      'Усиления: Кровавый сок, Цепной сок',
     );
     expect(royaleEnd(base).grafts).toBeNull();
   });
