@@ -233,7 +233,7 @@ export class MatchRoomProbe {
       const selfUnit = this.protocolMatch.sim.units.get(selfUnitId);
       const moveTarget = { x: Math.max(5, Math.min(95, (selfUnit?.pos.x ?? 50) + (clientId < 5 ? 4 : -4))), z: selfUnit?.pos.z ?? 50 };
       const combatTargetId = clientId === 0 ? this.protocolMatch.unitIds[5] : clientId === 5 ? this.protocolMatch.unitIds[0] : undefined;
-      server.send(JSON.stringify({ t: 'match_start', selfUnitId, team: clientId < 5 ? 0 : 1, moveTarget, ...(combatTargetId !== undefined ? { combatTargetId } : {}) }));
+      server.send(JSON.stringify({ t: 'match_start', selfUnitId, team: clientId < 5 ? 0 : 1, moveTarget, ...(combatTargetId !== undefined ? { combatTargetId } : {}), ...(clientId === 0 ? { abilityTestSeat: true } : {}) }));
       if (this.protocolSockets.size === 10 && !this.protocolInterval) this.startProtocolTicks();
       return new Response(null, { status: 101, webSocket: client });
     }
