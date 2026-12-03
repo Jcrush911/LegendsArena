@@ -85,7 +85,7 @@ describe('the top line and the win line in Crews', () => {
     expect(winLine(r, 358)).toBe('Командные устранения · 4:12 · команда №3');
     expect(winLine(r, 358, true)).toBe('Командные устранения · 4:12');
     const oneLife = { ...r, v: 'one_life' as const, cw: { n: 5, s: 0 } };
-    expect(winLine(oneLife, 100)).toBe('Последняя команда побеждает · 5 осталось');
+    expect(winLine(oneLife, 100)).toBe('Последняя команда побеждает · 5 команд');
     // On a phone the count beside the Dusk line says the crews left.
     expect(winLine(oneLife, 100, true)).toBe('Последняя команда побеждает');
     expect(winCardWords('respawn', true).title).toBe('Побеждает команда с большим счётом');
