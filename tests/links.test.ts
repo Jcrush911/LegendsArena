@@ -43,8 +43,8 @@ describe('the Discord welcome', () => {
 
   it('stops inviting somebody the auto-join already let in', () => {
     // Being asked to join a server you are standing in reads as a bug.
-    expect(welcomeWords('created').link).toBe('Join the Discord');
-    expect(welcomeWords('joined').link).toBe('Open the server');
+    expect(welcomeWords('created').link).toBe('Перейти в Discord');
+    expect(welcomeWords('joined').link).toBe('Открыть сервер');
     expect(welcomeWords('joined').lead).toContain('you are in the Discord');
   });
 });
