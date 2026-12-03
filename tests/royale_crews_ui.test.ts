@@ -145,7 +145,7 @@ describe('the end screen in Crews', () => {
     expect(won.title).toBe('Последняя выжившая команда');
     expect(won.won).toBe(true);
     const respawn = royaleEnd(result({ v: 'respawn', place: 4, held: 125 }));
-    expect(respawn.title).toBe('Your crew placed 4th of 10');
+    expect(respawn.title).toBe('Место вашей команды: 4-е место из 10');
     expect(respawn.lines).toContain('Вы: 3 устранения за 2:05');
     expect(respawn.lines).toContain('Ash и Moss победили с результатом: 5 устранений');
     expect(royaleEnd(result({ v: 'respawn', place: 1 })).title).toBe('Ваша команда победила');
