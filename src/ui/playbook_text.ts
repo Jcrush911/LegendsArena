@@ -659,39 +659,39 @@ export const BEHAVIOR_KINDS = Object.keys(BEHAVIOR_FORMS) as Behavior['kind'][];
 export function describeOp(op: PatchOp): string {
   switch (op.op) {
     case 'add': {
-      const where = op.before ? ` before "${op.before}"` : ' at the end';
-      return `add "${op.play.id}"${where}: when ${describeTrigger(op.play.when)}, ${describeBehavior(op.play.do)}`;
+      const where = op.before ? ` перед «${op.before}»` : ' в конец';
+      return `Добавить «${op.play.id}»${where}: если ${describeTrigger(op.play.when)}, ${describeBehavior(op.play.do)}`;
     }
     case 'remove':
-      return `remove "${op.id}"`;
+      return `Удалить «${op.id}»`;
     case 'move':
       return op.before === null
-        ? `move "${op.id}" to the end`
-        : `move "${op.id}" before "${op.before}"`;
+        ? `Переместить «${op.id}» в конец`
+        : `Переместить «${op.id}» перед «${op.before}»`;
     case 'set': {
       const parts: string[] = [];
-      if (op.play.when) parts.push(`when ${describeTrigger(op.play.when)}`);
+      if (op.play.when) parts.push(`если ${describeTrigger(op.play.when)}`);
       if (op.play.do) parts.push(describeBehavior(op.play.do));
-      if (op.play.enabled !== undefined) parts.push(op.play.enabled ? 'enabled' : 'disabled');
-      return `change "${op.id}": ${parts.join(', ') || 'nothing'}`;
+      if (op.play.enabled !== undefined) parts.push(op.play.enabled ? 'включено' : 'отключено');
+      return `Изменить «${op.id}»: ${parts.join(', ') || 'без изменений'}`;
     }
     case 'kit': {
       const parts: string[] = [];
       const k = op.kit;
-      if (k.build === null) parts.push('build back to the role build');
-      else if (k.build) parts.push(`build ${k.build.map(itemName).join(', ')}`);
-      if (k.skills === null) parts.push('max order back to Q, W, E');
-      else if (k.skills) parts.push(`max ${k.skills.join(' then ')}`);
-      if (k.variants === null) parts.push('no variants');
-      else if (k.variants) parts.push(`${k.variants.length} variant(s)`);
-      return `kit: ${parts.join('; ') || 'nothing'}`;
+      if (k.build === null) parts.push('вернуть стандартную сборку роли');
+      else if (k.build) parts.push(`сборка: ${k.build.map(itemName).join(', ')}`);
+      if (k.skills === null) parts.push('вернуть порядок прокачки Q, W, E');
+      else if (k.skills) parts.push(`прокачивать: ${k.skills.join(' → ')}`);
+      if (k.variants === null) parts.push('без вариантов');
+      else if (k.variants) parts.push(`вариантов: ${k.variants.length}`);
+      return `Набор умений: ${parts.join('; ') || 'без изменений'}`;
     }
     case 'lanes':
       return op.lanes && op.lanes.length > 0
-        ? `lane preference: ${op.lanes.map(laneWords).join(', then ')}`
-        : 'lane preference: none, the home lane';
+        ? `Предпочитаемые линии: ${op.lanes.map(laneWords).join(', затем ')}`
+        : 'Предпочтения по линиям сброшены: домашняя линия';
     case 'replace':
-      return `replace the whole playbook (${op.playbook.plays.length} plays)`;
+      return `Полностью заменить тактику (тактик: ${op.playbook.plays.length})`;
   }
 }
 
@@ -701,10 +701,10 @@ export function describeKit(kit: KitDef | undefined, roleBuild: readonly string[
   const build = kit?.build ?? roleBuild;
   const skills: readonly SkillKey[] = kit?.skills ?? ['Q', 'W', 'E'];
   const parts = [
-    `build ${build.map(itemName).join(', ')}${kit?.build ? '' : ' (the role build)'}`,
-    `max ${skills.join(' then ')}`,
+    `сборка: ${build.map(itemName).join(', ')}${kit?.build ? '' : ' (стандартная сборка роли)'}`,
+    `прокачка: ${skills.join(' → ')}`,
   ];
   const n = kit?.variants?.length ?? 0;
-  if (n > 0) parts.push(`${n} variant${n > 1 ? 's' : ''}`);
+  if (n > 0) parts.push(`вариантов: ${n}`);
   return parts.join('; ');
 }
