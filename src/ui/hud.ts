@@ -5,6 +5,7 @@
 // data (items, sigils, champions) is data-as-code it may read directly.
 
 import { announceVoice } from '../game/announcer';
+import { t } from './i18n';
 import type { PostMatchAction } from '../game/flow';
 import { requestGameFullscreen, toggleGameFullscreen } from '../game/fullscreen';
 import { pointOnStage, rectOnStage, stageSizeOf } from '../game/match_stage';
@@ -1573,7 +1574,7 @@ export class Hud {
     ): HTMLElementTagNameMap[K] => {
       const e = document.createElement(tag);
       e.className = cls;
-      if (text !== undefined) e.textContent = text;
+      if (text !== undefined) e.textContent = t(text);
       return e;
     };
 
@@ -1871,7 +1872,7 @@ export class Hud {
     if (thumbs) {
       // The cluster: the slots around the attack button, under the right
       // thumb, placed by the .hud.thumbs rules; the bar keeps the rest.
-      const attack = el('div', 'hud-attack', 'ATK');
+      const attack = el('div', 'hud-attack', 'АТК');
       attack.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch') e.preventDefault();
       });
@@ -2161,7 +2162,7 @@ export class Hud {
     joinLink.href = DISCORD;
     joinLink.target = '_blank';
     joinLink.rel = 'noreferrer';
-    joinLink.textContent = 'the Discord';
+    joinLink.textContent = 'Discord';
     endJoin.append('Looking for a team, or something to report? Join ', joinLink, '.');
     // The box that asks what to improve (ui/feedback_box.ts). Here first,
     // since the end screen is where a match is over and there is nothing
@@ -2315,7 +2316,7 @@ export class Hud {
     this.endLadder.setEarned(this.pointsEarned);
     this.pauseLadder.setEarned(this.pointsEarned);
     this.pointsBox.classList.add('on');
-    this.pointsTotal.textContent = total.toLocaleString('en-US');
+    this.pointsTotal.textContent = total.toLocaleString('ru-RU');
     this.pointsLabel.textContent = pointsWord(total);
     this.pointsPop.textContent = popText(delta, reason);
     // In a battle royale, under it, where the points leave the goal's bar:
@@ -2479,7 +2480,7 @@ export class Hud {
       <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
         const e = document.createElement(tag);
         e.className = cls;
-        if (text !== undefined) e.textContent = text;
+        if (text !== undefined) e.textContent = t(text);
         return e;
       },
       {
@@ -3138,7 +3139,7 @@ export class Hud {
     const mk = (cls: string, text?: string): HTMLElement => {
       const e = document.createElement('div');
       e.className = cls;
-      if (text !== undefined) e.textContent = text;
+      if (text !== undefined) e.textContent = t(text);
       return e;
     };
     const def = this.shopSelected ? ITEMS[this.shopSelected] : undefined;
