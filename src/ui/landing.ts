@@ -716,15 +716,15 @@ export function showLanding(
     // over the wordmark, so the bar needs no crest of its own. Still an h1,
     // because the page's heading is the game's name either way.
     const logo = el('img', '');
-    logo.src = '/logo.webp';
-    logo.alt = 'Claude of Legends';
-    logo.width = 960;
-    logo.height = 1181;
+    logo.src = '/icon-192.png';
+    logo.alt = 'Эмблема Legends Arena';
+    logo.width = 192;
+    logo.height = 192;
     logo.decoding = 'async';
     // The one image above the fold, and the largest thing on the page.
     logo.fetchPriority = 'high';
     const title = el('h1', 'pg-lockup');
-    title.appendChild(logo);
+    title.append(logo, el('span', 'pg-wordmark', 'Legends Arena'));
 
     const copy = el('div', 'pg-hero-copy');
     // What the game is, then the news under it in gold: every match is on
