@@ -29,7 +29,7 @@ export interface ChipFace {
 const STATUS_WORDS: Readonly<Record<Status['kind'], [word: string, tip: string]>> = {
   stun: ['Оглушение', 'Оглушён'],
   airborne: ['Подброс', 'Подброшен'],
-  untargetable: ['Неуязвимость', 'Неуязвим'],
+  untargetable: ['Неуязвим', 'Неуязвим'],
   root: ['Обездвижен', 'Обездвижен'],
   recall: ['Возврат', 'Возвращается на базу'],
   draught: ['Напиток', 'Пьёт сок живицы'],
