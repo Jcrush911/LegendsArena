@@ -320,7 +320,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
   const you = panel('hp-you gold', o.name);
   const ladder = panel('hp-ladder', 'Рейтинг игроков');
   const bots = panel('hp-bots', 'Лучшие боты');
-  const forged = panel('hp-forged', 'Latest from the Forge');
+  const forged = panel('hp-forged', 'Новинки Кузницы');
   root.append(you.root, ladder.root, bots.root, forged.root);
 
   const renderYou = (page: HomePage): void => {
