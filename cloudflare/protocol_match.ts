@@ -29,6 +29,8 @@ export async function createProtocolMatch(assets: Assets) {
   if (abilityTester) {
     abilityTester.level = 6;
     abilityTester.skillPoints = 3;
+    // Keep the test seat out of mana starvation while all four casts are verified.
+    abilityTester.mana = 1000;
   }
   // Bring one opposing pair into a controlled duel so the wire test can
   // verify real auto-attack damage without depending on lane travel time.
