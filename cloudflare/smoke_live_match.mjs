@@ -13,12 +13,16 @@ async function session(name) {
   if (!response.ok) throw new Error('Account ' + name + ' failed: ' + response.status + ' ' + await response.text());
   const cookie = response.headers.get('set-cookie')?.split(';', 1)[0];
   if (!cookie) throw new Error('Account ' + name + ' did not receive a session cookie');
+  const me = await fetch(base + '/api/me', { headers: { cookie } });
+  if (!me.ok) throw new Error('Account ' + name + ' session validation failed: ' + me.status + ' ' + await me.text());
   return cookie;
 }
 
 function connect(cookie, label) {
   const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: cookie } });
   const state = { socket, label, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
+  socket.on('error', (error) => { state.error = error.message; });
+  socket.on('unexpected-response', (_request, response) => { state.error = 'WebSocket HTTP ' + response.statusCode; response.resume(); });
   socket.on('open', () => {
     socket.send(JSON.stringify({ t: 'hello' }));
     socket.send(JSON.stringify({ t: 'queue' }));
