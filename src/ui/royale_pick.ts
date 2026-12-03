@@ -204,7 +204,7 @@ export function showRoyalePick(
     crewRow.appendChild(btn);
   }
   const crewBox = el('div', 'br-pick-crew');
-  crewBox.append(el('small', '', 'Crew'), crewRow, crewLine);
+  crewBox.append(el('small', '', 'Команда'), crewRow, crewLine);
   if (!opts.thornfray) head.appendChild(crewBox);
   const skinRow = el('div', 'menu-skins');
   const sigilRow = el('div', 'menu-sigils');
@@ -220,16 +220,16 @@ export function showRoyalePick(
     sigilButtons.set(s.id, btn);
     sigilRow.appendChild(btn);
   }
-  const random = el('button', 'menu-btn', 'Random') as HTMLButtonElement;
+  const random = el('button', 'menu-btn', 'Случайный герой') as HTMLButtonElement;
   random.type = 'button';
   random.addEventListener('click', () => {
     const ids = CHAMPION_LIST.map((c) => c.id);
     pick = withChampion(pick, randomChampion(ids, pick.championId, Math.random()));
     render();
   });
-  const back = el('button', 'menu-btn', 'Back') as HTMLButtonElement;
+  const back = el('button', 'menu-btn', 'Назад') as HTMLButtonElement;
   back.type = 'button';
-  const play = el('button', 'menu-btn primary br-pick-play', 'Play') as HTMLButtonElement;
+  const play = el('button', 'menu-btn primary br-pick-play', 'Играть') as HTMLButtonElement;
   play.type = 'button';
   const row = el('div', 'br-pick-row');
   row.append(random, back);
@@ -239,9 +239,9 @@ export function showRoyalePick(
     name,
     roleLine,
     blurb,
-    el('div', 'menu-label', 'Skin'),
+    el('div', 'menu-label', 'Облик'),
     skinRow,
-    el('div', 'menu-label', 'Sigils, two'),
+    el('div', 'menu-label', 'Знаки — выберите два'),
     sigilRow,
     actions,
   );
@@ -348,7 +348,7 @@ export function showRoyaleJoining(
   card.classList.add('br-join');
   const bar = el('div', 'menu-progress');
   bar.appendChild(el('i', ''));
-  const cancel = el('button', 'menu-btn', 'Cancel') as HTMLButtonElement;
+  const cancel = el('button', 'menu-btn', 'Отмена') as HTMLButtonElement;
   cancel.type = 'button';
   cancel.addEventListener('click', onCancel);
   card.append(
