@@ -1,3 +1,7 @@
+import { createProtocolMatch } from './protocol_match';
+import { parseClientMsg } from '../src/net/protocol';
+import { applySimCommand } from '../src/net/replay';
+import { buildSnapshot } from '../server/snapshot';
 import {
   createCloudflareSimulation,
   runCloudflareSimulationProbe,
@@ -52,11 +56,23 @@ ws.onclose=()=>{if(!log.textContent.includes('tick-test-result'))status.textCont
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
-function protocolTestPage(): Response {\n  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena live protocol test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — live game protocol test</h2><p id="status">Opening 10 real WebSocket clients…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>\nconst status=document.querySelector('#status'),log=document.querySelector('#log');\nconst room='protocol-'+Date.now(),sockets=[],state=Array.from({length:10},()=>({opened:false,started:false,ack:false,ticks:0}));let finished=false;\nfunction report(){const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length,acks=state.filter(x=>x.ack).length,ticks=Math.min(...state.map(x=>x.ticks));status.textContent='Connected '+connected+'/10 · match_start '+started+'/10 · commands acknowledged '+acks+'/10';log.textContent=JSON.stringify({connected,matchStart:started,commandsAcknowledged:acks,minSnapshotsPerClient:ticks,room},null,2);if(!finished&&connected===10&&started===10&&acks===10&&ticks>=5){finished=true;status.textContent='PASS: 10 clients joined one real 5v5 match; all 10 commands acknowledged; live snapshots received';for(const ws of sockets)ws.close();}}\nfor(let i=0;i<10;i++){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/protocol-ws?room='+room);sockets.push(ws);ws.onopen=()=>{state[i].opened=true;report()};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.t==='match_start'){state[i].started=true;ws.send(JSON.stringify({t:'stop',n:1}));}if(m.t==='snap'){state[i].ticks++;if(m.self&&m.self.ack>=1)state[i].ack=true;}report();};ws.onerror=()=>{status.textContent='FAIL: WebSocket '+(i+1)+' failed'};ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10)status.textContent='FAIL: connection closed early';}}\nsetTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout waiting for all 10 clients and command acknowledgements';for(const ws of sockets)ws.close();}},15000);\n</script></body></html>`;\n  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });\n}\n\n// Isolated preview Worker. It does not replace or route production traffic.
+function protocolTestPage(): Response {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena live protocol test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — live game protocol test</h2><p id="status">Opening 10 real WebSocket clients…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+const status=document.querySelector('#status'),log=document.querySelector('#log');
+const room='protocol-'+Date.now(),sockets=[],state=Array.from({length:10},()=>({opened:false,started:false,ack:false,ticks:0}));let finished=false;
+function report(){const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length,acks=state.filter(x=>x.ack).length,ticks=Math.min(...state.map(x=>x.ticks));status.textContent='Connected '+connected+'/10 · match_start '+started+'/10 · commands acknowledged '+acks+'/10';log.textContent=JSON.stringify({connected,matchStart:started,commandsAcknowledged:acks,minSnapshotsPerClient:ticks,room},null,2);if(!finished&&connected===10&&started===10&&acks===10&&ticks>=5){finished=true;status.textContent='PASS: 10 clients joined one real 5v5 match; all 10 commands acknowledged; live snapshots received';for(const ws of sockets)ws.close();}}
+for(let i=0;i<10;i++){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/protocol-ws?room='+room);sockets.push(ws);ws.onopen=()=>{state[i].opened=true;report()};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.t==='match_start'){state[i].started=true;ws.send(JSON.stringify({t:'stop',n:1}));}if(m.t==='snap'){state[i].ticks++;if(m.self&&m.self.ack>=1)state[i].ack=true;}report();};ws.onerror=()=>{status.textContent='FAIL: WebSocket '+(i+1)+' failed'};ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10)status.textContent='FAIL: connection closed early';}}
+setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout waiting for all 10 clients and command acknowledgements';for(const ws of sockets)ws.close();}},15000);
+</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+// Isolated preview Worker. It does not replace or route production traffic.
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/') return multiRoomTestPage();\n    if (url.pathname === '/protocol-test') return protocolTestPage();
+    if (url.pathname === '/') return multiRoomTestPage();
+    if (url.pathname === '/protocol-test') return protocolTestPage();\n    if (url.pathname === '/protocol-test') return protocolTestPage();
     if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/multi-room-test') {
       if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
@@ -83,6 +99,11 @@ export default {
       return json({ ok: true, service: 'legends-arena-game-probe', isolated: true });
     }
     if (url.pathname === '/ws-test') return websocketTestPage();
+    if (url.pathname === '/protocol-ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      const room = (url.searchParams.get('room') ?? 'protocol-test').slice(0, 64);
+      const id = env.MATCH_ROOM.idFromName(room);
+      return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/protocol-ws', request));
+    }
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       const room = (url.searchParams.get('room') ?? 'ws-probe').slice(0, 64);
       const id = env.MATCH_ROOM.idFromName(room);
@@ -103,7 +124,12 @@ export class MatchRoomProbe {
   private readonly state: any;
   private readonly env: ProbeEnv;
   private tickInterval: ReturnType<typeof setInterval> | null = null;
-  private activeSimulation: Awaited<ReturnType<typeof createCloudflareSimulation>> | null = null;\n  private protocolMatch: Awaited<ReturnType<typeof createProtocolMatch>> | null = null;\n  private protocolMatchPromise: Promise<Awaited<ReturnType<typeof createProtocolMatch>>> | null = null;\n  private protocolNextClientId = 0;\n  private protocolSockets = new Map<WebSocket, { clientId: number; known: Set<number>; ack: number }>();\n  private protocolInterval: ReturnType<typeof setInterval> | null = null;\n  private protocolCommandCount = 0;
+  private activeSimulation: Awaited<ReturnType<typeof createCloudflareSimulation>> | null = null;
+  private protocolMatch: Awaited<ReturnType<typeof createProtocolMatch>> | null = null;
+  private protocolMatchPromise: Promise<Awaited<ReturnType<typeof createProtocolMatch>>> | null = null;
+  private protocolNextClientId = 0;
+  private protocolSockets = new Map<WebSocket, { clientId: number; known: Set<number>; ack: number }>();
+  private protocolInterval: ReturnType<typeof setInterval> | null = null;\n  private protocolMatch: Awaited<ReturnType<typeof createProtocolMatch>> | null = null;\n  private protocolMatchPromise: Promise<Awaited<ReturnType<typeof createProtocolMatch>>> | null = null;\n  private protocolNextClientId = 0;\n  private protocolSockets = new Map<WebSocket, { clientId: number; known: Set<number>; ack: number }>();\n  private protocolInterval: ReturnType<typeof setInterval> | null = null;\n  private protocolCommandCount = 0;
 
   constructor(state: any, env: ProbeEnv) {
     this.state = state;
@@ -112,6 +138,23 @@ export class MatchRoomProbe {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/protocol-ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      this.protocolMatchPromise ??= createProtocolMatch({ fetch: (r) => this.env.ASSETS.fetch(r) });
+      this.protocolMatch = await this.protocolMatchPromise;
+      const clientId = this.protocolNextClientId++;
+      if (clientId >= 10) return json({ error: 'This protocol room already has 10 seats' }, 409);
+      const pair = new WebSocketPair();
+      const client = pair[0];
+      const server = pair[1];
+      server.accept();
+      this.protocolSockets.set(server, { clientId, known: new Set(), ack: 0 });
+      server.addEventListener('message', (event) => this.protocolMessage(server, event.data));
+      server.addEventListener('close', () => this.protocolRemove(server));
+      server.addEventListener('error', () => this.protocolRemove(server));
+      server.send(JSON.stringify({ t: 'match_start', selfUnitId: this.protocolMatch.unitIds[clientId]!, team: clientId < 5 ? 0 : 1 }));
+      if (this.protocolSockets.size === 10 && !this.protocolInterval) this.startProtocolTicks();
+      return new Response(null, { status: 101, webSocket: client });
+    }
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       const pair = new WebSocketPair();
       const client = pair[0];
@@ -182,7 +225,47 @@ export class MatchRoomProbe {
     return json({ ok: true, reused: false, ...report });
   }
 
-  private protocolMessage(socket: WebSocket, raw: unknown): void {\n    const seat = this.protocolSockets.get(socket);\n    if (!seat || typeof raw !== 'string' || !this.protocolMatch) return;\n    const msg = parseClientMsg(raw);\n    if (!msg) return;\n    if (msg.t === 'stop' || msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' || msg.t === 'recall' || msg.t === 'cast') {\n      applySimCommand(this.protocolMatch.sim, seat.clientId < 5 ? 0 : 1, this.protocolMatch.unitIds[seat.clientId]!, msg);\n      if ('n' in msg && typeof msg.n === 'number' && Number.isSafeInteger(msg.n)) seat.ack = Math.max(seat.ack, msg.n);\n      this.protocolCommandCount++;\n    }\n  }\n\n  private protocolRemove(socket: WebSocket): void {\n    this.protocolSockets.delete(socket);\n    if (this.protocolSockets.size === 0 && this.protocolInterval) { clearInterval(this.protocolInterval); this.protocolInterval = null; }\n  }\n\n  private startProtocolTicks(): void {\n    if (!this.protocolMatch || this.protocolInterval) return;\n    this.protocolInterval = setInterval(() => {\n      if (!this.protocolMatch || this.protocolSockets.size === 0) return;\n      const events = this.protocolMatch.sim.tick();\n      for (const [socket, seat] of this.protocolSockets) {\n        try {\n          const team = seat.clientId < 5 ? 0 : 1;\n          const unitId = this.protocolMatch.unitIds[seat.clientId]!;\n          const snapshot = buildSnapshot(this.protocolMatch.sim, team, unitId, seat.known, events, { ack: seat.ack, ackAt: this.protocolMatch.sim.time });\n          socket.send(JSON.stringify(snapshot));\n        } catch { this.protocolRemove(socket); }\n      }\n    }, 50);\n  }\n\n  webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): void {
+  private protocolMessage(socket: WebSocket, raw: unknown): void {
+    const seat = this.protocolSockets.get(socket);
+    if (!seat || typeof raw !== 'string' || !this.protocolMatch) return;
+    const msg = parseClientMsg(raw);
+    if (!msg) return;
+    if (msg.t === 'stop' || msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' || msg.t === 'recall' || msg.t === 'cast') {
+      applySimCommand(this.protocolMatch.sim, seat.clientId < 5 ? 0 : 1, this.protocolMatch.unitIds[seat.clientId]!, msg);
+      if ('n' in msg && typeof msg.n === 'number' && Number.isSafeInteger(msg.n)) seat.ack = Math.max(seat.ack, msg.n);
+    }
+  }
+
+  private protocolRemove(socket: WebSocket): void {
+    this.protocolSockets.delete(socket);
+    if (this.protocolSockets.size === 0 && this.protocolInterval) {
+      clearInterval(this.protocolInterval);
+      this.protocolInterval = null;
+    }
+  }
+
+  private startProtocolTicks(): void {
+    if (!this.protocolMatch || this.protocolInterval) return;
+    this.protocolInterval = setInterval(() => {
+      if (!this.protocolMatch || this.protocolSockets.size === 0) return;
+      const events = this.protocolMatch.sim.tick();
+      for (const [socket, seat] of this.protocolSockets) {
+        try {
+          const team = seat.clientId < 5 ? 0 : 1;
+          const unitId = this.protocolMatch.unitIds[seat.clientId]!;
+          const snapshot = buildSnapshot(this.protocolMatch.sim, team, unitId, seat.known, events, {
+            ack: seat.ack,
+            ackAt: this.protocolMatch.sim.time,
+          });
+          socket.send(JSON.stringify(snapshot));
+        } catch {
+          this.protocolRemove(socket);
+        }
+      }
+    }, 50);
+  }
+
+  webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): void {
     if (typeof message !== 'string') {
       socket.send(JSON.stringify({ type: 'error', message: 'Only JSON text messages are supported by this probe' }));
       return;
