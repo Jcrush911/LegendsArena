@@ -1417,7 +1417,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const full = items.length >= MAX_BUILD;
     const open = key === 'main' || catalogOpen.has(key);
     if (!open) {
-      const show = el('button', 'ac-btn mini', '+ add from the catalog');
+      const show = el('button', 'ac-btn mini', '+ добавить из каталога');
       show.disabled = coaching || full;
       show.addEventListener('click', () => {
         catalogOpen.add(key);
@@ -1512,7 +1512,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const buildHead = el('div', 'ac-row');
     buildHead.append(el('h4', '', 'Сборка'));
     if (kit.build) {
-      const back = el('button', 'ac-btn mini', `Back to the ${champ?.role ?? 'role'} build`);
+      const back = el('button', 'ac-btn mini', `Вернуть стандартную сборку: ${champ?.role ? t(champ.role) : 'роль'}`);
       back.disabled = coaching;
       back.addEventListener('click', () =>
         editKit((k) => {
@@ -1533,7 +1533,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       // The role build, shown as it will be bought; picking a card starts
       // the owner's build from it, as Write my own does.
       buildHead.append(el('span', 'ac-sub', `Сборка: ${t(champ?.role ?? 'role')}`));
-      const own = el('button', 'ac-btn mini', 'Write my own');
+      const own = el('button', 'ac-btn mini', 'Создать свою сборку');
       own.disabled = coaching;
       own.addEventListener('click', () =>
         editKit((k) => {
@@ -1556,25 +1556,25 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     }
     const skillRow = el('div', 'ac-row');
     skillRow.append(
-      el('h4', '', 'Max order'),
+      el('h4', '', 'Приоритет прокачки'),
       skillsSelect(kit.skills, (next) =>
         editKit((k) => {
           if (next) k.skills = next;
           else delete k.skills;
         }),
       ),
-      el('span', 'ac-sub', 'R at levels 6, 11 and 16'),
+      el('span', 'ac-sub', 'Умение R: на 6, 11 и 16 уровнях'),
     );
     panel.append(skillRow);
     const vHead = el('div', 'ac-row');
     vHead.append(
-      el('h4', '', 'Variants'),
-      el('span', 'ac-sub', 'the first whose condition holds wins'),
+      el('h4', '', 'Варианты'),
+      el('span', 'ac-sub', 'Срабатывает первый вариант с выполненным условием'),
     );
     panel.append(vHead);
     for (const [i, v] of (kit.variants ?? []).entries()) panel.append(variantRow(v, i));
     if ((kit.variants?.length ?? 0) < MAX_VARIANTS) {
-      const add = el('button', 'ac-btn mini', '+ Add a variant');
+      const add = el('button', 'ac-btn mini', '+ Добавить вариант');
       add.disabled = coaching;
       add.addEventListener('click', () => {
         const n = kit.variants?.length ?? 0;
@@ -1598,9 +1598,9 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const text = el('span', 'ac-play-text');
     const parts: string[] = [];
     if (v.build) parts.push(`build ${itemNames(v.build)}`);
-    if (v.skills) parts.push(`max ${v.skills.join(' then ')}`);
+    if (v.skills) parts.push(`max ${v.skills.join('то ')}`);
     text.append(
-      el('b', '', 'when '),
+      el('b', '', 'если '),
       describeTrigger(v.when),
       el('b', '', ' then '),
       parts.join('; '),
@@ -1616,7 +1616,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         k.variants = (k.variants ?? []).filter((_, j) => j !== i);
       });
     });
-    head.append(el('span', 'ac-play-id', `variant ${i + 1}`), text, tools);
+    head.append(el('span', 'ac-play-id', `вариант ${i + 1}`), text, tools);
     row.append(head);
     if (editingVariant !== i) return row;
     const box = el('div', 'ac-editor');
@@ -1667,7 +1667,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     }
     const skillRow = el('div', 'ac-row');
     skillRow.append(
-      el('h4', '', 'Max order'),
+      el('h4', '', 'Приоритет прокачки'),
       skillsSelect(v.skills, (next) =>
         editKit((k) => {
           const vv = k.variants![i]!;
@@ -1698,7 +1698,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     );
     const text = el('span', 'ac-play-text');
     const when = el('b', '', 'when ');
-    const doLabel = el('b', '', ' do ');
+    const doLabel = el('b', '', ' действие: ');
     text.append(when, describeTrigger(play.when), doLabel, describeBehavior(play.do));
     const tools = el('span', 'ac-play-tools');
     const mk = (label: string, title: string, fn: () => void, disabled = false): void => {
@@ -1759,7 +1759,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       editingId = next;
       renderMain();
     });
-    idRow.append(el('span', 'ac-sub', 'name'), id);
+    idRow.append(el('span', 'ac-sub', 'название'), id);
     box.append(idRow);
     box.append(el('h4', '', 'Условие'));
     box.append(
@@ -1880,7 +1880,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         box.append(branch);
       });
       if (t.of.length < 8) {
-        const add = el('button', 'ac-btn mini', '+ condition');
+        const add = el('button', 'ac-btn mini', '+ условие');
         add.addEventListener('click', () =>
           onChange({ kind: t.kind, of: [...t.of, { kind: 'enemyVisible' }] }),
         );
@@ -1967,7 +1967,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const log = el('div', 'ac-chatlog');
     if (chat.length === 0 && !coaching) {
       log.append(
-        el('div', 'ac-sub', chatLoading ? 'Opening the conversation...' : 'No messages yet.'),
+        el('div', 'ac-sub', chatLoading ? 'Открываем переписку...' : 'Сообщений пока нет.'),
       );
     }
     for (const turn of chat) {
@@ -1981,7 +1981,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       const bubble = el(
         'div',
         'ac-bubble ai',
-        coachText !== '' ? coachText : `${coachStage || 'Thinking'}...`,
+        coachText !== '' ? coachText : `${coachStage || 'Думаю'}...`,
       );
       if (coachRefused.length > 0)
         bubble.append(el('small', '', `Отклонено: ${coachRefused.join('; ')}`));
@@ -2116,7 +2116,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     deepBox.append(deepCb, document.createTextNode('Глубокая переработка (медленнее, для полного пересмотра)'));
     opts.append(deepBox);
     if (chat.length > 0 && !coaching) {
-      const clear = el('button', 'ac-btn mini', 'Start over');
+      const clear = el('button', 'ac-btn mini', 'Начать заново');
       clear.title = t('Forget this conversation (the play list stays)');
       clear.addEventListener('click', () => {
         chat.length = 0;
