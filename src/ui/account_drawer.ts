@@ -24,17 +24,17 @@ export interface AccountDrawerOptions {
 export function openAccountDrawer(host: HTMLElement, opts: AccountDrawerOptions): Drawer {
   const d = openDrawer(host, opts.name);
   d.body.append(
-    drawerSection('Your place'),
+    drawerSection('Ваше место'),
     buildLadderCard(() => {
       d.close();
       opts.openLadder();
     }),
-    drawerSection('Career'),
+    drawerSection('Карьера'),
     buildProfilePanel(),
-    drawerSection('Settings'),
+    drawerSection('Настройки'),
     buildSettingsPanel(),
   );
-  const out = el('button', '', 'Sign out');
+  const out = el('button', '', 'Выйти из аккаунта');
   out.type = 'button';
   out.addEventListener('click', () => {
     // A reload rather than a route back to the landing page: signing out
@@ -42,6 +42,6 @@ export function openAccountDrawer(host: HTMLElement, opts: AccountDrawerOptions)
     // point already shows the landing page when no session answers.
     void signOut().then(() => location.reload());
   });
-  d.foot.append(navLink('Discord', DISCORD), navLink('Source', REPO), out);
+  d.foot.append(navLink('Discord', DISCORD), navLink('Исходный код', REPO), out);
   return d;
 }
