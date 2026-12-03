@@ -17,10 +17,10 @@ export { LANE_CHOICES };
 // A lane is always said in full: a bare "bot" is the owned bot (CONTEXT.md,
 // Bot lane), and the Jungler's post is "the forest" on screen.
 const TITLES: Readonly<Record<LanePreference, string>> = {
-  top: 'Top lane',
-  mid: 'Mid lane',
-  bot: 'Bot lane',
-  jungle: 'The forest',
+  top: 'Верхняя линия',
+  mid: 'Центральная линия',
+  bot: 'Нижняя линия',
+  jungle: 'Лес',
 };
 
 // The lane as a label or at the start of a line: "Top lane", "The forest".
