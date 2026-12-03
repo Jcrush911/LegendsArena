@@ -111,10 +111,12 @@ socket origin on the production branch as part of an unverified experiment.
   registered accounts joined the same match on opposing teams, both received
   authoritative snapshots, and a movement order was acknowledged by the
   production Match instance.
-- This is now a playable preview, not a production release. It currently has
-  one shared live room, immediate bot-fill matchmaking, and in-memory match
-  and reconnect state. Persistent match recovery, a durable multi-room
-  matchmaking queue, ratings/results/replay persistence, and production
+- This is now a playable preview, not a production release. It has a short
+  champion-select window, validates champion/sigils/skin/lane picks, balances
+  human seats across teams, and fills remaining seats with bots. The public
+  room is single-match and resets after an idle reconnect grace period; match
+  state and reconnect reservations remain in memory. Durable multi-room
+  matchmaking, ratings/results/replay persistence, and production
   account/session integration remain to be completed. No production Worker
   or `main` branch route was changed.
 
@@ -125,6 +127,7 @@ socket origin on the production branch as part of an unverified experiment.
   former direct-simulation test adapter.
 - Its Cloudflare smoke test confirms all four Fenn abilities are learned and
   cast through `Match.handleCommand`: Q/W/E/R ranks and cast events all pass.
-- The playable preview currently auto-selects Fenn. Champion select, a durable
-  multi-room queue, match-result/rating persistence, and recovery after a
-  Durable Object restart are still outstanding.
+- The playable preview now uses the existing champion-select UI, with bot
+  backfill; a smoke test confirms two human accounts lock picks and start on
+  opposing teams. Durable multi-room queueing, match-result/rating persistence,
+  and recovery after a Durable Object restart are still outstanding.
