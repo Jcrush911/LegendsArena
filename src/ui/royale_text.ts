@@ -147,6 +147,7 @@ export function royaleRecap(
   const pct = Math.min(100, Math.max(1, Math.round(killer.hpShare * 100)));
   const body =
     champion === killerName ? `level ${killer.level}` : `a level ${killer.level} ${champion}`;
+  const body = champion === killerName ? `герой ${killer.level} уровня` : `${champion}, герой ${killer.level} уровня`;
   return `Вас победил ${killerName}: ${body}, здоровье ${pct}%`;
 }
 
@@ -154,7 +155,7 @@ export function royaleRecap(
 // past it, "2:05".
 function lifeClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
-  return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return s < 60 ? `${s} с` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 export function assistsText(n: number): string {
@@ -194,13 +195,13 @@ export function dropBanner(
   touch: boolean,
 ): { text: string; left: string; picked: boolean } | null {
   if (r.st !== 'drop') return null;
-  const left = `${Math.max(0, Math.ceil(r.de - time))} s`;
+  const left = `${Math.max(0, Math.ceil(r.de - time))} с`;
   const picked = r.drop !== undefined;
-  const verb = touch ? 'коснитесь' : 'нажмите';
+  const verb = touch ? 'Коснитесь' : 'Нажмите';
   return {
     text: picked
-      ? `Landing there: ${verb} the planet to change it`
-      : `Pick where to land: ${verb} the planet`,
+      ? `Место высадки выбрано. ${verb} на планету, чтобы изменить его`
+      : `Выберите место высадки: ${verb.toLowerCase()} на планету`,
     left,
     picked,
   };
@@ -332,7 +333,7 @@ export function lootNotice(itemId: string, compact = false): { text: string; com
 // seat walks its champion's build (src/sim/royale/loot.ts seatBuild, the
 // same rule the sim seats it with), so the client reads it off the bag.
 // Said once, when the last piece lands.
-export const BUILD_COMPLETE = 'Build complete';
+export const BUILD_COMPLETE = 'Сборка завершена';
 export function buildComplete(championId: string | null, bag: readonly string[]): boolean {
   return bag.length > 0 && nextLootPiece(seatBuild(championId), bag) === null;
 }
@@ -416,31 +417,19 @@ export function duskTurn(
 // on the screen: the mode's own verbs (a cache, the light), and none of the
 // 5v5's (no shop, no recall, no gold, no scoreboard).
 export function royaleHints(input: 'mouse' | 'tap' | 'thumbs', leftClickMoves: boolean): string {
-  // The thumbs' corner is narrow, between the touch bar and the first
-  // steps' card: four short lines, as the 5v5's.
   if (input === 'thumbs') {
-    return (
-      'Left thumb walks. Right thumb: tap a spell to cast, slide to aim. ATK attacks. ' +
-      'Stand by a glowing cache to open it.'
-    );
+    return 'Левый стик — движение. Правый: нажмите умение для применения, ведите пальцем для прицеливания. АТК — атака. Подойдите к светящемуся тайнику, чтобы открыть его.';
   }
   if (input === 'tap') {
-    return (
-      'Tap: move / attack. Tap a spell, then tap the ground to cast it. Stand by a glowing ' +
-      'cache to open it, and stay in the light. Center snaps back to your champion.'
-    );
+    return 'Касание: движение / атака. Нажмите умение, затем укажите место на земле. Подойдите к светящемуся тайнику, чтобы открыть его, и оставайтесь на свету. Кнопка «Центр» возвращает камеру к герою.';
   }
-  return (
-    `${leftClickMoves ? 'Click' : 'Right-click'}: move / attack. Arrows: walk. Q W E R: hold ` +
-    'to aim, release to cast. D F: sigils. Stand by a glowing cache to open it, and stay in the ' +
-    'light. Space recenters. Esc: menu.'
-  );
+  return `${leftClickMoves ? 'ЛКМ' : 'ПКМ'}: движение / атака. Стрелки: ходьба. Q W E R: удерживайте для прицеливания, отпустите для применения. D F: знаки. Подойдите к светящемуся тайнику и оставайтесь на свету. Пробел — центр камеры. Esc — меню.`;
 }
 
 // The bag of loot under the bar: its label, and what an empty place in it
 // says when asked.
 export const LOOT_LABEL = 'Добыча';
 export const LOOT_EMPTY: readonly string[] = [
-  'Loot',
-  'Caches, camps and takedowns fill this bag with the next piece of your build, equipped at once.',
+  'Добыча',
+  'Тайники, лагеря и победы над врагами дают предметы для вашей сборки. Они автоматически экипируются.',
 ];
