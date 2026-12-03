@@ -79,7 +79,7 @@ describe('the lobby rows', () => {
       false,
     );
     expect(rows.map((r) => [r.n, r.tags])).toEqual([
-      [1, ['host', '(you)']],
+      [1, ['host', '(вы)']],
       [2, ['переподключается']],
     ]);
     expect(LOBBY_AWAY_TAG).toBe('переподключается');
@@ -160,7 +160,7 @@ describe('the lobby status line', () => {
       ],
     });
     expect(lobbyStatus(view).line).toBe('Ожидаем, когда Ilsa начнёт игру.');
-    expect(lobbyRows(view, false)[0]!.tags).toEqual(['host', 'reconnecting']);
+    expect(lobbyRows(view, false)[0]!.tags).toEqual(['host', 'переподключается']);
   });
 
   it('tells a waiter what the lobby is doing', () => {
@@ -224,7 +224,7 @@ describe('the words around a lobby session', () => {
 
   it('pins the words the client flow says', () => {
     expect(LOBBY_GONE_ERROR).toBe('Lobby not found or full.');
-    expect(LOBBY_BACK_TO).toBe('Back to the lobby');
+    expect(LOBBY_BACK_TO).toBe('Назад в лобби');
     expect(LOBBY_DISCONNECTED).toBe(
       'Disconnected from the lobby. Open your invite link again to come back.',
     );
