@@ -50,8 +50,8 @@ const CREW_CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
     title: 'Последняя команда побеждает',
     lines: [
       'После гибели вы наблюдаете за командой',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
 };
