@@ -489,7 +489,7 @@ const EXAMPLE_LINES = [
 // The prefix a build's error wears when the reference check is what
 // stopped it (server/reference_check.ts holds the same string; the
 // client cannot import server code, and a wire marker is the seam).
-const REFERENCE_REFUSAL = 'this reference will not build:';
+const REFERENCE_REFUSAL = 'по этому изображению нельзя создать модель:';
 
 const BRIEF_EXAMPLES = [
   'Инженер осады, который устанавливает турели и меняет позицию в каждом бою',
