@@ -108,10 +108,11 @@ socket origin on the production branch as part of an unverified experiment.
   forwards movement, attacks, casts, skills, chat and pings through the
   production match command path. Disconnects become bot-controlled seats;
   a reconnect reservation is held in the room while it remains alive.
-- The deployment smoke test passed on the isolated preview: two separately
-  registered accounts selected Fenn and Korrath, joined opposing teams, both
-  received authoritative snapshots, and a movement order was acknowledged by
-  the production Match instance.
+- The deployment smoke test passed on the isolated preview: the browser root
+  returns HTML; two separately registered accounts selected Fenn and Korrath,
+  the server confirmed both lock-ins, placed them on opposing teams, sent
+  authoritative snapshots, and acknowledged a movement order through the
+  production Match instance.
 - This is now a playable preview, not a production release. It has a short
   champion-select window, validates champion/sigils/skin/lane picks, balances
   human seats across teams, and fills remaining seats with bots. The public
