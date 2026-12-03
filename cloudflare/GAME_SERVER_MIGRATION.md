@@ -101,8 +101,9 @@ socket origin on the production branch as part of an unverified experiment.
   accounts are intentionally separate from production accounts.
 - `/ws` is routed to `LiveMatchRoom`, which validates the preview session
   against that same account database before accepting a socket.
-- The first queued player starts a 5v5 `Match` with the existing house-bot
-  fill. Later players can take open bot seats in the running match. The room
+- The first queued player opens the champion-select phase for a 5v5 `Match`
+  with house-bot backfill. Other players can join before lock-in or take open
+  bot seats after the match starts. The room
   streams production `Match.buildSnapshotFor()` snapshots at 20 Hz and
   forwards movement, attacks, casts, skills, chat and pings through the
   production match command path. Disconnects become bot-controlled seats;
@@ -125,8 +126,10 @@ socket origin on the production branch as part of an unverified experiment.
 
 - The 10-client protocol harness now runs through `server/Match`, not the
   former direct-simulation test adapter.
-- Its Cloudflare smoke test confirms all four Fenn abilities are learned and
-  cast through `Match.handleCommand`: Q/W/E/R ranks and cast events all pass.
+- The QWER smoke test now routes through `Match.handleCommand` and uses an
+  explicit designated test seat. Its single-seat rank/cast verification is
+  being re-run; the earlier multi-client aggregate result is not treated as
+  proof that one hero learned and cast all four abilities.
 - The playable preview now uses the existing champion-select UI, with bot
   backfill; a smoke test confirms two human accounts lock picks and start on
   opposing teams. Durable multi-room queueing, match-result/rating persistence,
