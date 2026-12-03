@@ -145,8 +145,6 @@ export function royaleRecap(
   if (!killer) return `Победил: ${killerName}`;
   const champion = killer.champion.split(',')[0]?.trim() || killer.champion;
   const pct = Math.min(100, Math.max(1, Math.round(killer.hpShare * 100)));
-  const body =
-    champion === killerName ? `level ${killer.level}` : `a level ${killer.level} ${champion}`;
   const body = champion === killerName ? `герой ${killer.level} уровня` : `${champion}, герой ${killer.level} уровня`;
   return `Вас победил ${killerName}: ${body}, здоровье ${pct}%`;
 }
