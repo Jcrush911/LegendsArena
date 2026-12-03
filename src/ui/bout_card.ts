@@ -13,7 +13,7 @@ import type { BoutKind } from '../sim/content/bouts/types';
 import { boutCardLines, boutName, boutOfText, isFinal } from './bout_text';
 import type { WinCardWords } from './royale_win_card';
 
-export function boutCardWords(kind: Pick<BoutKind, 'name' | 'card'>, b: number): WinCardWords {
+export function boutCardWords(kind: Pick<BoutKind, 'id' | 'name' | 'card'>, b: number): WinCardWords {
   return {
     title: `${boutName(kind)} · ${isFinal(b) ? 'Финал' : boutOfText(b)}`,
     lines: boutCardLines(kind),
