@@ -140,7 +140,7 @@ export function graftNames(ids: readonly string[]): string[] {
   for (const id of ids) {
     const n = (seen.get(id) ?? 0) + 1;
     seen.set(id, n);
-    const name = GRAFTS[id]?.name ?? id;
+    const name = GRAFTS[id] ? t(GRAFTS[id]!.name) : id;
     if (n === 1) out.push(name);
     else out[out.indexOf(name)] = `${name} x${n}`;
   }
