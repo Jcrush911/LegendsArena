@@ -40,10 +40,10 @@ interface PointsPage {
   me: LadderPlace | null;
 }
 
-export const POINTS_TAB_LABEL = 'Points';
+export const POINTS_TAB_LABEL = 'Очки';
 export const POINTS_LEAD =
-  'Every human on one ladder, accounts and Guests: the points public queue matches earned, ' +
-  'a last hit, a kill, a tower at a time, weighed by the people and the bots in the match.';
+  'Все игроки — с аккаунтами и без — в одном рейтинге. Очки начисляются в публичных матчах за ' +
+  'добивания, убийства и башни с учётом силы игроков и ботов в матче.';
 type Result = 'W' | 'L';
 
 interface Favorite {
@@ -114,23 +114,23 @@ export interface LadderPageOptions {
 const WAYS: readonly { way: Way; sub: string; empty: string }[] = [
   {
     way: 'hand',
-    sub: 'People at the keyboard. A queued match with a human on each side moves this rating.',
-    empty: 'Nobody has placed yet. Three rated matches place you.',
+    sub: 'Игроки за компьютером. Рейтинг меняется в матчах очереди, где в каждой команде есть человек.',
+    empty: 'Пока никого нет. Для попадания в рейтинг нужно сыграть три рейтинговых матча.',
   },
   {
     way: 'bot',
-    sub: 'Your bot in a live match, seated in place of a house bot, coached by you.',
-    empty: 'No bot has placed yet. Queue with a bot; three rated matches place it.',
+    sub: 'Ваш бот в обычном матче вместо штатного бота под вашим руководством.',
+    empty: 'Бот ещё не попал в рейтинг. Сыграйте с ним три рейтинговых матча.',
   },
   {
     way: 'arena',
-    sub: 'Ranked bots against each other, on the hour and on demand, nobody present.',
-    empty: 'The Arena has not placed anyone yet.',
+    sub: 'Рейтинговые боты сражаются друг с другом каждый час и по запросу без участия игроков.',
+    empty: 'Арена пока никого не внесла в рейтинг.',
   },
   {
     way: 'forge',
-    sub: 'The Forge queue: by hand, with forged champions, on its own rating.',
-    empty: 'Nobody has placed in the Forge queue yet.',
+    sub: 'Очередь Кузницы: матчи с созданными героями и отдельный рейтинг.',
+    empty: 'В очереди Кузницы пока никого нет в рейтинге.',
   },
 ];
 
@@ -267,7 +267,7 @@ async function post<T>(path: string, body: unknown): Promise<Outcome<T>> {
     });
     return (await res.json()) as Outcome<T>;
   } catch {
-    return { ok: false, error: 'the server did not answer' };
+    return { ok: false, error: 'сервер не ответил' };
   }
 }
 
@@ -296,7 +296,7 @@ function favoriteEl(fav: Favorite | null): HTMLElement {
       img.alt = '';
       box.append(img);
     }
-    box.append(document.createTextNode(fav.forged.name), el('span', 'lp-forged', 'Forged'));
+    box.append(document.createTextNode(fav.forged.name), el('span', 'lp-forged', 'Создан'));
     return box;
   }
   if (CHAMPIONS[fav.championId]) {
@@ -315,7 +315,7 @@ function favoriteEl(fav: Favorite | null): HTMLElement {
 function climb(rating: number): { pct: number; text: string } {
   const tier = tierOf(rating);
   const next = nextTier(rating);
-  if (!next) return { pct: 1, text: 'The top tier.' };
+  if (!next) return { pct: 1, text: 'Высший ранг.' };
   const step = TIERS[2]!.min - TIERS[1]!.min;
   const floor = Number.isFinite(tier.min) ? tier.min : next.min - step;
   const pct = Math.max(0, Math.min(1, (rating - floor) / (next.min - floor)));
@@ -341,15 +341,15 @@ export function openLadderPage(
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'lp-head');
-  const back = el('button', 'lp-back', 'Back');
+  const back = el('button', 'lp-back', 'Назад');
   back.addEventListener('click', close);
   head.append(
-    el('h1', 'lp-title', 'The Ladder'),
+    el('h1', 'lp-title', 'Рейтинг'),
     el(
       'span',
       'lp-sub',
-      'Points for every human first; then four ways to place by rating: by hand, your bot ' +
-        'live, your bot in the Arena, the Forge queue.',
+      'Сначала очки всех игроков, затем четыре рейтинга: личный, вашего бота, ' +
+        'ботов Арены и очередь Кузницы.',
     ),
     back,
   );
@@ -381,47 +381,47 @@ export function openLadderPage(
   const buildCta = async (way: Way): Promise<HTMLElement> => {
     const box = el('div', 'lp-cta');
     if (way === 'hand') {
-      const btn = el('button', 'lp-btn primary', 'Play online');
+      const btn = el('button', 'lp-btn primary', 'Играть онлайн');
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Only queued matches with a human on each side move this rating.'),
+        el('div', 'lp-hint', 'На этот рейтинг влияют только матчи очереди, где в каждой команде есть человек.'),
       );
       return box;
     }
     if (way === 'forge') {
-      const btn = el('button', 'lp-btn primary', 'Forge queue');
+      const btn = el('button', 'lp-btn primary', 'Очередь Кузницы');
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('forge-queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'The public queue of forged champions, rated on its own.'),
+        el('div', 'lp-hint', 'Публичная очередь героев из Кузницы с отдельным рейтингом.'),
       );
       return box;
     }
     const bots = await myBotsOnce();
     if (way === 'bot') {
       if (bots.length === 0) {
-        const btn = el('button', 'lp-btn', 'Open the Academy');
+        const btn = el('button', 'lp-btn', 'Открыть Академию');
         btn.addEventListener('click', () => leaveFor(opts.openAcademy));
-        box.append(btn, el('div', 'lp-hint', 'Write a bot first; then queue with it.'));
+        box.append(btn, el('div', 'lp-hint', 'Сначала создайте бота, затем встаньте с ним в очередь.'));
         return box;
       }
-      const btn = el('button', 'lp-btn primary', 'Play online with your bot');
+      const btn = el('button', 'lp-btn primary', 'Играть онлайн с ботом');
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Pick your bot at champion select: it plays, you coach.'),
+        el('div', 'lp-hint', 'Выберите бота при выборе героя: он играет, вы руководите.'),
       );
       return box;
     }
     // The Arena: play now with a ranked bot, from the daily allowance.
     const ranked = bots.filter((b) => b.deposited);
     if (ranked.length === 0) {
-      const btn = el('button', 'lp-btn', 'Open the Academy');
+      const btn = el('button', 'lp-btn', 'Открыть Академию');
       btn.addEventListener('click', () => leaveFor(opts.openAcademy));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Mark a bot Ranked in the Academy; the Arena plays it on the hour.'),
+        el('div', 'lp-hint', 'Включите боту рейтинговый режим в Академии — Арена запускает матчи каждый час.'),
       );
       return box;
     }
@@ -432,12 +432,12 @@ export function openLadderPage(
       o.textContent = `${b.name} (${champName(b.championId)})`;
       sel.append(o);
     }
-    const go = el('button', 'lp-btn primary', 'Play now, ranked');
+    const go = el('button', 'lp-btn primary', 'Играть сейчас (рейтинг)');
     const status = el('div', 'lp-status');
     go.addEventListener('click', () => {
       go.disabled = true;
       status.className = 'lp-status';
-      status.textContent = 'Playing in the Arena...';
+      status.textContent = 'Матч на Арене...';
       void post<{
         winner: 0 | 1 | null;
         ticks: number;
@@ -453,13 +453,13 @@ export function openLadderPage(
         }
         const seat = r.seats.find((s) => s.botId === sel.value);
         status.textContent =
-          (r.winner === 0 ? 'Won' : r.winner === 1 ? 'Lost' : 'No winner') +
+          (r.winner === 0 ? 'Победа' : r.winner === 1 ? 'Поражение' : 'Нет победителя') +
           (r.rated && seat
             ? `, ${seat.delta >= 0 ? '+' : ''}${seat.delta} (now ${seat.rating}).`
-            : ', unrated.');
+            : ', без рейтинга.');
         if (r.replayId !== undefined) {
           const id = r.replayId;
-          const watch = el('button', 'lp-btn', 'Watch');
+          const watch = el('button', 'lp-btn', 'Смотреть');
           watch.addEventListener('click', () => leaveFor(() => opts.onWatch(id)));
           status.append(document.createTextNode(' '), watch);
         }
@@ -515,7 +515,7 @@ export function openLadderPage(
         document.createTextNode(`, ${winPct(me.wins, me.losses)}. Form: `),
         formEl(me.form),
       );
-    } else record.textContent = 'No rated match on this way yet.';
+    } else record.textContent = 'Рейтинговых матчей в этом режиме пока нет.';
     mid.append(record);
     box.append(left, mid, cta);
     return box;
@@ -624,15 +624,15 @@ export function openLadderPage(
       const hr = el('tr', '');
       // The column names its subject: a person by hand and in the Forge,
       // a bot on the two bot ways (ADR 0016).
-      const subject = page.way === 'bot' || page.way === 'arena' ? 'Bot' : 'Player';
+      const subject = page.way === 'bot' || page.way === 'arena' ? 'Бот' : 'Игрок';
       for (const [h, cls] of [
         ['#', ''],
         [subject, ''],
-        ['Rating', 'num'],
-        ['Rated', 'num'],
-        ['Wins', 'num'],
-        ['Form', ''],
-        ['Most played', ''],
+        ['Рейтинг', 'num'],
+        ['Матчи', 'num'],
+        ['Победы', 'num'],
+        ['Форма', ''],
+        ['Чаще всего', ''],
       ] as const) {
         hr.append(el('th', cls, h));
       }
@@ -649,11 +649,11 @@ export function openLadderPage(
         table.append(gap);
         for (const e of rowEl(page.me.pinned, page.way, true)) table.append(e);
       }
-      body.append(el('div', 'lp-section', 'The podium'), podium(page.rows, table));
+      body.append(el('div', 'lp-section', 'Пьедестал'), podium(page.rows, table));
       body.append(el('div', 'lp-section', `The ladder, ${page.total} placed`), table);
     }
     if (page.placing.length > 0) {
-      body.append(el('div', 'lp-section', 'Placing'));
+      body.append(el('div', 'lp-section', 'Попадание в рейтинг'));
       const list = el('div', 'lp-placing');
       for (const p of page.placing) {
         list.append(el('span', '', `${p.name}, ${p.ratedGames} of ${MIN_RATED_GAMES}`));
@@ -661,7 +661,7 @@ export function openLadderPage(
       body.append(list);
     }
     if (page.way === 'arena') {
-      body.append(el('div', 'lp-section', 'The pool'), buildPool(opts.onWatch));
+      body.append(el('div', 'lp-section', 'Список участников'), buildPool(opts.onWatch));
     }
   };
 
@@ -672,11 +672,11 @@ export function openLadderPage(
     body.append(el('p', 'lp-lead', POINTS_LEAD));
     const you = el('div', 'lp-points-you');
     const cta = el('div', 'lp-cta');
-    const play = el('button', 'lp-btn primary', 'Play online');
+    const play = el('button', 'lp-btn primary', 'Играть онлайн');
     play.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
     cta.append(
       play,
-      el('div', 'lp-hint', 'Public queue matches score; lobbies and the Forge queue do not.'),
+      el('div', 'lp-hint', 'Очки начисляются за матчи в публичной очереди; лобби и очередь Кузницы не учитываются.'),
     );
     you.append(el('b', '', page.me ? placeText(page.me) : UNPLACED_LINE), cta);
     body.append(you);
@@ -689,7 +689,7 @@ export function openLadderPage(
     for (const [h, cls] of [
       ['#', ''],
       ['Player', ''],
-      ['Points', 'num'],
+      ['Очки', 'num'],
     ] as const) {
       hr.append(el('th', cls, h));
     }
