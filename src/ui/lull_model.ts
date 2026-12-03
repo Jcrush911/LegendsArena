@@ -22,7 +22,7 @@
 import type { BoutStart, SnapRoyale } from '../net/royale_wire';
 import { BOUTS } from '../sim/content/bouts/match';
 import type { BoutKind } from '../sim/content/bouts/types';
-import { boutOfText, END_BEAT_S, isFinal, lastWinner } from './bout_text';
+import { boutName, boutOfText, boutRule, END_BEAT_S, isFinal, lastWinner } from './bout_text';
 import { cardsCoverBox } from './royale_grafts';
 import { announceBox, type ScreenBox, topLineBox } from './royale_layout';
 import { returnWashColumnPx, returnWashPhoneBox } from './royale_return';
@@ -58,7 +58,7 @@ export interface LullModel {
   ask: string;
 }
 
-export const FINAL_LINE = 'The Final: every place pays double';
+export const FINAL_LINE = 'Финал: награда за каждое место удваивается';
 
 // The rows a phone keeps of the eight, by place: the top five when the
 // person is in it, else the top three, the seat above the person's and
@@ -73,10 +73,10 @@ export function phoneRows<T extends { place: number; self: boolean }>(rows: read
 
 // What a tap or a click on the globe does in the Lull: the drop's own ask.
 export function lullAsk(touch: boolean, picked: boolean): string {
-  const verb = touch ? 'Tap' : 'Click';
+  const verb = touch ? 'Коснитесь' : 'Нажмите';
   return picked
-    ? `Landing picked: ${verb.toLowerCase()} to change it`
-    : `${verb} the globe to land`;
+    ? `Место высадки выбрано: ${verb.toLowerCase()}, чтобы изменить его`
+    : `${verb} на глобус, чтобы выбрать место высадки`;
 }
 
 // The prize line: the last bout's winner picks a Graft over this Lull.
@@ -84,15 +84,15 @@ export function prizeLine(
   winner: { name: string; kind: string; self: boolean },
   compact: boolean,
 ): string {
-  if (compact) return winner.self ? 'Pick your Graft' : `${winner.name} picks a Graft`;
+  if (compact) return winner.self ? 'Выберите усиление' : `${winner.name} выбирает усиление`;
   return winner.self
-    ? `You took ${winner.kind}: pick your Graft`
-    : `${winner.name} took ${winner.kind} and picks a Graft`;
+    ? `Вы победили в раунде «${winner.kind}»: выберите усиление`
+    : `${winner.name} победил в раунде «${winner.kind}» и выбирает усиление`;
 }
 
 export function lullModel(
   start: BoutStart,
-  kind: Pick<BoutKind, 'name' | 'rule'>,
+  kind: Pick<BoutKind, 'id' | 'name' | 'rule'>,
   r: Pick<SnapRoyale, 'de' | 'drop'>,
   time: number,
   options: { touch: boolean; compact: boolean; kindName: (id: string) => string | null },
@@ -114,10 +114,10 @@ export function lullModel(
   const prize = winner ? prizeLine(winner, options.compact) : null;
   const left = Math.max(0, Math.ceil(r.de - time));
   return {
-    title: final ? `The Final · ${kind.name}` : `${boutOfText(b)} · ${kind.name}`,
-    rule: kind.rule,
+    title: final ? `Финал · ${boutName(kind)}` : `${boutOfText(b)} · ${boutName(kind)}`,
+    rule: boutRule(kind),
     final: final ? FINAL_LINE : null,
-    clock: options.compact ? `${left} s` : `Lands in ${left}`,
+    clock: options.compact ? `${left} с` : `Высадка через ${left} с`,
     rows: options.compact ? phoneRows(rows) : rows,
     prize,
     ask: lullAsk(options.touch, r.drop !== undefined),
