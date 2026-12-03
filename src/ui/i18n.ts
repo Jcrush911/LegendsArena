@@ -804,7 +804,7 @@ const RU: Record<string, string> = {
   'Reforged: basic attacks now fire a bolt.': 'Готово: обычные атаки теперь выпускают снаряд.',
   'Generate another icon for this spell': 'Создать ещё одну иконку для этого умения',
   'Generate the icon of this spell': 'Создать иконку для этого умения',
-  'Auto: a whip of air': 'Автоатака: воздушный хлыст',,
+  'Auto: a whip of air': 'Автоатака: воздушный хлыст',
   "below": "ниже",
   "at least": "не менее",
   "side": "Сторона",
