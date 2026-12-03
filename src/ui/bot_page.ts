@@ -13,6 +13,7 @@ import { CHAMPIONS } from '../sim/content/champions';
 import type { PlaybookDef } from '../sim/playbook/types';
 import { laneWords } from './lane_select';
 import { el } from './menu';
+import { championDisplayName } from './champion_localization';
 import { describeBehavior, describeTrigger } from './playbook_text';
 import { fmtClock, fmtWhen, kindLabel, resultOf } from './record_view';
 import { buildIcons } from './scoreboard_table';
@@ -94,7 +95,7 @@ async function post<T>(path: string, body: unknown): Promise<Outcome<T>> {
     });
     return (await res.json()) as Outcome<T>;
   } catch {
-    return { ok: false, error: 'the server did not answer' };
+    return { ok: false, error: 'Сервер не ответил' };
   }
 }
 
@@ -103,7 +104,7 @@ function ratingLine(label: string, r: { rating: number; games: number }): HTMLEl
   span.append(
     document.createTextNode(`${label}: `),
     el('b', '', `${tierOf(r.rating).name} ${r.rating}`),
-    document.createTextNode(` over ${r.games} rated`),
+    document.createTextNode(` · рейтинговых матчей: ${r.games}`),
   );
   return span;
 }
@@ -114,22 +115,22 @@ function playbookView(def: PlaybookDef): HTMLElement {
     const row = el('div', 'bp-play');
     const name = el('b', '', p.id);
     const when = el('span', '');
-    when.append(el('i', '', 'when '), document.createTextNode(describeTrigger(p.when)));
+    when.append(el('i', '', 'если '), document.createTextNode(describeTrigger(p.when)));
     const does = el('span', '');
-    does.append(el('i', '', ' do '), document.createTextNode(describeBehavior(p.do)));
+    does.append(el('i', '', 'то '), document.createTextNode(describeBehavior(p.do)));
     row.append(name, when, does);
     if (p.enabled === false) row.style.opacity = '0.5';
     box.append(row);
   }
   if (def.kit?.build) {
     const kit = el('div', 'bp-line');
-    kit.append(el('span', 'bp-sub', 'Build:'));
+    kit.append(el('span', 'bp-sub', 'Сборка:'));
     kit.append(buildIcons(def.kit.build.slice(0, 6), 22));
     if (def.kit.build.length > 6) kit.append(el('span', 'bp-sub', `+${def.kit.build.length - 6}`));
     box.append(kit);
   }
   if (def.lanes && def.lanes.length > 0) {
-    box.append(el('div', 'bp-sub', `Lane preference: ${def.lanes.map(laneWords).join(', then ')}`));
+    box.append(el('div', 'bp-sub', `Предпочитаемые линии: ${def.lanes.map(laneWords).join(', затем ')}`));
   }
   return box;
 }
@@ -166,7 +167,7 @@ export function openBotPage(
   back.addEventListener('click', (e) => {
     if (e.target === back) close();
   });
-  box.append(el('div', 'bp-empty', 'Reading the bot...'));
+  box.append(el('div', 'bp-empty', 'Загружаем бота...'));
   container.append(back);
   // A layer over the page that opened it: the browser's Back closes the
   // sheet and leaves the ladder or the Academy where it was.
@@ -175,10 +176,10 @@ export function openBotPage(
   void post<BotPageData>('/api/bots/page', { id: botId }).then((r) => {
     box.textContent = '';
     const head = el('div', 'bp-head');
-    const closeBtn = el('button', 'bp-close', 'Close');
+    const closeBtn = el('button', 'bp-close', 'Закрыть');
     closeBtn.addEventListener('click', close);
     if (!r.ok) {
-      head.append(el('h2', '', 'No such bot'), closeBtn);
+      head.append(el('h2', '', 'Бот не найден'), closeBtn);
       box.append(head, el('div', 'bp-empty', r.error));
       return;
     }
@@ -189,14 +190,14 @@ export function openBotPage(
       el(
         'span',
         'bp-sub',
-        `${champ?.name.split(',')[0] ?? b.championId}, v${b.version}, ${b.owner ?? 'nobody'}'s` +
-          `${b.ranked ? ', ranked' : ', not ranked'}`,
+        `${championDisplayName(b.championId, champ?.name ?? b.championId)}, версия ${b.version}, ${b.owner ?? 'без владельца'}` +
+          `${b.ranked ? ', в рейтинге' : ', без рейтинга'}`,
       ),
       closeBtn,
     );
     box.append(head);
     const line = el('div', 'bp-line');
-    line.append(ratingLine('Live', r.ratings.live), ratingLine('Arena', r.ratings.arena));
+    line.append(ratingLine('Очередь', r.ratings.live), ratingLine('Арена', r.ratings.arena));
     box.append(line);
     // The Record per kind (src/ui/tally_view.ts): the rated play a reader
     // came for, and the sparring behind it kept where it belongs.
@@ -209,17 +210,17 @@ export function openBotPage(
       for (const mine of opts.myBots) {
         const o = document.createElement('option');
         o.value = mine.id;
-        o.textContent = `${mine.name} (${CHAMPIONS[mine.championId]?.name.split(',')[0] ?? mine.championId})`;
+        o.textContent = `${mine.name} (${championDisplayName(mine.championId, CHAMPIONS[mine.championId]?.name ?? mine.championId)})`;
         sel.append(o);
       }
-      const go = el('button', 'bp-btn primary', 'Challenge') as HTMLButtonElement;
+      const go = el('button', 'bp-btn primary', 'Вызов') as HTMLButtonElement;
       go.title =
-        'Your bot against this one, now, on the server, unrated (from the daily allowance)';
+        'Ваш бот против этого бота прямо сейчас. Матч без рейтинга, расходует дневную попытку.';
       const status = el('div', 'bp-status');
       go.addEventListener('click', () => {
         go.disabled = true;
         status.className = 'bp-status';
-        status.textContent = 'Playing...';
+        status.textContent = 'Идёт матч...';
         void post<{
           winner: 0 | 1 | null;
           ticks: number;
@@ -232,11 +233,11 @@ export function openBotPage(
             return;
           }
           status.textContent =
-            (c.winner === 0 ? 'Your bot won' : c.winner === 1 ? 'Your bot lost' : 'No winner') +
+            (c.winner === 0 ? 'Ваш бот победил' : c.winner === 1 ? 'Ваш бот проиграл' : 'Нет победителя') +
             ` after ${fmtClock(c.ticks)}, unrated.`;
           if (c.replayId !== undefined && opts.onWatch) {
             const id = c.replayId;
-            const watch = el('button', 'bp-btn', 'Watch');
+            const watch = el('button', 'bp-btn', 'Смотреть');
             watch.addEventListener('click', () => {
               close();
               opts.onWatch?.(id);
@@ -249,12 +250,12 @@ export function openBotPage(
       box.append(el('h4', '', 'Challenge'), row, status);
     }
 
-    box.append(el('h4', '', 'Rated matches'));
-    if (r.rows.length === 0) box.append(el('div', 'bp-empty', 'No rated match yet.'));
+    box.append(el('h4', '', 'Рейтинговые матчи'));
+    if (r.rows.length === 0) box.append(el('div', 'bp-empty', 'Рейтинговых матчей пока нет.'));
     else {
       const table = el('table', 'bp-table');
       const hr = el('tr', '');
-      for (const h of ['Kind', 'Result', 'K / D / A', 'Build', 'When', ''])
+      for (const h of ['Тип', 'Результат', 'У / С / П', 'Сборка', 'Когда', ''])
         hr.append(el('th', '', h));
       table.append(hr);
       for (const row of r.rows) {
@@ -294,16 +295,16 @@ export function openBotPage(
 
     // The page reads the same to everyone, the owner included: closed is
     // closed. The owner edits and reads it in the Academy.
-    box.append(el('h4', '', 'Playbook'));
+    box.append(el('h4', '', 'Тактика'));
     if (r.playbook) box.append(playbookView(r.playbook));
     else if (b.mine) {
       box.append(
         el(
           'div',
           'bp-empty',
-          'Closed: readers see nothing here. Open playbook, in the Academy, shows it.',
+          'Закрыто: другие игроки не видят эту тактику. Откройте её в Академии, чтобы показать.',
         ),
       );
-    } else box.append(el('div', 'bp-empty', 'The owner keeps this playbook closed.'));
+    } else box.append(el('div', 'bp-empty', 'Владелец оставил тактику закрытой.'));
   });
 }
