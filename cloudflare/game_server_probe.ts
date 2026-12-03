@@ -67,12 +67,25 @@ setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout wa
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+
+function abilityTestPage(): Response {
+  const html = \`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena ability protocol test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — ability cast protocol test</h2><p id="status">Opening 10 WebSocket clients and checking Q skill unlock + cast…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+const status=document.querySelector('#status'),log=document.querySelector('#log');
+const room='ability-'+Date.now(),sockets=[],state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ranked:false,castSent:false,castSeen:false,ack:false}));let finished=false;
+function report(){const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length,ranked=state.filter(x=>x.ranked).length,cast=state.filter(x=>x.castSeen).length;const ticks=Math.min(...state.map(x=>x.ticks));status.textContent='Connected '+connected+'/10 · Q unlocked '+ranked+'/1 · Q cast '+cast+'/1';log.textContent=JSON.stringify({connected,matchStart:started,skillQUnlocked:state[0].ranked,castCommandAcknowledged:state[0].ack,castEventObserved:state[0].castSeen,minSnapshotsPerClient:ticks,room},null,2);if(!finished&&connected===10&&started===10&&state[0].ranked&&state[0].ack&&state[0].castSeen&&ticks>=5){finished=true;status.textContent='PASS: Q unlocked, cast command acknowledged, and cast event observed';for(const ws of sockets)ws.close();}}
+for(let i=0;i<10;i++){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/protocol-ws?room='+room);sockets.push(ws);ws.onopen=()=>{state[i].opened=true;report()};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;if(i===0)ws.send(JSON.stringify({t:'skill',key:'Q'}));}if(m.t==='snap'){state[i].ticks++;if(i===0&&m.self){if(m.self.abilityRanks&&m.self.abilityRanks.Q>=1)state[i].ranked=true;if(state[i].ranked&&!state[i].castSent){state[i].castSent=true;ws.send(JSON.stringify({t:'cast',key:'Q',x:50,z:50,n:1}));}if(m.self.ack>=1)state[i].ack=true;}if(i===0&&Array.isArray(m.events)&&m.events.some(v=>v.e==='cast'&&v.unitId===state[i].selfId&&v.k==='Q'))state[i].castSeen=true;}report();};ws.onerror=()=>{if(!finished){status.textContent='FAIL: WebSocket '+(i+1)+' failed';finished=true;}};ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10){status.textContent='FAIL: connection closed early';finished=true;}};}
+setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout waiting for Q unlock and cast confirmation';report();for(const ws of sockets)ws.close();}},15000);
+</script></body></html>\`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 // Isolated preview Worker. It does not replace or route production traffic.
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/') return multiRoomTestPage();
     if (url.pathname === '/protocol-test') return protocolTestPage();
+    if (url.pathname === '/ability-test') return abilityTestPage();
     if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/multi-room-test') {
       if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
@@ -234,7 +247,7 @@ export class MatchRoomProbe {
     if (!seat || typeof raw !== 'string' || !this.protocolMatch) return;
     const msg = parseClientMsg(raw);
     if (!msg) return;
-    if (msg.t === 'stop' || msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' || msg.t === 'recall' || msg.t === 'cast') {
+    if (msg.t === 'stop' || msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' || msg.t === 'recall' || msg.t === 'cast' || msg.t === 'skill') {
       applySimCommand(this.protocolMatch.sim, seat.clientId < 5 ? 0 : 1, this.protocolMatch.unitIds[seat.clientId]!, msg);
       if ('n' in msg && typeof msg.n === 'number' && Number.isSafeInteger(msg.n)) seat.ack = Math.max(seat.ack, msg.n);
     }
