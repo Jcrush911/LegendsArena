@@ -17,6 +17,8 @@ import { SKINS } from '../sim/content/skins';
 import type { RoyaleVariant } from '../sim/royale/types';
 import { THORNFRAY_LABEL, THORNFRAY_LINE, THORNFRAY_TITLE } from './bout_text';
 import { ROLE_COLORS, setPortrait } from './champion_art';
+import { championDisplayName, championRoleLabel } from './champion_localization';
+import { t } from './i18n';
 import { describeSigil } from './describe';
 import { el, screen } from './menu';
 import { planetEmblem } from './planet_emblem';
@@ -173,9 +175,9 @@ export function showRoyalePick(
     portrait.alt = '';
     setPortrait(portrait, c.id, TINT);
     const body = el('div', 'menu-champ-body');
-    const role = el('div', 'menu-champ-role', c.role);
+    const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
-    body.append(el('div', 'menu-champ-name', c.name.split(',')[0] ?? c.name), role);
+    body.append(el('div', 'menu-champ-name', championDisplayName(c.id, c.name)), role);
     btn.append(portrait, body);
     btn.addEventListener('click', () => {
       pick = withChampion(pick, c.id);
@@ -210,7 +212,7 @@ export function showRoyalePick(
   const sigilRow = el('div', 'menu-sigils');
   const sigilButtons = new Map<string, HTMLButtonElement>();
   for (const s of SIGIL_LIST) {
-    const btn = el('button', 'menu-sigil', s.name) as HTMLButtonElement;
+    const btn = el('button', 'menu-sigil', t(s.name)) as HTMLButtonElement;
     btn.type = 'button';
     attachTooltip(btn, () => describeSigil(s));
     btn.addEventListener('click', () => {
@@ -253,13 +255,13 @@ export function showRoyalePick(
   function render(): void {
     const def = CHAMPIONS[pick.championId];
     for (const [id, b] of cards) b.classList.toggle('picked', id === pick.championId);
-    name.textContent = def ? (def.name.split(',')[0] ?? def.name) : pick.championId;
-    roleLine.textContent = def?.role ?? '';
+    name.textContent = def ? championDisplayName(def.id, def.name) : pick.championId;
+    roleLine.textContent = def ? championRoleLabel(def.role) : '';
     roleLine.style.color = def ? (ROLE_COLORS[def.role] ?? '#c9d8ae') : '';
-    blurb.textContent = def?.blurb ?? '';
+    blurb.textContent = def ? t(def.blurb) : '';
     skinRow.textContent = '';
     for (const [i, s] of (SKINS[pick.championId] ?? []).entries()) {
-      const btn = el('button', 'menu-skin', s.name) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin', t(s.name)) as HTMLButtonElement;
       btn.type = 'button';
       btn.classList.toggle('picked', i === pick.skin);
       const swatch = el('span', 'menu-skin-swatch');
