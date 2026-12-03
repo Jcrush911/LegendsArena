@@ -9,6 +9,7 @@ import { ITEMS } from '../sim/content/items';
 import { INVENTORY_SLOTS } from '../sim/sim';
 import type { ScoreRow, TeamId } from '../sim/types';
 import { describeItem, statLabel } from './describe';
+import { championDisplayName } from './champion_localization';
 import { itemIconUrl } from './icons';
 import { attachTooltip } from './tooltips';
 
@@ -78,7 +79,7 @@ export function renderScoreboardTeam(
     // offline nobody is named, so the seat says what it is.
     const player = span('hud-score-player', r.player ?? (r.unitId === selfId ? 'Вы' : 'Бот'));
     const champ = span('hud-score-champ');
-    champ.append(document.createTextNode(r.name), span('lv', ` Lv ${r.level}`));
+    champ.append(document.createTextNode(championDisplayName(r.championId, r.name)), span('lv', ` Lv ${r.level}`));
     const kda = span('hud-score-kda', `${r.kills} / ${r.deaths} / ${r.assists ?? 0}`);
     const cs = span('hud-score-cs', String(r.cs ?? 0));
     row.append(player, champ, kda, cs, buildIcons(r.items));
