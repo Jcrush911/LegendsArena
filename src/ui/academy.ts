@@ -50,6 +50,7 @@ import {
 } from './academy_steps';
 import { BALANCE_CSS, balanceTag } from './balances';
 import { setPortrait } from './champion_art';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import { loadCollection } from './collection';
 import { sigilImageUrl } from './icon_images';
 import { buildCounts, buildRow, itemCatalog } from './item_catalog';
@@ -958,13 +959,13 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
     const left = el('span', '');
     if (prev) {
-      const b = el('button', 'ac-btn', `Back: ${lower(prev.label)}`);
+      const b = el('button', 'ac-btn', `Назад: ${lower(prev.label)}`);
       b.addEventListener('click', () => go(prev.id));
       left.append(b);
     }
     const right = el('span', '');
     if (next) {
-      const b = el('button', 'ac-btn primary', `Next: ${lower(next.label)}`);
+      const b = el('button', 'ac-btn primary', `Далее: ${lower(next.label)}`);
       b.addEventListener('click', () => go(next.id));
       right.append(b);
     } else {
@@ -1001,7 +1002,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     );
     img.src = versioned(`/portraits/${id}.webp`);
     const text = el('span', 'ac-champ-t');
-    text.append(el('b', '', c?.name.split(',')[0] ?? id), el('small', '', c?.role ?? ''));
+    text.append(el('b', '', c ? championDisplayName(c.id, c.name) : id), el('small', '', c ? championRoleLabel(c.role) : ''));
     card.append(img, text);
     if (onPick) card.addEventListener('click', onPick);
     return card;
