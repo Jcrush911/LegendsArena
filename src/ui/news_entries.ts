@@ -110,13 +110,13 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-26',
-    title: 'Smoother battle royales and Thornfrays online',
+    title: 'Королевская битва и Терновник работают плавнее',
     body: [
-      'The 5v5 has played its updates out at the pace the match runs for a few days. The ' +
-        'battle royale, the Thornfray and watching a live match now do the same: over a long ' +
-        'connection, champions, bots and spells on the planet move smoothly instead of ' +
-        'jumping and pausing.',
-      'Your own champion still answers your click at once.',
+      'Несколько дней режим 5 на 5 уже обрабатывает обновления с той же скоростью, с какой идёт матч. Теперь '
+        'королевская битва, Терновник и просмотр текущих матчей работают так же. Даже при долгом '
+        'соединении герои, боты и умения на планете движутся плавно, без '
+        'рывков и остановок.',
+      'Ваш герой по-прежнему мгновенно реагирует на нажатия.',
     ],
     link: { label: 'Play', to: 'play' },
   },
