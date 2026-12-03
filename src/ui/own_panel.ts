@@ -9,6 +9,7 @@ import type { LandingOwn, LandingWeek } from '../net/landing';
 import { CHAMPION_LIST } from '../sim/content/champions';
 import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
+import { t } from './i18n';
 
 export const OWN_CHANGE = 'Change';
 export const OWN_CHANGE_LABEL = 'Change your name';
@@ -36,9 +37,9 @@ export function monthDay(ms: number): string {
 
 // The line under the name: what the name is, and what keeps it.
 export function ownSub(own: LandingOwn): string {
-  if (own.account) return `Your account since ${monthDay(own.since)}.`;
-  if (kept(own)) return `Guest since ${monthDay(own.since)}, saved for this browser.`;
-  return 'Your Guest name. No sign-up: one match or a name of your own keeps it.';
+  if (own.account) return `Аккаунт с ${monthDay(own.since)}.`;
+  if (kept(own)) return `Гость с ${monthDay(own.since)}, сохранён в этом браузере.`;
+  return t('Your Guest name. No sign-up: one match or a name of your own keeps it.');
 }
 
 export interface OwnTile {
@@ -57,14 +58,14 @@ function count(n: number): string {
 }
 
 function pointsCount(n: number): string {
-  return n === 1 ? '1 point' : `${count(n)} points`;
+  return n === 1 ? '1 очко' : `${count(n)} очков`;
 }
 
 export function ladderTile(own: LandingOwn): OwnTile {
   if (own.rank === null) {
     return { label: 'Ladder', value: 'Not yet', line: 'One match puts you on it' };
   }
-  return { label: 'Ladder', value: `#${count(own.rank)}`, line: pointsCount(own.points) };
+  return { label: t('Ladder'), value: `#${count(own.rank)}`, line: pointsCount(own.points) };
 }
 
 function left(own: LandingOwn): number {
@@ -74,15 +75,15 @@ function left(own: LandingOwn): number {
 export function levelTile(own: LandingOwn): OwnLevelTile {
   const next = own.level.level + 1;
   return {
-    label: 'Level',
+    label: t('Level'),
     value: String(own.level.level),
-    line: `${pointsCount(left(own))} to Level ${next}`,
+    line: `${pointsCount(left(own))} до уровня ${next}`,
     share: goalShare(own.points, own.level),
   };
 }
 
 export function bestTile(own: LandingOwn): OwnTile {
-  if (own.best === 0) return { label: 'Best', value: '0', line: 'Set one in Respawn' };
+  if (own.best === 0) return { label: t('Best'), value: '0', line: t('Set one in Respawn') };
   return {
     label: 'Best',
     value: count(own.best),
@@ -94,18 +95,18 @@ export function bestTile(own: LandingOwn): OwnTile {
 // not on it yet; the next level, and the line above when there is one,
 // whichever is nearer first and the level first on a tie.
 export function nextLine(own: LandingOwn): string {
-  if (own.rank === null) return `Next: one match puts ${own.name} on the ladder.`;
+  if (own.rank === null) return `Далее: один матч добавит игрока ${own.name} в рейтинг.`;
   const toLevel = left(own);
   const level = own.level.level + 1;
   if (own.rank === 1)
     return `Next: ${pointsCount(toLevel)} to Level ${level}. You lead the ladder.`;
   const above = own.above;
-  if (above === null) return `Next: ${pointsCount(toLevel)} to Level ${level}.`;
-  const pass = `pass ${above.name} at #${count(above.rank)}`;
+  if (above === null) return `Далее: ${pointsCount(toLevel)} до уровня ${level}.`;
+  const pass = `обойти ${above.name} (№${count(above.rank)})`;
   if (above.gap < toLevel) {
-    return `Next: ${pointsCount(above.gap)} to ${pass}, ${count(toLevel)} to Level ${level}.`;
+    return `Далее: ${pointsCount(above.gap)}, чтобы ${pass}; ${count(toLevel)} до уровня ${level}.`;
   }
-  return `Next: ${pointsCount(toLevel)} to Level ${level}, ${count(above.gap)} to ${pass}.`;
+  return `Далее: ${pointsCount(toLevel)} до уровня ${level}; ${count(above.gap)}, чтобы ${pass}.`;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
