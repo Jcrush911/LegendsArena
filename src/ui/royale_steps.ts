@@ -231,7 +231,7 @@ const MOUSE: Readonly<Record<RoyaleStepId, string>> = {
   br_dusk: 'Оставайтесь на свету: Сумрак сжигает тех, кто выходит за его пределы.',
   br_takedown: 'Устранение противника восстанавливает здоровье и приносит следующий предмет.',
   br_ult: 'Уровень 6: доступно сверхумение на клавише R.',
-  br_low: `Low health: walk away from the fight. Out of it for ${OUT_OF_COMBAT_S} s, you run faster and heal.`,
+  br_low: `Мало здоровья: отойдите от боя. Если не получать урон ${OUT_OF_COMBAT_S} с, скорость передвижения и восстановление здоровья увеличатся.`,
 };
 
 const TAP: Readonly<Partial<Record<RoyaleStepId, string>>> = {
