@@ -20,6 +20,8 @@ import {
 import { describeAbility } from './describe';
 import { startMenuBackdrop } from './menu_backdrop';
 import { setRichLine } from './rich_text';
+import { t } from './i18n';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 
 const CSS = `${BALANCE_CSS}
 .rb, .rb * { box-sizing: border-box; }
@@ -218,14 +220,14 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     setPortrait(portrait, c.id, 0x4a7dd6);
     portrait.alt = '';
     detail.appendChild(portrait);
-    detail.appendChild(el('h2', 'rb-detail-name', c.name));
-    const role = el('div', 'rb-detail-role', c.role);
+    detail.appendChild(el('h2', 'rb-detail-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'rb-detail-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     detail.appendChild(role);
-    detail.appendChild(el('p', 'rb-detail-blurb', c.blurb));
+    detail.appendChild(el('p', 'rb-detail-blurb', t(c.blurb)));
     const passive = el('div', 'rb-ability');
-    const passiveHead = el('b', '', `Passive, ${c.passive.name}.`);
-    passive.append(passiveHead, ` ${c.passive.description}`);
+    const passiveHead = el('b', '', `Пассивное умение «${t(c.passive.name)}».`);
+    passive.append(passiveHead, ` ${t(c.passive.description)}`);
     detail.appendChild(passive);
     for (const k of ABILITY_KEYS) {
       const lines = describeAbility(k, c.abilities[k]);
@@ -301,8 +303,8 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     portrait.alt = '';
     card.appendChild(portrait);
     const body = el('div', 'rb-card-body');
-    body.appendChild(el('div', 'rb-card-name', c.name));
-    const role = el('div', 'rb-card-role', c.role);
+    body.appendChild(el('div', 'rb-card-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'rb-card-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
     const standing = el('div', 'rb-standing');
