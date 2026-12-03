@@ -31,7 +31,7 @@ export function pointsText(points: number): string {
 // says the number alone: "points" twenty times down a list is the word,
 // not the ranking, that the eye reads.
 export function rowPoints(points: number): string {
-  return points.toLocaleString('en-US');
+  return points.toLocaleString('ru-RU');
 }
 
 // What stands behind the rows. A fresh server says so plainly rather than
