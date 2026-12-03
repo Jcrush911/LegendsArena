@@ -38,6 +38,7 @@ import {
 import { describeAbility, describeSigil } from './describe';
 import { startBackdrop } from './home_backdrop';
 import { t } from './i18n';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import { type SaveOutcome, saveName } from './ladder_box';
 import {
   botLane,
@@ -480,8 +481,8 @@ export function showQueue(
   return {
     setStatus(count, _needed, startsIn, ready) {
       const text = queueText(count, startsIn, ready);
-      status.textContent = text.status;
-      startNow.textContent = text.button;
+      status.textContent = t(text.status);
+      startNow.textContent = t(text.button);
       startNow.disabled = ready;
     },
     remove() {
@@ -525,9 +526,9 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = 'Link copied!';
+      copy.textContent = t('Link copied!');
       window.setTimeout(() => {
-        copy.textContent = 'Copy invite link';
+        copy.textContent = t('Copy invite link');
       }, 1600);
     });
   });
@@ -544,7 +545,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let noticeTimer = 0;
   const showNoticeLine = (text: string): void => {
     window.clearTimeout(noticeTimer);
-    notice.textContent = text;
+    notice.textContent = t(text);
     notice.hidden = false;
     noticeTimer = window.setTimeout(() => {
       notice.hidden = true;
@@ -576,7 +577,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   field.setAttribute('autocapitalize', 'off');
   field.spellcheck = false;
   field.enterKeyHint = 'done';
-  field.setAttribute('aria-label', OWN_FIELD_LABEL);
+  field.setAttribute('aria-label', t(OWN_FIELD_LABEL));
   const save = el('button', 'menu-btn primary', OWN_SAVE) as HTMLButtonElement;
   save.type = 'submit';
   const cancel = el('button', 'menu-btn', OWN_CANCEL) as HTMLButtonElement;
@@ -589,7 +590,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let busy = false;
   const openName = (): void => {
     field.value = lobbyNameValue(myName);
-    nameSay.textContent = OWN_FIELD_HINT;
+    nameSay.textContent = t(OWN_FIELD_HINT);
     nameForm.hidden = false;
     field.focus();
     field.select();
@@ -607,7 +608,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     }
     const wrong = nameShapeError(typed);
     if (wrong) {
-      nameSay.textContent = wrong;
+      nameSay.textContent = t(wrong);
       field.focus();
       return;
     }
@@ -617,7 +618,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
       busy = false;
       save.disabled = false;
       if (!out.ok) {
-        nameSay.textContent = out.error;
+        nameSay.textContent = t(out.error);
         field.focus();
         return;
       }
@@ -671,7 +672,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     if (row.change) {
       const change = el('button', 'menu-lobby-link', LOBBY_CHANGE);
       change.type = 'button';
-      change.setAttribute('aria-label', OWN_CHANGE_LABEL);
+      change.setAttribute('aria-label', t(OWN_CHANGE_LABEL));
       change.addEventListener('click', openName);
       line.appendChild(change);
     }
@@ -704,13 +705,13 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
         col.btn.disabled = seatedOn(msg.players, team) >= 5;
       }
       const said = lobbyStatus(msg);
-      status.textContent = said.line;
+      status.textContent = t(said.line);
       status.hidden = said.line === '';
       rejoin.style.display = said.rejoin ? 'block' : 'none';
       // A message without a notice leaves the last one up.
       if (msg.notice) showNoticeLine(msg.notice);
       const hinted = lobbyHint(msg, h.guest);
-      hint.textContent = hinted ?? '';
+      hint.textContent = hinted ? t(hinted) : '';
       hint.hidden = hinted === null;
       const starts = canStart(msg);
       start.style.display = starts ? 'block' : 'none';
@@ -896,7 +897,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     laneNote.textContent =
       rangeNote ??
       (heldLane !== null
-        ? `Your bot holds ${laneWords(heldLane)}: its lane is set in the Academy.`
+        ? `Ваш бот закреплён ${laneWords(heldLane)}: линия настроена в Академии.`
         : (forestWarning(choice.lane, champName, role) ?? ''));
     if (board && roster) {
       board.textContent = '';
@@ -1006,14 +1007,14 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     portrait.alt = '';
     btn.appendChild(portrait);
     const body = el('div', 'menu-champ-body');
-    body.appendChild(el('div', 'menu-champ-name', c.name));
-    const role = el('div', 'menu-champ-role', c.role);
+    body.appendChild(el('div', 'menu-champ-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
     body.appendChild(el('div', 'menu-champ-blurb', c.blurb));
     btn.appendChild(body);
     attachTooltip(btn, () => [
-      `${c.name} (${c.role})`,
+      `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
       c.blurb,
       `Passive, ${c.passive.name}: ${c.passive.description}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
@@ -1023,7 +1024,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const standing = standingOf(collection ?? null, c.id);
     if (standing !== 'owned') {
       const line = el('div', `menu-champ-standing${standing === 'rotation' ? ' free' : ''}`);
-      line.textContent = standingLine(collection ?? null, c.id);
+      line.textContent = t(standingLine(collection ?? null, c.id));
       body.appendChild(line);
     }
     if (standing === 'locked') btn.classList.add('locked');
@@ -1032,11 +1033,11 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       if (standing === 'locked') {
         const away = matchesAway(collection ?? null, c.id);
         wallNote.textContent =
-          `${c.name.split(',')[0]} is not in your collection: ` +
-          `${standingLine(collection ?? null, c.id)}` +
+          `Героя «${championDisplayName(c.id, c.name)}» пока нет в вашей коллекции. ` +
+          `${t(standingLine(collection ?? null, c.id))}` +
           (away > 0
-            ? `, about ${away} more won match${away > 1 ? 'es' : ''} away. Recruit it under Champions.`
-            : '. You can recruit it now under Champions.');
+            ? `. До открытия осталось примерно ${away} побед.`
+            : '. Вы можете открыть его сейчас в разделе «Герои».');
         return;
       }
       wallNote.textContent = '';
@@ -1084,7 +1085,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
     lock.disabled = true;
-    lock.textContent = 'Locked';
+    lock.textContent = t('Locked');
     lockedIn = true;
     renderLanes();
     renderBotsChoice();
@@ -1203,7 +1204,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (community && community.length > 0) {
     const communityGrid = el('div', 'menu-grid');
     const searchBox = el('input', 'menu-input') as HTMLInputElement;
-    searchBox.placeholder = 'Search shared champions or creators';
+    searchBox.placeholder = t('Search shared champions or creators');
     const renderCommunity = (): void => {
       communityGrid.textContent = '';
       const needle = searchBox.value.trim().toLowerCase();
@@ -1308,7 +1309,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (deadline !== null) {
     const update = (): void => {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      status.textContent = `${status.dataset.locked ?? ''} Auto-lock in ${left}s`;
+      status.textContent = `${status.dataset.locked ?? ''} Автовыбор через ${left} с`;
     };
     update();
     timer = window.setInterval(update, 500);
@@ -1317,7 +1318,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   return {
     setLocked(locked, total, taken) {
       status.dataset.locked = `${locked}/${total} locked.`;
-      if (deadline === null) status.textContent = `${locked}/${total} locked.`;
+      if (deadline === null) status.textContent = `Выбрано: ${locked}/${total}.`;
       if (taken) {
         takenSet = new Set(taken.filter((id) => id !== championId));
         for (const [id, b] of champButtons) {

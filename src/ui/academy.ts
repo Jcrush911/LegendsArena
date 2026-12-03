@@ -10,6 +10,7 @@
 // through the validator before it lands.
 
 import { versioned } from '../game/asset_version';
+import { t } from './i18n';
 import { appNav, type Frame } from '../game/nav';
 import { runSeries, runSparring } from '../game/sparring';
 import { SERIES_SEEDS, type SparResult } from '../game/sparring_core';
@@ -773,7 +774,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // The form itself stands in the main column, where it has the room
     // for the champions as cards; the rail only opens it.
     const make = el('button', `ac-btn wide${creating || bots.length === 0 ? ' primary' : ''}`);
-    make.textContent = 'New bot';
+    make.textContent = t('New bot');
     make.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
       startNew();
@@ -905,7 +906,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       b.type = 'button';
       b.dataset.step = st.id;
       b.disabled = !open.has(st.id);
-      if (b.disabled) b.title = 'After the bot is made';
+      if (b.disabled) b.title = t('After the bot is made');
       const text = el('span', 'ac-step-t');
       text.append(el('b', '', st.label), el('small', '', stepStatus(st.id, facts)));
       b.append(el('span', 'ac-step-n', String(i + 1)), text);
@@ -922,7 +923,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     head.append(el('h2', '', st.label), el('p', 'ac-lead', st.lead));
     const save = el('button', 'ac-btn primary', dirty ? 'Save' : 'Saved') as HTMLButtonElement;
     save.disabled = !dirty || coaching;
-    save.title = dirty ? 'Save this bot as its next version' : 'Nothing to save';
+    save.title = dirty ? t('Save this bot as its next version') : t('Nothing to save');
     save.addEventListener('click', () => {
       void api<{ bot: BotView }>('/api/bots/save', {
         id: bot.id,
@@ -1066,7 +1067,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     }
     panel.append(el('div', 'ac-fieldlabel', 'Name'));
     const name = el('input', 'ac-input ac-name wide') as HTMLInputElement;
-    name.placeholder = 'Name';
+    name.placeholder = t('Name');
     name.maxLength = 24;
     name.value = draft.name;
     name.addEventListener('input', () => {
@@ -1184,7 +1185,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     for (const [i, s] of (SKINS[bot.championId] ?? []).entries()) {
       const o = document.createElement('option');
       o.value = String(i);
-      o.textContent = s.name;
+      o.textContent = t(s.name);
       skin.append(o);
     }
     skin.value = String(bot.skin);
@@ -1226,7 +1227,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     own.append(open);
     const row = el('div', 'ac-row');
     const history = el('button', 'ac-btn', versions ? 'Hide history' : 'History');
-    history.title = 'Every saved version, and the way back to one';
+    history.title = t('Every saved version, and the way back to one');
     history.addEventListener('click', () => {
       if (versions) {
         versions = null;
@@ -1372,7 +1373,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const live = el('div', 'ac-row');
     if (opts.onPlay) {
       const queue = el('button', 'ac-btn', 'Queue with this bot');
-      queue.title = 'The live queue: pick this bot at champion select, then coach it from the bar';
+      queue.title = t('The live queue: pick this bot at champion select, then coach it from the bar');
       queue.addEventListener('click', () => {
         if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
         close();
@@ -1461,12 +1462,12 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const s = el('select', 'ac-select') as HTMLSelectElement;
     const none = document.createElement('option');
     none.value = '';
-    none.textContent = 'as the default (Q then W then E)';
+    none.textContent = t('as the default (Q then W then E)');
     s.append(none);
     for (const order of SKILL_ORDERS) {
       const o = document.createElement('option');
       o.value = order.join('');
-      o.textContent = order.join(' then ');
+      o.textContent = order.map(x => t(x)).join(' → ');
       s.append(o);
     }
     s.value = current ? current.join('') : '';
@@ -1507,7 +1508,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     ] as const) {
       const o = document.createElement('option');
       o.value = value;
-      o.textContent = label;
+      o.textContent = t(label);
       laneSel.append(o);
     }
     laneSel.value = def.lanes?.[0] ?? 'home';
@@ -1696,7 +1697,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const on = el('input', '') as HTMLInputElement;
     on.type = 'checkbox';
     on.checked = play.enabled !== false;
-    on.title = 'Enabled';
+    on.title = t('Enabled');
     on.disabled = coaching;
     on.addEventListener('change', () =>
       edit((plays) => {
@@ -1758,7 +1759,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const id = el('input', 'ac-input') as HTMLInputElement;
     id.value = play.id;
     id.maxLength = 32;
-    id.title = 'lowercase letters, digits, hyphens';
+    id.title = t('lowercase letters, digits, hyphens');
     id.addEventListener('change', () => {
       const next = id.value.trim().toLowerCase();
       if (next === play.id) return;
@@ -1797,7 +1798,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     for (const k of kinds) {
       const o = document.createElement('option');
       o.value = k;
-      o.textContent = forms[k]?.label ?? k;
+      o.textContent = t(forms[k]?.label ?? k);
       s.append(o);
     }
     s.value = value;
@@ -1818,7 +1819,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       c.options.forEach((opt, i) => {
         const o = document.createElement('option');
         o.value = opt;
-        o.textContent = c.labels?.[i] ?? opt;
+        o.textContent = t(c.labels?.[i] ?? opt);
         s.append(o);
       });
       s.value = String(obj[c.key] ?? c.options[0]);
@@ -1835,7 +1836,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       input.step = String(n.pct ? Math.round(n.step * 100) : n.step);
       const v = obj[n.key];
       input.value = typeof v === 'number' ? String(n.pct ? Math.round(v * 100) : v) : '';
-      input.placeholder = 'default';
+      input.placeholder = t('default');
       input.addEventListener('change', () => {
         const next = { ...obj };
         if (input.value.trim() === '') delete next[n.key];
@@ -1880,7 +1881,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         );
         if (t.of.length > 1) {
           const rm = el('button', 'ac-btn mini', 'x');
-          rm.title = 'Remove this condition';
+          rm.title = 'Убрать это условие';
           rm.addEventListener('click', () =>
             onChange({ kind: t.kind, of: t.of.filter((_, j) => j !== i) }),
           );
@@ -2020,7 +2021,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     coach.append(cost);
     const row = el('div', 'ac-chatrow');
     const input = el('input', 'ac-input') as HTMLInputElement;
-    input.placeholder = 'How should this bot play?';
+    input.placeholder = t('How should this bot play?');
     input.maxLength = 2000;
     input.value = chatDraft;
     input.addEventListener('input', () => {
@@ -2035,7 +2036,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // The Academy spends the same embers as the Forge (ADR 0017), so it
     // says the price and the balance in plain sight, next to the control
     // that spends them. A tooltip would be a number nobody reads.
-    send.title = 'The coach reads the playbook and proposes changes you apply or discard';
+    send.title = t('The coach reads the playbook and proposes changes you apply or discard');
     const submit = (): void => {
       const text = input.value.trim();
       if (text === '' || send.disabled) return;
@@ -2126,7 +2127,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     opts.append(deepBox);
     if (chat.length > 0 && !coaching) {
       const clear = el('button', 'ac-btn mini', 'Start over');
-      clear.title = 'Forget this conversation (the play list stays)';
+      clear.title = t('Forget this conversation (the play list stays)');
       clear.addEventListener('click', () => {
         chat.length = 0;
         renderSide();
@@ -2329,7 +2330,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       if (latest.line) sparBox.append(buildIcons(latest.line.items, 26));
       const tools = el('div', 'ac-row');
       const sheetBtn = el('button', 'ac-btn mini', 'Sheet');
-      sheetBtn.title = 'The match sheet: both teams, the plays, the deaths';
+      sheetBtn.title = t('The match sheet: both teams, the plays, the deaths');
       sheetBtn.addEventListener('click', () => openRecord(latest.id));
       tools.append(sheetBtn);
       if (latest.replayId !== null) {

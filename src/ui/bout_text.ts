@@ -32,7 +32,7 @@ export function isFinal(b: number): boolean {
 
 // "Bout 3 of 6", counted from one.
 export function boutOfText(b: number): string {
-  return `Bout ${b + 1} of ${BOUTS}`;
+  return `Раунд ${b + 1} из ${BOUTS}`;
 }
 
 // A count as the top line shows it: whole, or to a tenth for a count of
@@ -83,7 +83,7 @@ export function boutTopLine(
   time: number,
   compact = false,
 ): string {
-  if (r.st === 'drop') return `${kind.name} · ${isFinal(b) ? 'the Final' : boutOfText(b)}`;
+  if (r.st === 'drop') return `${kind.name} · ${isFinal(b) ? 'Финал' : boutOfText(b)}`;
   const clock = clockText(boutClockLeft(kind, r, time));
   const count = `${clock} · ${boutCount(kind, r, compact)}`;
   return compact ? count : `${kind.name} · ${count}`;
@@ -101,9 +101,9 @@ export function boutWinLine(
   compact = false,
 ): string | null {
   if (r.st !== 'play') return null;
-  if (compact) return `${kind.rule} · ${isFinal(b) ? 'the Final' : `${b + 1} of ${BOUTS}`}`;
+  if (compact) return `${kind.rule} · ${isFinal(b) ? 'Финал' : `${b + 1} из ${BOUTS}`}`;
   if (!isFinal(b)) return `${kind.rule} · ${boutOfText(b)}`;
-  return `${kind.rule} · ${boutOfText(b)} · the Final`;
+  return `${kind.rule} · ${boutOfText(b)} · Финал`;
 }
 
 // The x2 pill beside the count in the Final: every place pays double.
@@ -112,7 +112,9 @@ export function finalBadge(b: number): string | null {
 }
 
 export function bushelsText(n: number): string {
-  return n === 1 ? '1 bushel' : `${n} bushels`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'сноп' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'снопа' : 'снопов';
+  return `${n} ${form}`;
 }
 
 // The seat's own row of the table a bout started with, and its place on it
@@ -147,7 +149,7 @@ export function lastWinner(
 // The bout's end beat, said in the spotlight at the start of the next
 // Lull: the kind, then who took it, "LASTWICK · Wren" ("LASTWICK · You").
 export function endBeatText(winner: { name: string; kind: string; self: boolean }): string {
-  return `${winner.kind.toUpperCase()} · ${winner.self ? 'You' : winner.name}`;
+  return `${winner.kind.toUpperCase()} · ${winner.self ? 'Вы' : winner.name}`;
 }
 
 // How long the end beat holds the Lull before its card, seconds.
@@ -163,7 +165,7 @@ export function boutOutLine(place: number | undefined, final: boolean): string {
 // The gathering's card: "2 of 8 people · starts in 14 s".
 export function gatherLine(people: number, of: number, startsIn: number): string {
   const who = people === 1 ? `1 of ${of} people` : `${people} of ${of} people`;
-  return `${who} · starts in ${Math.max(0, Math.ceil(startsIn))} s`;
+  return `${who} · начало через ${Math.max(0, Math.ceil(startsIn))} с`;
 }
 
 // What the gathering's card says under its line: bots fill the seats.

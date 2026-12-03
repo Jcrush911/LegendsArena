@@ -241,7 +241,7 @@ async function loadOrchard(forgedIds: readonly string[] = []): Promise<LoadedOrc
       showDone(fraction * 0.75);
     });
     await whenChampionModelsReady(forgedIds, (loaded, total) => {
-      line.textContent = `Loading the champions: ${loaded} / ${total}`;
+      line.textContent = `Загрузка героев: ${loaded} / ${total}`;
       showDone(0.75 + 0.25 * (total > 0 ? loaded / total : 1));
     });
     showDone(1);
@@ -1617,7 +1617,7 @@ async function loadRoyaleGround(): Promise<{
     const terrain = await loadPlanetTerrain({ records });
     showDone(0.75);
     await whenChampionModelsReady([], (loaded, total) => {
-      line.textContent = `Loading the champions: ${loaded} / ${total}`;
+      line.textContent = `Загрузка героев: ${loaded} / ${total}`;
       showDone(0.75 + 0.25 * (total > 0 ? loaded / total : 1));
     });
     showDone(1);
