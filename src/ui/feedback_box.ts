@@ -15,19 +15,19 @@ export const FEEDBACK_VERSION = 1;
 // never the thing a player meets.
 export const FEEDBACK_MAX = 1000;
 
-export const FEEDBACK_ASK = 'One person makes this game.';
-export const FEEDBACK_CALL = 'What should I improve?';
-export const FEEDBACK_PLACEHOLDER = 'What felt wrong, what is missing, what you would change.';
-export const FEEDBACK_SEND = 'Send';
-export const FEEDBACK_THANKS = 'Thank you. I read every one of these.';
+export const FEEDBACK_ASK = 'Игру создаёт один человек.';
+export const FEEDBACK_CALL = 'Что улучшить?';
+export const FEEDBACK_PLACEHOLDER = 'Что работает не так, чего не хватает, что вы бы изменили.';
+export const FEEDBACK_SEND = 'Отправить';
+export const FEEDBACK_THANKS = 'Спасибо. Я читаю каждое сообщение.';
 
 // The line at the start of a match that says the box exists. A match can
 // end without its end screen or the pause menu, so a player who is only
 // asked there may never be asked at all. It
 // comes up once the opening shop is out of the way, stays a moment, and a
 // click on it opens the menu where the box is.
-export const NUDGE_CALL_MOUSE = 'Tell me what to improve: click here, or press Esc at any time.';
-export const NUDGE_CALL_TOUCH = 'Tell me what to improve: tap here, or Menu at any time.';
+export const NUDGE_CALL_MOUSE = 'Подскажите, что улучшить: нажмите здесь или Esc в любой момент.';
+export const NUDGE_CALL_TOUCH = 'Подскажите, что улучшить: коснитесь здесь или откройте меню в любой момент.';
 // Seconds of match time: when it may first show, and how long it stays.
 export const NUDGE_FROM = 3;
 export const NUDGE_HOLD = 16;
