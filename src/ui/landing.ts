@@ -55,6 +55,7 @@ import { buildPage, ensurePageCss, mountLiveStats, navLink } from './page';
 import { planetEmblem } from './planet_emblem';
 import { buildRepoLink } from './repo_link';
 import { ROYALE_LABEL, royaleArtUrl } from './royale_modes';
+import { t } from './i18n';
 
 // Only what the landing page adds to the shared chrome: the bento, which
 // is the home's row of tiles as a visitor can have it.
@@ -766,8 +767,8 @@ export function showLanding(
     const sayAccount = (words: ReturnType<typeof accountCardWords>): void => {
       online.hidden = words === null;
       if (!words) return;
-      onlineTitle.textContent = words.title;
-      onlineLine.textContent = words.line;
+      onlineTitle.textContent = t(words.title);
+      onlineLine.textContent = t(words.line);
     };
     sayAccount(accountCardWords(null));
     online.append(onlineTitle, onlineLine);
@@ -875,7 +876,7 @@ export function showLanding(
     // The word New on the title's own line, so a short screen can leave
     // the kicker out and keep it.
     const newTitle = el('h2', '');
-    newTitle.append(el('span', 'pg-new-tag', NEW_TAG), ` ${NEW_TITLE}`);
+    newTitle.append(el('span', 'pg-new-tag', NEW_TAG), ` ${t(NEW_TITLE)}`);
     bannerWords.append(el('div', 'pg-new-kicker', ROYALE_LABEL), newTitle, el('p', '', NEW_LINE));
     banner.append(planetEmblem('respawn'), bannerWords);
     playCard.append(banner, presence, playBtn, wayList);

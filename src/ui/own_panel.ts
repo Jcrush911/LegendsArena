@@ -9,6 +9,7 @@ import type { LandingOwn, LandingWeek } from '../net/landing';
 import { CHAMPION_LIST } from '../sim/content/champions';
 import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
+import { t } from './i18n';
 
 export const OWN_CHANGE = 'Change';
 export const OWN_CHANGE_LABEL = 'Change your name';
@@ -26,7 +27,7 @@ export function kept(own: LandingOwn): boolean {
   return !own.account && (own.points > 0 || own.named);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
 
 // A day as the month's short name and the day, in UTC: 'Oct 6'.
 export function monthDay(ms: number): string {
@@ -36,9 +37,9 @@ export function monthDay(ms: number): string {
 
 // The line under the name: what the name is, and what keeps it.
 export function ownSub(own: LandingOwn): string {
-  if (own.account) return `Your account since ${monthDay(own.since)}.`;
-  if (kept(own)) return `Guest since ${monthDay(own.since)}, saved for this browser.`;
-  return 'Your Guest name. No sign-up: one match or a name of your own keeps it.';
+  if (own.account) return `Аккаунт с ${monthDay(own.since)}.`;
+  if (kept(own)) return `Гость с ${monthDay(own.since)}, сохранён в этом браузере.`;
+  return t('Your Guest name. No sign-up: one match or a name of your own keeps it.');
 }
 
 export interface OwnTile {
@@ -57,14 +58,14 @@ function count(n: number): string {
 }
 
 function pointsCount(n: number): string {
-  return n === 1 ? '1 point' : `${count(n)} points`;
+  return n === 1 ? '1 очко' : `${count(n)} очков`;
 }
 
 export function ladderTile(own: LandingOwn): OwnTile {
   if (own.rank === null) {
-    return { label: 'Ladder', value: 'Not yet', line: 'One match puts you on it' };
+    return { label: t('Ladder'), value: t('Not yet'), line: t('One match puts you on it') };
   }
-  return { label: 'Ladder', value: `#${count(own.rank)}`, line: pointsCount(own.points) };
+  return { label: t('Ladder'), value: `#${count(own.rank)}`, line: pointsCount(own.points) };
 }
 
 function left(own: LandingOwn): number {
@@ -74,19 +75,19 @@ function left(own: LandingOwn): number {
 export function levelTile(own: LandingOwn): OwnLevelTile {
   const next = own.level.level + 1;
   return {
-    label: 'Level',
+    label: t('Level'),
     value: String(own.level.level),
-    line: `${pointsCount(left(own))} to Level ${next}`,
+    line: `${pointsCount(left(own))} до уровня ${next}`,
     share: goalShare(own.points, own.level),
   };
 }
 
 export function bestTile(own: LandingOwn): OwnTile {
-  if (own.best === 0) return { label: 'Best', value: '0', line: 'Set one in Respawn' };
+  if (own.best === 0) return { label: t('Best'), value: '0', line: t('Set one in Respawn') };
   return {
-    label: 'Best',
+    label: t('Best'),
     value: count(own.best),
-    line: `${own.best === 1 ? 'takedown' : 'takedowns'} in one Respawn match`,
+    line: `${own.best === 1 ? 'Устранение' : 'Устранений'} за один матч «Возрождение»`,
   };
 }
 
@@ -94,18 +95,18 @@ export function bestTile(own: LandingOwn): OwnTile {
 // not on it yet; the next level, and the line above when there is one,
 // whichever is nearer first and the level first on a tie.
 export function nextLine(own: LandingOwn): string {
-  if (own.rank === null) return `Next: one match puts ${own.name} on the ladder.`;
+  if (own.rank === null) return `Далее: один матч добавит игрока ${own.name} в рейтинг.`;
   const toLevel = left(own);
   const level = own.level.level + 1;
   if (own.rank === 1)
-    return `Next: ${pointsCount(toLevel)} to Level ${level}. You lead the ladder.`;
+    return `Далее: ${pointsCount(toLevel)} до уровня ${level}. Вы возглавляете рейтинг.`;
   const above = own.above;
-  if (above === null) return `Next: ${pointsCount(toLevel)} to Level ${level}.`;
-  const pass = `pass ${above.name} at #${count(above.rank)}`;
+  if (above === null) return `Далее: ${pointsCount(toLevel)} до уровня ${level}.`;
+  const pass = `обойти ${above.name} (№${count(above.rank)})`;
   if (above.gap < toLevel) {
-    return `Next: ${pointsCount(above.gap)} to ${pass}, ${count(toLevel)} to Level ${level}.`;
+    return `Далее: ${pointsCount(above.gap)}, чтобы ${pass}; ${count(toLevel)} до уровня ${level}.`;
   }
-  return `Next: ${pointsCount(toLevel)} to Level ${level}, ${count(above.gap)} to ${pass}.`;
+  return `Далее: ${pointsCount(toLevel)} до уровня ${level}; ${count(above.gap)}, чтобы ${pass}.`;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -120,7 +121,7 @@ function championName(id: string): string {
 
 function listed(names: readonly string[]): string {
   if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}`;
 }
 
 const HOW_MANY = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
@@ -134,7 +135,7 @@ export function weekLine(week: LandingWeek, now: number): string {
   const until =
     days >= 2 ? `for ${days} more days` : days === 1 ? 'for one more day' : 'for a few more hours';
   const many = HOW_MANY[week.rotation.length] ?? String(week.rotation.length);
-  return `This week's ${many}: ${names}, ${until}.`;
+  return `На этой неделе ${many}: ${names}, ${until}.`;
 }
 
 // What the name field offers: a handed-out name without what the account
@@ -158,10 +159,10 @@ const ALLOWED = /^[A-Za-z0-9_-]+$/;
 // word filter and a name already taken stay the server's to say; the client
 // never ships a word list.
 export function nameShapeError(name: string): string | null {
-  if (name.length > NAME_FIELD_MAX) return `A name is at most ${NAME_FIELD_MAX} characters.`;
-  if (!ALLOWED.test(name)) return 'A name may use letters, digits, underscores and hyphens only.';
+  if (name.length > NAME_FIELD_MAX) return `Имя должно содержать не более ${NAME_FIELD_MAX} символов.`;
+  if (!ALLOWED.test(name)) return 'В имени разрешены только латинские буквы, цифры, подчёркивание и дефис.';
   if (name.length < NAME_MIN || name.replace(/[_-]/g, '').length < NAME_MIN) {
-    return `A name needs at least ${NAME_MIN} letters or digits.`;
+    return `Имя должно содержать не менее ${NAME_MIN} букв или цифр.`;
   }
   return null;
 }

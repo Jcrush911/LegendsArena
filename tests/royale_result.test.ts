@@ -35,14 +35,14 @@ const result = (over: Partial<RoyaleResult> = {}): RoyaleResult => ({
 describe('the One life end screen', () => {
   it('says the place out of how many, the takedowns and who stood last', () => {
     const end = royaleEnd(result());
-    expect(end.title).toBe('You placed 7th of 50');
+    expect(end.title).toBe('Ваш результат: 7-е место из 50');
     expect(end.won).toBe(false);
-    expect(end.lines).toEqual(['3 takedowns', 'Kestrel is the last one standing.']);
+    expect(end.lines).toEqual(['3 устранения', 'Kestrel — последний выживший.']);
   });
 
   it('shows the top five with a bot mark on every bot', () => {
     const end = royaleEnd(result());
-    expect(end.heading).toBe('The top five');
+    expect(end.heading).toBe('Пятёрка лучших');
     expect(end.rows).toHaveLength(ONE_LIFE_TOP);
     expect(end.rows.map((r) => r.place)).toEqual([1, 2, 3, 4, 5]);
     expect(end.rows.map((r) => r.bot)).toEqual([true, false, true, false, true]);
@@ -56,7 +56,7 @@ describe('the One life end screen', () => {
 
   it('says the match goes on when the viewer is out before it ends', () => {
     expect(royaleEnd(result({ winner: null })).lines).toEqual([
-      '3 takedowns',
+      '3 устранения',
       'The match goes on without you.',
     ]);
   });
@@ -65,24 +65,24 @@ describe('the One life end screen', () => {
     const end = royaleEnd(result({ place: 1, score: 1 }));
     expect(end.title).toBe('Last one standing');
     expect(end.won).toBe(true);
-    expect(end.lines).toEqual(['1st of 50, 1 takedown']);
+    expect(end.lines).toEqual(['1-е место из 50 · 1 устранение']);
   });
 
   it('offers the same rule set again, Respawn, and home', () => {
     const end = royaleEnd(result());
-    expect([end.again, end.other, end.home]).toEqual(['Play again', 'Try Respawn', 'Back home']);
+    expect([end.again, end.other, end.home]).toEqual(['Играть снова', 'Режим: Respawn', 'Back home']);
   });
 });
 
 describe('the Respawn end screen', () => {
   it('shows the final ranking, the place and the score', () => {
     const end = royaleEnd(result({ v: 'respawn', place: 3, score: 9 }));
-    expect(end.title).toBe('You placed 3rd of 50');
-    expect(end.heading).toBe('The final ranking');
+    expect(end.title).toBe('Ваш результат: 3-е место из 50');
+    expect(end.heading).toBe('Итоговый рейтинг');
     expect(end.rows).toHaveLength(RESPAWN_TOP);
     expect(end.rows[2]?.self).toBe(true);
-    expect(end.lines).toEqual(['9 takedowns', 'Kestrel won with 20 takedowns']);
-    expect(end.other).toBe('Try One life');
+    expect(end.lines).toEqual(['9 устранений', 'Kestrel победил с результатом: 20 устранений']);
+    expect(end.other).toBe('Режим: One life');
   });
 
   it('names the best score a win', () => {
@@ -95,7 +95,7 @@ describe('the Respawn end screen', () => {
     const end = royaleEnd(result({ v: 'respawn' }));
     expect([end.again, end.other, end.home]).toEqual([
       'Play the next match',
-      'Try One life',
+      'Режим: One life',
       'Back home',
     ]);
   });
@@ -126,13 +126,13 @@ describe('the Respawn end screen of a drop-in', () => {
 
   it('titles the place since landing and keeps the lines in order', () => {
     const end = royaleEnd(dropIn(), { assists: 12, best: 0 });
-    expect(end.title).toBe('4th since you landed');
+    expect(end.title).toBe('Место после высадки: 4-е');
     expect(end.won).toBe(false);
     expect(end.lines).toEqual([
-      '3 takedowns and 12 assists in 6:12',
-      'One takedown short of 3rd',
-      'Gloamwick won with 72 takedowns',
-      'Whole match: 38th of 50',
+      '3 устранения and 12 assists in 6:12',
+      'Одно устранение не хватило до места 3-е',
+      'Gloamwick победил с результатом: 72 устранения',
+      'Место в общем матче: 38-е место из 50',
     ]);
     // The rows and the buttons are the whole match's, as before.
     expect(end.rows.map((r) => r.place)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -142,19 +142,19 @@ describe('the Respawn end screen of a drop-in', () => {
 
   it('says a near miss of two, and none past it or without one', () => {
     const two = royaleEnd(dropIn({ gap: { name: 'Seat 9', by: 2 } }), { assists: 0, best: 0 });
-    expect(two.lines[1]).toBe('2 takedowns short of 3rd');
+    expect(two.lines[1]).toBe('2 устранения не хватило до места 3-е');
     const none = royaleEnd(dropIn({ gap: undefined }), { assists: 0, best: 0 });
     expect(none.lines).toEqual([
-      '3 takedowns in 6:12',
-      'Gloamwick won with 72 takedowns',
-      'Whole match: 38th of 50',
+      '3 устранения in 6:12',
+      'Gloamwick победил с результатом: 72 устранения',
+      'Место в общем матче: 38-е место из 50',
     ]);
   });
 
   it('says a new best, the best standing above, and nothing on a first match', () => {
     const lines = (best: number) => royaleEnd(dropIn(), { assists: 0, best }).lines;
-    expect(lines(2)[2]).toBe('A new best: 3 takedowns');
-    expect(lines(7)[2]).toBe('Your best: 7 takedowns');
+    expect(lines(2)[2]).toBe('A new best: 3 устранения');
+    expect(lines(7)[2]).toBe('Ваш рекорд: 7 устранений');
     expect(lines(0)).not.toContainEqual(expect.stringMatching(/best/));
     expect(lines(3)).not.toContainEqual(expect.stringMatching(/best/));
   });
@@ -164,11 +164,11 @@ describe('the Respawn end screen of a drop-in', () => {
       result({ v: 'respawn', place: 12, score: 9, held: 600, gap: { name: 'Seat 11', by: 2 } }),
       { assists: 4, best: 0 },
     );
-    expect(end.title).toBe('You placed 12th of 50');
+    expect(end.title).toBe('Ваш результат: 12-е место из 50');
     expect(end.lines).toEqual([
-      '9 takedowns and 4 assists in 10:00',
-      '2 takedowns short of 11th',
-      'Kestrel won with 20 takedowns',
+      '9 устранений and 4 assists in 10:00',
+      '2 устранения не хватило до места 11-е',
+      'Kestrel победил с результатом: 20 устранений',
     ]);
   });
 
@@ -178,19 +178,19 @@ describe('the Respawn end screen of a drop-in', () => {
       best: 25,
     });
     expect(end.title).toBe('Most takedowns');
-    expect(end.lines).toEqual(['20 takedowns and 6 assists in 10:00', 'Your best: 25 takedowns']);
+    expect(end.lines).toEqual(['20 устранений и 6 ассистов за 10:00', 'Ваш рекорд: 25 устранений']);
   });
 
   it('reads an older result without the new fields as before', () => {
     const end = royaleEnd(result({ v: 'respawn', place: 3, score: 9, held: 'x' as never }));
-    expect(end.lines).toEqual(['9 takedowns', 'Kestrel won with 20 takedowns']);
+    expect(end.lines).toEqual(['9 устранений', 'Kestrel победил с результатом: 20 устранений']);
   });
 
   it('leaves One life as it was, whatever the result carries', () => {
     const r = result({ window: { rank: 4, of: 50, score: 3 }, gap: { name: 'x', by: 1 }, held: 9 });
     const end = royaleEnd(r, { assists: 5, best: 9 });
-    expect(end.title).toBe('You placed 7th of 50');
-    expect(end.lines).toEqual(['3 takedowns', 'Kestrel is the last one standing.']);
+    expect(end.title).toBe('Ваш результат: 7-е место из 50');
+    expect(end.lines).toEqual(['3 устранения', 'Kestrel — последний выживший.']);
   });
 });
 
@@ -298,7 +298,7 @@ describe("the best on Respawn's card", () => {
       const r = respawn({ bestBefore });
       return royaleEnd(r, { assists: 0, best: cardBest(r, 0) }).lines;
     };
-    expect(lines(3)).toContain('A new best: 5 takedowns');
-    expect(lines(9)).toContain('Your best: 9 takedowns');
+    expect(lines(3)).toContain('Новый рекорд: 5 устранений');
+    expect(lines(9)).toContain('Your best: 9 устранений');
   });
 });

@@ -39,7 +39,9 @@ export interface ThornfrayEndModel {
 }
 
 export function boutsWonText(n: number): string {
-  return n === 1 ? '1 bout won' : `${n} bouts won`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'раунд выигран' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'раунда выиграно' : 'раундов выиграно';
+  return `${n} ${form}`;
 }
 
 // One bout of the person's seat: its number, its kind's name, its place
@@ -65,20 +67,20 @@ export function thornfrayEnd(
   const lines = [`${bushelsText(r.bushels)} · ${boutsWonText(r.won)}`];
   if (!won) {
     const first = rows[0];
-    if (first) lines.push(`${first.name} takes the Thornfray, ${bushelsText(first.bushels)}.`);
+    if (first) lines.push(`${first.name} победил в испытании «Сумрачный поход» — ${bushelsText(first.bushels)}.`);
   }
-  if (r.points > 0) lines.push(`+${r.points} ladder points this match`);
+  if (r.points > 0) lines.push(`За матч начислено очков рейтинга: +${r.points}`);
   return {
-    kicker: `${THORNFRAY_TITLE} · six bouts`,
-    title: won ? 'Thornfray won' : `You placed ${placeText(r.place, r.of)}`,
+    kicker: `${THORNFRAY_TITLE} · 6 раундов`,
+    title: won ? 'Испытание пройдено!' : `Ваше место: ${placeText(r.place, r.of)}`,
     won,
     lines,
-    heading: 'The table',
+    heading: 'Таблица результатов',
     rows,
     bouts: r.bouts.map((b, i) => boutLine(i + 1, kindName(b.k) ?? b.k, b.pl, b.paid)),
-    again: 'Play again',
+    again: 'Играть снова',
     againNote: null,
-    other: 'Battle royale',
-    home: 'Back home',
+    other: 'Королевская битва',
+    home: 'На главную',
   };
 }

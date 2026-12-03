@@ -19,17 +19,17 @@ export interface WinCardWords {
 
 const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'Most takedowns when the light goes out wins',
+    title: 'Побеждает тот, кто больше всех устранил к моменту угасания света',
     lines: [
-      'Fight champions for takedowns',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Сражайтесь с героями и устраняйте их',
+      'Открывайте тайники и собирайте предметы',
+      'Оставайтесь на свету: Сумрак наносит урон',
     ],
   },
   one_life: {
-    title: 'Last one standing wins',
+    title: 'Побеждает последний выживший',
     lines: [
-      'One life: a fall ends your match',
+      'Одна жизнь: после гибели матч для вас окончен',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
@@ -39,17 +39,17 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
 // In Crews (ADR 0034): the crew wins or falls as one.
 const CREW_CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'The crew with the most takedowns wins',
+    title: 'Побеждает команда с наибольшим числом устранений',
     lines: [
-      'Your crew shares its sight and score',
+      'Команда делится обзором и общим счётом',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
   },
   one_life: {
-    title: 'Last crew standing wins',
+    title: 'Побеждает последняя выжившая команда',
     lines: [
-      'One life: then you watch your crew',
+      'Одна жизнь: после гибели вы наблюдаете за командой',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
@@ -61,7 +61,7 @@ export function winCardWords(v: RoyaleVariant, crews = false): WinCardWords {
 }
 
 // The close button's name, for a screen reader.
-export const WIN_CARD_CLOSE = 'Close';
+export const WIN_CARD_CLOSE = 'Закрыть';
 
 // How long the card shows, counted while nothing covers it (the pause
 // menu, the wash of a death, the Graft cards opened again, a phone's

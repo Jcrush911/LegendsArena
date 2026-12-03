@@ -53,6 +53,7 @@ import { buildCastEditor, type KitHooks, numField } from './forge_kit';
 import { championProgress } from './forge_progress';
 import { startMenuBackdrop } from './menu_backdrop';
 import { setRichLine } from './rich_text';
+import { t } from './i18n';
 import { grantStat, MELEE_REACH, RANGED_MIN } from './stat_budget';
 import { type PolyAxis, statPolygon } from './stat_polygon';
 import { openWorkshop } from './workshop';
@@ -412,7 +413,7 @@ function appendSoundGroups(
     for (const s of g.sounds) {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = s.label;
+      opt.textContent = t(s.label);
       og.append(opt);
     }
     select.append(og);
@@ -426,7 +427,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
@@ -617,7 +618,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const trouble = el('div', 'fe-alert', '');
   trouble.hidden = true;
   apiTrouble = (message) => {
-    trouble.textContent = message ?? '';
+    trouble.textContent = message ? t(message) : '';
     trouble.hidden = message === null;
   };
   root.append(head, tabs, trouble, body);
@@ -740,7 +741,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const stockLine = (): HTMLElement => {
     const div = el('div', 'fe-stock', '');
     if (embers < 0) {
-      div.textContent = 'The grant is weekly; unspent embers roll over.';
+      div.textContent = t('The grant is weekly; unspent embers roll over.');
       return div;
     }
     div.appendChild(balanceTag('embers', embers, 12));
@@ -885,7 +886,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   let saving: Promise<boolean> | null = null;
   let saveAgain = false;
   const setSaveState = (text: string, err = false): void => {
-    saveState.textContent = text;
+    saveState.textContent = t(text);
     saveState.className = `fe-savestate${err ? ' err' : ''}`;
   };
   const saveNow = (): Promise<boolean> => {
@@ -966,7 +967,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         turns: state.turns,
         proposal: prop,
       }).then((r) => {
-        if (!r?.ok) status.textContent = r?.error ?? 'the conversation could not be saved';
+        if (!r?.ok) status.textContent = t(r?.error ?? 'the conversation could not be saved');
       });
     });
   };
@@ -1045,7 +1046,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (generating !== null || jobs.length === 0) return;
     generating = jobs[0]?.kind ?? null;
     renderMain();
-    status.textContent = 'Generating the image...';
+    status.textContent = t('Generating the image...');
     let quotaNote = '';
     const runOne = async (job: { kind: string; line: string }): Promise<void> => {
       const from = refineFrom[job.kind];
@@ -1076,14 +1077,14 @@ export function openForgeEditor(container: HTMLElement): () => void {
       })
       .then(() => {
         generating = null;
-        status.textContent = `Generated.${quotaNote}`;
+        status.textContent = `Изображение создано.${quotaNote}`;
         void loadDrafts();
         renderMain();
         refresh();
       })
       .catch((err: unknown) => {
         generating = null;
-        status.textContent = err instanceof Error ? err.message : 'generation failed';
+        status.textContent = t(err instanceof Error ? err.message : 'generation failed');
         void loadArt().then(() => renderMain());
       });
   };
@@ -1095,7 +1096,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       cid,
     }).then((r) => {
       if (!r?.ok) {
-        status.textContent = r?.error ?? 'pick failed';
+        status.textContent = t(r?.error ?? 'pick failed');
         return;
       }
       return loadArt().then(() => {
@@ -1303,7 +1304,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const row = currentRow();
     const sealed = isSealed();
     const busy = generating !== null || finalizing || animating || weaponForging;
-    sealBtn.textContent = sealed ? 'Unseal (edit the kit again)' : 'Seal the champion';
+    sealBtn.textContent = t(sealed ? 'Unseal (edit the kit again)' : 'Seal the champion');
     const kit = validateForged(current);
     const missing = sealed
       ? null
@@ -1335,13 +1336,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
   saveBtn.title = 'Every change saves on its own; this saves this instant';
   saveBtn.addEventListener('click', () => {
     void saveNow().then((ok) => {
-      status.textContent = ok ? 'Draft saved.' : (lastSaveError ?? 'save failed');
+      status.textContent = ok ? t('Draft saved.') : t(lastSaveError ?? 'save failed');
     });
   });
   deleteBtn.addEventListener('click', () => {
     void api<{ ok: boolean; error?: string }>('/api/forge/draft/delete', { id: current.id }).then(
       (r) => {
-        status.textContent = r?.ok ? 'Draft deleted.' : (r?.error ?? 'delete failed');
+        status.textContent = r?.ok ? t('Draft deleted.') : t(r?.error ?? 'delete failed');
         if (r?.ok) {
           current = newDraft();
           artCandidates = [];
@@ -1361,7 +1362,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   sealBtn.addEventListener('click', () => {
     const sealing = !isSealed();
     const route = sealing ? '/api/forge/seal' : '/api/forge/unseal';
-    status.textContent = sealing ? 'Sealing...' : 'Unsealing...';
+    status.textContent = t(sealing ? 'Sealing...' : 'Unsealing...');
     void api<{ ok: boolean; error?: string }>(route, { id: current.id }).then((r) => {
       status.textContent = r?.ok
         ? sealing
@@ -1399,7 +1400,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const runForge = (force = false): void => {
     const blocker = forgeBlocker();
     if (blocker !== null) {
-      status.textContent = blocker;
+      status.textContent = t(blocker);
       return;
     }
     if (!force) refusedReference = null;
@@ -1407,10 +1408,10 @@ export function openForgeEditor(container: HTMLElement): () => void {
     currentStage = '';
     renderMain();
     refresh();
-    status.textContent = 'Saving, then starting the 3D build...';
+    status.textContent = t('Saving, then starting the 3D build...');
     const settle = (message: string): void => {
       finalizing = false;
-      status.textContent = message;
+      status.textContent = t(message);
       renderMain();
       refresh();
     };
@@ -1487,7 +1488,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     animating = true;
     currentStage = 'animate';
     renderMain();
-    status.textContent = 'Applying the animations...';
+    status.textContent = t('Applying the animations...');
     const settle = (message: string): void => {
       animating = false;
       status.textContent = message;
@@ -1512,7 +1513,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           }
           if (job.status === 'success') {
             animating = false;
-            status.textContent = 'Done: the animations are on your champion.';
+            status.textContent = t('Done: the animations are on your champion.');
             // The picks now on the row are the source of truth again.
             animSeededFor = null;
             void loadDrafts().then(() => {
@@ -1529,7 +1530,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           }
           currentStage = job.stage ?? currentStage;
           const named = stageList.find((s) => s.key === currentStage);
-          status.textContent = `Animating: ${named?.label.toLowerCase() ?? currentStage}...`;
+          status.textContent = `Анимация: ${t(named?.label.toLowerCase() ?? currentStage)}…`;
           applyStageState();
           window.setTimeout(poll, 2000);
         });
@@ -1546,13 +1547,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
     weaponForging = true;
     currentStage = 'weapon';
     renderMain();
-    status.textContent = 'Forging the weapon...';
+    status.textContent = t('Forging the weapon...');
     void api<{ ok: boolean; jobId?: number; error?: string }>('/api/forge/weapon', {
       id: current.id,
     }).then((started) => {
       if (!started?.ok || started.jobId === undefined) {
         weaponForging = false;
-        status.textContent = started?.error ?? 'the weapon build could not start';
+        status.textContent = t(started?.error ?? 'the weapon build could not start');
         renderMain();
         return;
       }
@@ -1562,7 +1563,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         ).then((job) => {
           if (!job?.ok) {
             weaponForging = false;
-            status.textContent = 'the job vanished; reload and check your champion';
+            status.textContent = t('the job vanished; reload and check your champion');
             renderMain();
             return;
           }
@@ -1580,13 +1581,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
           }
           if (job.status === 'failed') {
             weaponForging = false;
-            status.textContent = `The weapon build failed (${job.error ?? 'unknown'}); nothing was spent.`;
+            status.textContent = `Не удалось создать оружие (${job.error ?? 'неизвестная ошибка'}). Ресурсы не потрачены.`;
             renderMain();
             return;
           }
           currentStage = job.stage ?? currentStage;
           const named = WEAPON_STAGES.find((s) => s.key === currentStage);
-          status.textContent = `Forging: ${named?.label.toLowerCase() ?? currentStage}...`;
+          status.textContent = `Создание: ${t(named?.label.toLowerCase() ?? currentStage)}…`;
           applyStageState();
           window.setTimeout(poll, 2000);
         });
@@ -1654,7 +1655,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     const tail = el('div', 'fe-desc', '');
     if (p.next === null) {
-      tail.textContent = 'Sealed and playable: nothing left to do.';
+      tail.textContent = t('Sealed and playable: nothing left to do.');
     } else {
       tail.append(document.createTextNode(`${p.done} of ${p.total} done. Next: ${p.next}.`));
       if (p.remaining > 0) {
@@ -1847,7 +1848,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     for (const r of FORGED_ROLES) {
       const opt = document.createElement('option');
       opt.value = r;
-      opt.textContent = r;
+      opt.textContent = t(r);
       roleSelect.append(opt);
     }
     roleSelect.value = current.role;
@@ -2366,7 +2367,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       for (const c of FAMILY_CHOICES) {
         const opt = document.createElement('option');
         opt.value = c.value;
-        opt.textContent = c.label;
+        opt.textContent = t(c.label);
         famSelect.append(opt);
       }
       famSelect.value = animFamily;
@@ -2802,7 +2803,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const atkSel = el('select', 'fe-select fe-sound') as HTMLSelectElement;
     const atkAuto = document.createElement('option');
     atkAuto.value = '';
-    atkAuto.textContent = 'Auto: a whip of air';
+    atkAuto.textContent = t('Auto: a whip of air');
     atkSel.append(atkAuto);
     appendSoundGroups(atkSel, ATTACK_SOUND_GROUPS);
     atkSel.value = current.attackSound ?? '';
@@ -3100,7 +3101,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const advanced = document.createElement('details');
     advanced.className = 'fe-advanced';
     const sum = document.createElement('summary');
-    sum.textContent = 'Advanced: edit the spell structure by hand';
+    sum.textContent = t('Advanced: edit the spell structure by hand');
     advanced.append(sum, advBody);
     advanced.addEventListener('toggle', () => {
       if (advanced.open && advancedStale) rebuildAdvanced();
@@ -3128,7 +3129,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const sel = el('select', 'fe-select') as HTMLSelectElement;
     const shared = document.createElement('option');
     shared.value = '';
-    shared.textContent = 'Shared cast animation';
+    shared.textContent = t('Shared cast animation');
     sel.append(shared);
     for (const c of choices) {
       const opt = document.createElement('option');
@@ -3264,13 +3265,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
       apply.addEventListener('click', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
-        status.textContent = 'Reforging...';
+        status.textContent = t('Reforging...');
         void api<{ ok: boolean; melee?: boolean; error?: string }>('/api/forge/reach', {
           id: current.id,
           attackRange: v,
         }).then((r) => {
           if (!r?.ok) {
-            status.textContent = r?.error ?? 'reforge failed';
+            status.textContent = t(r?.error ?? 'reforge failed');
             return;
           }
           current.base.attackRange = v;
@@ -3468,7 +3469,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       if (ranged) return;
       const granted = grantStat(current, 'base', 'attackRange', 5.5);
       if (granted < RANGED_MIN) {
-        status.textContent = 'No budget left for a ranged reach: free some points first.';
+        status.textContent = t('No budget left for a ranged reach: free some points first.');
         return;
       }
       current.base.attackRange = granted;

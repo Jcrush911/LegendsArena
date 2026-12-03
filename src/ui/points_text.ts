@@ -12,21 +12,7 @@ import { goalLine } from './royale_goal_lines';
 // The word after the number in the pop. A last hit is the common case and
 // says only its number: the gold popping on the minion already says why.
 const REASON_WORDS: Readonly<Record<PointsReason, string>> = {
-  last_hit: '',
-  kill: 'kill',
-  assist: 'assist',
-  tower: 'tower',
-  creature: 'creature',
-  ascendant: 'Ascendant',
-  victory: 'victory',
-  finish: 'played out',
-  cache: 'cache',
-  last_standing: 'last standing',
-  top_five: 'top five',
-  top_ten: 'top ten',
-  best_score: 'best score',
-  thornfray_first: 'Thornfray won',
-  thornfray_top_three: 'top three',
+  last_hit: '', kill: 'за убийство', assist: 'за помощь', tower: 'за башню', creature: 'за монстра', ascendant: 'за Вознесённого', victory: 'за победу', finish: 'за завершение матча', cache: 'за тайник', last_standing: 'за выживание', top_five: 'за топ-5', top_ten: 'за топ-10', best_score: 'за рекорд', thornfray_first: 'за победу в Торнфрее', thornfray_top_three: 'за место в тройке',
 };
 
 export function popText(delta: number, reason: PointsReason): string {
@@ -35,17 +21,19 @@ export function popText(delta: number, reason: PointsReason): string {
 }
 
 export function pointsWord(points: number): string {
-  return points === 1 ? 'point' : 'points';
+  const n = Math.abs(points) % 100;
+  const last = n % 10;
+  return n >= 11 && n <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
 }
 
 export function pointsCount(points: number): string {
-  return `${points.toLocaleString('en-US')} ${pointsWord(points)}`;
+  return `${points.toLocaleString('ru-RU')} ${pointsWord(points)}`;
 }
 
 // The first points of a Guest's first match, said plainly once per viewer
 // (the settings seam, src/game/settings.ts): the match is on a ladder.
 export function firstPointsText(delta: number): string {
-  return `+${delta} ${pointsWord(delta)}. You are on the ladder`;
+  return `+${delta} ${pointsWord(delta)}. Вы в рейтинге`;
 }
 
 // The player's place, as /api/public/ladder answers it for the reader.
@@ -62,14 +50,14 @@ export interface LadderPlace {
 // match in points, on the end screen, and the running count in the pause
 // menu. Nothing before the first points.
 export function earnedText(earned: number): string {
-  return earned > 0 ? `+${earned.toLocaleString('en-US')} this match` : '';
+  return earned > 0 ? `+${earned.toLocaleString('ru-RU')} за матч` : '';
 }
 
-export const UNPLACED_LINE = 'Your first points put your name on the ladder.';
+export const UNPLACED_LINE = 'Первые очки добавят ваше имя в рейтинг.';
 
 export function placeText(place: LadderPlace): string {
   if (place.rank === null) return UNPLACED_LINE;
-  return `You are #${place.rank} on the ladder with ${pointsCount(place.points)}.`;
+  return `Ваше место в рейтинге: №${place.rank}. Очки: ${pointsCount(place.points)}.`;
 }
 
 // Under the place: the level the line's points stand at and how far the
