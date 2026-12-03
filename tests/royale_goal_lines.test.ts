@@ -152,7 +152,7 @@ describe('every place the level shows, for the same points', () => {
       expect(levelText(points)).toBe(line.text);
       // The note under a pop that lands on this total without a new level.
       if (points > step.from)
-        expect(goalPopNote(points - 1, points)).toBe(`${pointsText(left)} до уровня ${line.next}`);
+        expect(goalPopNote(points - 1, points)).toBe(`${left} до уровня ${line.next}`);
       // Respawn's end card, its bar and its Play the next match, for a
       // match that brought the line here without a new level.
       const card = goalModel(step.from, points - step.from);
