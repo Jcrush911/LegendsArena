@@ -29,20 +29,20 @@ export async function createProtocolMatch(assets: Assets) {
     sigils: ['riftstep', 'mend'] as [string, string],
   }));
   const match = new Match(20261203, picks, orchard);
-  // The test seat starts at level 6 with spare points so the wire test can
-  // exercise the full Q/W/E/R learning and casting path.
-  const abilityTester = match.sim.units.get(match.unitIdOfPick(0)!);
-  if (abilityTester) {
-    abilityTester.level = 6;
-    abilityTester.skillPoints = 4;
-    abilityTester.mana = 1000;
-  }
   // Bring one opposing pair into a controlled duel for deterministic damage.
   const first = match.sim.units.get(match.unitIdOfPick(0)!);
   const foe = match.sim.units.get(match.unitIdOfPick(5)!);
   if (first && foe) {
     foe.pos = { x: first.pos.x + 2, z: first.pos.z };
     match.tick();
+  }
+  // Set this AFTER the setup tick: normal level progression can otherwise
+  // recalculate the temporary test seat's points before the wire test starts.
+  const abilityTester = match.sim.units.get(match.unitIdOfPick(0)!);
+  if (abilityTester) {
+    abilityTester.level = 6;
+    abilityTester.skillPoints = 4;
+    abilityTester.mana = 1000;
   }
   return {
     match,
