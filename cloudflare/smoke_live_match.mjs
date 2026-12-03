@@ -1,0 +1,81 @@
+import WebSocket from 'ws';
+
+const base = (process.env.GAME_PREVIEW_URL || 'https://legends-arena-game-probe.itolki58.workers.dev').replace(/\/$/, '');
+const suffix = Date.now().toString(36).slice(-10);
+const password = ['Arena', 'Smoke', suffix, 'Pass!'].join('-');
+
+async function session(name) {
+  const response = await fetch(base + '/api/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name, password }),
+  });
+  if (!response.ok) throw new Error('Account ' + name + ' failed: ' + response.status + ' ' + await response.text());
+  const cookie = response.headers.get('set-cookie')?.split(';', 1)[0];
+  if (!cookie) throw new Error('Account ' + name + ' did not receive a session cookie');
+  return cookie;
+}
+
+function connect(cookie, label) {
+  const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: cookie } });
+  const state = { socket, label, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
+  socket.on('open', () => {
+    socket.send(JSON.stringify({ t: 'hello' }));
+    socket.send(JSON.stringify({ t: 'queue' }));
+  });
+  socket.on('message', (raw) => {
+    let message;
+    try { message = JSON.parse(String(raw)); } catch { return; }
+    state.messages.push(message);
+    if (message.t === 'error') state.error = message.message;
+    if (message.t === 'match_start') {
+      state.started = true;
+      state.selfUnitId = message.selfUnitId;
+      state.team = message.team;
+    }
+    if (message.t === 'snap') {
+      state.snapshot = true;
+      if (state.selfUnitId !== null && message.self?.ack >= 77) state.ack = true;
+      const own = message.units?.find((unit) => unit.i === state.selfUnitId);
+      if (state.started && own && !state.moveSent) {
+        state.moveSent = true;
+        socket.send(JSON.stringify({ t: 'move', x: own.x + 2, z: own.z + 2, n: 77 }));
+      }
+    }
+  });
+  return state;
+}
+
+async function waitFor(predicate, players, description, timeoutMs = 20000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const failed = players.find((p) => p.error);
+    if (failed) throw new Error(failed.label + ': ' + failed.error);
+    if (predicate()) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error('Timed out waiting for ' + description + ': ' + JSON.stringify(players.map((p) => ({
+    label: p.label, started: p.started, snapshot: p.snapshot, ack: p.ack, error: p.error,
+  }))));
+}
+
+const first = connect(await session('la' + suffix + 'a'), 'player A');
+await waitFor(() => first.started && first.snapshot, [first], 'first player match start and snapshot');
+
+const second = connect(await session('la' + suffix + 'b'), 'player B');
+await waitFor(() => second.started && second.snapshot, [first, second], 'second player drop-in');
+await waitFor(() => first.ack && second.snapshot, [first, second], 'authoritative movement acknowledgement');
+
+console.log(JSON.stringify({
+  passed: true,
+  players: 2,
+  engine: 'server/Match',
+  firstTeam: first.team,
+  secondTeam: second.team,
+  firstSelfUnitId: first.selfUnitId,
+  secondSelfUnitId: second.selfUnitId,
+  movementAck: first.ack,
+  authoritativeSnapshots: [first.snapshot, second.snapshot],
+}));
+first.socket.close();
+second.socket.close();
