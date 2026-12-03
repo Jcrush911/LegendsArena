@@ -69,12 +69,53 @@ setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout wa
 
 
 function abilityTestPage(): Response {
-  const html = \`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena ability protocol test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — ability cast protocol test</h2><p id="status">Opening 10 WebSocket clients and checking Q skill unlock + cast…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+  const html = \`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena all abilities test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — all abilities protocol test</h2><p id="status">Opening 10 clients; learning and casting Q/W/E/R…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
-const room='ability-'+Date.now(),sockets=[],state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ranked:false,castSent:false,castSeen:false,ack:false}));let finished=false;
-function report(){const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length,ranked=state.filter(x=>x.ranked).length,cast=state.filter(x=>x.castSeen).length;const ticks=Math.min(...state.map(x=>x.ticks));status.textContent='Connected '+connected+'/10 · Q unlocked '+ranked+'/1 · Q cast '+cast+'/1';log.textContent=JSON.stringify({connected,matchStart:started,skillQUnlocked:state[0].ranked,castCommandAcknowledged:state[0].ack,castEventObserved:state[0].castSeen,minSnapshotsPerClient:ticks,room},null,2);if(!finished&&connected===10&&started===10&&state[0].ranked&&state[0].ack&&state[0].castSeen&&ticks>=5){finished=true;status.textContent='PASS: Q unlocked, cast command acknowledged, and cast event observed';for(const ws of sockets)ws.close();}}
-for(let i=0;i<10;i++){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/protocol-ws?room='+room);sockets.push(ws);ws.onopen=()=>{state[i].opened=true;report()};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;if(i===0)ws.send(JSON.stringify({t:'skill',key:'Q'}));}if(m.t==='snap'){state[i].ticks++;if(i===0&&m.self){if(m.self.abilityRanks&&m.self.abilityRanks.Q>=1)state[i].ranked=true;if(state[i].ranked&&!state[i].castSent){state[i].castSent=true;ws.send(JSON.stringify({t:'cast',key:'Q',x:50,z:50,n:1}));}if(m.self.ack>=1)state[i].ack=true;}if(i===0&&Array.isArray(m.events)&&m.events.some(v=>v.e==='cast'&&v.unitId===state[i].selfId&&v.k==='Q'))state[i].castSeen=true;}report();};ws.onerror=()=>{if(!finished){status.textContent='FAIL: WebSocket '+(i+1)+' failed';finished=true;}};ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10){status.textContent='FAIL: connection closed early';finished=true;}};}
-setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout waiting for Q unlock and cast confirmation';report();for(const ws of sockets)ws.close();}},15000);
+const keys=['Q','W','E','R'],room='abilities-'+Date.now(),sockets=[];
+const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ack:0}));
+let finished=false;
+const tester=state[0],ranked={},castSeen={},castSentAt={};
+function report(){
+ const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length;
+ const ticks=Math.min(...state.map(x=>x.ticks));
+ const ranks=Object.fromEntries(keys.map(k=>[k,!!ranked[k]]));
+ const casts=Object.fromEntries(keys.map(k=>[k,!!castSeen[k]]));
+ status.textContent='Clients '+connected+'/10 · learned '+keys.filter(k=>ranked[k]).length+'/4 · cast '+keys.filter(k=>castSeen[k]).length+'/4';
+ log.textContent=JSON.stringify({connected,matchStart:started,abilityRanks:ranks,castEvents:casts,allFourLearned:keys.every(k=>ranked[k]),allFourCast:keys.every(k=>castSeen[k]),minSnapshotsPerClient:ticks,room},null,2);
+ if(!finished&&connected===10&&started===10&&keys.every(k=>ranked[k]&&castSeen[k])&&ticks>=8){
+  finished=true;status.textContent='PASS: Q/W/E/R all learned and cast events confirmed';for(const ws of sockets)ws.close();
+ }
+}
+for(let i=0;i<10;i++){
+ const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/protocol-ws?room='+room);sockets.push(ws);
+ ws.onopen=()=>{state[i].opened=true;report()};
+ ws.onmessage=e=>{
+  let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;}
+  if(m.t==='snap'){
+   state[i].ticks++;
+   if(i===0&&m.self){
+    for(const k of keys) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
+    const nextLearn=keys.find(k=>!ranked[k]&&k!=='R');
+    if(nextLearn) ws.send(JSON.stringify({t:'skill',key:nextLearn}));
+    const nextCast=keys.find(k=>ranked[k]&&!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=12));
+    if(nextCast){
+     const foe=Array.isArray(m.units)?m.units.find(u=>u.i===5):null;
+     const own=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].selfId):null;
+     const aim=foe||own||{x:50,z:50};
+     castSentAt[nextCast]=state[i].ticks;
+     ws.send(JSON.stringify({t:'cast',key:nextCast,x:aim.x,z:aim.z,n:100+keys.indexOf(nextCast)}));
+    }
+   }
+   if(i===0&&Array.isArray(m.events)) for(const k of keys)
+    if(m.events.some(v=>v.e==='cast'&&v.unitId===state[i].selfId&&v.k===k)) castSeen[k]=true;
+  }
+  report();
+ };
+ ws.onerror=()=>{if(!finished){finished=true;status.textContent='FAIL: WebSocket '+(i+1)+' failed'}};
+ ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10){finished=true;status.textContent='FAIL: connection closed early'}};
+}
+setTimeout(()=>{if(!finished){finished=true;report();status.textContent='FAIL: timeout — inspect per-ability rank/cast results above';for(const ws of sockets)ws.close()}},30000);
 </script></body></html>\`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
