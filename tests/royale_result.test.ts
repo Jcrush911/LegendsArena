@@ -70,7 +70,7 @@ describe('the One life end screen', () => {
 
   it('offers the same rule set again, Respawn, and home', () => {
     const end = royaleEnd(result());
-    expect([end.again, end.other, end.home]).toEqual(['Играть снова', 'Режим: Respawn', 'На главную']);
+    expect([end.again, end.other, end.home]).toEqual(['Играть снова', 'Режим: Возрождение', 'На главную']);
   });
 });
 
@@ -82,7 +82,7 @@ describe('the Respawn end screen', () => {
     expect(end.rows).toHaveLength(RESPAWN_TOP);
     expect(end.rows[2]?.self).toBe(true);
     expect(end.lines).toEqual(['9 устранений', 'Kestrel победил с результатом: 20 устранений']);
-    expect(end.other).toBe('Режим: One life');
+    expect(end.other).toBe('Режим: Одна жизнь');
   });
 
   it('names the best score a win', () => {
@@ -95,7 +95,7 @@ describe('the Respawn end screen', () => {
     const end = royaleEnd(result({ v: 'respawn' }));
     expect([end.again, end.other, end.home]).toEqual([
       'Играть следующий матч',
-      'Режим: One life',
+      'Режим: Одна жизнь',
       'На главную',
     ]);
   });
