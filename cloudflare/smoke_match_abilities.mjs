@@ -30,7 +30,7 @@ function finish(error) {
   if (settled) return;
   settled = true;
   if (error) {
-    for (const socket of sockets) socket.close();
+    for (const socket of sockets) socket.terminate();
     throw error;
   }
   console.log(JSON.stringify({ passed: true, engine: 'server/Match', ...summary() }));
