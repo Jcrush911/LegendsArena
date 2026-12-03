@@ -192,7 +192,7 @@ export function deathCard(s: DeathScene, ownTeam: TeamId): HTMLElement {
     ctx.arc(size / 2, size / 2, 4, 0, Math.PI * 2);
     ctx.stroke();
   }
-  canvas.title = `at ${s.x}, ${s.z}: ${sceneWords(s)}`;
+  canvas.title = `Координаты: ${s.x}, ${s.z}. ${sceneWords(s)}`;
   card.append(canvas, el('span', 'rv-card-words', sceneWords(s)));
   return card;
 }
@@ -230,11 +230,11 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   head.append(
     el('span', `big rv-res ${res.cls}`, `${res.text} · ${fmtClock(entry.ticks)}`),
     el('span', 'rv-kda big', kda(line)),
-    el('span', 'dim', `${line?.cs ?? 0} cs`),
+    el('span', 'dim', `ФАРМ: ${line?.cs ?? 0}`),
     el(
       'span',
       'dim',
-      `${kindLabel(entry)}${entry.versus ? `, ${entry.versus}` : ''}, v${entry.version}${entry.edited ? ' (unsaved edit)' : ''}` +
+      `${kindLabel(entry)}${entry.versus ? `, ${entry.versus}` : ''}, v${entry.version}${entry.edited ? ' (есть несохранённые изменения)' : ''}` +
         (entry.ratingDelta !== undefined
           ? `, ${entry.ratingDelta >= 0 ? '+' : ''}${entry.ratingDelta} rating`
           : ''),
@@ -271,7 +271,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   if (mine && Object.keys(mine.plays).length > 0) {
     const table = el('table', 'rv-table');
     const hr = el('tr', '');
-    for (const h of ['Play', 'Time', 'Смерти']) hr.append(el('th', '', h));
+    for (const h of ['Тактика', 'Время', 'Смерти']) hr.append(el('th', '', h));
     table.append(hr);
     for (const [id, st] of Object.entries(mine.plays).sort((a, b) => b[1].ticks - a[1].ticks)) {
       const tr = el('tr', '');
@@ -285,7 +285,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
     box.append(table);
   } else box.append(el('div', 'rv-empty', 'Для этого игрока тактики не записаны.'));
 
-  box.append(el('h4', '', 'Deaths'));
+  box.append(el('h4', '', 'Смерти'));
   const deaths = mine?.deathsAt ?? [];
   if (deaths.length === 0) {
     box.append(
@@ -298,13 +298,13 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
     table.append(hr);
     const nameOf = (unitId: number): string => {
       const r = entry.score.find((x) => x.unitId === unitId);
-      return r ? (r.player ?? r.name) : unitId === 0 ? 'the map' : `unit ${unitId}`;
+      return r ? (r.player ?? r.name) : unitId === 0 ? 'Карта' : `Юнит ${unitId}`;
     };
     for (const d of deaths) {
       const tr = el('tr', '');
       tr.append(
         el('td', 'num', fmtClock(d.tick)),
-        el('td', '', d.play ?? 'no play'),
+        el('td', '', d.play ?? 'нет тактики'),
         el('td', '', nameOf(d.killerId)),
       );
       // The Death card: the scene in words and as a thumbnail of the map.
@@ -316,7 +316,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
       const cell = el('td', 'num');
       if (entry.replayId !== null) {
         const id = entry.replayId;
-        const go = el('button', 'rv-btn mini', 'Watch');
+        const go = el('button', 'rv-btn mini', 'Смотреть');
         go.title = 'Открыть повтор за несколько секунд до события';
         // Five seconds before the death: the fight is on screen.
         go.addEventListener('click', () =>
