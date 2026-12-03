@@ -7,6 +7,7 @@ import { tierOf } from '../net/tiers';
 import { CHAMPIONS } from '../sim/content/champions';
 import { BALANCE_CSS, balanceTag } from './balances';
 import { kdaPerMatch } from './kda_text';
+import { championDisplayName } from './champion_localization';
 
 const CSS = `${BALANCE_CSS}
 .prof-panel { margin: 8px 0; font-size: 12px; color: #c9d8ae; text-align: left; }
