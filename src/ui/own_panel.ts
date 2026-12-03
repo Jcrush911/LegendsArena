@@ -134,7 +134,7 @@ export function weekLine(week: LandingWeek, now: number): string {
   if (week.rotation.length === 0) return '';
   const names = listed(week.rotation.map(championName));
   const days = Math.floor((week.turnsAt - now) / DAY_MS);
-  const until = days >= 2 ? `ещё ${days} дн.` : days === 1 ? 'ещё 1 день' : 'ещё несколько часов';
+  const until = days >= 2 ? `ещё ${days} дн` : days === 1 ? 'ещё 1 день' : 'ещё несколько часов';
   return `На этой неделе: ${names}, ${until}.`;
 }
 
