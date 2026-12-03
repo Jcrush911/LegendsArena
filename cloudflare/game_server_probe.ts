@@ -95,7 +95,7 @@ for(let i=0;i<10;i++){
  ws.onopen=()=>{state[i].opened=true;report()};
  ws.onmessage=e=>{
   let m;try{m=JSON.parse(e.data)}catch{return}
-  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;state[i].foeId=m.combatTargetId??null;state[i].isTester=m.combatTargetId!==undefined;}
+  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;state[i].foeId=m.combatTargetId??null;state[i].isTester=m.abilityTestSeat===true;}
   if(m.t==='snap'){
    state[i].ticks++;
    if(state[i].isTester&&m.self){
