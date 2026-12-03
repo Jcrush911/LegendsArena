@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: [main, yandex-games-adaptation, yandex-guest-websocket-auth, cloudflare-migration]
+    branches: [main, yandex-games-adaptation, yandex-guest-websocket-auth, cloudflare-migration, cloudflare-game-server-experiment]
   pull_request:
 
 jobs:
