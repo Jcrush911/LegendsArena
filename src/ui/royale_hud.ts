@@ -10,6 +10,7 @@
 // ui/royale_text.ts and ui/royale_result.ts; this module only draws.
 
 import type { PostMatchAction } from '../game/flow';
+import { t } from './i18n';
 import { requestGameFullscreen } from '../game/fullscreen';
 import type { RoyaleNote } from '../net/royale_client';
 import type {
@@ -338,7 +339,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   e.className = cls;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 };
 
@@ -608,13 +609,13 @@ export class RoyaleHud {
     const row = this.host.world.scoreboard().find((x) => x.unitId === unitId);
     if (row) return seatName(row);
     const u = this.host.world.units.get(unitId);
-    if (u?.kind === 'camp' && u.campKind) return `The ${CAMPS[u.campKind].name}`;
-    if (u?.kind === 'creature' && u.creatureId) return `The ${CREATURES[u.creatureId].name}`;
-    if (u?.kind === 'warden') return 'The Warden';
+    if (u?.kind === 'camp' && u.campKind) return `Лагерь: ${t(CAMPS[u.campKind].name)}`;
+    if (u?.kind === 'creature' && u.creatureId) return t(CREATURES[u.creatureId].name);
+    if (u?.kind === 'warden') return 'Страж';
     if (u?.kind === 'champion' && u.championId) {
       return CHAMPIONS[u.championId]?.name.split(',')[0] ?? 'A champion';
     }
-    return 'The Dusk';
+    return 'Сумрак';
   }
 
   private botOf(unitId: number): boolean {
@@ -635,7 +636,7 @@ export class RoyaleHud {
   }
 
   killerName(k: RoyaleKill): string {
-    if (k.killerId === k.unitId || k.killerId === 0) return 'The Dusk';
+    if (k.killerId === k.unitId || k.killerId === 0) return 'Сумрак';
     return k.kn ?? this.nameOf(k.killerId);
   }
 
