@@ -62,10 +62,6 @@ function sproutDelta(id: string, me: GraftReader | null): string | null {
     const n = Math.round(of(me.maxHp, stat.hp));
     return n > 0 ? `+${n} к здоровью` : null;
   }
-  if (stat.attackSpeed) {
-    const n = Math.round(stat.attackSpeed * 100);
-    return n > 0 ? `+${n}% к скорости атаки` : null;
-  }
   return null;
 }
 
