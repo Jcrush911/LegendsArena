@@ -21,7 +21,7 @@ async function session(name) {
 
 function connect(cookie, label) {
   const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws?room=' + room, { headers: { Cookie: cookie } });
-  const state = { socket, label, selectStarted: false, pickSent: false, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
+  const state = { socket, label, selectStarted: false, pickSent: false, selectLocked: false, selfSeat: null, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
   socket.on('error', (error) => { state.error = error.message; });
   socket.on('unexpected-response', (_request, response) => { state.error = 'WebSocket HTTP ' + response.statusCode; response.resume(); });
   socket.on('open', () => {
@@ -35,10 +35,15 @@ function connect(cookie, label) {
     if (message.t === 'error') state.error = message.message;
     if (message.t === 'select_start') {
       state.selectStarted = true;
+      state.selfSeat = message.self;
       if (!state.pickSent) {
         state.pickSent = true;
         socket.send(JSON.stringify({ t: 'pick', championId: 'fenn', sigils: ['riftstep', 'mend'], skin: 0, lane: 'mid' }));
       }
+    }
+    if (message.t === 'select_update') {
+      const ownClaim = message.claims?.find((claim) => claim.seat === state.selfSeat);
+      if (ownClaim) state.selectLocked = ownClaim.locked;
     }
     if (message.t === 'match_start') {
       state.started = true;
