@@ -473,14 +473,14 @@ interface ArtCandidate {
 // with the level of detail that actually pays off (silhouette, materials,
 // mood, one accent color, a couple of memorable specifics).
 const EXAMPLE_LINES = [
-  'A moss-covered forest witch, ancient and calm, a crooked living-wood staff taller than ' +
-    'she is, robes of layered lichen and bark, deep green glowing runes, fireflies drifting ' +
-    'around her hood',
-  'A brass clockwork duelist with one oversized steam-driven gauntlet, proud fencing ' +
-    'stance, cracked porcelain mask, copper filigree armor with teal enamel inlays, gears ' +
-    'visible at every joint',
-  'A storm-called spear fighter wrapped in torn gray sails, lean and quick, braided rope ' +
-    'belt hung with fishing hooks, pale lightning-blue eyes, spear tip crackling with static',
+  'Древняя спокойная лесная ведьма, покрытая мхом, с кривым посохом из живого дерева выше неё; ' +
+    'одежда из слоёв лишайника и коры, светящиеся тёмно-зелёные руны, вокруг капюшона летают ' +
+    'светлячки',
+  'Латунный часовой дуэлянт с огромной перчаткой на паровом приводе, гордая фехтовальная ' +
+    'стойка, треснувшая фарфоровая маска, медные доспехи с бирюзовой эмалью и шестернями ' +
+    'на каждом сочленении',
+  'Быстрый и ловкий боец с копьём, призванный бурей, в обрывках серых парусов, с плетёным ' +
+    'поясом с рыболовными крючьями, бледно-голубыми глазами и искрящимся наконечником копья',
 ] as const;
 
 // What one line of intent sounds like: a fantasy and a way of playing,
