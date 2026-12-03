@@ -19,17 +19,17 @@ export interface WinCardWords {
 
 const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'Побеждает тот, кто больше всех устранил к моменту угасания света',
+    title: 'Устранения решают исход матча',
     lines: [
-      'Сражайтесь с героями и устраняйте их',
-      'Открывайте тайники и собирайте предметы',
-      'Оставайтесь на свету: Сумрак наносит урон',
+      'Сражайтесь за устранения',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
   one_life: {
     title: 'Побеждает последний выживший',
     lines: [
-      'Одна жизнь: после гибели матч для вас окончен',
+      'Одна жизнь: гибель завершает матч',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
@@ -39,17 +39,17 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
 // In Crews (ADR 0034): the crew wins or falls as one.
 const CREW_CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'Побеждает команда с наибольшим числом устранений',
+    title: 'Побеждает команда с большим счётом',
     lines: [
-      'Команда делится обзором и общим счётом',
+      'Команда делит обзор и счёт',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
   },
   one_life: {
-    title: 'Побеждает последняя выжившая команда',
+    title: 'Последняя команда побеждает',
     lines: [
-      'Одна жизнь: после гибели вы наблюдаете за командой',
+      'После гибели вы наблюдаете за командой',
       'Open caches for your build',
       'Stay in the light: the Dusk burns',
     ],
