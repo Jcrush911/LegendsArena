@@ -49,7 +49,7 @@ function connect(cookie, label) {
       state.snapshot = true;
       if (state.selfUnitId !== null && message.self?.ack >= 77) state.ack = true;
       const own = message.units?.find((unit) => unit.i === state.selfUnitId);
-      if (own) state.championId = own.c;
+      if (own && typeof own.c === 'string') state.championId = own.c;
       if (state.started && own && !state.moveSent) {
         state.moveSent = true;
         socket.send(JSON.stringify({ t: 'move', x: own.x + 2, z: own.z + 2, n: 77 }));
@@ -80,6 +80,7 @@ await waitFor(() => second.selectStarted, [first, second], 'second player champi
 await waitFor(() => first.started && first.snapshot && second.started && second.snapshot, [first, second], 'both players locked into the same match');
 await waitFor(() => first.ack && second.snapshot, [first, second], 'authoritative movement acknowledgement');
 if (first.team === second.team) throw new Error('Players were assigned to the same team: ' + first.team);
+if (!first.championId || !second.championId) throw new Error('Champion picks were not reflected in authoritative snapshots');
 
 console.log(JSON.stringify({
   passed: true,
