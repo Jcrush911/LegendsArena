@@ -14,6 +14,7 @@
 // a grid of three, above the stick (coachLayout below).
 
 import { getSettings } from '../game/settings';
+import { t } from './i18n';
 import type { TouchScheme } from '../game/touch';
 import { MIN_TAP_PX } from '../game/ui_scale';
 import type { CoachOrder, CoachOrderKind } from '../sim/coach';
@@ -92,13 +93,13 @@ export function describeCoachState(
 ): { text: string; on: boolean } {
   if (!order) {
     return {
-      text: play ? `Нет приказа. Тактика: ${play}.` : 'Нет приказа. Действует тактика.',
+      text: play ? `Нет приказа. Тактика: ${t(play)}.` : 'Нет приказа. Действует тактика.',
       on: false,
     };
   }
   const name = ORDER_NAMES[order.kind];
   if (play === COACH_PLAY_ID) return { text: `${name}: выполняю.`, on: true };
-  return { text: `${name}: жду, сначала ${play ?? 'другое действие'}.`, on: false };
+  return { text: `${name}: жду, сначала ${play ? t(play) : 'другое действие'}.`, on: false };
 }
 
 // Where the bar stands: beside the mouse's HUD, or on a touchscreen out of
