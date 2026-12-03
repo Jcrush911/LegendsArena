@@ -14,6 +14,7 @@ import { ROLE_COLORS } from './champion_art';
 import { describeAbility } from './describe';
 import { startMenuBackdrop } from './menu_backdrop';
 import { setRichLine } from './rich_text';
+import { t } from './i18n';
 import { openWorkshop } from './workshop';
 
 // The wire shape of one gallery card (server/gallery.ts).
@@ -341,8 +342,8 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     const resolved = resolveForgedChampion(def);
     const passive = el('div', 'gal-ability');
     passive.append(
-      el('b', '', `Passive, ${resolved.passive.name}.`),
-      ` ${resolved.passive.description}`,
+      el('b', '', `Пассивное умение «${t(resolved.passive.name)}».`),
+      ` ${t(resolved.passive.description)}`,
     );
     detail.appendChild(passive);
     for (const k of ABILITY_KEYS) {
