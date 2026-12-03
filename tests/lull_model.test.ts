@@ -123,7 +123,7 @@ describe("the Lull's card", () => {
   });
 
   it("asks for the globe's tap, and says a landing is picked", () => {
-    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).ask).toBe('Коснитесь на глобус, чтобы выбрать место высадки');
+    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).ask).toBe('Коснитесь глобуса, чтобы выбрать место высадки');
     expect(lullModel(start(), STARGLEAN, drop({ drop: [0, 80, 0] }), 3, desk).ask).toBe(
       'Место высадки выбрано: нажмите, чтобы изменить его',
     );
