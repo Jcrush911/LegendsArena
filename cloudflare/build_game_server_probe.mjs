@@ -6,6 +6,7 @@ const result = await build({
   entryPoints: ['cloudflare/game_server_probe.ts'],
   outfile: 'dist-cloudflare-game-probe/worker.js',
   bundle: true,
+  external: ['cloudflare:workers'],
   platform: 'browser',
   format: 'esm',
   target: 'es2022',
