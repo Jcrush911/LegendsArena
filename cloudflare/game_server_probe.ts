@@ -74,14 +74,14 @@ const status=document.querySelector('#status'),log=document.querySelector('#log'
 const keys=['Q','W','E','R'],room='abilities-'+Date.now(),sockets=[];
 const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ack:0}));
 let finished=false;
-const tester=state[0],ranked={},castSeen={},castSentAt={};
+const tester=state[0],ranked={},castSeen={},learnSent={},castSentAt={},castAttempts={};let castCursor=0;
 function report(){
  const connected=state.filter(x=>x.opened).length,started=state.filter(x=>x.started).length;
  const ticks=Math.min(...state.map(x=>x.ticks));
  const ranks=Object.fromEntries(keys.map(k=>[k,!!ranked[k]]));
  const casts=Object.fromEntries(keys.map(k=>[k,!!castSeen[k]]));
  status.textContent='Clients '+connected+'/10 · learned '+keys.filter(k=>ranked[k]).length+'/4 · cast '+keys.filter(k=>castSeen[k]).length+'/4';
- log.textContent=JSON.stringify({connected,matchStart:started,abilityRanks:ranks,castEvents:casts,allFourLearned:keys.every(k=>ranked[k]),allFourCast:keys.every(k=>castSeen[k]),minSnapshotsPerClient:ticks,room},null,2);
+ log.textContent=JSON.stringify({connected,matchStart:started,abilityRanks:ranks,castEvents:casts,castAttempts,allFourLearned:keys.every(k=>ranked[k]),allFourCast:keys.every(k=>castSeen[k]),minSnapshotsPerClient:ticks,room},null,2);
  if(!finished&&connected===10&&started===10&&keys.every(k=>ranked[k]&&castSeen[k])&&ticks>=8){
   finished=true;status.textContent='PASS: Q/W/E/R all learned and cast events confirmed';for(const ws of sockets)ws.close();
  }
@@ -95,16 +95,25 @@ for(let i=0;i<10;i++){
   if(m.t==='snap'){
    state[i].ticks++;
    if(i===0&&m.self){
-    for(const k of keys) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
-    const nextLearn=keys.find(k=>!ranked[k]);
-    if(nextLearn) ws.send(JSON.stringify({t:'skill',key:nextLearn}));
-    const nextCast=keys.find(k=>ranked[k]&&!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=12));
-    if(nextCast){
-     const foe=Array.isArray(m.units)?m.units.find(u=>u.i===5):null;
-     const own=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].selfId):null;
-     const aim=foe||own||{x:50,z:50};
-     castSentAt[nextCast]=state[i].ticks;
-     ws.send(JSON.stringify({t:'cast',key:nextCast,x:aim.x,z:aim.z,n:100+keys.indexOf(nextCast)}));
+    for(const k of ['Q','W','E']) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
+    // R is automatically available at level 6; it is not a point-spend at rank 1.
+    if(m.self.level>=6&&(m.self.abilityRanks||{}).R>=1) ranked.R=true;
+    const nextLearn=['Q','W','E'].find(k=>!ranked[k]&&!learnSent[k]);
+    if(nextLearn){learnSent[nextLearn]=true;ws.send(JSON.stringify({t:'skill',key:nextLearn}));}
+    // Rotate across all four spells. A failed cast never blocks the other keys.
+    if(keys.every(k=>ranked[k])){
+     for(let step=0;step<keys.length;step++){
+      const k=keys[(castCursor+step)%keys.length];
+      if(!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=24)){
+       const foe=Array.isArray(m.units)?m.units.find(u=>u.i===5):null;
+       const own=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].selfId):null;
+       const aim=k==='E'?(own||{x:50,z:50}):(foe||own||{x:50,z:50});
+       castSentAt[k]=state[i].ticks;castAttempts[k]=(castAttempts[k]||0)+1;
+       castCursor=(keys.indexOf(k)+1)%keys.length;
+       ws.send(JSON.stringify({t:'cast',key:k,x:aim.x,z:aim.z,n:100+keys.indexOf(k)}));
+       break;
+      }
+     }
     }
    }
    if(i===0&&Array.isArray(m.events)) for(const k of keys)
