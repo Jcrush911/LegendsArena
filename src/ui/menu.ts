@@ -981,7 +981,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     skinRow.textContent = '';
     const list = championId ? (SKINS[championId] ?? []) : [];
     for (const [i, s] of list.entries()) {
-      const btn = el('button', 'menu-skin', s.name) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin', t(s.name)) as HTMLButtonElement;
       btn.classList.toggle('picked', i === skinIndex);
       const swatch = el('span', 'menu-skin-swatch');
       const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
@@ -1011,7 +1011,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
-    body.appendChild(el('div', 'menu-champ-blurb', c.blurb));
+    body.appendChild(el('div', 'menu-champ-blurb', t(c.blurb)));
     btn.appendChild(body);
     attachTooltip(btn, () => [
       `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
@@ -1173,7 +1173,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     attachTooltip(btn, () => [
       `${def.name}, ${def.title} (${def.role})`,
       def.tagline,
-      `Пассивное умение «${resolved.passive.name}»: ${resolved.passive.description}`,
+      `Пассивное умение «${t(resolved.passive.name)}»: ${t(resolved.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, resolved.abilities[k]).slice(0, 3).join(' ')),
     ]);
     btn.addEventListener('click', () => {
@@ -1361,7 +1361,7 @@ export function showNotice(
   container: HTMLElement,
   title: string,
   body: string,
-  button = 'Back to menu',
+  button = 'В меню',
 ): Promise<void> {
   return new Promise((resolve) => {
     const { root, card } = screen(container);
