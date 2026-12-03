@@ -109,9 +109,9 @@ socket origin on the production branch as part of an unverified experiment.
   production match command path. Disconnects become bot-controlled seats;
   a reconnect reservation is held in the room while it remains alive.
 - The deployment smoke test passed on the isolated preview: two separately
-  registered accounts joined the same match on opposing teams, both received
-  authoritative snapshots, and a movement order was acknowledged by the
-  production Match instance.
+  registered accounts selected Fenn and Korrath, joined opposing teams, both
+  received authoritative snapshots, and a movement order was acknowledged by
+  the production Match instance.
 - This is now a playable preview, not a production release. It has a short
   champion-select window, validates champion/sigils/skin/lane picks, balances
   human seats across teams, and fills remaining seats with bots. The public
@@ -126,10 +126,9 @@ socket origin on the production branch as part of an unverified experiment.
 
 - The 10-client protocol harness now runs through `server/Match`, not the
   former direct-simulation test adapter.
-- The QWER smoke test now routes through `Match.handleCommand` and uses an
-  explicit designated test seat. Its single-seat rank/cast verification is
-  being re-run; the earlier multi-client aggregate result is not treated as
-  proof that one hero learned and cast all four abilities.
+- The QWER smoke test routes through `Match.handleCommand` and uses an
+  explicit designated test seat. It passed with 10 connected clients: that
+  one hero learned Q/W/E/R and all four cast events were observed.
 - The playable preview now uses the existing champion-select UI, with bot
   backfill; a smoke test confirms two human accounts lock picks and start on
   opposing teams. Durable multi-room queueing, match-result/rating persistence,
