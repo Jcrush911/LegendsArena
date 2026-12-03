@@ -422,11 +422,11 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'ac-head');
-  const back = el('button', 'ac-back', 'Back');
+  const back = el('button', 'ac-back', 'Назад');
   back.addEventListener('click', close);
   head.append(
-    el('h1', 'ac-title', 'The Academy'),
-    el('span', 'ac-sub', 'Write a bot, spar it, send it to play'),
+    el('h1', 'ac-title', 'Академия'),
+    el('span', 'ac-sub', 'Создайте бота, испытайте его и отправьте в бой'),
     back,
   );
   const body = el('div', 'ac-body');
@@ -679,7 +679,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       ...(working.lanes ? { lanes: working.lanes } : {}),
     });
     if (!v.ok) {
-      say(v.errors[0] ?? 'invalid playbook', true);
+      say(v.errors[0] ?? 'некорректная тактика', true);
       return;
     }
     working = v.def;
@@ -705,7 +705,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       ...(working.lanes ? { lanes: working.lanes } : {}),
     });
     if (!v.ok) {
-      say(v.errors[0] ?? 'invalid kit', true);
+      say(v.errors[0] ?? 'некорректный набор умений', true);
       return;
     }
     working = v.def;
@@ -725,7 +725,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       ...(lanes && lanes.length > 0 ? { lanes } : {}),
     });
     if (!v.ok) {
-      say(v.errors[0] ?? 'invalid lane preference', true);
+      say(v.errors[0] ?? 'некорректные предпочтения по линиям', true);
       return;
     }
     working = v.def;
