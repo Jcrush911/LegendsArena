@@ -688,7 +688,7 @@ export function openLadderPage(
     const hr = el('tr', '');
     for (const [h, cls] of [
       ['#', ''],
-      ['Player', ''],
+      ['Игрок', ''],
       ['Очки', 'num'],
     ] as const) {
       hr.append(el('th', cls, h));
