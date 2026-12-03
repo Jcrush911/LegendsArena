@@ -771,12 +771,12 @@ export function openForgeEditor(container: HTMLElement): () => void {
     { key: 'download', label: 'Загрузка модели' },
   ];
   const ANIM_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'rig', label: 'Rigging the skeleton' },
+    { key: 'rig', label: 'Настройка скелета' },
     { key: 'animate', label: 'Применение анимаций' },
     { key: 'download', label: 'Загрузка анимаций' },
   ];
   const WEAPON_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'weapon', label: 'Forging the weapon' },
+    { key: 'weapon', label: 'Создание оружия' },
     { key: 'download', label: 'Bringing the weapon home' },
   ];
   // Whichever chain is on screen owns the checklist.
