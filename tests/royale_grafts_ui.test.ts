@@ -83,7 +83,7 @@ describe('the cards', () => {
     // The maintainer (2026-10-04): the cards were not understood, and a
     // card taken after ten seconds left no time to read them.
     expect(GRAFT_TITLE).toBe('Выберите усиление');
-    expect(graftChip()).toBe('Choose a Graft');
+    expect(graftChip()).toBe('Выберите усиление');
     expect(Object.values(GRADE_HINTS).every((h) => h.length > 0 && h.length <= 26)).toBe(true);
   });
 
