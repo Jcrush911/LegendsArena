@@ -27,7 +27,7 @@ export function kept(own: LandingOwn): boolean {
   return !own.account && (own.points > 0 || own.named);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
 
 // A day as the month's short name and the day, in UTC: 'Oct 6'.
 export function monthDay(ms: number): string {
