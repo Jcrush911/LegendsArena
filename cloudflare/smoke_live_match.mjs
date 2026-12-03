@@ -4,6 +4,10 @@ const base = (process.env.GAME_PREVIEW_URL || 'https://legends-arena-game-probe.
 const suffix = Date.now().toString(36).slice(-10);
 const password = ['Arena', 'Smoke', suffix, 'Pass!'].join('-');
 const room = 'smoke-' + suffix;
+const home = await fetch(base + '/');
+if (!home.ok) throw new Error('Browser game page failed: ' + home.status);
+const homeHtml = await home.text();
+if (!homeHtml.toLowerCase().includes('<html')) throw new Error('Browser game page did not return HTML');
 
 async function session(name) {
   const response = await fetch(base + '/api/register', {
@@ -88,6 +92,7 @@ if (!first.selectLocked || !second.selectLocked) throw new Error('The server did
 
 console.log(JSON.stringify({
   passed: true,
+  frontend: true,
   players: 2,
   engine: 'server/Match',
   firstTeam: first.team,
