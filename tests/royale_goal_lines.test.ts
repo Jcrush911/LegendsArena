@@ -143,9 +143,9 @@ describe('every place the level shows, for the same points', () => {
       // The own panel's tile, the words every other place repeats.
       const tile = levelTile(own);
       const wants = tile.line;
-      const left = wants.replace(/ points? to Level \d+$/, '');
       // The wash of a Respawn death and the home's greeting.
       const line = goalLine(points);
+      const left = pointsText(line.left);
       expect(line.text).toBe(`Уровень ${tile.value} · ${wants}`);
       expect(goalWelcome({ points, best: 0, picked: true })?.text).toBe(line.text);
       // The pause menu's and the end screen's ladder box.
