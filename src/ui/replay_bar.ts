@@ -377,7 +377,7 @@ export function buildReplayBar(opts: {
         tip = document.createElement('div');
         tip.className = 'replay-tip';
         const lines = list.slice(0, 8).map((m) => `${fmtClock(m.tick)} ${describe(m)}`);
-        if (list.length > 8) lines.push(`and ${list.length - 8} more`);
+        if (list.length > 8) lines.push(`и ещё ${list.length - 8}`);
         tip.innerHTML = '';
         for (const line of lines) {
           const div = document.createElement('div');
