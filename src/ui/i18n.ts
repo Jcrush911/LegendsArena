@@ -789,6 +789,22 @@ const RU: Record<string, string> = {
   'costs': 'стоимость',
   'of the kit\'s': 'из бюджета набора',
   'one cast deals': 'одно применение наносит',
+  'the job vanished; check your embers': 'Задание пропало; проверьте остаток искр.',
+  'The weapon is forged and placed in your hand: check it in the workshop and save the tuning.': 'Оружие создано и помещено в руку героя. Проверьте его в мастерской и сохраните настройки.',
+  'On the form. Change anything you like, then generate the splash art (Step 1).': 'Изменения внесены в форму. Отредактируйте их и создайте главное изображение (шаг 1).',
+  'Here is a kit proposal.': 'Вот предложение по набору умений.',
+  'Here are the spell looks.': 'Вот варианты внешнего вида умений.',
+  'Here is a stat line.': 'Вот предложение по характеристикам.',
+  'The spell looks are on the form: save, then test drive to see them.': 'Внешний вид умений добавлен в форму. Сохраните изменения и запустите тренировку для проверки.',
+  'The proposed stats are on the polygons: pull any vertex to adjust, then save.': 'Предложенные характеристики показаны на диаграммах. Перетащите вершины для настройки и сохраните изменения.',
+  'The proposed kit is on the form: review, tweak, then save.': 'Предложенный набор умений добавлен в форму. Проверьте его, внесите изменения и сохраните.',
+  'Reforging...': 'Перенастраиваем...',
+  'reforge failed': 'Не удалось изменить дальность атаки',
+  'Reforged: this champion now strikes in melee.': 'Готово: герой теперь атакует в ближнем бою.',
+  'Reforged: basic attacks now fire a bolt.': 'Готово: обычные атаки теперь выпускают снаряд.',
+  'Generate another icon for this spell': 'Создать ещё одну иконку для этого умения',
+  'Generate the icon of this spell': 'Создать иконку для этого умения',
+  'Auto: a whip of air': 'Автоатака: воздушный хлыст',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
