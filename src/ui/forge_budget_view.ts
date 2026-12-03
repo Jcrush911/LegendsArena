@@ -89,7 +89,7 @@ export interface LiveView<T> {
 const ENVELOPE_NAMES: Record<EnvelopeKey, string> = {
   stats: 'Характеристики',
   growth: 'Рост',
-  kit: 'Kit',
+  kit: 'Набор умений',
 };
 
 // Where a spend stands against its line: full within half a point
