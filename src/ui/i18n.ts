@@ -602,6 +602,19 @@ const RU: Record<string, string> = {
   'the Pyrefang': 'Пироклык',
   'the Voidmaul': 'Пустомолот',
   'the Ascendant': 'Вознесённый',
+  'An immovable frontline anchor who soaks damage and locks enemies down.': 'Несокрушимый защитник передовой: принимает урон и обездвиживает врагов.',
+  'A brawler who wants long trades: attacks build Heat for empowered abilities.': 'Боец затяжных схваток: атаки накапливают Жар, усиливающий умения.',
+  'A zone-control mage who locks areas down and punishes anyone who stays.': 'Маг контроля территории: перекрывает зоны и наказывает тех, кто в них задерживается.',
+  'A single-target executioner who commits hard and finishes low targets.': 'Убийца одиночных целей: резко вступает в бой и добивает раненых противников.',
+  'A skirmishing mage who bends vision itself and flows between hits.': 'Боевой маг, искажающий обзор и уклоняющийся от атак.',
+  'Artillery range, immobile and terrifying: punishes anything held still.': 'Артиллерист с огромной дальностью: неподвижен, но беспощадно карает обездвиженных врагов.',
+  'A mobile duelist marksman who weaves in and out of range.': 'Подвижный стрелок-дуэлянт, постоянно меняющий дистанцию боя.',
+  'Sustain and wave-shaped utility: keeps the team standing.': 'Поддержка с лечением и контролем волн, помогающая команде выстоять.',
+  'The one who starts the fight: engage, disruption, and a protective aura.': 'Инициатор сражений: начинает бой, нарушает строй врага и защищает союзников аурой.',
+  'A diving brawler who feeds on extended fights and bleeds targets out.': 'Боец для стремительных атак: силён в затяжных схватках и истощает врагов кровотечением.',
+  'A quick little prankster of the brush: unseen until it strikes, it leaves pods for careless feet.': 'Ловкий засадный стрелок: скрывается в кустах и оставляет ловушки для невнимательных врагов.',
+  'A duelist who names one enemy and rings the two of them in stone.': 'Дуэлянт, выбирающий одного врага и заключающий обоих в каменный круг.',
+  'A hooded lamplighter who trades places: a friend pulled out, a foe pulled in.': 'Таинственный хранитель фонаря: вытаскивает союзника из опасности и притягивает врага.',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
