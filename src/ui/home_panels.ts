@@ -15,6 +15,7 @@ import { myBots, type WatchReplay } from './ladder_bots';
 import { MIN_RATED_GAMES, type Place, placeLine, WAY_LABELS } from './ladder_card';
 import type { Way } from './ladder_page';
 import { el } from './menu';
+import { t } from './i18n';
 import { emblem } from './tier_emblem';
 
 // The wire shape (server/home_page.ts).
@@ -341,7 +342,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
       ),
     );
     text.append(
-      el('div', 'hp-you-tier', tier.name),
+      el('div', 'hp-you-tier', t(tier.name)),
       rating,
       el('div', 'hp-you-place', placeLine(hand, 'hand')),
     );
@@ -415,7 +416,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     }
     for (const r of l.rows) {
       const tier = tierOf(r.rating);
-      const row = rowEl(r, emblem(tier, 22), tier.name, winPct(r.wins, r.losses));
+      const row = rowEl(r, emblem(tier, 22), t(tier.name), winPct(r.wins, r.losses));
       row.addEventListener('click', () => o.openLadder('hand'));
       ladder.body.append(row);
     }
