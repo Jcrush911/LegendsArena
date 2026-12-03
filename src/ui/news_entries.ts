@@ -96,12 +96,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-26',
     title: 'Как вернуться на свою линию',
     body: [
-      'In a 5v5, a champion who falls comes back at the fountain, far from where the fight was. ' +
-        'The lane card now comes back with it: one click, or one tap on a phone, walks you back ' +
-        'to your lane, or to your camps in the forest, and the gold arrow beside your champion ' +
-        'and the lane on the minimap point the way until you are there.',
-      'It waits until you close the shop, and if you close the card with its button it stays ' +
-        'away for the rest of the match.',
+      "После возвращения на линию рядом с вами снова появляется карточка маршрута. Нажмите на неё или коснитесь экрана телефона, чтобы герой пошёл обратно на свою линию или к лагерям в лесу. Золотая стрелка рядом с героем и отметка на мини-карте показывают путь.",
+      "Подсказка появляется после закрытия магазина. Если закрыть её собственной кнопкой, она больше не появится до конца матча.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -109,15 +105,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-25',
     title: 'Плавная игра даже на слабых устройствах',
     body: [
-      'On a computer or phone that draws a match only a few frames a second, the game used to ' +
-        'wait twenty seconds or more, the drop over the planet included, before drawing more ' +
-        'lightly.',
-      'It now sees that within the first few seconds, even while the planet turns under the ' +
-        'drop, and draws lighter at once, so the landing and the first fight are smooth. A ' +
-        'machine that only stalled while the match loaded gets its full picture back as soon as ' +
-        'it shows it can.',
-      'And it remembers: after two such matches, even short ones, the next starts lighter from ' +
-        'its very first frame.',
+      "На компьютерах и телефонах, которые отображают матч всего в несколько кадров в секунду, раньше приходилось ждать двадцать секунд и дольше, прежде чем игра начинала нормально отрисовываться. Это касалось даже высадки на планету.",
+      "Теперь игра определяет возможности устройства уже в первые секунды — в том числе во время вращения планеты перед высадкой — и сразу снижает нагрузку на отрисовку. Поэтому высадка и первый бой проходят плавнее. Если устройство тормозило только во время загрузки матча, полная детализация возвращается сразу после проверки его возможностей.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -125,11 +114,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-23',
     title: 'Более плавные сетевые матчи 5 на 5',
     body: [
-      'Over a long connection the updates of a 5v5 match can arrive unevenly, two at once and ' +
-        'then none for a moment, and everything on screen jumped and paused with them.',
-      'The game now plays them out at the pace the match runs, holding one back a few ' +
-        'hundredths of a second when it must, so champions, minions and spells move smoothly. ' +
-        'Your own champion still answers your click at once.',
+      "При нестабильном соединении обновления матча 5 на 5 могут приходить неравномерно: несколько сразу, а затем короткая пауза. Из-за этого изображение раньше дёргалось и замирало.",
+      "Теперь игра применяет обновления в темпе самого матча и при необходимости задерживает их всего на несколько сотых секунды. Герои, миньоны и умения движутся плавно, а ваш герой по-прежнему мгновенно реагирует на нажатия.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -137,11 +123,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-23',
     title: 'Покупайте предметы во время возрождения',
     body: [
-      'A fall in a 5v5 is shopping time: a fallen champion buys from anywhere on the map. ' +
-        'When your gold reaches the item the shop suggests, the screen over your fall now says ' +
-        'so, with the key or the button that opens the shop.',
-      'It also says when you stand at your fountain again, and the pause menu opened over a ' +
-        'fall counts the same seconds.',
+      "Когда золота хватает на предмет, который рекомендует магазин, подсказка появляется прямо на экране возрождения. Она сообщает, что магазин можно открыть клавишей или специальной кнопкой.",
+      "Подсказка также появляется, когда вы снова оказываетесь у фонтана. Если меню паузы открыто во время гибели, таймер продолжает учитывать время ожидания.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -149,15 +132,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-23',
     title: 'Эмберстрей — новая схватка в Терновнике',
     body: [
-      'A third kind of bout joins the Thornfray. In Emberstray a ring of light, the Glow, ' +
-        'stands at the heart of the Thornyard. It rests for twelve seconds, then drifts at a ' +
-        'walk to its next stop, rests, and drifts again.',
-      'Every second you stand inside it counts. Anyone inside counts too, so the way to count ' +
-        'alone is to clear it, and to keep it while it moves. A fall costs five seconds and the ' +
-        'walk back: pick the side it is drifting to. The most seconds held when the clock runs ' +
-        'out at 1:40 wins the bout.',
-      'The ring is gold while you are the one nearest its heart, red while someone else is, ' +
-        'and the house bots come for it like everyone else.',
+      "В Терновнике появился третий тип схватки — Эмберстрей. В центре Тернового сада находится кольцо света. Оно неподвижно первые двенадцать секунд, затем медленно перемещается к следующей точке, останавливается и снова движется.",
+      "Каждая секунда внутри кольца засчитывается вам. Секунды соперников тоже идут в счёт, поэтому нужно вытеснить их и удерживать зону, пока она перемещается. После гибели вы теряете пять секунд и время на возвращение — выбирайте сторону, в которую движется кольцо. Побеждает тот, кто удерживал свет дольше остальных к окончанию раунда на отметке 1:40.",
+      "Кольцо становится золотым, когда ближе всех к его центру находитесь вы, и красным, когда внутри находится соперник. Боты тоже борются за контроль над ним.",
     ],
     link: { label: 'Играть в Терновник', to: 'play' },
   },
@@ -165,8 +142,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-22',
     title: 'Ядро бури открывает бой: Первый разряд',
     body: [
-      "The mages' finished item now has a signature of its own. Firstbolt: your abilities deal 12% more damage to a target above 70% of its health. Deathmark finishes a fight; Firstbolt starts one, so the spell you open with hits hardest.",
-      'Tempest Core gives 160 ability power instead of 175 to make room for it. The house bots that build it get Firstbolt too, in the lanes and on the Wanderseed.',
+      "Завершённый предмет для магов получил собственный пассивный эффект — «Первый разряд». Умения наносят на 12% больше урона цели, у которой осталось более 70% здоровья. «Метка смерти» помогает завершить бой, а «Первый разряд» — начать его: первое заклинание попадает особенно больно.",
+      "«Ядро бури» теперь даёт 160 единиц силы умений вместо 175, чтобы компенсировать новый эффект. Боты, которые собирают этот предмет, тоже получают «Первый разряд» — на линиях и на Вандерсиде.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -174,8 +151,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-19',
     title: 'Возвращение после гибели рядом с тайником',
     body: [
-      'In Respawn, a champion who falls and picks no point on the globe now comes back a step from a cache, at least ten meters from every enemy, instead of at the edge of the light. Stand still for a second and a half and your next piece is on its way while you get your bearings.',
-      'The house bots come back the same way. Tap the globe during the wait and you return exactly where you chose, as before; with no cache standing in the light, you return at its edge.',
+      "Если вы погибли во время королевской битвы, теперь можно выбрать точку возвращения рядом с тайником. Пока идёт отсчёт, коснитесь глобуса и укажите место — после возрождения вы появитесь именно там.",
+      "Боты возвращаются по тому же правилу. Если рядом с выбранной точкой нет тайника, вы появитесь у края зоны его света.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -183,8 +160,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-17',
     title: 'Не выбрали место высадки? Вы появитесь рядом с тайником',
     body: [
-      'On the Wanderseed, a champion who picks no landing point during the drop now comes down a step from a cache instead of in an empty field. Take one step, stand still for a second and a half, and the first piece of your build is yours.',
-      'Your company lands close by as always, so you may have to win that cache first. Pick a point on the globe and you land exactly where you chose, as before.',
+      "Если не выбрать точку на глобусе перед высадкой, игра автоматически отправит вас к ближайшему тайнику. Как и прежде, союзники приземляются неподалёку, поэтому иногда сначала придётся отбить тайник у противников.",
+      "Если вы выберете точку на глобусе, герой приземлится точно в указанном месте.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
