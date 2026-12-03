@@ -119,7 +119,7 @@ export function crewCountLine(
   }
   const takedowns = takedownsText(cw.s);
   if (r.v === 'one_life') {
-    const left = `Осталось команд: ${crewsText(cw.n)}`;
+    const left = `Осталось: ${crewsText(cw.n)}`;
     return compact ? left : `${left} · ${takedowns}`;
   }
   if (r.rk === undefined) return takedowns;
@@ -208,7 +208,7 @@ export function dropBanner(
   const verb = touch ? 'Коснитесь' : 'Нажмите';
   return {
     text: picked
-      ? `Место высадки выбрано. ${verb} на планету, чтобы изменить его`
+      ? `Место высадки выбрано. ${touch ? 'Коснитесь планеты' : 'Нажмите на планету'}, чтобы изменить его`
       : `Выберите место высадки: ${touch ? 'коснитесь планеты' : 'нажмите на планету'}`,
     left,
     picked,
