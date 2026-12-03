@@ -103,7 +103,7 @@ function ratingLine(label: string, r: { rating: number; games: number }): HTMLEl
   const span = el('span', '');
   span.append(
     document.createTextNode(`${label}: `),
-    el('b', '', `${tierOf(r.rating).name} ${r.rating}`),
+    el('b', '', `${t(tierOf(r.rating).name)} ${r.rating}`),
     document.createTextNode(` · рейтинговых матчей: ${r.games}`),
   );
   return span;
@@ -234,7 +234,7 @@ export function openBotPage(
           }
           status.textContent =
             (c.winner === 0 ? 'Ваш бот победил' : c.winner === 1 ? 'Ваш бот проиграл' : 'Нет победителя') +
-            ` after ${fmtClock(c.ticks)}, unrated.`;
+            ` после ${fmtClock(c.ticks)}, без рейтинга.`;
           if (c.replayId !== undefined && opts.onWatch) {
             const id = c.replayId;
             const watch = el('button', 'bp-btn', 'Смотреть');
@@ -247,7 +247,7 @@ export function openBotPage(
         });
       });
       row.append(sel, go);
-      box.append(el('h4', '', 'Challenge'), row, status);
+      box.append(el('h4', '', 'Вызов на бой'), row, status);
     }
 
     box.append(el('h4', '', 'Рейтинговые матчи'));
@@ -280,7 +280,7 @@ export function openBotPage(
         const cell = el('td', 'num');
         if (row.replayId !== null && opts.onWatch) {
           const id = row.replayId;
-          const watch = el('button', 'bp-btn', 'Watch');
+          const watch = el('button', 'bp-btn', 'Смотреть');
           watch.addEventListener('click', () => {
             close();
             opts.onWatch?.(id, row.botUnitId);
