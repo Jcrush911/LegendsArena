@@ -204,7 +204,7 @@ export class LiveMatchRoom extends DurableObject {
   private addDraftSeat(draft: DraftState, seat: LiveSeat): void {
     const humans = [...draft.humanSeats.values()];
     const teamCounts = ([0, 1] as const).map((team) => humans.filter((index) => draft.picks[index]?.team === team).length);
-    const preferred: TeamId = teamCounts[0] <= teamCounts[1] ? 1 : 0;
+    const preferred: TeamId = teamCounts[0] <= teamCounts[1] ? 0 : 1;
     const botIndex = draft.picks.findIndex((pick) => pick.clientId < 0 && pick.team === preferred);
     const fallbackIndex = draft.picks.findIndex((pick) => pick.clientId < 0);
     const index = botIndex >= 0 ? botIndex : fallbackIndex;
