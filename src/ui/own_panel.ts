@@ -11,15 +11,15 @@ import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
 import { t } from './i18n';
 
-export const OWN_CHANGE = 'Change';
-export const OWN_CHANGE_LABEL = 'Change your name';
-export const OWN_SAVE = 'Save';
-export const OWN_CANCEL = 'Cancel';
-export const OWN_SAVED = 'Saved.';
-export const OWN_FIELD_LABEL = 'Your name on the ladder';
-export const OWN_FIELD_HINT = '3 to 16 letters, digits, _ or -. The ladder shows it.';
-export const OWN_KEEP = 'Keep it on every device';
-export const OWN_HOME = 'Open your home';
+export const OWN_CHANGE = 'Изменить';
+export const OWN_CHANGE_LABEL = 'Изменить имя';
+export const OWN_SAVE = 'Сохранить';
+export const OWN_CANCEL = 'Отмена';
+export const OWN_SAVED = 'Сохранено.';
+export const OWN_FIELD_LABEL = 'Ваше имя в рейтинге';
+export const OWN_FIELD_HINT = 'От 3 до 16 символов: латинские буквы, цифры, _ или -.';
+export const OWN_KEEP = 'Сохранить на всех устройствах';
+export const OWN_HOME = 'На главную';
 
 // A Guest holding something the server keeps for it: points, or a name of
 // its own. An account is not a Guest, and a fresh Guest holds nothing yet.
@@ -54,7 +54,7 @@ export interface OwnLevelTile extends OwnTile {
 }
 
 function count(n: number): string {
-  return n.toLocaleString('en-US');
+  return n.toLocaleString('ru-RU');
 }
 
 function pointsCount(n: number): string {
@@ -132,10 +132,8 @@ export function weekLine(week: LandingWeek, now: number): string {
   if (week.rotation.length === 0) return '';
   const names = listed(week.rotation.map(championName));
   const days = Math.floor((week.turnsAt - now) / DAY_MS);
-  const until =
-    days >= 2 ? `for ${days} more days` : days === 1 ? 'for one more day' : 'for a few more hours';
-  const many = HOW_MANY[week.rotation.length] ?? String(week.rotation.length);
-  return `На этой неделе ${many}: ${names}, ${until}.`;
+  const until = days >= 2 ? `ещё ${days} дн.` : days === 1 ? 'ещё 1 день' : 'ещё несколько часов';
+  return `На этой неделе: ${names}, ${until}.`;
 }
 
 // What the name field offers: a handed-out name without what the account
