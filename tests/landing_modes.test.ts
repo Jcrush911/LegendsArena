@@ -253,7 +253,7 @@ describe('what the landing says at once (ADR 0027)', () => {
     const rankedAt = landing.indexOf("el('p', 'pg-ranked', HERO_RANKED_LINE)");
     expect(tagAt).toBeGreaterThan(0);
     expect(rankedAt).toBeGreaterThan(tagAt);
-    expect(landing.slice(tagAt, rankedAt)).toMatch(/браузере/);
+    expect(landing.slice(tagAt, rankedAt)).toMatch(/browser tab/);
   });
 
   // Said once, in the hero: the Play now card and the ladder each said it
