@@ -94,7 +94,7 @@ describe('the Respawn end screen', () => {
   it('offers the next match first: the match kept running, entered anew', () => {
     const end = royaleEnd(result({ v: 'respawn' }));
     expect([end.again, end.other, end.home]).toEqual([
-      'Play the next match',
+      'Играть следующий матч',
       'Режим: One life',
       'На главную',
     ]);
@@ -137,7 +137,7 @@ describe('the Respawn end screen of a drop-in', () => {
     // The rows and the buttons are the whole match's, as before.
     expect(end.rows.map((r) => r.place)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(end.rows.some((r) => r.self)).toBe(false);
-    expect(end.again).toBe('Play the next match');
+    expect(end.again).toBe('Играть следующий матч');
   });
 
   it('says a near miss of two, and none past it or without one', () => {
@@ -248,14 +248,14 @@ describe('the goal across matches on the end card', () => {
   it('puts the points the next level still wants under Play the next match', () => {
     // 30 + 34 is 64: Level 2, whose span runs to 125.
     const end = royaleEnd(result({ v: 'respawn' }), { assists: 0, best: 0, goal });
-    expect(end.again).toBe('Play the next match');
-    expect(end.againNote).toBe('61 points to Level 3');
+    expect(end.again).toBe('Играть следующий матч');
+    expect(end.againNote).toBe('61 очко до уровня 3');
     const one = royaleEnd(result({ v: 'respawn' }), {
       assists: 0,
       best: 0,
       goal: goalModel(0, 49),
     });
-    expect(one.againNote).toBe('1 point to Level 2');
+    expect(one.againNote).toBe('1 очко до уровня 2');
   });
 
   it('leaves the button bare without a goal, and in One life', () => {
