@@ -20,6 +20,7 @@ import { startMenuBackdrop } from './menu_backdrop';
 import { type LadderPlace, placeText, pointsCount, UNPLACED_LINE } from './points_text';
 import { buildPublicProfilePanel } from './profile_panel';
 import { emblem } from './tier_emblem';
+import { t } from './i18n';
 
 export type Way = 'hand' | 'bot' | 'arena' | 'forge';
 // What a tab of the page shows: the points ladder, or one way's ratings.
@@ -704,7 +705,7 @@ export function openLadderPage(
   };
 
   const loadPoints = async (): Promise<void> => {
-    body.textContent = 'Loading the ladder...';
+    body.textContent = t('Loading the ladder...');
     let page: PointsPage | null = null;
     try {
       const res = await fetch('/api/public/ladder', { credentials: 'same-origin' });
@@ -714,7 +715,7 @@ export function openLadderPage(
     }
     if (current !== 'points') return;
     if (!page) {
-      body.textContent = 'Ladder unavailable: the game server is not reachable.';
+      body.textContent = t('Ladder unavailable: the game server is not reachable.');
       return;
     }
     renderPoints(page);
@@ -727,7 +728,7 @@ export function openLadderPage(
       await loadPoints();
       return;
     }
-    if (!keep) body.textContent = 'Loading the ladder...';
+    if (!keep) body.textContent = t('Loading the ladder...');
     let page: Page | null = null;
     try {
       const res = await fetch(`/api/ladder/page?way=${way}`, { credentials: 'same-origin' });
@@ -737,7 +738,7 @@ export function openLadderPage(
     }
     if (current !== way) return;
     if (!page) {
-      body.textContent = 'Ladder unavailable: the game server is not reachable.';
+      body.textContent = t('Ladder unavailable: the game server is not reachable.');
       return;
     }
     const cta = await buildCta(way);
