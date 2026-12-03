@@ -66,11 +66,11 @@ const phone = { touch: true, compact: true, kindName };
 describe("the Lull's card", () => {
   it('heads with the bout, its rule and when it lands', () => {
     const m = lullModel(start(), STARGLEAN, drop(), 3.2, desk);
-    expect(m.title).toBe('Bout 3 of 6 · Starglean');
-    expect(m.rule).toBe('Most gleaned wins');
+    expect(m.title).toBe('Раунд 3 из 6 · Старглин');
+    expect(m.rule).toBe('Побеждает собравший больше');
     expect(m.final).toBeNull();
-    expect(m.clock).toBe('Lands in 7');
-    expect(lullModel(start(), STARGLEAN, drop(), 3.2, phone).clock).toBe('7 s');
+    expect(m.clock).toBe('Высадка через 7 с');
+    expect(lullModel(start(), STARGLEAN, drop(), 3.2, phone).clock).toBe('7 с');
   });
 
   it('lists all eight on a desktop, best first, the person marked, what the last bout paid', () => {
@@ -109,25 +109,25 @@ describe("the Lull's card", () => {
   it("names the prize: the last bout's winner and the kind it took", () => {
     const m = lullModel(start(), STARGLEAN, drop(), 3, desk);
     // Bout 3 follows bout 2, a Starglean, won by seat 3.
-    expect(m.prize).toBe('Seat 3 took Starglean and picks a Graft');
-    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).prize).toBe('Seat 3 picks a Graft');
+    expect(m.prize).toBe('Seat 3 победил в раунде «Старглин» и выбирает усиление');
+    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).prize).toBe('Seat 3 выбирает усиление');
     const mine = lullModel(start({ p: 0 }), STARGLEAN, drop(), 3, desk);
-    expect(mine.prize).toBe('You took Starglean: pick your Graft');
-    expect(prizeLine({ name: 'Wren', kind: 'Lastwick', self: true }, true)).toBe('Pick your Graft');
+    expect(mine.prize).toBe('Вы победили в раунде «Старглин»: выберите усиление');
+    expect(prizeLine({ name: 'Wren', kind: 'Lastwick', self: true }, true)).toBe('Выберите усиление');
   });
 
   it('says the Final pays double', () => {
     const m = lullModel(start({ b: 5 }), LASTWICK, drop(), 3, desk);
-    expect(m.title).toBe('The Final · Lastwick');
+    expect(m.title).toBe('Финал · Ластуик');
     expect(m.final).toBe(FINAL_LINE);
   });
 
   it("asks for the globe's tap, and says a landing is picked", () => {
-    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).ask).toBe('Tap the globe to land');
+    expect(lullModel(start(), STARGLEAN, drop(), 3, phone).ask).toBe('Коснитесь на глобус, чтобы выбрать место высадки');
     expect(lullModel(start(), STARGLEAN, drop({ drop: [0, 80, 0] }), 3, desk).ask).toBe(
-      'Landing picked: click to change it',
+      'Место высадки выбрано: нажмите, чтобы изменить его',
     );
-    expect(lullAsk(true, true)).toBe('Landing picked: tap to change it');
+    expect(lullAsk(true, true)).toBe('Место высадки выбрано: коснитесь, чтобы изменить его');
   });
 });
 
