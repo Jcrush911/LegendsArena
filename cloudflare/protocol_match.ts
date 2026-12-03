@@ -38,9 +38,10 @@ export async function createProtocolMatch(assets: Assets) {
   }
   // Set this AFTER the setup tick: normal level progression can otherwise
   // recalculate the temporary test seat's points before the wire test starts.
-  const abilityTester = match.sim.units.get(match.unitIdOfPick(0)!);
+  const abilityTesterId = match.unitIdOfPick(0)!;
+  const abilityTester = match.sim.units.get(abilityTesterId);
   if (abilityTester) {
-    match.sim.setLevel(abilityTester.id, 6);
+    match.sim.setLevel(abilityTesterId, 6);
     abilityTester.mana = 1000;
   }
   return {
