@@ -104,7 +104,7 @@ describe("a bout's top line", () => {
 
   it('drops the name and the count word on a phone', () => {
     const r = snap({ tf: { c: 7, pl: 2, bc: 9 } });
-    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57, true)).toBe('0:48 · 7, 2nd');
+    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57, true)).toBe('0:48 · 7, 2-е место');
     expect(boutTopLine(LASTWICK, 1, snap({ alive: 5 }), 10 + 51, true)).toBe('0:53 · 5 осталось');
   });
 
@@ -120,18 +120,18 @@ describe("a bout's top line", () => {
 
 describe("a bout's win line and pill", () => {
   it('says the rule and the bout, the Final as such, nothing in the Lull', () => {
-    expect(boutWinLine(STARGLEAN, 2, snap())).toBe('Побеждает собравший больше · Раунд 3 из 6');
+    expect(boutWinLine(STARGLEAN, 2, snap())).toBe('Собери больше · Раунд 3 из 6');
     const EMBERSTRAY = BOUT_KINDS.find((k) => k.id === 'emberstray')!;
-    expect(boutWinLine(EMBERSTRAY, 2, snap())).toBe('Удерживайте Свет дольше всех · Раунд 3 из 6');
+    expect(boutWinLine(EMBERSTRAY, 2, snap())).toBe('Дольше в Свете · Раунд 3 из 6');
     expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }))).toBe(
       '12.4 с в Свете, 2-е место',
     );
-    expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }), true)).toBe('12.4, 2nd');
+    expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }), true)).toBe('12.4, 2-е место');
     expect(boutWinLine(LASTWICK, 5, snap())).toBe(
-      'Побеждает последний выживший · Раунд 6 из 6 · Финал',
+      'Последний выживший · Раунд 6 из 6 · Финал',
     );
-    expect(boutWinLine(LASTWICK, 5, snap(), true)).toBe('Побеждает последний выживший · Финал');
-    expect(boutWinLine(STARGLEAN, 2, snap(), true)).toBe('Побеждает собравший больше · 3 из 6');
+    expect(boutWinLine(LASTWICK, 5, snap(), true)).toBe('Последний выживший · Финал');
+    expect(boutWinLine(STARGLEAN, 2, snap(), true)).toBe('Собери больше · 3 из 6');
     expect(boutWinLine(STARGLEAN, 2, snap({ st: 'drop' }))).toBeNull();
   });
 
@@ -154,7 +154,7 @@ describe('the bushels chip and the end beat', () => {
   it("names the last bout's winner and its kind, from the prize's seat", () => {
     const name = (id: string): string | null => BOUT_KINDS.find((k) => k.id === id)?.name ?? null;
     const w = lastWinner(start(), name);
-    expect(w).toEqual({ seat: 3, name: 'Seat 3', kind: 'Starglean', self: false });
+    expect(w).toEqual({ seat: 3, name: 'Seat 3', kind: 'Старглин', self: false });
     expect(endBeatText(w!)).toBe('СТАРГЛИН · Seat 3');
     expect(endBeatText({ ...w!, self: true })).toBe('СТАРГЛИН · Вы');
     // None in the first bout, nor without a prize's seat.
@@ -164,7 +164,7 @@ describe('the bushels chip and the end beat', () => {
 
   it('says a fall out of a One life bout, and its place of eight', () => {
     expect(boutOutLine(undefined, false)).toBe('Выбыли до следующего раунда');
-    expect(boutOutLine(6, false)).toBe(`Выбыли до следующего раунда · 6th of ${BOUT_SEATS}`);
+    expect(boutOutLine(6, false)).toBe(`Выбыли до следующего раунда · 6-е место из ${BOUT_SEATS}`);
     expect(boutOutLine(3, true)).toBe('Выбыли из финала · 3-е место из 8');
   });
 
@@ -178,11 +178,11 @@ describe("the bout's card", () => {
   it("is the kind's own, titled with its name and number", () => {
     expect(boutCardWords(STARGLEAN, 2)).toEqual({
       title: 'Старглин · Раунд 3 из 6',
-      lines: [...STARGLEAN.card],
+      lines: ['Соберите больше добычи', 'Тайник — 1, золото — 2, семя — 3', 'Победа отнимает добычу врага'],
     });
     const final = boutCardWords(LASTWICK, 5);
     expect(final.title).toBe('Ластуик · Финал');
-    expect(final.lines).toEqual(['Побеждает последний выживший', 'После гибели выбываете до раунда', 'Свет сужается: оставайтесь внутри']);
+    expect(final.lines).toEqual(['Последний выживший побеждает', 'Гибель исключает до раунда', 'Оставайтесь внутри света']);
     // Every kind keeps to a win card's four lines at most.
     for (const kind of BOUT_KINDS) {
       expect(boutCardWords(kind, 5).lines.length).toBeLessThanOrEqual(4);
