@@ -105,22 +105,22 @@ function respawnLines(r: RoyaleResult, mine: RoyaleEndMine, won: boolean): strin
   const assists = whole(mine.assists) ?? 0;
   const held = whole(r.held);
   const did =
-    assists > 0 ? `${takedownsText(tally)} and ${assistsText(assists)}` : takedownsText(tally);
-  lines.push(held !== null ? `${did} in ${clockText(held)}` : did);
+    assists > 0 ? `${takedownsText(tally)} и ${assistsText(assists)}` : takedownsText(tally);
+  lines.push(held !== null ? `${did} за ${clockText(held)}` : did);
   const by = whole(r.gap?.by);
   const above = (w?.rank ?? r.place) - 1;
   if (!won && by !== null && by >= 1 && above >= 1) {
-    const short = by === 1 ? 'One takedown' : takedownsText(by);
-    lines.push(`${short} short of ${ordinal(above)}`);
+    const short = by === 1 ? 'Одно устранение' : takedownsText(by);
+    lines.push(`${short} не хватило до места ${ordinal(above)}`);
   }
   const best = whole(mine.best) ?? 0;
-  if (best > 0 && tally > best) lines.push(`A new best: ${takedownsText(tally)}`);
-  else if (best > tally) lines.push(`Your best: ${takedownsText(best)}`);
+  if (best > 0 && tally > best) lines.push(`Новый рекорд: ${takedownsText(tally)}`);
+  else if (best > tally) lines.push(`Ваш рекорд: ${takedownsText(best)}`);
   if (!won) {
-    if (r.winner === null) lines.push('The match goes on without you.');
-    else lines.push(`${r.winner} won with ${takedownsText(r.top[0]?.score ?? 0)}`);
+    if (r.winner === null) lines.push('Матч продолжается без вас.');
+    else lines.push(`${r.winner} победил с результатом: ${takedownsText(r.top[0]?.score ?? 0)}`);
   }
-  if (w && !won) lines.push(`Whole match: ${placeText(r.place, r.of)}`);
+  if (w && !won) lines.push(`Место в общем матче: ${placeText(r.place, r.of)}`);
   return lines;
 }
 
@@ -140,18 +140,18 @@ export function royaleEnd(
   const goal = oneLife ? null : (mine.goal ?? null);
   const title = won
     ? oneLife
-      ? 'Last one standing'
-      : 'Most takedowns'
+      ? 'Последний выживший'
+      : 'Больше всего устранений'
     : !oneLife && w
-      ? `${ordinal(w.rank)} since you landed`
-      : `You placed ${placeText(r.place, r.of)}`;
+      ? `Место после высадки: ${ordinal(w.rank)}`
+      : `Ваш результат: ${placeText(r.place, r.of)}`;
   const lines: string[] = [];
   if (!oneLife) lines.push(...respawnLines(r, mine, won));
-  else if (won) lines.push(`${ordinal(1)} of ${r.of}, ${takedownsText(r.score)}`);
+  else if (won) lines.push(`1-е место из ${r.of} · ${takedownsText(r.score)}`);
   else {
     lines.push(takedownsText(r.score));
-    if (r.winner === null) lines.push('The match goes on without you.');
-    else lines.push(`${r.winner} is the last one standing.`);
+    if (r.winner === null) lines.push('Матч продолжается без вас.');
+    else lines.push(`${r.winner} — последний выживший.`);
   }
   const shown = r.top.slice(0, oneLife ? ONE_LIFE_TOP : RESPAWN_TOP);
   const rows = shown.map((t, i) => ({
@@ -166,21 +166,21 @@ export function royaleEnd(
     title,
     won,
     lines,
-    heading: oneLife ? 'The top five' : 'The final ranking',
+    heading: oneLife ? 'Пятёрка лучших' : 'Итоговый рейтинг',
     rows,
-    grafts: r.grafts && r.grafts.length > 0 ? `Grafts: ${graftNames(r.grafts).join(', ')}` : null,
+    grafts: r.grafts && r.grafts.length > 0 ? `Усиления: ${graftNames(r.grafts).join(', ')}` : null,
     goal,
-    again: oneLife ? 'Play again' : 'Play the next match',
+    again: oneLife ? 'Играть снова' : 'Играть следующий матч',
     againNote: nextMatchNote(goal),
-    other: `Try ${royaleMode(otherVariant(r.v)).title}`,
-    home: 'Back home',
+    other: `Режим: ${royaleMode(otherVariant(r.v)).title}`,
+    home: 'На главную',
   };
 }
 
 // A crew's names, "Pinetinder, Ash and Moss".
 export function namesText(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}`;
 }
 
 // The end in Crews: the crew's place among the crews, what the seat and its
@@ -195,26 +195,26 @@ function crewEnd(
   const goal = oneLife ? null : (mine.goal ?? null);
   const title = won
     ? oneLife
-      ? 'Last crew standing'
-      : 'Your crew wins'
-    : `Your crew placed ${placeText(r.place, r.of)}`;
+      ? 'Последняя выжившая команда'
+      : 'Ваша команда победила'
+    : `Место вашей команды: ${placeText(r.place, r.of)}`;
   const lines: string[] = [];
   const assists = whole(mine.assists) ?? 0;
   const own =
     assists > 0 ? `${takedownsText(r.score)} and ${assistsText(assists)}` : takedownsText(r.score);
   const held = whole(r.held);
-  lines.push(`You: ${held !== null && !oneLife ? `${own} in ${clockText(held)}` : own}`);
-  lines.push(`Your crew: ${takedownsText(whole(crew.score) ?? 0)}`);
+  lines.push(`Вы: ${held !== null && !oneLife ? `${own} за ${clockText(held)}` : own}`);
+  lines.push(`Ваша команда: ${takedownsText(whole(crew.score) ?? 0)}`);
   if (!oneLife) {
     const best = whole(mine.best) ?? 0;
-    if (best > 0 && r.score > best) lines.push(`A new best: ${takedownsText(r.score)}`);
-    else if (best > r.score) lines.push(`Your best: ${takedownsText(best)}`);
+    if (best > 0 && r.score > best) lines.push(`Новый рекорд: ${takedownsText(r.score)}`);
+    else if (best > r.score) lines.push(`Ваш рекорд: ${takedownsText(best)}`);
   }
   if (!won) {
     const winners = namesText(crew.winners);
-    if (winners === '') lines.push('The match goes on without your crew.');
-    else if (oneLife) lines.push(`${winners} are the last crew standing.`);
-    else lines.push(`${winners} won with ${takedownsText(whole(crew.winnerScore) ?? 0)}`);
+    if (winners === '') lines.push('Ваша команда продолжает бой.');
+    else if (oneLife) lines.push(`${winners} — последняя выжившая команда.`);
+    else lines.push(`${winners} победили с результатом: ${takedownsText(whole(crew.winnerScore) ?? 0)}`);
   }
   const rows = r.top.map((t, i) => ({
     place: t.cr ?? i + 1,
@@ -228,14 +228,14 @@ function crewEnd(
     title,
     won,
     lines,
-    heading: 'The top crews',
+    heading: 'Лучшие команды',
     rows,
-    grafts: r.grafts && r.grafts.length > 0 ? `Grafts: ${graftNames(r.grafts).join(', ')}` : null,
+    grafts: r.grafts && r.grafts.length > 0 ? `Усиления: ${graftNames(r.grafts).join(', ')}` : null,
     goal,
-    again: oneLife ? 'Play again' : 'Play the next match',
+    again: oneLife ? 'Играть снова' : 'Играть следующий матч',
     againNote: nextMatchNote(goal),
-    other: `Try ${royaleMode(otherVariant(r.v)).title}`,
-    home: 'Back home',
+    other: `Режим: ${royaleMode(otherVariant(r.v)).title}`,
+    home: 'На главную',
   };
 }
 
