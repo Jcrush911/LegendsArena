@@ -69,7 +69,7 @@ setTimeout(()=>{if(!finished){finished=true;status.textContent='FAIL: timeout wa
 
 
 function abilityTestPage(): Response {
-  const html = \`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena all abilities test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — all abilities protocol test</h2><p id="status">Opening 10 clients; learning and casting Q/W/E/R…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena all abilities test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — all abilities protocol test</h2><p id="status">Opening 10 clients; learning and casting Q/W/E/R…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
 const keys=['Q','W','E','R'],room='abilities-'+Date.now(),sockets=[];
 const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ack:0}));
@@ -116,7 +116,7 @@ for(let i=0;i<10;i++){
  ws.onclose=()=>{if(!finished&&state.filter(x=>x.opened).length<10){finished=true;status.textContent='FAIL: connection closed early'}};
 }
 setTimeout(()=>{if(!finished){finished=true;report();status.textContent='FAIL: timeout — inspect per-ability rank/cast results above';for(const ws of sockets)ws.close()}},30000);
-</script></body></html>\`;
+</script></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
