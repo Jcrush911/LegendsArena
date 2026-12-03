@@ -3302,16 +3302,16 @@ export class Hud {
         const killerRow2 = rowOf(k.killerId);
         const killerUnit2 = this.world.units.get(k.killerId);
         let recap = killerRow2
-          ? `Killed by ${who(killerRow2)}`
+          ? `Убит игроком ${who(killerRow2)}`
           : killerUnit2?.kind === 'tower'
-            ? 'Killed by a tower'
+            ? 'Убит башней'
             : killerUnit2?.kind === 'warden'
-              ? 'Killed by the Warden'
+              ? 'Убит Стражем'
               : killerUnit2?.kind === 'creature' && killerUnit2.creatureId
-                ? `Killed by the ${CREATURES[killerUnit2.creatureId].name}`
+                ? `Убит чудовищем ${t(CREATURES[killerUnit2.creatureId].name)}`
                 : killerUnit2?.kind === 'camp' && killerUnit2.campKind
-                  ? `Killed by the ${CAMPS[killerUnit2.campKind].name}`
-                  : 'Killed by minions';
+                  ? `Убит существом ${t(CAMPS[killerUnit2.campKind].name)}`
+                  : 'Убит миньонами';
         const me = this.world.units.get(this.selfId);
         if (me) {
           const helpers = me.recentDamagers
@@ -3321,7 +3321,7 @@ export class Hud {
               return hit ? who(hit) : undefined;
             })
             .filter((n): n is string => n !== undefined);
-          if (helpers.length > 0) recap += ` (with ${helpers.join(', ')})`;
+          if (helpers.length > 0) recap += ` (помощь: ${helpers.join(', ')})`;
         }
         this.deathRecap = recap;
       } else if (k.killerId === this.selfId) {
@@ -3332,7 +3332,7 @@ export class Hud {
           // read aloud is noise, and the line runs long enough to still be
           // talking over the next fight). Side and outcome is all it calls;
           // the kill feed and the center text carry the name.
-          this.announce(`You killed ${victimRow.name}`, '#ffd94a');
+          this.announce(`Вы уничтожили ${victimRow.name}`, '#ffd94a');
           announceVoice('self_kill', true, true);
         }
       } else if (!shout) {
@@ -3354,12 +3354,12 @@ export class Hud {
         announceVoice(shout.voice, true, true, shout.intensity);
       }
       const killerRow = rowOf(k.killerId);
-      let killerName = killerRow ? who(killerRow) : 'The lane';
+      let killerName = killerRow ? who(killerRow)  : 'Линия';
       let killerColor = killerRow ? TEAM_TEXT_COLORS[this.look(killerRow.team)] : '#c9d8ae';
       if (!killerRow) {
         const killerUnit = this.world.units.get(k.killerId);
-        if (killerUnit?.kind === 'tower') killerName = 'A tower';
-        else if (killerUnit?.kind === 'minion') killerName = 'Minions';
+        if (killerUnit?.kind === 'tower') killerName = 'Башня';
+        else if (killerUnit?.kind === 'minion') killerName = 'Миньоны';
         if (killerUnit) killerColor = TEAM_TEXT_COLORS[this.look(killerUnit.team)];
       }
       const entry = document.createElement('div');
