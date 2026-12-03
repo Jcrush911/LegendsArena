@@ -449,7 +449,7 @@ export function openLadderPage(
         go.disabled = false;
         if (!r.ok) {
           status.className = 'lp-status bad';
-          status.textContent = r.error;
+          status.textContent = t(r.error);
           return;
         }
         const seat = r.seats.find((s) => s.botId === sel.value);
