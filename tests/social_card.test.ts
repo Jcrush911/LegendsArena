@@ -67,10 +67,9 @@ describe('the link preview', () => {
     expect(meta('twitter:description')).toBe(PITCH);
   });
 
-  it('asks for the wide card, not the thumbnail', () => {
-    // The default is a small square beside the text, which wastes the
-    // only picture anybody sees before deciding whether to click.
-    expect(meta('twitter:card')).toBe('summary_large_image');
+  it('uses the square crest in a compact card', () => {
+    // The compact card keeps the square crest beside the title without stretching it.
+    expect(meta('twitter:card')).toBe('summary');
   });
 
   it('points both images at one file that is really there', () => {
