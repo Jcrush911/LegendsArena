@@ -1136,7 +1136,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const iterate = el('button', 'fe-btn', 'Iterate from this image');
       iterate.style.width = 'auto';
       iterate.style.marginTop = '0';
-      iterate.title = 'The next generation starts from this exact image plus your notes';
+      iterate.title = t('The next generation starts from this exact image plus your notes');
       iterate.addEventListener('click', () => {
         refineFrom[c.kind] = c;
         closeBox();
@@ -1168,7 +1168,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       img.src = assetUrl(c.path);
       img.alt = '';
       btn.appendChild(img);
-      btn.title = 'View large';
+      btn.title = t('View large');
       btn.addEventListener('click', () => openLightbox(c));
       strip.appendChild(btn);
     }
@@ -1190,7 +1190,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     img.src = assetUrl(from.path);
     img.alt = '';
     const clear = el('button', '', 'x');
-    clear.title = 'Back to a fresh generation';
+    clear.title = t('Back to a fresh generation');
     clear.addEventListener('click', () => {
       delete refineFrom[kind];
       renderMain();
@@ -1282,13 +1282,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     verdict.className = v.ok ? 'fe-ok' : 'fe-errors';
     verdict.textContent = v.ok
-      ? 'Inside every envelope and under the burst caps: playable as is.'
-      : v.errors.slice(0, 8).join('\n');
+      ? t('Inside every envelope and under the burst caps: playable as is.')
+      : v.errors.slice(0, 8).map(t).join('\n');
     testBtn.disabled = !v.ok;
-    testBtn.title = v.ok ? '' : 'The kit must fully validate before a test drive';
+    testBtn.title = v.ok ? '' : t('The kit must fully validate before a test drive');
     const blocker = forgeBlocker();
     finalizeBtn.disabled = blocker !== null;
-    finalizeBtn.title = blocker ?? '';
+    finalizeBtn.title = blocker ? t(blocker) : '';
     // style.display, not the hidden attribute: .fe-btn sets display and
     // author CSS beats the attribute's user-agent rule.
     workshopBtn.style.display = currentRow()?.model ? '' : 'none';
@@ -1308,20 +1308,20 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const missing = sealed
       ? null
       : !row?.model
-        ? 'Build the 3D model first (Step 4)'
+        ? t('Build the 3D model first (Step 4)')
         : row.clips === null || row.clips === undefined
-          ? 'Give it its animations first (Step 5)'
+          ? t('Give it its animations first (Step 5)')
           : kit.ok
             ? null
-            : 'The kit must fully validate first: see the power budget above';
+            : t('The kit must fully validate first: see the power budget above');
     sealBtn.disabled = busy || missing !== null;
     sealBtn.title = sealed
-      ? 'Returns the champion to a draft; it leaves the gallery until resealed'
-      : (missing ?? 'Locks the kit, the art and the model; free, and reversible');
+      ? t('Returns the champion to a draft; it leaves the gallery until resealed')
+      : (missing ?? t('Locks the kit, the art and the model; free, and reversible'));
     sealNote.textContent = sealed
-      ? 'Sealed: the kit, the art and the model are locked and the champion is in the gallery. Its animations stay yours to change.'
+      ? t('Sealed: the kit, the art and the model are locked and the champion is in the gallery. Its animations stay yours to change.')
       : (missing ??
-        'Sealing locks the kit, the art and the model (the animations stay editable) and lets the champion into the gallery. Free, and you can unseal any time.');
+        t('Sealing locks the kit, the art and the model (the animations stay editable) and lets the champion into the gallery. Free, and you can unseal any time.'));
   };
 
   const hooks: KitHooks = {
@@ -1332,7 +1332,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     },
   };
 
-  saveBtn.title = 'Every change saves on its own; this saves this instant';
+  saveBtn.title = t('Every change saves on its own; this saves this instant');
   saveBtn.addEventListener('click', () => {
     void saveNow().then((ok) => {
       status.textContent = ok ? t('Draft saved.') : t(lastSaveError ?? 'save failed');
@@ -1365,9 +1365,9 @@ export function openForgeEditor(container: HTMLElement): () => void {
     void api<{ ok: boolean; error?: string }>(route, { id: current.id }).then((r) => {
       status.textContent = r?.ok
         ? sealing
-          ? 'Sealed: the kit, art and model are locked; animations stay editable.'
-          : 'Unsealed: the kit is editable again; the champion leaves the gallery until resealed.'
-        : (r?.error ?? 'that did not work');
+          ? t('Sealed: the kit, art and model are locked; animations stay editable.')
+          : t('Unsealed: the kit is editable again; the champion leaves the gallery until resealed.')
+        : t(r?.error ?? 'that did not work');
       if (r?.ok) {
         void loadDrafts().then(() => {
           renderMain();
