@@ -41,7 +41,7 @@ export class LiveMatchRoom extends DurableObject {
     }
     const cookie = request.headers.get('cookie') ?? '';
     const dbId = this.environment.GAME_DB.idFromName('legends-arena-preview');
-    const auth = await this.env.GAME_DB.get(dbId).fetch(new Request('https://accounts.internal/api/me', {
+    const auth = await this.environment.GAME_DB.get(dbId).fetch(new Request('https://accounts.internal/api/me', {
       headers: { cookie },
     }));
     if (!auth.ok) {
@@ -84,7 +84,7 @@ export class LiveMatchRoom extends DurableObject {
       const [manifest, layout, navigation] = await Promise.all([
         read<StarOrchardManifest>('manifest.json'),
         read<StarOrchardLayout>('gameplay.json'),
-        this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/navigation.bin')),
+        this.environment.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/navigation.bin')),
       ]);
       if (!navigation.ok) throw new Error('Map navigation unavailable (' + navigation.status + ')');
       return assembleStarOrchard(layout, manifest, await navigation.arrayBuffer());
