@@ -10,6 +10,7 @@ import { CHAMPION_LIST } from '../sim/content/champions';
 import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
 import { t } from './i18n';
+import { championDisplayName } from './champion_localization';
 
 export const OWN_CHANGE = 'Изменить';
 export const OWN_CHANGE_LABEL = 'Изменить имя';
@@ -118,7 +119,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // an id the roster does not know, capitalized.
 function championName(id: string): string {
   const def = CHAMPION_LIST.find((c) => c.id === id);
-  if (def) return def.name.split(',')[0]?.trim() ?? def.name;
+  if (def) return championDisplayName(def.id, def.name);
   return id.charAt(0).toUpperCase() + id.slice(1);
 }
 
