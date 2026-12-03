@@ -129,7 +129,7 @@ export class MatchRoomProbe {
   private protocolMatchPromise: Promise<Awaited<ReturnType<typeof createProtocolMatch>>> | null = null;
   private protocolNextClientId = 0;
   private protocolSockets = new Map<WebSocket, { clientId: number; known: Set<number>; ack: number }>();
-  private protocolInterval: ReturnType<typeof setInterval> | null = null;\n  private protocolMatch: Awaited<ReturnType<typeof createProtocolMatch>> | null = null;\n  private protocolMatchPromise: Promise<Awaited<ReturnType<typeof createProtocolMatch>>> | null = null;\n  private protocolNextClientId = 0;\n  private protocolSockets = new Map<WebSocket, { clientId: number; known: Set<number>; ack: number }>();\n  private protocolInterval: ReturnType<typeof setInterval> | null = null;\n  private protocolCommandCount = 0;
+  private protocolInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(state: any, env: ProbeEnv) {
     this.state = state;
