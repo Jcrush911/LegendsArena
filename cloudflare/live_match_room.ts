@@ -29,6 +29,7 @@ export class LiveMatchRoom extends DurableObject {
   private reconnectSeats = new Map<number, { name: string; team: TeamId; unitId: number; coach?: true }>();
   private tickTimer: ReturnType<typeof setInterval> | null = null;
   private matchEnded = false;
+  private queueTail: Promise<void> = Promise.resolve();
 
   constructor(ctx: any, env: Env) {
     super(ctx, env);
@@ -53,6 +54,13 @@ export class LiveMatchRoom extends DurableObject {
     const account = await auth.json() as { id?: number; name?: string };
     if (!Number.isSafeInteger(account.id) || typeof account.name !== 'string') {
       return new Response('Invalid account session', { status: 401 });
+    }
+
+    for (const existing of this.sockets.values()) {
+      if (existing.accountId === account.id) {
+        this.removeSeat(existing);
+        try { existing.socket.close(4001, 'session moved to another connection'); } catch { /* already closed */ }
+      }
     }
 
     const pair = new WebSocketPair();
@@ -104,7 +112,13 @@ export class LiveMatchRoom extends DurableObject {
     if (snapshot) this.send(seat, snapshot);
   }
 
-  private async queue(seat: LiveSeat): Promise<void> {
+  private queue(seat: LiveSeat): Promise<void> {
+    const operation = this.queueTail.then(() => this.queueUnlocked(seat));
+    this.queueTail = operation.catch(() => undefined);
+    return operation;
+  }
+
+  private async queueUnlocked(seat: LiveSeat): Promise<void> {
     try {
       if (!this.match || this.match.sim.winner !== null) {
         const seed = (Date.now() % 2_000_000_000) + seat.clientId;
