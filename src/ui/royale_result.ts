@@ -201,7 +201,7 @@ function crewEnd(
   const lines: string[] = [];
   const assists = whole(mine.assists) ?? 0;
   const own =
-    assists > 0 ? `${takedownsText(r.score)} and ${assistsText(assists)}` : takedownsText(r.score);
+    assists > 0 ? `${takedownsText(r.score)} и ${assistsText(assists)}` : takedownsText(r.score);
   const held = whole(r.held);
   lines.push(`Вы: ${held !== null && !oneLife ? `${own} за ${clockText(held)}` : own}`);
   lines.push(`Ваша команда: ${takedownsText(whole(crew.score) ?? 0)}`);
