@@ -189,8 +189,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-10',
     title: 'Пламенный клык и Чернокрушитель раньше пробуждаются в режиме «Возрождение»',
     body: [
-      'In Respawn, the two big creatures of the Wanderseed now rise at 1:40 instead of 3:00. They are called at 1:10, just after the first Seedfall lands, and their markers count down at the edge of your screen.',
-      'The last hit pays two pieces of your build, all your health and mana, and a Heartwood Graft, and everyone sees who took it. Coming back is cheap in Respawn, so go for the steal. Once one falls, it rises again two and a half minutes later. One life keeps its 3:00.',
+      "В режиме «Возрождение» два крупных чудовища Вандерсида теперь появляются на отметке 1:40 вместо 3:00. Предупреждение о них появляется на 1:10 — сразу после первой высадки семян, а таймеры видны у края экрана.",
+      "Последний удар приносит два предмета из вашей сборки, полностью восстанавливает здоровье и ману и даёт прививку Сердцевины. Все игроки видят, кто победил чудовище. В режиме «Возрождение» возвращение недорого обходится, поэтому не упускайте возможность перехватить добычу. После гибели чудовище появляется снова через две с половиной минуты. В режиме «Одна жизнь» время появления остаётся прежним — 3:00.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -198,8 +198,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-09',
     title: 'Предупреждение перед передачей героя боту',
     body: [
-      'In a 5v5 with other people in it, a champion left without orders for two minutes goes to a bot, so the match stays fair for everyone else. Until now that happened without a word.',
-      'Now, after a minute and a half of silence, the game tells you so, and the tab title says "Still there?" if you are on another tab. Any order in the next 30 seconds keeps your champion yours.',
+      "В матче 5 на 5 с другими игроками герой, который не получает приказов в течение двух минут, передаётся под управление бота, чтобы матч оставался честным для остальных. Раньше это происходило без предупреждения.",
+      "Теперь после полутора минут бездействия игра предупреждает вас об этом. Если вы открыли другую вкладку, в заголовке появится сообщение «Вы ещё здесь?». Любой приказ в следующие 30 секунд оставит героя под вашим управлением.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -207,8 +207,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-06',
     title: 'Умения подсвечиваются в первом бою',
     body: [
-      'On the Wanderseed, a champion that only swings loses most duels. Now, when you take a hit and have not cast a spell yet this match, every spell you could cast right then glows gold on your bar.',
-      'Press it, or tap it on a phone, and the glow is gone for the rest of the match.',
+      "На Вандерсиде герой, который сражается только обычными атаками, часто проигрывает дуэли. Теперь после первого полученного удара, если вы ещё не применяли умения в этом матче, все доступные для применения умения подсвечиваются золотым цветом на панели.",
+      "Нажмите на подсвеченное умение или коснитесь его на телефоне — подсветка исчезнет до конца матча.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -216,8 +216,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-05',
     title: 'Передвигайтесь клавишами со стрелками',
     body: [
-      'Clicking the ground is still how most of us walk, but now the arrow keys walk too. Hold one and your champion keeps going that way on the screen; hold two for a diagonal, and let go to stop.',
-      'It works in 5v5, on the Wanderseed and in Thornfray. Q W E R, A, S and the sigils keep their keys.',
+      "Большинство игроков по-прежнему перемещаются нажатием на землю, но теперь можно использовать и клавиши со стрелками. Удерживайте клавишу, чтобы герой продолжал идти в выбранном направлении. Две клавиши одновременно задают движение по диагонали, а после отпускания герой остановится.",
+      "Управление работает в режиме 5 на 5, на Вандерсиде и в Терновнике. Клавиши Q, W, E, R, A, S и знаки сохраняют свои функции.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -225,16 +225,16 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-03',
     title: 'Звёздный сад быстрее загружается при медленном соединении',
     body: [
-      'The Star Orchard is a big download, and on a slow connection the loading card could stay up for minutes while your match went on without you.',
-      'Now the game watches how fast the map is coming in. When the full map would take too long, it fetches the lighter one phones already use, the same orchard with smaller textures, so you reach your lane in a fraction of the time.',
+      "Звёздный сад — большая карта, и при медленном соединении экран загрузки раньше мог оставаться открытым несколько минут, пока матч уже шёл без вас.",
+      "Теперь игра оценивает скорость загрузки карты. Если полная версия будет загружаться слишком долго, она автоматически выбирает облегчённую карту, которую уже используют телефоны: тот же Звёздный сад, но с текстурами меньшего размера. Благодаря этому вы гораздо быстрее попадаете на свою линию.",
     ],
   },
   {
     day: '2026-11-02',
     title: 'Все герои на экране выбора королевской битвы',
     body: [
-      'The battle royale pick now lays all twelve champions in two rows. On a phone held sideways, Nisk and Ostrand had slipped below the card and could not be chosen; now they sit beside the rest.',
-      'On a short desktop window the rows no longer overlap, and Random and Back stay on the card.',
+      "На экране выбора героя для королевской битвы теперь все двенадцать героев расположены в два ряда. На телефоне в горизонтальной ориентации Ниск и Остранд раньше оказывались за пределами карточки и были недоступны для выбора. Теперь они стоят рядом с остальными.",
+      "На невысоких окнах компьютера ряды больше не перекрывают друг друга, а кнопки «Случайный герой» и «Назад» остаются на карточке.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -242,19 +242,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-11-01',
     title: 'Остранд — Клятвенный клинок',
     body: [
-      'A twelfth champion takes the field: Ostrand, the Pledgeblade, a knight who picks one ' +
-        'enemy and will not let go. The first enemy champion he strikes becomes his Sworn, ' +
-        'marked by a red pennant both teams can see. Near his Sworn he runs faster and hits ' +
-        'harder, and taking it down heals him and readies his Lance Drive again.',
-      'Lance Drive thrusts down a line and slows, hardest on the Sworn. Standard plants a ' +
-        'banner that hardens his allies and reveals enemies around it. Gauntlet Throw names ' +
-        'whoever it strikes as the Sworn; cast it again to charge straight at them. And the ' +
-        'Oathfield raises a ring of stone around him and his Sworn: nobody walks ' +
-        'or dashes in or out for a few seconds, arrows still fly over, and inside it he takes ' +
-        'less from champions outside.',
-      'He plays top as a Fighter, in 5v5 and on the Wanderseed alike, and the house bots ' +
-        'play him too. He costs 500 laurels and comes with three looks: Default, Ashlar and ' +
-        'Winterpledge.',
+      "На поле выходит двенадцатый герой — Остранд, Клятвенный клинок. Это рыцарь, который выбирает одну цель и не отпускает её. Первый вражеский герой, по которому он попадает, становится его Клятвенным и отмечается красным знаменем, видимым обеим командам. Рядом с Клятвенным Остранд быстрее передвигается и сильнее бьёт. Устранение этой цели лечит его и снова подготавливает «Рывок копья».",
+      "«Рывок копья» наносит удар по линии и замедляет врагов, особенно Клятвенного. «Знамя» укрепляет союзников и раскрывает врагов поблизости. «Бросок перчатки» назначает Клятвенным того, кого заденет; повторное применение позволяет стремительно броситься к цели. «Поле клятвы» возводит каменное кольцо вокруг Остра́нда и его Клятвенного: несколько секунд никто не может войти или выйти пешком либо рывком, хотя снаряды свободно пролетают. Внутри кольца Остранд получает меньше урона от героев снаружи.",
+      "Остранд играет на верхней линии в роли бойца в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать его. Герой стоит 500 лавров и доступен в трёх обликах: стандартном, «Алебастр» и «Зимняя клятва».",
     ],
     image: 'ostrand.webp',
     link: { label: 'Герои', to: 'champions' },
@@ -263,30 +253,24 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-28',
     title: 'Больше времени на осмотр после подключения',
     body: [
-      'When you join a Respawn match already under way, your champion now stays Untouchable ' +
-        'for up to 15 seconds until your first order, up from 6. Take your time with the guide ' +
-        'and the screen before the fight beside you begins. Your first move, attack or spell ' +
-        'ends it as before.',
+      "Если вы подключаетесь к уже начавшемуся матчу «Возрождение», ваш герой теперь остаётся неуязвимым до 15 секунд или до первого приказа — раньше было только 6 секунд. Вы успеете осмотреться и прочитать подсказки, пока рядом продолжается бой.",
+      "Как и прежде, первое перемещение, атака или применение умения завершает защиту.",
     ],
   },
   {
     day: '2026-10-24',
     title: 'Нажмите на тайник, чтобы открыть его',
     body: [
-      'A click or a tap on a glowing cache, or on the ground just beside it, now walks your ' +
-        'champion right up to it, close enough to open it. Before, a click on the chest itself ' +
-        'could stop you a step short, where standing opened nothing. Stand still there and the ' +
-        'cache opens.',
+      "Теперь нажатие на светящийся тайник или на землю рядом с ним направляет героя прямо к сундуку, на расстояние, с которого его можно открыть. Раньше нажатие на сам сундук иногда останавливало героя в шаге от него, и открыть тайник не получалось.",
+      "Подойдите вплотную и остановитесь — тайник откроется.",
     ],
   },
   {
     day: '2026-10-21',
     title: 'Открытие тайника не прерывается из-за проходящего врага',
     body: [
-      'Standing by a cache to open it, your champion no longer swings by itself at an enemy ' +
-        'who walks into reach, a swing that used to break the opening. The champion holds its ' +
-        'fire until the cache opens, unless something strikes it: then it fights back as before. ' +
-        'The same rule holds for every champion, the house bots included.',
+      "Пока герой открывает тайник, он больше не начинает автоматически атаковать противника, который случайно подошёл на расстояние удара. Раньше такая атака прерывала открытие.",
+      "Теперь герой удерживает атаку, пока тайник не откроется. Если противник сам нанесёт удар, герой, как и прежде, начнёт защищаться. Правило действует для всех героев, включая ботов.",
     ],
   },
   {
