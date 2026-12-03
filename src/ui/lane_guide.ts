@@ -63,13 +63,13 @@ export function laneCall(
       : `Лагеря появятся в ${clockOf(CAMP_FIRST_SPAWN_S)}.`;
     return at.arrived
       ? { title: laneTitle(where), line: campsUp ? 'Зачистите свои лагеря.' : camps, walk: false }
-      : { title: laneTitle(where), line: `${camps} ${tap.toLowerCase()}, чтобы добраться до первого лагеря.`, walk: true };
+      : { title: laneTitle(where), line: `${camps} ${tap}, чтобы добраться до первого лагеря.`, walk: true };
   }
   return at.arrived
     ? { title: laneTitle(where), line: 'Вы на линии. Удерживайте её вместе с командой.', walk: false }
     : {
         title: laneTitle(where),
-        line: `Идите к первой башне. ${tap.toLowerCase()}, чтобы добраться туда.`,
+        line: `Идите к первой башне. ${tap}, чтобы добраться туда.`,
         walk: true,
       };
 }
