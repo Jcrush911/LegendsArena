@@ -2116,7 +2116,7 @@ export class Hud {
 
     this.deathOverlay = el('div', 'hud-overlay');
     this.deathSub = el('div', 'hud-overlay-sub');
-    this.deathTitle = el('div', 'hud-overlay-title', 'SLAIN');
+    this.deathTitle = el('div', 'hud-overlay-title', 'ПОГИБ');
     this.deathLife = el('div', 'hud-overlay-life');
     this.deathLife.hidden = true;
     this.deathGoal = royale ? goalLineView('hud-overlay-goal') : null;
