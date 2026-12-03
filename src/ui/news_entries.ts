@@ -36,15 +36,15 @@ export interface NewsEntry {
 export const NEWS: readonly NewsEntry[] = [
   {
     day: '2026-12-01',
-    title: 'Five champions take up new weapons',
+    title: 'Пять героев получили новое оружие',
     body: [
-      'Ysmer, Ostrand, Fenn, Ashvyn and Nisk have put down the plain shapes they used to carry. ' +
+      'Исмер, Остранд, Фенн, Эшвин и Ниск сменили прежнее оружие. '
         "Ysmer's pole now ends in an iron crook with a caged lantern hung from a chain, its " +
-        'panes lit amber. Ostrand holds a broad longsword with a swept guard, Fenn a pair of ' +
-        'daggers, Ashvyn a strung recurve bow, and Nisk a jointed reed blowgun with a ' +
-        'dart tucked in its binding.',
-      "Every skin still colors its champion's weapon: the fuller of the sword, the bow's limbs, " +
-        "the dagger guards and the lantern's cap all take the skin's own color.",
+        'Оружие теперь детализировано и подсвечено янтарным светом. Остранд сражается широким длинным мечом, Фенн — парой '
+        'кинжалов, Эшвин — изогнутым луком, а Ниск — составной духовой трубкой с '
+        'дротиком.'
+      "Каждый облик меняет цвет оружия героя: дол меча, плечи лука, " +
+        "гарды кинжалов и навершие фонаря окрашиваются в цвета выбранного облика.",
     ],
     image: 'armory.webp',
     link: { label: 'See the champions', to: 'champions' },
