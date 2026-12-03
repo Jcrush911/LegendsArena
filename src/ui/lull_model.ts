@@ -76,7 +76,7 @@ export function lullAsk(touch: boolean, picked: boolean): string {
   const verb = touch ? 'Коснитесь' : 'Нажмите';
   return picked
     ? `Место высадки выбрано: ${verb.toLowerCase()}, чтобы изменить его`
-    : `${verb} на глобус, чтобы выбрать место высадки`;
+    : `${verb} глобуса, чтобы выбрать место высадки`;
 }
 
 // The prize line: the last bout's winner picks a Graft over this Lull.
