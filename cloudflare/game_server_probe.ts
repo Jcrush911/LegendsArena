@@ -1,8 +1,6 @@
 import { createProtocolMatch } from './protocol_match';
 import { runProductionMatchCoreProbe } from './match_core_probe';
 import { parseClientMsg } from '../src/net/protocol';
-import { applySimCommand } from '../src/net/replay';
-import { buildSnapshot } from '../server/snapshot';
 import {
   createCloudflareSimulation,
   runCloudflareSimulationProbe,
@@ -306,10 +304,7 @@ export class MatchRoomProbe {
     if (!seat || typeof raw !== 'string' || !this.protocolMatch) return;
     const msg = parseClientMsg(raw);
     if (!msg) return;
-    if (msg.t === 'stop' || msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' || msg.t === 'recall' || msg.t === 'cast' || msg.t === 'skill') {
-      applySimCommand(this.protocolMatch.sim, seat.clientId < 5 ? 0 : 1, this.protocolMatch.unitIds[seat.clientId]!, msg);
-      if ('n' in msg && typeof msg.n === 'number' && Number.isSafeInteger(msg.n)) seat.ack = Math.max(seat.ack, msg.n);
-    }
+    this.protocolMatch.match.handleCommand(seat.clientId, msg);
   }
 
   private protocolRemove(socket: WebSocket): void {
@@ -324,16 +319,11 @@ export class MatchRoomProbe {
     if (!this.protocolMatch || this.protocolInterval) return;
     this.protocolInterval = setInterval(() => {
       if (!this.protocolMatch || this.protocolSockets.size === 0) return;
-      const events = this.protocolMatch.sim.tick();
+      this.protocolMatch.match.tick();
       for (const [socket, seat] of this.protocolSockets) {
         try {
-          const team = seat.clientId < 5 ? 0 : 1;
-          const unitId = this.protocolMatch.unitIds[seat.clientId]!;
-          const snapshot = buildSnapshot(this.protocolMatch.sim, team, unitId, seat.known, events, {
-            ack: seat.ack,
-            ackAt: this.protocolMatch.sim.time,
-          });
-          socket.send(JSON.stringify(snapshot));
+          const snapshot = this.protocolMatch.match.buildSnapshotFor(seat.clientId);
+          if (snapshot) socket.send(JSON.stringify(snapshot));
         } catch {
           this.protocolRemove(socket);
         }
