@@ -107,7 +107,7 @@ for(let i=0;i<10;i++){
       if(!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=24)){
        const foe=Array.isArray(m.units)?m.units.find(u=>u.i===5):null;
        const own=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].selfId):null;
-       const aim=k==='E'?(own||{x:50,z:50}):(foe||own||{x:50,z:50});
+       const aim=(k==='E'||k==='Q'||k==='R')?(own||{x:50,z:50}):(foe||own||{x:50,z:50});
        castSentAt[k]=state[i].ticks;castAttempts[k]=(castAttempts[k]||0)+1;
        castCursor=(keys.indexOf(k)+1)%keys.length;
        ws.send(JSON.stringify({t:'cast',key:k,x:aim.x,z:aim.z,n:100+keys.indexOf(k)}));
