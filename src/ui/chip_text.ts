@@ -9,6 +9,7 @@
 import type { Status } from '../sim/combat/status';
 import type { AspectId } from '../sim/content/rings';
 import { ASPECTS } from '../sim/content/rings';
+import { t } from './i18n';
 
 export interface ChipFace {
   // The short word on the chip.
@@ -37,13 +38,13 @@ const STATUS_WORDS: Readonly<Record<Status['kind'], [word: string, tip: string]>
   mark: ['Метка', 'Помечен'],
   sworn: ['Клятвенный', 'Клятвенный: Остранд охотится за этим героем'],
   dot: ['Горение', 'Горит'],
-  grievous: ['Тяжёлые раны', 'Тяжёлые раны: лечение снижено'],
+  grievous: ['Раны', 'Тяжёлые раны: лечение снижено'],
   stealth: ['Скрытность', 'Скрыт'],
   taunt: ['Провокация', 'Спровоцирован'],
   buff: ['Усиление', 'Усилен'],
   blind: ['Ослепление', 'Ослеплён'],
   fumble: ['Промахи', 'Атаки не попадают'],
-  empower: ['Усиление атаки', 'Следующая атака усилена'],
+  empower: ['Атака', 'Следующая атака усилена'],
 };
 
 export function statusWord(kind: Status['kind']): string {
@@ -126,7 +127,7 @@ export function statusChip(s: Status, time: number, held = false): ChipFace {
 
 // A favor's chip word: the aspect's own name.
 export function aspectGlyph(aspect: AspectId): string {
-  return ASPECTS[aspect].name;
+  return t(ASPECTS[aspect].name);
 }
 
 // The Boon's chip: its name, the seconds left, the whole fact in the tip.
