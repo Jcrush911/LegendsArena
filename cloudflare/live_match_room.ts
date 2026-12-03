@@ -175,7 +175,7 @@ export class LiveMatchRoom extends DurableObject {
           this.addDraftSeat(this.draft, seat);
         }
         if (this.draft) {
-          this.broadcastSelectStart(this.draft);
+          this.broadcastSelectStart(this.draft, seat.clientId);
           this.broadcastSelectUpdate(this.draft);
         }
         return;
@@ -229,9 +229,10 @@ export class LiveMatchRoom extends DurableObject {
     draft.humanSeats.set(seat.clientId, index);
   }
 
-  private broadcastSelectStart(draft: DraftState): void {
+  private broadcastSelectStart(draft: DraftState, onlyClientId?: number): void {
     const players = draft.picks.map((pick) => ({ name: pick.name, team: pick.team }));
     for (const seat of this.sockets.values()) {
+      if (onlyClientId !== undefined && seat.clientId !== onlyClientId) continue;
       const self = draft.humanSeats.get(seat.clientId);
       if (self === undefined) continue;
       const pick = draft.picks[self]!;
@@ -369,7 +370,7 @@ export class LiveMatchRoom extends DurableObject {
           this.draft.left.delete(oldClientId);
           if (this.draft.locked.delete(oldClientId)) this.draft.locked.add(seat.clientId);
           this.draft.picks[index] = { ...this.draft.picks[index]!, clientId: seat.clientId, name: seat.name };
-          this.broadcastSelectStart(this.draft);
+          this.broadcastSelectStart(this.draft, seat.clientId);
           this.broadcastSelectUpdate(this.draft);
           return;
         }
