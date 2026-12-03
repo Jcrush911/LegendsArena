@@ -1,3 +1,4 @@
+# Railway production: build and run the existing full Node server from this Dockerfile.
 # Claude of Legends: one image, one process, one port. The runtime stage
 # carries only the built client (dist/) and the self-contained server bundle
 # (dist-server/server.cjs, no node_modules needed at runtime).
