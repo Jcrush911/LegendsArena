@@ -42,6 +42,7 @@ export async function createProtocolMatch(assets: Assets) {
   const abilityTester = match.sim.units.get(abilityTesterId);
   if (abilityTester) {
     match.sim.setLevel(abilityTesterId, 6);
+    abilityTester.skillPoints = 4;
     abilityTester.mana = 1000;
   }
   return {
