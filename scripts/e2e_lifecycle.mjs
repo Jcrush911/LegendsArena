@@ -45,7 +45,7 @@ async function enterMatchOffline(page) {
 async function leaveViaEscape(page) {
   await page.keyboard.press('Escape');
   await sleep(300);
-  await clickButton(page, 'Leave match');
+  await clickButton(page, 'Покинуть матч');
 }
 
 const run = async () => {
