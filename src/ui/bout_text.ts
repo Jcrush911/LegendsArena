@@ -112,7 +112,9 @@ export function finalBadge(b: number): string | null {
 }
 
 export function bushelsText(n: number): string {
-  return n === 1 ? '1 сноп' : `${n} снопов`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'сноп' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'снопа' : 'снопов';
+  return `${n} ${form}`;
 }
 
 // The seat's own row of the table a bout started with, and its place on it
