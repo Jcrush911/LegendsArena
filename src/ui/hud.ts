@@ -1624,7 +1624,7 @@ export class Hud {
     goldBox.append(el('span', 'hud-coin'), this.goldText);
     attachTooltip(goldBox, () => [
       'Золото',
-      'Earned from minions, kills, towers, and over time.',
+      'Золото дают миньоны, убийства, башни и течение времени.',
       'Тратьте золото в магазине (P) у своего фонтана.',
     ]);
     const mainRow = el('div', 'hud-main');
@@ -1898,14 +1898,14 @@ export class Hud {
             'отменяет выбор). Перетаскивайте экран для обзора, сведите пальцы для масштаба. Центр возвращает камеру к ' +
             'герою. Улучшение уровня: нажмите +.'
         : stepsFinished(this.steps)
-          ? `${getSettings().leftClickMoves ? 'Click' : 'Right-click'}: move / attack. ` +
+          ? `${getSettings().leftClickMoves ? 'Левая кнопка мыши' : 'Правая кнопка мыши'}: move / attack. ` +
             'Стрелки: движение. A: атака с перемещением. S: остановиться. B: возврат на базу. ' +
             'Q W E R: удерживайте для прицеливания, отпустите для применения (правая кнопка отменяет). D F: знаки. P: магазин. ' +
             'Tab: таблица счёта. Enter: чат. G: сигнал. Esc: меню. Края экрана двигают камеру; ' +
             'Пробел: вернуть камеру. Нажмите на мини-карту для обзора. Улучшение: Alt+клавиша или +.'
           : // While the first steps lead a newcomer, the keys they need and no
             // more: the steps say the rest when it comes up.
-            `${getSettings().leftClickMoves ? 'Click' : 'Right-click'}: move / attack. ` +
+            `${getSettings().leftClickMoves ? 'Левая кнопка мыши' : 'Правая кнопка мыши'}: move / attack. ` +
             'Стрелки: движение. Q W E R: умения. B: возврат на базу. P: магазин. Esc: меню.';
 
     // The always-visible personal score: K / D / A plus creep
