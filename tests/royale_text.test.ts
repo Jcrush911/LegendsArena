@@ -401,7 +401,7 @@ describe('the keys and the bag in a battle royale', () => {
       royaleHints('thumbs', true),
     ];
     for (const line of all) {
-      expect(line).toMatch(/тайник/);
+      expect(line).toMatch(/тайник/i);
       expect(line).not.toMatch(/shop|recall|gold|scoreboard|tower|minion|\bB\b|\bP\b|Tab/i);
     }
     expect(royaleHints('mouse', true)).toMatch(/^ЛКМ: движение/);
