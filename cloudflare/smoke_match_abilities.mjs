@@ -41,8 +41,9 @@ const completed = new Promise((resolve, reject) => {
   const timer = setTimeout(() => {
     clearTimeout(timer);
     const report = summary();
-    for (const socket of sockets) socket.close();
-    reject(new Error('Ability test timeout: ' + JSON.stringify(report)));
+    console.error('Ability test timeout: ' + JSON.stringify(report));
+    for (const socket of sockets) socket.terminate();
+    reject(new Error('Ability test timeout'));
   }, 30000);
 
   for (let i = 0; i < 10; i++) {
@@ -51,6 +52,7 @@ const completed = new Promise((resolve, reject) => {
     socket.on('open', () => { players[i].opened = true; });
     socket.on('error', (error) => {
       clearTimeout(timer);
+      for (const active of sockets) active.terminate();
       reject(error);
     });
     socket.on('message', (raw) => {
