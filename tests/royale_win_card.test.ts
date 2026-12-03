@@ -58,7 +58,7 @@ describe("the win card's words", () => {
 
   it('says One life: last one standing, and its own lines', () => {
     const card = winCardWords('one_life');
-    expect(card.title).toBe('Побеждает последний');
+    expect(card.title).toBe('Последний выживший');
     expect(card.lines).toContain('Держитесь света: Сумрак жжёт');
     expect(card.lines.some((l) => /одна жизнь/i.test(l))).toBe(true);
   });
