@@ -628,6 +628,19 @@ const RU: Record<string, string> = {
   'Lie Low': 'Затаиться',
   'Sworn': 'Клятва',
   'Homeward Glow': 'Домашнее сияние',
+  'After 4 seconds without taking damage, gains a small shield.': 'Через 4 секунды без полученного урона получает небольшой щит.',
+  'Attacks build Heat (up to 4); Ember Flurry adds one. At full Heat, the next ability deals 25 percent bonus damage. A kill moments after his strike resets Blazing Jab.': 'Атаки накапливают Жар (до 4 зарядов), а «Огненный вихрь» добавляет ещё один. При полном Жаре следующее умение наносит на 25% больше урона. Убийство вскоре после удара перезаряжает «Пылающий выпад».',
+  'Her abilities mark enemies; the third mark on a target roots it briefly.': 'Её умения оставляют на врагах метки. Третья метка ненадолго обездвиживает цель.',
+  'Deals 15 percent bonus damage to enemies below 35 percent health. Takedowns on recently struck champions reset Lunge.': 'Наносит на 15% больше урона врагам с уровнем здоровья ниже 35%. Устранение недавно атакованного героя перезаряжает «Выпад».',
+  'Dealing ability damage grants a brief burst of move speed.': 'Нанесение урона умением ненадолго повышает скорость передвижения.',
+  'Attacks deal 15 percent bonus damage to slowed or immobilized targets.': 'Атаки наносят на 15% больше урона замедленным или обездвиженным целям.',
+  'Every third attack strikes twice (the echo deals 50 percent damage). Casting Hunter\'s Step readies the echo instantly.': 'Каждая третья атака наносит два удара (повторный наносит 50% урона). Применение «Шага охотника» мгновенно подготавливает повторный удар.',
+  'Her heals splash 35 percent of the amount onto the nearest other ally.': 'Её лечение дополнительно восстанавливает ближайшему другому союзнику 35% от исходного объёма.',
+  'Nearby allied champions gain 8 bonus armor.': 'Ближайшие союзные герои получают 8 единиц дополнительной брони.',
+  'Attacks apply a stacking short bleed. Abilities deal 15 percent more damage per bleed on the target (up to 3); three bleeds fester, cutting healing. During Apex Frenzy her attacks on bleeding targets restore health.': 'Атаки накладывают накапливающееся кровотечение. Умения наносят на 15% больше урона за каждый эффект (до 3); три эффекта усиливают кровотечение и снижают лечение. Во время «Первобытной ярости» атаки по истекающим кровью целям восстанавливают здоровье.',
+  'After keeping still for 1.5 seconds, or keeping to one brush as long, Nisk is hidden from enemies until it acts, moves in the open or leaves the brush; taking damage restarts the count. Its first attack out of hiding swings 60 percent faster, for 2.5 seconds. Once Hightail is learned Nisk is always a little faster: 4 percent, one more per rank.': 'Если Ниск стоит неподвижно 1,5 секунды или остаётся в одних кустах столько же времени, он скрывается от врагов, пока не атакует, не выйдет на открытое место или не покинет кусты. Получение урона запускает отсчёт заново. Первая атака из скрытности на 2,5 секунды становится на 60% быстрее. После изучения «Быстрого отхода» скорость Ниска постоянно повышена на 4% и растёт с каждым рангом.',
+  'The first enemy champion he damages becomes his Sworn for 8 seconds, renewed by every hit. He moves faster near his Sworn and deals it more damage; a takedown on it heals him and refreshes Lance Drive.': 'Первый вражеский герой, которому он наносит урон, становится его Клятвенным на 8 секунд. Каждое попадание обновляет эффект. Рядом с Клятвенным Острэнд быстрее передвигается и наносит ему больше урона. Устранение Клятвенного лечит Острэнда и перезаряжает «Рывок копья».',
+  'Ysmer and allied champions within 6 of her move 20 percent faster while under 35 percent health.': 'Исмер и союзные герои в радиусе 6 единиц передвигаются на 20% быстрее, если их здоровье ниже 35%.',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
