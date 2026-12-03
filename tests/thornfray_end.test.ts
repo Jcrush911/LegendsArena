@@ -62,6 +62,6 @@ describe("a Thornfray's end", () => {
 
   it('offers Играть снова, the battle royale and home', () => {
     const m = thornfrayEnd(RESULT, kindName);
-    expect([m.again, m.other, m.home]).toEqual(['Play again', 'Королевская битва', 'На главную']);
+    expect([m.again, m.other, m.home]).toEqual(['Играть снова', 'Королевская битва', 'На главную']);
   });
 });
