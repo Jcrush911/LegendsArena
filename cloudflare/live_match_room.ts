@@ -246,7 +246,7 @@ export class LiveMatchRoom extends DurableObject {
   }
 
   private broadcastSelectUpdate(draft: DraftState): void {
-    const lockedPick = (pick: MatchPick): boolean => pick.clientId < 0 || draft.locked.has(pick.clientId);
+    const lockedPick = (pick: MatchPick): boolean => pick.clientId < 0 || draft.locked.has(pick.clientId) || draft.left.has(pick.clientId);
     const locked = draft.picks.filter(lockedPick).length;
     for (const seat of this.sockets.values()) {
       const self = draft.humanSeats.get(seat.clientId);
@@ -265,7 +265,7 @@ export class LiveMatchRoom extends DurableObject {
   }
 
   private draftReady(draft: DraftState): boolean {
-    return [...draft.humanSeats.keys()].every((clientId) => draft.locked.has(clientId));
+    return [...draft.humanSeats.keys()].every((clientId) => draft.locked.has(clientId) || draft.left.has(clientId));
   }
 
   private lockDraftPick(seat: LiveSeat, msg: Extract<ClientMsg, { t: 'pick' }>): void {
