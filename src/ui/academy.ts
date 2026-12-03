@@ -1031,7 +1031,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         card.append(img);
       }
       const text = el('span', 'ac-sigil-t');
-      text.append(el('b', '', sig.name), el('small', '', SIGIL_BLURBS[sig.id] ?? ''));
+      text.append(el('b', '', t(sig.name)), el('small', '', t(SIGIL_BLURBS[sig.id] ?? '')));
       card.append(text);
       if (at >= 0) card.append(el('span', 'ac-sigil-n', String(at + 1)));
       card.title =
@@ -1097,7 +1097,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-champ-blurb',
-        (picked ? `${picked.name}: ${picked.blurb} ` : '') +
+        (picked ? `${championDisplayName(picked.id, picked.name)}: ${t(picked.blurb)} ` : '') +
           'Бот может использовать героя из вашей коллекции. Остальные герои доступны в разделе «Герои».',
       ),
     );
@@ -1164,7 +1164,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-champ-blurb',
-        (champ ? `${champ.name}: ${t(champ.blurb)} ` : '') +
+        (champ ? `${championDisplayName(champ.id, champ.name)}: ${t(champ.blurb)} ` : '') +
           'Герой бота не меняется. Чтобы использовать другого героя, создайте отдельного бота.',
       ),
     );
@@ -1602,7 +1602,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     text.append(
       el('b', '', 'если '),
       describeTrigger(v.when),
-      el('b', '', ' then '),
+      el('b', '', 'то '),
       parts.join('; '),
     );
     const { tools, mk } = miniTools();
@@ -1697,7 +1697,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       }),
     );
     const text = el('span', 'ac-play-text');
-    const when = el('b', '', 'when ');
+    const when = el('b', '', 'если ');
     const doLabel = el('b', '', ' действие: ');
     text.append(when, describeTrigger(play.when), doLabel, describeBehavior(play.do));
     const tools = el('span', 'ac-play-tools');
