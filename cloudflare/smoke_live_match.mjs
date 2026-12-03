@@ -3,6 +3,7 @@ import WebSocket from 'ws';
 const base = (process.env.GAME_PREVIEW_URL || 'https://legends-arena-game-probe.itolki58.workers.dev').replace(/\/$/, '');
 const suffix = Date.now().toString(36).slice(-10);
 const password = ['Arena', 'Smoke', suffix, 'Pass!'].join('-');
+const room = 'smoke-' + suffix;
 
 async function session(name) {
   const response = await fetch(base + '/api/register', {
@@ -19,7 +20,7 @@ async function session(name) {
 }
 
 function connect(cookie, label) {
-  const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: cookie } });
+  const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws?room=' + room, { headers: { Cookie: cookie } });
   const state = { socket, label, selectStarted: false, pickSent: false, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
   socket.on('error', (error) => { state.error = error.message; });
   socket.on('unexpected-response', (_request, response) => { state.error = 'WebSocket HTTP ' + response.statusCode; response.resume(); });
@@ -90,6 +91,7 @@ console.log(JSON.stringify({
   secondSelfUnitId: second.selfUnitId,
   movementAck: first.ack,
   championSelect: [first.pickSent, second.pickSent],
+  room,
   champions: [first.championId, second.championId],
   authoritativeSnapshots: [first.snapshot, second.snapshot],
 }));
