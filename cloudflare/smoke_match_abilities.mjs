@@ -5,7 +5,7 @@ const keys = ['Q', 'W', 'E', 'R'];
 const room = 'ci-abilities-' + Date.now();
 const sockets = [];
 const players = Array.from({ length: 10 }, () => ({
-  opened: false, started: false, ticks: 0, selfId: null, foeId: null, ack: 0, lastSelf: null,
+  opened: false, started: false, ticks: 0, selfId: null, foeId: null, isTester: false, ack: 0, lastSelf: null,
 }));
 const ranked = {}, castSeen = {}, learnSent = {}, castSentAt = {}, castAttempts = {};
 let castCursor = 0;
@@ -21,7 +21,7 @@ function summary() {
     allFourLearned: keys.every((key) => ranked[key]),
     allFourCast: keys.every((key) => castSeen[key]),
     minSnapshotsPerClient: Math.min(...players.map((p) => p.ticks)),
-    firstSelf: players[0].lastSelf,
+    firstSelf: players.find((player) => player.isTester)?.lastSelf,
     room,
   };
 }
@@ -61,11 +61,12 @@ const completed = new Promise((resolve, reject) => {
         player.started = true;
         player.selfId = message.selfUnitId;
       player.foeId = message.combatTargetId ?? null;
+      player.isTester = message.combatTargetId !== undefined;
       }
       if (message.t !== 'snap') return;
       player.ticks++;
       if (i === 0 && message.self) player.lastSelf = { level: message.self.level, skillPoints: message.self.skillPoints, abilityRanks: message.self.abilityRanks };
-      if (i === 0 && message.self) {
+      if (player.isTester && message.self) {
         for (const key of keys) {
           if ((message.self.abilityRanks || {})[key] >= 1) ranked[key] = true;
         }
@@ -90,7 +91,7 @@ const completed = new Promise((resolve, reject) => {
           }
         }
       }
-      if (i === 0 && Array.isArray(message.events)) {
+      if (player.isTester && Array.isArray(message.events)) {
         for (const key of keys) {
           if (message.events.some((event) => event.e === 'cast' && event.unitId === player.selfId && event.k === key)) {
             castSeen[key] = true;
