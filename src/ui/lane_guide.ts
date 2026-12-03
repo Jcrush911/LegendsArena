@@ -42,34 +42,34 @@ export function laneCall(
   const where = lane ?? 'jungle';
   if (mode === 'coach') {
     return {
-      title: `Your bot holds ${laneWords(where)}`,
-      line: 'It walks there on its own.',
+      title: `Ваш бот держит ${laneWords(where)}`,
+      line: 'Он сам туда переместится.',
       walk: false,
     };
   }
-  const tap = at.touch ? 'Tap here' : 'Click here';
+  const tap = at.touch ? 'Коснитесь здесь' : 'Нажмите здесь';
   const campsUp = at.time >= CAMP_FIRST_SPAWN_S;
   // Back at the fountain after a fall: the way back, whatever the clock.
   if (at.again && !at.arrived) {
     return {
       title: laneTitle(where),
-      line: `${tap} to walk back to ${lane === null ? 'your camps' : 'your lane'}.`,
+      line: `${tap}, чтобы вернуться ${lane === null ? 'к своим лагерям' : 'на свою линию'}.`,
       walk: true,
     };
   }
   if (lane === null) {
     const camps = campsUp
-      ? 'Your camps are up.'
-      : `Your camps rise at ${clockOf(CAMP_FIRST_SPAWN_S)}.`;
+      ? 'Лагеря уже доступны.'
+      : `Лагеря появятся в ${clockOf(CAMP_FIRST_SPAWN_S)}.`;
     return at.arrived
-      ? { title: laneTitle(where), line: campsUp ? 'Clear your camps.' : camps, walk: false }
-      : { title: laneTitle(where), line: `${camps} ${tap} to walk to the first.`, walk: true };
+      ? { title: laneTitle(where), line: campsUp ? 'Зачистите свои лагеря.' : camps, walk: false }
+      : { title: laneTitle(where), line: `${camps} ${tap.toLowerCase()}, чтобы добраться до первого лагеря.`, walk: true };
   }
   return at.arrived
-    ? { title: laneTitle(where), line: 'You are in it. Hold it with your team.', walk: false }
+    ? { title: laneTitle(where), line: 'Вы на линии. Удерживайте её вместе с командой.', walk: false }
     : {
         title: laneTitle(where),
-        line: `Head for your first tower. ${tap} to walk there.`,
+        line: `Идите к первой башне. ${tap.toLowerCase()}, чтобы добраться туда.`,
         walk: true,
       };
 }
