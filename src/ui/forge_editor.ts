@@ -1656,9 +1656,9 @@ export function openForgeEditor(container: HTMLElement): () => void {
     } else {
       tail.append(document.createTextNode(`Выполнено ${p.done} из ${p.total}. Далее: ${t(p.next)}.`));
       if (p.remaining > 0) {
-        tail.append(document.createTextNode(t(' Finishing costs ')));
+        tail.append(document.createTextNode('Завершение стоит '));
         tail.append(balanceTag('embers', p.remaining, 11));
-        tail.append(document.createTextNode(t(' more.')));
+        tail.append(document.createTextNode(' дополнительно.'));
       }
     }
     progressBox.append(tail);
