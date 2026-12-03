@@ -23,5 +23,13 @@ export async function createProtocolMatch(assets: Assets) {
     sigils: ['riftstep', 'mend'] as [string, string],
   }));
   const built = buildMatchSim(orchard, 20261203, picks);
+  // Bring one opposing pair into a controlled duel so the wire test can
+  // verify real auto-attack damage without depending on lane travel time.
+  const first = built.sim.units.get(built.unitIds[0]!);
+  const foe = built.sim.units.get(built.unitIds[5]!);
+  if (first && foe) {
+    foe.pos = { x: first.pos.x + 2, z: first.pos.z };
+    built.sim.tick();
+  }
   return { sim: built.sim, unitIds: built.unitIds, mapRevision: orchard.revision };
 }
