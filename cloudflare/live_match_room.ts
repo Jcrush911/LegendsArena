@@ -40,7 +40,7 @@ export class LiveMatchRoom extends DurableObject {
       return new Response('WebSocket upgrade required', { status: 426 });
     }
     const cookie = request.headers.get('cookie') ?? '';
-    const dbId = this.environment.GAME_DB.idFromName('legends-arena-preview');
+    const dbId = this.environment.GAME_DB.idFromName('legends-arena-main');
     const auth = await this.environment.GAME_DB.get(dbId).fetch(new Request('https://accounts.internal/api/me', {
       headers: { cookie },
     }));
