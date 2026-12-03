@@ -40,8 +40,8 @@ export type BalanceKind = 'laurels' | 'embers';
 // mark is that the word stops being printed, not that it stops existing:
 // an icon nobody can name is a worse label than the word it replaced.
 export const BALANCE_WORD: Readonly<Record<BalanceKind, string>> = {
-  laurels: 'Laurels, earned by playing',
-  embers: 'Embers, the weekly grant the Forge and the Academy spend',
+  laurels: 'Лавры — валюта, которую вы получаете за игру',
+  embers: 'Искры — еженедельный запас для Кузницы и Академии',
 };
 
 export const BALANCE_COLOR: Readonly<Record<BalanceKind, string>> = {
