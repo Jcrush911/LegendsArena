@@ -76,3 +76,19 @@ not rely on process-global state shared between Worker isolates.
 
 Never change `wrangler.jsonc`, the production Worker routes, or the client
 socket origin on the production branch as part of an unverified experiment.
+
+
+## Production Match core extraction (2026-12-03)
+
+- The authoritative class implementation now lives in `server/match_core.ts`.
+  It receives a `StarOrchard` map as an explicit constructor dependency and
+  no longer imports the Node filesystem-backed `server/star_orchard.ts`.
+- `server/match.ts` remains the Node adapter and preserves the existing
+  `new Match(seed, picks)` call shape for the Node server and test suite.
+- `cloudflare/match_core_probe.ts` constructs that production Match class
+  with the actual Star Orchard assets and exercises 10 player seats, 100
+  authoritative ticks, per-player snapshots, and the production scoreboard.
+- The isolated preview exposes `GET /match-core-test`. This is a compatibility
+  milestone only: it does not yet provide authenticated player sockets,
+  matchmaking, a persistent 20 Hz live match loop, or production deployment.
+  Those remain release blockers.
