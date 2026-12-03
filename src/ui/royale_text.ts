@@ -152,7 +152,8 @@ export function royaleRecap(
   const championId = killer.champion.split(',')[0]?.trim() || killer.champion;
   const champion = championDisplayName(championId.toLowerCase(), t(championId));
   const pct = Math.min(100, Math.max(1, Math.round(killer.hpShare * 100)));
-  const body = champion === killerName ? `герой ${killer.level} уровня` : `${champion}, герой ${killer.level} уровня`;
+  const sameChampion = championId.toLowerCase() === killerName.toLowerCase() || champion === killerName;
+  const body = sameChampion ? `герой ${killer.level} уровня` : `${champion}, герой ${killer.level} уровня`;
   return `Вас победил ${killerName}: ${body}, здоровье ${pct}%`;
 }
 
