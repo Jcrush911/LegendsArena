@@ -12,6 +12,7 @@ import { type DeathScene, SCENE_RADIUS } from '../sim/playbook/death_context';
 import type { ScoreRow, TeamId } from '../sim/types';
 import { el } from './menu';
 import { buildIcons } from './scoreboard_table';
+import { championDisplayName } from './champion_localization';
 
 const CSS = `
 .rv { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
@@ -209,7 +210,7 @@ function teamTable(rows: readonly ScoreRow[], team: TeamId, selfId: number): HTM
     const tr = el('tr', r.unitId === selfId ? 'self' : '');
     tr.append(
       el('td', '', r.player ?? r.name),
-      el('td', '', CHAMPIONS[r.championId]?.name.split(',')[0] ?? r.name),
+      el('td', '', championDisplayName(r.championId, CHAMPIONS[r.championId]?.name ?? r.name)),
       el('td', 'num', String(r.level)),
       el('td', 'num rv-kda', kda(r)),
       el('td', 'num', String(r.cs ?? 0)),
