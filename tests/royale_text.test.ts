@@ -126,7 +126,7 @@ describe('the count', () => {
     expect(countLine(snap({ v: 'one_life', alive: 12, people: 1, score: 1 }))).toBe(
       'Осталось: 12 · 1 устранение',
     );
-    expect(peopleText(0)).toBe('0 people');
+    expect(peopleText(0)).toBe('0 игроков');
   });
 
   it('says the rank, the own takedowns and the gap to the seat above in Respawn', () => {
@@ -415,8 +415,8 @@ describe('the keys and the bag in a battle royale', () => {
   it('calls the bag loot, filled by caches, camps and takedowns', () => {
     expect(LOOT_LABEL).toBe('Добыча');
     expect(LOOT_EMPTY.join(' ')).toMatch(/тайник/i);
-    expect(LOOT_EMPTY.join(' ')).toMatch(/camps/);
-    expect(LOOT_EMPTY.join(' ')).toMatch(/takedowns/);
+    expect(LOOT_EMPTY.join(' ')).toMatch(/лагеря/);
+    expect(LOOT_EMPTY.join(' ')).toMatch(/победы над врагами/);
     expect(LOOT_EMPTY.join(' ')).not.toMatch(/shop|buy|gold|sell/i);
   });
 });
