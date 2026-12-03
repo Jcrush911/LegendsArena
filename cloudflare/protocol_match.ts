@@ -23,6 +23,13 @@ export async function createProtocolMatch(assets: Assets) {
     sigils: ['riftstep', 'mend'] as [string, string],
   }));
   const built = buildMatchSim(orchard, 20261203, picks);
+  // Give the first seat a level-6 test build: Q/W/E can be learned and R is
+  // naturally unlocked at level 6. This is isolated protocol-test state only.
+  const abilityTester = built.sim.units.get(built.unitIds[0]!);
+  if (abilityTester) {
+    abilityTester.level = 6;
+    abilityTester.skillPoints = 3;
+  }
   // Bring one opposing pair into a controlled duel so the wire test can
   // verify real auto-attack damage without depending on lane travel time.
   const first = built.sim.units.get(built.unitIds[0]!);
