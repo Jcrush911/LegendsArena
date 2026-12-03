@@ -25,8 +25,6 @@ const RU: Record<string, string> = {
   'Your Guest has expired on the server. Reload the page, then pick the name again.': 'Срок действия гостевой сессии истёк. Обновите страницу и выберите имя снова.',
   'Back to the lobby': 'Вернуться в комнату',
   'Play again': 'Играть ещё раз',
-  'Builds into': 'Из компонентов собирается',
-  'Return to your fountain to buy.': 'Вернитесь к своему фонтану, чтобы купить предмет.',
   Recruit: 'Новобранец',
   Regular: 'Боец',
   Veteran: 'Ветеран',
