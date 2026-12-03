@@ -1706,7 +1706,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     };
     mk(
       '↑',
-      'Поднять тактику выше в списке'
+      'Поднять тактику выше в списке',
       () =>
         edit((plays) => {
           const [p] = plays.splice(index, 1);
@@ -1716,7 +1716,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     );
     mk(
       '↓',
-      'Опустить тактику ниже в списке'
+      'Опустить тактику ниже в списке',
       () =>
         edit((plays) => {
           const [p] = plays.splice(index, 1);
