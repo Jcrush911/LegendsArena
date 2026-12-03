@@ -15,8 +15,8 @@ import { attachTooltip } from './tooltips';
 const COLUMNS: readonly (readonly [string, string])[] = [
   ['hud-score-player', 'Игрок'],
   ['hud-score-champ', 'Герой'],
-  ['hud-score-kda', 'K / D / A'],
-  ['hud-score-cs', 'CS'],
+  ['hud-score-kda', 'У / С / П'],
+  ['hud-score-cs', 'Фарм'],
   ['hud-score-build', 'Сборка'],
 ];
 
