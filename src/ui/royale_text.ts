@@ -54,7 +54,9 @@ export function duskLine(
 }
 
 export function peopleText(n: number): string {
-  return n === 1 ? '1 игрок' : `${n} игроков`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'игрок' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'игрока' : 'игроков';
+  return `${n} ${form}`;
 }
 
 // The count beside the Dusk line. One life: who is still in and the own
@@ -94,7 +96,9 @@ export function crewOutLine(place: number | undefined): string {
 }
 
 export function crewsText(n: number): string {
-  return n === 1 ? '1 команда' : `${n} команд`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'команда' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'команды' : 'команд';
+  return `${n} ${form}`;
 }
 
 // The count in Crews (ADR 0034). Before anyone lands, the champions and
@@ -157,7 +161,9 @@ function lifeClock(seconds: number): string {
 }
 
 export function assistsText(n: number): string {
-  return n === 1 ? '1 помощь' : `${n} помощи`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'ассист' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'ассиста' : 'ассистов';
+  return `${n} ${form}`;
 }
 
 // When a Respawn death comes back, the wash's subtitle: "Back in 4.3 s".
@@ -402,8 +408,8 @@ export function duskTurn(
   if (next.p >= 6) return prev.p < 6 ? 'Последний свет погас' : null;
   if (prev.p === 0 && next.p >= 1) {
     return next.sh === 1
-      ? 'The calm is over: the Dusk closes'
-      : 'The calm is over: stay in the light';
+      ? 'Период затишья окончен: Сумрак сгущается'
+      : 'Период затишья окончен: оставайтесь на свету';
   }
   if (next.sh === 1 && prev.sh === 0) {
     return next.p >= 5 ? 'Сумрак поглощает последний свет' : 'Сумрак сгущается';
