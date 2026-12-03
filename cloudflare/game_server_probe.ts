@@ -99,10 +99,8 @@ for(let i=0;i<10;i++){
   if(m.t==='snap'){
    state[i].ticks++;
    if(i===0&&m.self){
-    for(const k of ['Q','W','E']) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
-    // R is automatically available at level 6; it is not a point-spend at rank 1.
-    if(m.self.level>=6&&(m.self.abilityRanks||{}).R>=1) ranked.R=true;
-    const nextLearn=['Q','W','E'].find(k=>!ranked[k]&&!learnSent[k]);
+    for(const k of keys) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
+    const nextLearn=keys.find(k=>!ranked[k]&&!learnSent[k]);
     if(nextLearn){learnSent[nextLearn]=true;ws.send(JSON.stringify({t:'skill',key:nextLearn}));}
     // Rotate across all four spells. A failed cast never blocks the other keys.
     if(keys.every(k=>ranked[k])){
