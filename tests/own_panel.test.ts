@@ -101,7 +101,7 @@ describe('the three tiles', () => {
     });
     expect(ladderTile(HANDED)).toEqual({ label: 'Рейтинг', value: '#31', line: '85 очков' });
     expect(ladderTile(THORNWICK)).toEqual({ label: 'Рейтинг', value: '#12', line: '340 очков' });
-    expect(ladderTile(MARROW)).toEqual({ label: 'Рейтинг', value: '#3', line: '1 240 очков' });
+    expect(ladderTile(MARROW)).toEqual({ label: 'Рейтинг', value: '#3', line: '1\u00a0240 очков' });
     expect(ladderTile({ ...HANDED, points: 1 }).line).toBe('1 очко');
   });
 
