@@ -23,9 +23,9 @@ export const ENVELOPES: Record<EnvelopeKey, number> = {
 };
 
 export const ENVELOPE_LABELS: Record<EnvelopeKey, string> = {
-  stats: 'Stat envelope',
-  growth: 'Growth envelope',
-  kit: 'Kit envelope',
+  stats: 'Бюджет характеристик',
+  growth: 'Бюджет роста',
+  kit: 'Бюджет набора умений',
 };
 
 // The passive and the four spells together: what the kit envelope holds.
@@ -48,8 +48,8 @@ export function envelopeErrors(bill: BudgetBreakdown): string[] {
   for (const key of ENVELOPE_KEYS) {
     if (spend[key] > ENVELOPES[key]) {
       errors.push(
-        `power budget: ${ENVELOPE_LABELS[key].toLowerCase()} ${spend[key].toFixed(1)} points ` +
-          `of ${ENVELOPES[key]}`,
+        `Бюджет силы: ${ENVELOPE_LABELS[key].toLowerCase()} — ${spend[key].toFixed(1)} очков ` +
+          `из ${ENVELOPES[key]}`,
       );
     }
   }
