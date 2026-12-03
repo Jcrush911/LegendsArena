@@ -339,7 +339,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     const next = nextTier(hand.rating);
     rating.append(
       document.createTextNode(
-        next ? `, ещё ${next.min - hand.rating} до уровня «${next.name}»` : ', высший ранг',
+        next ? `, ещё ${next.min - hand.rating} до уровня «${t(next.name)}»` : ', высший ранг',
       ),
     );
     text.append(
