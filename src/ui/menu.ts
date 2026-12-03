@@ -38,6 +38,7 @@ import {
 import { describeAbility, describeSigil } from './describe';
 import { startBackdrop } from './home_backdrop';
 import { t } from './i18n';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import { type SaveOutcome, saveName } from './ladder_box';
 import {
   botLane,
@@ -1006,14 +1007,14 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     portrait.alt = '';
     btn.appendChild(portrait);
     const body = el('div', 'menu-champ-body');
-    body.appendChild(el('div', 'menu-champ-name', c.name));
-    const role = el('div', 'menu-champ-role', c.role);
+    body.appendChild(el('div', 'menu-champ-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
     body.appendChild(el('div', 'menu-champ-blurb', c.blurb));
     btn.appendChild(body);
     attachTooltip(btn, () => [
-      `${c.name} (${c.role})`,
+      `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
       c.blurb,
       `Passive, ${c.passive.name}: ${c.passive.description}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
