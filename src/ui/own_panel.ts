@@ -58,7 +58,10 @@ function count(n: number): string {
 }
 
 function pointsCount(n: number): string {
-  return n === 1 ? '1 очко' : `${count(n)} очков`;
+  const value = Math.abs(n) % 100;
+  const last = value % 10;
+  const word = value >= 11 && value <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
+  return `${count(n)} ${word}`;
 }
 
 export function ladderTile(own: LandingOwn): OwnTile {
@@ -123,8 +126,6 @@ function listed(names: readonly string[]): string {
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}`;
 }
-
-const HOW_MANY = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 // The week's rotation, the champions any player may pick this week, and how
 // long it stays: '' when there is none.
