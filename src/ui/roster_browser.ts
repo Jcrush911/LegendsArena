@@ -274,13 +274,13 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     }
     btn.addEventListener('click', () => {
       btn.disabled = true;
-      btn.textContent = 'Recruiting...';
+      btn.textContent = t('Recruiting...');
       void recruit(c.id).then((out) => {
         if (!out.ok) {
           buyLabel();
           btn.disabled = false;
           note.className = 'rb-note bad';
-          note.textContent = out.error;
+          note.textContent = t(out.error);
           return;
         }
         if (state) {
