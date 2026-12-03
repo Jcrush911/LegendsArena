@@ -51,12 +51,12 @@ async function request(path:string, body?:unknown):Promise<Record<string,unknown
 export function openCosmeticShop(container:HTMLElement):()=>void{
  ensureCss();
  const root=el('section','cs-shop');
- const title=el('h1','cs-title','Магазин украшений');
+ const title=el('h1','cs-title','Магазин кристаллов');
  const balance=el('span','cs-balance');
  const back=el('button','cs-back','Назад');
  back.type='button';back.addEventListener('click',close);
  const head=el('div','cs-head');head.append(title,balance,back);
- const note=el('p','cs-note','Покупайте рамки профиля за заработанные кристаллы Арены. Они не влияют на силу героя и характеристики.');
+ const note=el('p','cs-note','Покупайте рамки профиля за Кристаллы Арены. Они не влияют на силу героя и его характеристики.');
  const grid=el('div','cs-grid');
  const error=el('div','cs-error');
  root.append(head,note,error,grid);
