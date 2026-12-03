@@ -179,7 +179,8 @@ export default {
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/protocol-ws', request));
     }
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
-      const id = env.LIVE_MATCH.idFromName('public-5v5');
+      const room = (url.searchParams.get('room') ?? 'public-5v5').slice(0, 64);
+      const id = env.LIVE_MATCH.idFromName(room);
       return env.LIVE_MATCH.get(id).fetch(new Request('https://live-match.internal/ws', request));
     }
     if (url.pathname === '/tick-ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
