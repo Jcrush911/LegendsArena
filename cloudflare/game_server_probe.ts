@@ -1,4 +1,7 @@
 import { createProtocolMatch } from './protocol_match';
+import accountWorker, { GameDatabase } from './worker';
+import { LiveMatchRoom } from './live_match_room';
+export { GameDatabase, LiveMatchRoom };
 import { runProductionMatchCoreProbe } from './match_core_probe';
 import { parseClientMsg } from '../src/net/protocol';
 import {
@@ -8,6 +11,8 @@ import {
 
 interface ProbeEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  GAME_DB: { idFromName(name: string): unknown; get(id: unknown): { fetch(request: Request): Promise<Response> } };
+  LIVE_MATCH: { idFromName(name: string): unknown; get(id: unknown): { fetch(request: Request): Promise<Response> } };
   MATCH_ROOM: {
     idFromName(name: string): unknown;
     get(id: unknown): { fetch(request: Request): Promise<Response> };
@@ -24,13 +29,13 @@ function json(data: unknown, status = 200): Response {
 function websocketTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena WS probe</title><body style="font:16px system-ui;max-width:680px;margin:40px auto;padding:0 16px"><h2>Legends Arena WebSocket probe</h2><p id="status">Connecting…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
-const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room=browser-ws-test');
-let echoed=false;
+const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+let started=false,snapshots=0;
 function add(v){log.textContent+=JSON.stringify(v)+'\\n'}
-ws.onopen=()=>{status.textContent='Connected; sending ping';ws.send(JSON.stringify({type:'ping',sentAt:Date.now()}))};
-ws.onmessage=e=>{let data;try{data=JSON.parse(e.data)}catch{data=e.data}add(data);if(data&&data.type==='echo'){echoed=true;status.textContent='PASS: WebSocket connected and echoed a message';ws.close()}};
-ws.onerror=()=>{status.textContent='FAIL: WebSocket error'};
-ws.onclose=()=>{if(!echoed&&status.textContent!=='FAIL: WebSocket error')status.textContent='FAIL: socket closed before echo'};
+ws.onopen=()=>{status.textContent='Connected; joining a 5v5 match';ws.send(JSON.stringify({t:'hello'}));ws.send(JSON.stringify({t:'queue'}))};
+ws.onmessage=e=>{let data;try{data=JSON.parse(e.data)}catch{data=e.data}add(data);if(data&&data.t==='match_start'){started=true;status.textContent='MATCH STARTED: production Match engine';}if(data&&data.t==='snap'){snapshots++;status.textContent='LIVE MATCH: '+snapshots+' authoritative snapshots';}if(data&&data.t==='error')status.textContent='ERROR: '+data.message};
+ws.onerror=()=>{status.textContent='WebSocket error — sign in first'};
+ws.onclose=()=>{if(!started)status.textContent='Disconnected — sign in to the preview account first'};
 </script></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
@@ -45,7 +50,7 @@ fetch('/multi-room-test?rooms=5&players=10&durationMs=5000',{cache:'no-store'}).
 function tickTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena 20 Hz probe</title><body style="font:16px system-ui;max-width:720px;margin:32px auto;padding:0 16px"><h2>Legends Arena — real simulation tick test</h2><p id="status">Connecting…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
-const ws=new WebSocket('wss://'+location.host+'/ws?room=simulation-20hz-probe');
+const ws=new WebSocket('wss://'+location.host+'/tick-ws');
 function add(v){log.textContent+=JSON.stringify(v)+'\\n'}
 ws.onopen=()=>{status.textContent='Connected; starting 5-second simulation test';ws.send(JSON.stringify({type:'start-tick-test',durationMs:5000}))};
 ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{d=e.data}add(d);if(d&&d.type==='tick-test-result'){status.textContent=(d.passed?'PASS':'CHECK')+': '+d.achievedHz.toFixed(2)+' ticks/sec; '+d.ticks+' ticks in '+Math.round(d.elapsedMs)+' ms'}};
@@ -132,7 +137,8 @@ setTimeout(()=>{if(!finished){finished=true;report();status.textContent='FAIL: t
 export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/') return multiRoomTestPage();
+    if (url.pathname === '/') return env.ASSETS.fetch(request);
+    if (url.pathname.startsWith('/api/')) return accountWorker.fetch(request, env);
     if (url.pathname === '/protocol-test') return protocolTestPage();
     if (url.pathname === '/ability-test') return abilityTestPage();
     if (url.pathname === '/tick-test') return tickTestPage();
@@ -175,8 +181,11 @@ export default {
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/protocol-ws', request));
     }
     if (url.pathname === '/ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
-      const room = (url.searchParams.get('room') ?? 'ws-probe').slice(0, 64);
-      const id = env.MATCH_ROOM.idFromName(room);
+      const id = env.LIVE_MATCH.idFromName('public-5v5');
+      return env.LIVE_MATCH.get(id).fetch(new Request('https://live-match.internal/ws', request));
+    }
+    if (url.pathname === '/tick-ws' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      const id = env.MATCH_ROOM.idFromName('simulation-20hz-probe');
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/ws', request));
     }
     if (url.pathname === '/probe' && request.method === 'GET') {
@@ -184,7 +193,7 @@ export default {
       const id = env.MATCH_ROOM.idFromName(room);
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/run', { method: 'POST' }));
     }
-    return json({ error: 'Use GET /health, /match-core-test, /probe?room=demo, /ws-test, /tick-test, or WebSocket /ws?room=demo' }, 404);
+    return env.ASSETS.fetch(request);
   },
 };
 
