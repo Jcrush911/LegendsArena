@@ -164,7 +164,7 @@ describe('every place the level shows, for the same points', () => {
 
   it('writes a thousand and more as the panel does', () => {
     expect(goalLine(19_475).text).toBe('Уровень 39 · 1 000 очков до уровня 40');
-    expect(goalPopNote(19_000, 19_475)).toBe('Level 39 reached');
+    expect(goalPopNote(19_000, 19_475)).toBe('Достигнут уровень 39');
     expect(goalPopNote(19_475, 19_476)).toBe('999 очков до уровня 40');
     expect(goalPopNote(19_474, 19_475)).toBe('Level 39 reached');
     expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1 000 до уровня 40');
