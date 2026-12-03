@@ -1,7 +1,12 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Match, type MatchPick } from '../server/match_core';
 import { fillWithBots, TEAM_SIZE } from '../server/bot_fill';
-import { parseClientMsg, stepOnWire, type ClientMsg, type ServerMsg } from '../src/net/protocol';
+import { parseClientMsg, stepOnWire, type ClientMsg, type SelectClaim, type ServerMsg } from '../src/net/protocol';
+import { CHAMPION_LIST, CHAMPIONS, DEFAULT_CHAMPION_ID } from '../src/sim/content/champions';
+import { SIGILS } from '../src/sim/content/sigils';
+import { clampSkin } from '../src/sim/content/skins';
+import { isLanePreference } from '../src/sim/lane_picks';
+import type { LanePreference } from '../src/sim/playbook/types';
 import { assembleStarOrchard, type StarOrchard, type StarOrchardLayout, type StarOrchardManifest } from '../src/sim/content/star_orchard';
 import type { TeamId } from '../src/sim/types';
 
@@ -20,10 +25,23 @@ interface LiveSeat {
   intentionalLeave: boolean;
 }
 
+interface DraftState {
+  seed: number;
+  picks: MatchPick[];
+  humanSeats: Map<number, number>;
+  locked: Set<number>;
+  left: Set<number>;
+  deadline: number;
+  startAt: number;
+  startTimer: ReturnType<typeof setTimeout>;
+  deadlineTimer: ReturnType<typeof setTimeout>;
+}
+
 export class LiveMatchRoom extends DurableObject {
   private readonly environment: Env;
   private mapPromise: Promise<StarOrchard> | null = null;
   private match: Match | null = null;
+  private draft: DraftState | null = null;
   private nextClientId = 1;
   private sockets = new Map<WebSocket, LiveSeat>();
   private reconnectSeats = new Map<number, { name: string; team: TeamId; unitId: number; coach?: true }>();
@@ -121,21 +139,40 @@ export class LiveMatchRoom extends DurableObject {
   private async queueUnlocked(seat: LiveSeat): Promise<void> {
     try {
       if (!this.match || this.match.sim.winner !== null) {
-        const seed = (Date.now() % 2_000_000_000) + seat.clientId;
-        const first: MatchPick = {
-          clientId: seat.clientId,
-          name: seat.name,
-          team: 0,
-          championId: 'fenn',
-          sigils: ['riftstep', 'mend'],
-        };
-        const picks = fillWithBots([first], seed, TEAM_SIZE);
-        this.match = new Match(seed, picks, await this.map());
-        this.matchEnded = false;
-        const player = this.match.players.get(seat.clientId);
-        if (!player) throw new Error('The first player seat was not created');
-        this.sendStart(seat, player.unitId, player.team);
-        this.startTicks();
+        if (this.match?.sim.winner !== null) this.match = null;
+        if (!this.draft) {
+          const seed = (Date.now() % 2_000_000_000) + seat.clientId;
+          const first: MatchPick = {
+            clientId: seat.clientId,
+            accountId: seat.accountId,
+            name: seat.name,
+            team: 0,
+            championId: DEFAULT_CHAMPION_ID,
+            sigils: ['riftstep', 'mend'],
+          };
+          const picks = fillWithBots([first], seed, TEAM_SIZE);
+          const now = Date.now();
+          const draft: DraftState = {
+            seed,
+            picks,
+            humanSeats: new Map([[seat.clientId, 0]]),
+            locked: new Set(),
+            left: new Set(),
+            startAt: now + 8_000,
+            deadline: now + 45_000,
+            startTimer: setTimeout(() => {
+              if (this.draft === draft && this.draftReady(draft)) void this.finishDraft(draft);
+            }, 8_000),
+            deadlineTimer: setTimeout(() => { if (this.draft === draft) void this.finishDraft(draft); }, 45_000),
+          };
+          this.draft = draft;
+        } else if (!this.draft.humanSeats.has(seat.clientId)) {
+          this.addDraftSeat(this.draft, seat);
+        }
+        if (this.draft) {
+          this.broadcastSelectStart(this.draft);
+          this.broadcastSelectUpdate(this.draft);
+        }
         return;
       }
 
@@ -159,6 +196,141 @@ export class LiveMatchRoom extends DurableObject {
     } catch (error) {
       this.send(seat, { t: 'error', message: error instanceof Error ? error.message : String(error) });
     }
+  }
+
+  private addDraftSeat(draft: DraftState, seat: LiveSeat): void {
+    const humans = [...draft.humanSeats.values()];
+    const teamCounts = ([0, 1] as const).map((team) => humans.filter((index) => draft.picks[index]?.team === team).length);
+    const preferred: TeamId = teamCounts[0] <= teamCounts[1] ? 1 : 0;
+    const botIndex = draft.picks.findIndex((pick) => pick.clientId < 0 && pick.team === preferred);
+    const fallbackIndex = draft.picks.findIndex((pick) => pick.clientId < 0);
+    const index = botIndex >= 0 ? botIndex : fallbackIndex;
+    if (index < 0) {
+      this.send(seat, { t: 'error', message: 'Все места матча заняты.' });
+      return;
+    }
+    const bot = draft.picks[index]!;
+    const { bot: _bot, botId: _botId, botVersion: _botVersion, playbook: _playbook, ownerId: _ownerId, ...base } = bot;
+    draft.picks[index] = {
+      ...base,
+      clientId: seat.clientId,
+      accountId: seat.accountId,
+      name: seat.name,
+      championId: DEFAULT_CHAMPION_ID,
+      sigils: ['riftstep', 'mend'],
+      skin: 0,
+      lanes: [],
+    };
+    draft.humanSeats.set(seat.clientId, index);
+  }
+
+  private broadcastSelectStart(draft: DraftState): void {
+    const players = draft.picks.map((pick) => ({ name: pick.name, team: pick.team }));
+    for (const seat of this.sockets.values()) {
+      const self = draft.humanSeats.get(seat.clientId);
+      if (self === undefined) continue;
+      const pick = draft.picks[self]!;
+      this.send(seat, {
+        t: 'select_start',
+        team: pick.team,
+        players,
+        self,
+        deadline: draft.deadline,
+      });
+    }
+  }
+
+  private broadcastSelectUpdate(draft: DraftState): void {
+    const lockedPick = (pick: MatchPick): boolean => pick.clientId < 0 || draft.locked.has(pick.clientId);
+    const locked = draft.picks.filter(lockedPick).length;
+    for (const seat of this.sockets.values()) {
+      const self = draft.humanSeats.get(seat.clientId);
+      if (self === undefined) continue;
+      const team = draft.picks[self]!.team;
+      const claims: SelectClaim[] = draft.picks.flatMap((pick, index) =>
+        pick.team === team
+          ? [{ seat: index, lane: pick.lanes?.[0] ?? null, locked: lockedPick(pick) }]
+          : [],
+      );
+      const taken = draft.picks
+        .filter((pick) => pick.team === team && lockedPick(pick))
+        .map((pick) => pick.championId);
+      this.send(seat, { t: 'select_update', locked, total: draft.picks.length, taken, claims });
+    }
+  }
+
+  private draftReady(draft: DraftState): boolean {
+    return [...draft.humanSeats.keys()].every((clientId) => draft.locked.has(clientId));
+  }
+
+  private lockDraftPick(seat: LiveSeat, msg: Extract<ClientMsg, { t: 'pick' }>): void {
+    const draft = this.draft;
+    const index = draft?.humanSeats.get(seat.clientId);
+    if (!draft || index === undefined || draft.left.has(seat.clientId)) return;
+    const current = draft.picks[index]!;
+    const teamTaken = draft.picks.some((pick, i) =>
+      i !== index && pick.team === current.team &&
+      (pick.clientId < 0 || draft.locked.has(pick.clientId)) &&
+      pick.championId === msg.championId,
+    );
+    const championId = CHAMPIONS[msg.championId] && !teamTaken
+      ? msg.championId
+      : CHAMPION_LIST.find((id) => !draft.picks.some((pick, i) =>
+          i !== index && pick.team === current.team &&
+          (pick.clientId < 0 || draft.locked.has(pick.clientId)) &&
+          pick.championId === id,
+        )) ?? DEFAULT_CHAMPION_ID;
+    const sigils: [string, string] =
+      msg.sigils.length === 2 && msg.sigils[0] !== msg.sigils[1] && SIGILS[msg.sigils[0]] && SIGILS[msg.sigils[1]]
+        ? [msg.sigils[0], msg.sigils[1]]
+        : ['riftstep', 'mend'];
+    const lane = isLanePreference(msg.lane) ? msg.lane : current.lanes?.[0];
+    draft.picks[index] = {
+      ...current,
+      championId,
+      sigils,
+      skin: clampSkin(championId, msg.skin ?? 0),
+      ...(lane ? { lanes: [lane] } : { lanes: [] }),
+    };
+    draft.locked.add(seat.clientId);
+    this.broadcastSelectUpdate(draft);
+    if (Date.now() >= draft.startAt && this.draftReady(draft)) void this.finishDraft(draft);
+  }
+
+  private setDraftLane(seat: LiveSeat, lane: unknown): void {
+    const draft = this.draft;
+    const index = draft?.humanSeats.get(seat.clientId);
+    if (!draft || index === undefined || draft.locked.has(seat.clientId) || !isLanePreference(lane)) return;
+    const current = draft.picks[index]!;
+    draft.picks[index] = { ...current, lanes: [lane] };
+    this.broadcastSelectUpdate(draft);
+  }
+
+  private async finishDraft(draft: DraftState): Promise<void> {
+    if (this.draft !== draft) return;
+    this.draft = null;
+    clearTimeout(draft.startTimer);
+    clearTimeout(draft.deadlineTimer);
+    const picks = draft.picks.map((pick) =>
+      draft.humanSeats.has(pick.clientId) && draft.left.has(pick.clientId)
+        ? { ...pick, absent: true as const }
+        : pick,
+    );
+    const match = new Match(draft.seed, picks, await this.map());
+    this.match = match;
+    this.matchEnded = false;
+    for (const [clientId, index] of draft.humanSeats) {
+      const pick = picks[index]!;
+      const seat = [...this.sockets.values()].find((candidate) => candidate.clientId === clientId);
+      if (!seat || draft.left.has(clientId)) {
+        const reserved = match.handleDisconnect(clientId);
+        if (reserved && !draft.left.has(clientId)) this.reconnectSeats.set(pick.accountId ?? clientId, reserved);
+        continue;
+      }
+      const player = match.players.get(clientId);
+      if (player) this.sendStart(seat, player.unitId, player.team);
+    }
+    this.startTicks();
   }
 
   private async onMessage(seat: LiveSeat, raw: unknown): Promise<void> {
