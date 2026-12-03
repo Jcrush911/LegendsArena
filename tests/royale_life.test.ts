@@ -16,7 +16,7 @@ describe('a Respawn life', () => {
     life.tookDown();
     life.step(52, true, true, { assists: 2 });
     life.step(55, true, true, { assists: 2 });
-    expect(life.line({ assists: 2 })).toBe('This life: 42 s · 1 takedown · 2 assists');
+    expect(life.line({ assists: 2 })).toBe('Эта жизнь: 42 с · 1 устранение · 2 ассиста');
   });
 
   it('says on which update a life begins, so the last recap is let go', () => {
@@ -50,7 +50,7 @@ describe('a Respawn life', () => {
     life.step(20, true, true, { assists: 1 });
     life.step(25, true, false, { assists: 1 });
     life.step(33, true, true, { assists: 1 });
-    expect(life.line({ assists: 1 })).toBe('This life: 8 s');
+    expect(life.line({ assists: 1 })).toBe('Эта жизнь: 8 с');
   });
 
   it('counts the assists from the first row seen, and rebases on a lower one', () => {
@@ -60,13 +60,13 @@ describe('a Respawn life', () => {
     late.step(10, true, false, undefined);
     late.step(11, true, false, { assists: 7 });
     late.step(30, true, true, { assists: 8 });
-    expect(late.line({ assists: 8 })).toBe('This life: 20 s · 1 assist');
+    expect(late.line({ assists: 8 })).toBe('Эта жизнь: 20 с · 1 ассист');
     // An Arrival: the bot's row, then the seat's fresh one.
     const arrived = new RoyaleLife();
     arrived.step(10, true, false, { assists: 6 });
     arrived.step(11, true, false, { assists: 0 });
     arrived.step(20, true, true, { assists: 1 });
-    expect(arrived.line({ assists: 1 })).toBe('This life: 10 s · 1 assist');
+    expect(arrived.line({ assists: 1 })).toBe('Эта жизнь: 10 с · 1 ассист');
   });
 
   it('starts no life while dead, as a rejoin onto a fallen seat', () => {
@@ -76,7 +76,7 @@ describe('a Respawn life', () => {
     expect(life.line({ assists: 0 })).toBeNull();
     life.step(14, true, false, { assists: 0 });
     life.step(20, true, true, { assists: 0 });
-    expect(life.line({ assists: 0 })).toBe('This life: 6 s');
+    expect(life.line({ assists: 0 })).toBe('Эта жизнь: 6 с');
   });
 });
 

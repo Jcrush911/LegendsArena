@@ -94,7 +94,7 @@ describe('the Dusk line', () => {
     // nothing in phase 0); the battle royale's calm burns nothing.
     const burning = snap({ dusk: { ...DUSK, r: 40, b: 0.03 } });
     expect(duskLine(burning, 35)).toEqual({
-      text: 'Outside burns · Сумрак через 1:05',
+      text: 'За пределами света горит · Сумрак через 1:05',
       tone: 'calm',
     });
     expect(duskLine(snap(), 35).text).toBe('Сумрак через 1:05');
@@ -185,7 +185,7 @@ describe('the count', () => {
   it('keeps a drop-in phone line to the rank alone, no longer than the whole match one', () => {
     const late = snap({ score: 3, rk: 46, gap: 1, rs: 1, alive: 50 });
     expect(countLine(late, true)).toBe('№46 с момента высадки');
-    expect(countLine(snap({ score: 5, rk: 1, gap: 2, rs: 1 }), true)).toBe('#1 сince you landed');
+    expect(countLine(snap({ score: 5, rk: 1, gap: 2, rs: 1 }), true)).toBe('№1 с момента высадки');
     const whole = countLine(snap({ score: 3, rk: 46, gap: 1, alive: 50 }), true);
     expect(whole).toBe('№46 из 50 · Отставание: 1 от №45');
     expect(countLine(late, true).length).toBeLessThanOrEqual(whole.length);
@@ -290,7 +290,7 @@ describe('the notices and the places', () => {
       text: 'Собрано: Doombrand · Deathmark',
       completed: true,
     });
-    expect(completedText(ITEMS.warbrand!, true)).toBe('Completed: Warbrand');
+    expect(completedText(ITEMS.warbrand!, true)).toBe('Собрано: Клеймо войны');
     // A component's line is short already.
     expect(lootNotice('iron_blade', true).text).toBe('+ Iron Blade · +10 физический урон');
   });
@@ -385,7 +385,7 @@ describe('the light and its turns', () => {
     expect(duskTurn({ p: 0, sh: 0 }, { p: 1, sh: 1 })).toBe('Период затишья окончен: Сумрак сгущается');
     expect(duskTurn({ p: 0, sh: 0 }, { p: 1, sh: 0 })).toBe('Период затишья окончен: оставайтесь на свету');
     expect(duskTurn({ p: 2, sh: 0 }, { p: 2, sh: 1 })).toBe('Сумрак сгущается');
-    expect(duskTurn({ p: 5, sh: 0 }, { p: 5, sh: 1 })).toBe('Сумрак сгущается on the last light');
+    expect(duskTurn({ p: 5, sh: 0 }, { p: 5, sh: 1 })).toBe('Сумрак поглощает последний свет');
     expect(duskTurn({ p: 5, sh: 1 }, { p: 6, sh: 0 })).toBe('Последний свет погас');
     expect(duskTurn({ p: 2, sh: 1 }, { p: 2, sh: 1 })).toBeNull();
     expect(duskTurn({ p: 6, sh: 0 }, { p: 6, sh: 0 })).toBeNull();
@@ -405,7 +405,7 @@ describe('the keys and the bag in a battle royale', () => {
       expect(line).not.toMatch(/shop|recall|gold|scoreboard|tower|minion|\bB\b|\bP\b|Tab/i);
     }
     expect(royaleHints('mouse', true)).toMatch(/^ЛКМ: движение/);
-    expect(royaleHints('mouse', false)).toMatch(/^Right-click: move/);
+    expect(royaleHints('mouse', false)).toMatch(/^ПКМ: движение/);
     expect(royaleHints('mouse', true)).toMatch(/Q W E R/);
     expect(royaleHints('mouse', true)).toMatch(/оставайтесь на свету/);
     expect(royaleHints('thumbs', true)).toMatch(/Левый стик/);
@@ -432,7 +432,7 @@ describe('a Respawn death', () => {
     // The title after the comma goes; a sliver of health still reads 1%.
     expect(
       royaleRecap('Pinetinder', { champion: 'Korrath, the Bulwark', level: 3, hpShare: 0.002 }),
-    ).toBe('Победил: Pinetinder, a level 3 Korrath on 1% health');
+    ).toBe('Вас победил Pinetinder: Корат, герой 3 уровня, здоровье 1%');
     expect(royaleRecap('Korrath', { champion: 'Korrath', level: 9, hpShare: 1 })).toBe(
       'Вас победил Korrath: герой 9 уровня, здоровье 100%',
     );
@@ -449,7 +449,7 @@ describe('a Respawn death', () => {
   });
 
   it('says what the life held, leaving a count of zero out', () => {
-    expect(lifeLine(42.7, 1, 2)).toBe('Эта жизнь: 42 с · 1 устранение · 2 assists');
+    expect(lifeLine(42.7, 1, 2)).toBe('Эта жизнь: 42 с · 1 устранение · 2 ассиста');
     expect(lifeLine(42, 0, 0)).toBe('Эта жизнь: 42 с');
     expect(lifeLine(8.8, 0, 1)).toBe('This life: 8 с · 1 assist');
     expect(lifeLine(125, 3, 0)).toBe('This life: 2:05 · 3 устранения');

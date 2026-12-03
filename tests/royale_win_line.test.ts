@@ -19,32 +19,32 @@ const snap = (over: Partial<SnapRoyale> = {}): SnapRoyale => ({
 
 describe('the win line', () => {
   it('says Respawn: most takedowns wins, the time to the last light, the own rank', () => {
-    expect(winLine(snap({ rk: 11 }), 358)).toBe('Больше устранений — победа · осталось 4:12 · ваше место: 11-е');
-    expect(winLine(snap({ rk: 1 }), 600)).toBe('Больше устранений — победа · осталось 0:10 · ваше место: 1-е');
-    expect(winLine(snap({ rk: 22 }), 0)).toBe('Больше устранений — победа · осталось 10:10 · ваше место: 22-е');
+    expect(winLine(snap({ rk: 11 }), 358)).toBe('Устранения решают · 4:12 · №11');
+    expect(winLine(snap({ rk: 1 }), 600)).toBe('Устранения решают · 0:10 · №1');
+    expect(winLine(snap({ rk: 22 }), 0)).toBe('Устранения решают · 10:10 · №22');
   });
 
   it('leaves the rank out before the server sends one', () => {
     // A drop-in's rank comes from its first takedown since landing.
-    expect(winLine(snap(), 358)).toBe('Больше устранений — победа · осталось 4:12');
-    expect(winLine(snap({ rk: 0 }), 358)).toBe('Most takedowns wins · 4:12 left');
+    expect(winLine(snap(), 358)).toBe('Устранения решают · 4:12');
+    expect(winLine(snap({ rk: 0 }), 358)).toBe('Устранения решают · 4:12');
   });
 
   it('reads 0:00 once the light is out, never a negative clock', () => {
-    expect(winLine(snap({ rk: 3 }), 640)).toBe('Больше устранений — победа · осталось 0:00 · ваше место: 3-е');
+    expect(winLine(snap({ rk: 3 }), 640)).toBe('Устранения решают · 0:00 · №3');
   });
 
   it('says One life: last one standing wins, and how many are left', () => {
     expect(winLine(snap({ v: 'one_life', alive: 23, score: 2 }), 300)).toBe(
-      'Last one standing wins · 23 left',
+      'Побеждает последний · 23 осталось',
     );
     expect(winLine(snap({ v: 'one_life', alive: 23 }), 300, true)).toBe(
-      'Last one standing wins · 23 left',
+      'Побеждает последний · 23 осталось',
     );
   });
 
   it('leaves the rank to the count beside it on a phone', () => {
-    expect(winLine(snap({ rk: 11 }), 358, true)).toBe('Most takedowns wins · 4:12 left');
+    expect(winLine(snap({ rk: 11 }), 358, true)).toBe('Устранения решают · 4:12');
   });
 
   it('says nothing during the drop or once the match is over', () => {

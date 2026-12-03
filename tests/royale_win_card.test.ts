@@ -47,20 +47,20 @@ const run = (
 describe("the win card's words", () => {
   it('says Respawn: most takedowns when the light goes out, and three short lines', () => {
     expect(winCardWords('respawn')).toEqual({
-      title: 'Most takedowns when the light goes out wins',
+      title: 'Устранения решают исход матча',
       lines: [
-        'Fight champions for takedowns',
-        'Open caches for your build',
-        'Stay in the light: the Dusk burns',
+        'Сражайтесь за устранения',
+        'Открывайте тайники для предметов',
+        'Держитесь света: Сумрак жжёт',
       ],
     });
   });
 
   it('says One life: last one standing, and its own lines', () => {
     const card = winCardWords('one_life');
-    expect(card.title).toBe('Last one standing wins');
-    expect(card.lines).toContain('Stay in the light: the Dusk burns');
-    expect(card.lines.some((l) => /one life/i.test(l))).toBe(true);
+    expect(card.title).toBe('Побеждает последний выживший');
+    expect(card.lines).toContain('Держитесь света: Сумрак жжёт');
+    expect(card.lines.some((l) => /одна жизнь/i.test(l))).toBe(true);
   });
 
   it('never says more than four short lines, the title one of them', () => {
@@ -73,15 +73,15 @@ describe("the win card's words", () => {
   });
 
   it('opens on the words the win line keeps saying', () => {
-    expect(winCardWords('respawn').title.startsWith('Most takedowns')).toBe(true);
-    expect(RESPAWN_WINS.startsWith('Most takedowns')).toBe(true);
+    expect(winCardWords('respawn').title.startsWith('Устранения решают')).toBe(true);
+    expect(RESPAWN_WINS.startsWith('Устранения решают')).toBe(true);
     expect(winCardWords('one_life').title).toBe(ONE_LIFE_WINS);
   });
 
   it('names no control: the first steps say the keys and the taps', () => {
     for (const v of ['respawn', 'one_life'] as const) {
       for (const line of [winCardWords(v).title, ...winCardWords(v).lines]) {
-        expect(line).not.toMatch(/click|tap|press|thumb|stick|key/i);
+        expect(line).not.toMatch(/нажмите|коснитесь|клавиш|стик/i);
       }
     }
   });
