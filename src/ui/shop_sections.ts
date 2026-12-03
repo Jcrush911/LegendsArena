@@ -14,7 +14,7 @@ export interface ShopSection {
 export function shopSections(): ShopSection[] {
   return [
     { title: 'Components', items: ITEM_LIST.filter((i) => i.tier === 1) },
-    { title: `Drinks, ${DRAUGHT_CARRY} carried at most`, items: CONSUMABLE_LIST },
+    { title: `Напитки (можно носить: ${DRAUGHT_CARRY})`, items: CONSUMABLE_LIST },
     {
       title: 'Finished items, built from two components',
       items: ITEM_LIST.filter((i) => i.tier === 2),
