@@ -34,6 +34,7 @@ interface DraftState {
   intentional: Set<number>;
   deadline: number;
   startAt: number;
+  finishing: boolean;
   startTimer: ReturnType<typeof setTimeout>;
   deadlineTimer: ReturnType<typeof setTimeout>;
 }
@@ -161,6 +162,7 @@ export class LiveMatchRoom extends DurableObject {
             left: new Set(),
             startAt: now + 8_000,
             deadline: now + 45_000,
+            finishing: false,
             startTimer: setTimeout(() => {
               if (this.draft === draft && this.draftReady(draft)) void this.finishDraft(draft);
             }, 8_000),
@@ -308,30 +310,44 @@ export class LiveMatchRoom extends DurableObject {
   }
 
   private async finishDraft(draft: DraftState): Promise<void> {
-    if (this.draft !== draft) return;
-    this.draft = null;
-    clearTimeout(draft.startTimer);
-    clearTimeout(draft.deadlineTimer);
-    const picks = draft.picks.map((pick) =>
-      draft.humanSeats.has(pick.clientId) && draft.left.has(pick.clientId)
-        ? { ...pick, absent: true as const }
-        : pick,
-    );
-    const match = new Match(draft.seed, picks, await this.map());
-    this.match = match;
-    this.matchEnded = false;
-    for (const [clientId, index] of draft.humanSeats) {
-      const pick = picks[index]!;
-      const seat = [...this.sockets.values()].find((candidate) => candidate.clientId === clientId);
-      if (!seat || draft.left.has(clientId)) {
-        const reserved = match.handleDisconnect(clientId);
-        if (reserved && !draft.intentional.has(clientId)) this.reconnectSeats.set(pick.accountId ?? clientId, reserved);
-        continue;
+    if (this.draft !== draft || draft.finishing) return;
+    draft.finishing = true;
+    try {
+      const map = await this.map();
+      if (this.draft !== draft) return;
+      this.draft = null;
+      clearTimeout(draft.startTimer);
+      clearTimeout(draft.deadlineTimer);
+      const picks = draft.picks.map((pick) =>
+        draft.humanSeats.has(pick.clientId) && draft.left.has(pick.clientId)
+          ? { ...pick, absent: true as const }
+          : pick,
+      );
+      const match = new Match(draft.seed, picks, map);
+      this.match = match;
+      this.matchEnded = false;
+      for (const [clientId, index] of draft.humanSeats) {
+        const pick = picks[index]!;
+        const seat = [...this.sockets.values()].find((candidate) => candidate.clientId === clientId);
+        if (!seat || draft.left.has(clientId)) {
+          const reserved = match.handleDisconnect(clientId);
+          if (reserved && !draft.intentional.has(clientId)) this.reconnectSeats.set(pick.accountId ?? clientId, reserved);
+          continue;
+        }
+        const player = match.players.get(clientId);
+        if (player) this.sendStart(seat, player.unitId, player.team);
       }
-      const player = match.players.get(clientId);
-      if (player) this.sendStart(seat, player.unitId, player.team);
+      this.startTicks();
+    } catch (error) {
+      if (this.draft === draft) this.draft = null;
+      clearTimeout(draft.startTimer);
+      clearTimeout(draft.deadlineTimer);
+      for (const seat of this.sockets.values()) {
+        if (draft.humanSeats.has(seat.clientId)) {
+          this.send(seat, { t: 'error', message: error instanceof Error ? error.message : String(error) });
+        }
+      }
     }
-    this.startTicks();
   }
 
   private async onMessage(seat: LiveSeat, raw: unknown): Promise<void> {
@@ -340,6 +356,22 @@ export class LiveMatchRoom extends DurableObject {
     if (!msg) return;
 
     if (msg.t === 'hello') {
+      if (this.draft) {
+        const prior = [...this.draft.humanSeats.entries()].find(([clientId, index]) =>
+          clientId !== seat.clientId && this.draft!.picks[index]?.accountId === seat.accountId,
+        );
+        if (prior) {
+          const [oldClientId, index] = prior;
+          this.draft.humanSeats.delete(oldClientId);
+          this.draft.humanSeats.set(seat.clientId, index);
+          this.draft.left.delete(oldClientId);
+          if (this.draft.locked.delete(oldClientId)) this.draft.locked.add(seat.clientId);
+          this.draft.picks[index] = { ...this.draft.picks[index]!, clientId: seat.clientId, name: seat.name };
+          this.broadcastSelectStart(this.draft);
+          this.broadcastSelectUpdate(this.draft);
+          return;
+        }
+      }
       const reserved = this.reconnectSeats.get(seat.accountId);
       if (reserved && this.match && this.match.sim.winner === null) {
         this.reconnectSeats.delete(seat.accountId);
