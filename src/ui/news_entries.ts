@@ -62,12 +62,12 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-28',
-    title: 'Mauldrum, a new Thornfray bout',
+    title: 'Маулдрам — новый режим схватки в Терновнике',
     body: [
-      'A fourth kind of bout joins the Thornfray. Mauldrum is fought in the Cliffs, where the ' +
-        'Voidmaul rises twelve seconds after the landing, and the bout is a race on it: every ' +
-        'blow you land on the Voidmaul counts its damage, and the blow that fells it counts ' +
-        '400 more.',
+      'В Терновнике появился четвёртый тип схватки. Маулдрам проходит на Утёсах, где '
+        'Чернокрушитель появляется через 12 секунд после высадки. Главная цель — нанести ему как можно больше урона: каждый '
+        'удар по Чернокрушителю засчитывается, а последний удар приносит '
+        'дополнительные 400 очков.',
       "Everyone else is racing you to it. A takedown takes a fifth of the fallen champion's " +
         'count, and a fall costs five seconds and the walk back, so the fight around the ' +
         'creature matters as much as the blows on it. Watch its slam. The most struck when ' +
