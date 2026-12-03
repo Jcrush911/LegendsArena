@@ -201,7 +201,7 @@ export function deathCard(s: DeathScene, ownTeam: TeamId): HTMLElement {
 function teamTable(rows: readonly ScoreRow[], team: TeamId, selfId: number): HTMLElement {
   const table = el('table', 'rv-table');
   const head = el('tr', '');
-  for (const h of ['Seat', 'Champion', 'Lv', 'K / D / A', 'CS', 'Build']) {
+  for (const h of ['Игрок', 'Герой', 'Ур.', 'У / С / П', 'Фарм', 'Сборка']) {
     head.append(el('th', '', h));
   }
   table.append(head);
@@ -236,7 +236,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
       'dim',
       `${kindLabel(entry)}${entry.versus ? `, ${entry.versus}` : ''}, v${entry.version}${entry.edited ? ' (есть несохранённые изменения)' : ''}` +
         (entry.ratingDelta !== undefined
-          ? `, ${entry.ratingDelta >= 0 ? '+' : ''}${entry.ratingDelta} rating`
+          ? `, рейтинг ${entry.ratingDelta >= 0 ? '+' : ''}${entry.ratingDelta}`
           : ''),
     ),
   );
@@ -348,9 +348,9 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
   const tallyText = el('span', 'rv-tally', '');
   const drawTally = (): void => {
     const t = filter === 'all' ? opts.tally.rated : opts.tally[filter];
-    const label = filter === 'all' ? 'rated' : KIND_LABEL[filter].toLowerCase();
+    const label = filter === 'all' ? 'рейтинговые' : KIND_LABEL[filter].toLowerCase();
     tallyText.textContent =
-      t.games === 0 ? `no ${label} match yet` : `${t.wins} won, ${t.losses} lost, ${label}`;
+      t.games === 0 ? `Пока нет матчей (${label})` : `Побед: ${t.wins}, поражений: ${t.losses} · ${label}`;
   };
   drawTally();
 
