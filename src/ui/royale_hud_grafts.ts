@@ -260,7 +260,7 @@ export class RoyaleHudGrafts {
     }
     if (gr.length > this.held.length) {
       for (const id of gr.slice(this.held.length)) {
-        this.host.notice(`Graft: ${GRAFTS[id]?.name ?? id}`);
+        this.host.notice(`Прививка: ${t(GRAFTS[id]?.name ?? id)}`);
       }
     }
     this.held = gr;
