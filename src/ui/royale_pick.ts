@@ -158,9 +158,9 @@ export function showRoyalePick(
   const head = el('div', 'br-pick-head');
   const words = el('div', 'br-pick-words');
   words.append(
-    el('small', '', opts.thornfray ? THORNFRAY_LABEL : ROYALE_LABEL),
-    el('h1', 'menu-title', opts.thornfray ? THORNFRAY_TITLE : mode.title),
-    el('p', '', opts.thornfray ? THORNFRAY_LINE : mode.line),
+    el('small', '', t(opts.thornfray ? THORNFRAY_LABEL : ROYALE_LABEL)),
+    el('h1', 'menu-title', t(opts.thornfray ? THORNFRAY_TITLE : mode.title)),
+    el('p', '', t(opts.thornfray ? THORNFRAY_LINE : mode.line)),
   );
   head.append(planetEmblem(opts.thornfray ? 'thornfray' : opts.variant), words);
 
@@ -195,7 +195,7 @@ export function showRoyalePick(
   const crewLine = el('div', 'br-pick-crew-line');
   const crewButtons = new Map<number, HTMLButtonElement>();
   for (const c of CREW_CHOICES) {
-    const btn = el('button', 'menu-sigil', c.title) as HTMLButtonElement;
+    const btn = el('button', 'menu-sigil', t(c.title)) as HTMLButtonElement;
     btn.type = 'button';
     btn.dataset.crew = String(c.crew);
     btn.addEventListener('click', () => {
