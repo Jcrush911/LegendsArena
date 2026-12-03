@@ -301,11 +301,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-18',
     title: 'Первая высадка семян',
     body: [
-      'Respawn on the Wanderseed no longer waits two minutes for its first Seedfall. Thirty ' +
-        'seconds after landing, two seeds are called; a minute in, they hit the ground.',
-      'Each leaves a Seedfall cache: a piece of your build, a full heal and the pick of a Heartwood ' +
-        'Graft for whoever opens it first. The five Seedfalls that follow keep their times, and One ' +
-        'life keeps its calm.',
+      "В режиме «Возрождение» на Вандерсиде первая высадка семян больше не ждёт две минуты. Через 30 секунд после приземления объявляется о появлении двух семян, а ещё через минуту они падают на землю.",
+      "Каждое семя оставляет тайник с частью вашей сборки, полным восстановлением здоровья и выбором прививки Сердцевины для первого, кто откроет его. Следующие пять высадок семян сохраняют прежнее расписание, а в режиме «Одна жизнь» всё остаётся без изменений.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -313,10 +310,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-18',
     title: 'Указатель на ближайший тайник',
     body: [
-      'Caches hold the pieces of your build on the Wanderseed. Until you open your first one ' +
-        'in a match, a pale blue pointer at the edge of the screen shows the way to the nearest ' +
-        'cache in the light, with how far it is.',
-      'Walk up to it and stand still beside it: the ring fills, and the piece is yours.',
+      "На Вандерсиде в тайниках лежат части вашей сборки. Пока вы не открыли первый тайник в матче, у края экрана появляется голубой указатель на ближайший тайник в освещённой зоне и показывает расстояние до него.",
+      "Подойдите к тайнику и остановитесь рядом: шкала заполнится, и предмет станет вашим.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -324,15 +319,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-15',
     title: 'Команды на Вандерсиде',
     body: [
-      'The battle royale plays in crews now, as well as alone. On the card where you pick your ' +
-        'champion, choose Solo, Trios or Fives: sixteen crews of three, or ten crews of five, in ' +
-        'Respawn and in One life.',
-      'A crew shares its sight and cannot hurt itself. It lands together, and a fall in Respawn ' +
-        'brings you back beside a crewmate who is clear of a fight. Your crewmates wear the blue ' +
-        'of an ally, and the bots in your crew keep close to you.',
-      'Respawn counts every takedown your crew lands, and the crew with the most when the last ' +
-        'light goes out wins. In One life a fall is still final: you watch your crew fight on, ' +
-        'and the last crew standing wins.',
+      "Теперь в королевской битве можно играть не только в одиночку, но и командами. На экране выбора героя выберите одиночный режим, тройки или пятёрки: шестнадцать команд по три игрока или десять команд по пять игроков в режимах «Возрождение» и «Одна жизнь».",
+      "Команда делится обзором и не может наносить урон своим участникам. Все приземляются вместе, а в режиме «Возрождение» после гибели вы возвращаетесь рядом с союзником, который сейчас не участвует в бою. Союзники отмечены синим цветом, а боты вашей команды держатся рядом.",
+      "В режиме «Возрождение» учитываются все устранения, совершённые командой. Побеждает команда с наибольшим счётом, когда гаснет последний свет. В режиме «Одна жизнь» гибель окончательна: вы наблюдаете за оставшимися союзниками, а победу получает последняя выжившая команда.",
     ],
     image: 'crews.webp',
     link: { label: 'Играть', to: 'play' },
@@ -341,12 +330,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-15',
     title: 'Тренировочная зона: испытайте героя на боевых столбах',
     body: [
-      'Practice has a third choice under Enemy bots: None (Range). Your champion starts alone ' +
-        'in its base, with no minions, no camps and no bots, and two Strikeposts standing just ' +
-        'past the Sanctum.',
-      'The Bare Strikepost has no armor and no magic resist, the Plated one has plenty of both, ' +
-        'so you can see how a spell lands on a carry and on a tank. Neither ever falls: leave ' +
-        'one alone for four seconds and it fills up again.',
+      "В тренировке под пунктом «Вражеские боты» появился третий вариант — «Без ботов (Полигон)». Ваш герой начинает один на своей базе: миньонов, лагерей и ботов нет. За Святилищем стоят два боевых столба.",
+      "У простого столба нет брони и сопротивления магии, а бронированный обладает высокими показателями обеих характеристик. Так вы сможете сравнить действие умений против хрупкого стрелка и крепкого танка. Столбы не разрушаются: если оставить их без атак на четыре секунды, они полностью восстановятся.",
     ],
     link: { label: 'Открыть тренировку', to: 'play' },
   },
@@ -354,15 +339,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-11',
     title: 'Чернокрушитель получил собственную модель',
     body: [
-      'The creature of the top ring has its own body at last: some fourteen metres of stone ' +
-        'and void that climbs out of a rift in the ground when it rises, at six and a half ' +
-        'minutes into a match.',
-      'It strikes slowly and hard, and it alternates two blows: a slam of one forepaw, then the ' +
-        'Crush, where it rears and brings both paws down. Whoever stands in the disk under the ' +
-        'paw takes the hit; step out while the paw is still rising and it lands on nothing.',
-      'Each blow also throws a rain of stones across the ring. Every stone lands on its own ' +
-        'mark a couple of seconds later and hurts whoever is under it, so a fight with the ' +
-        'Voidmaul is a fight with the ground too.',
+      "У чудовища верхнего кольца наконец появилась собственная модель: каменный исполин высотой около четырнадцати метров, который выходит из разлома в земле через шесть с половиной минут после начала матча.",
+      "Он атакует медленно, но очень сильно, чередуя два удара: взмах одной передней лапой и сокрушительный удар обеими лапами после подъёма на задние. Герой, оставшийся в круге под лапой, получает урон. Если выйти из круга, пока лапа ещё поднимается, удар пройдёт мимо.",
+      "Каждый удар также вызывает каменный дождь по всему кольцу. Через пару секунд каждый камень падает в отмеченную точку и ранит тех, кто не успел отойти. Поэтому бой с Чернокрушителем — это ещё и борьба с самой землёй.",
     ],
     image: 'voidmaul.webp',
     link: { label: 'Играть', to: 'play' },
@@ -371,12 +350,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-06',
     title: 'Сок живицы: напиток для тяжёлой линии',
     body: [
-      'The shop sells its first drink. A Sapdraught costs 50 gold and gives back 150 health ' +
-        'over ten seconds, wherever you are. A hit does not stop it, so a lost trade is no ' +
-        'longer a walk home. One works at a time, and you can carry two.',
-      'Click it in your bag or press its number to drink it; on a phone, a Drink button joins ' +
-        'the touch bar while you carry one. The house bots drink by the same rule: they leave ' +
-        'the fountain with one and reach for it when a fight goes badly.',
+      "В магазине появился первый напиток. Сок живицы стоит 50 золота и восстанавливает 150 здоровья за десять секунд в любом месте карты. Полученный урон не прерывает восстановление, поэтому после неудачного размена не обязательно сразу возвращаться на базу. Одновременно действует только один напиток, но носить с собой можно два.",
+      "Нажмите на напиток в сумке или используйте соответствующую цифровую клавишу. На телефоне, пока у вас есть напиток, на панели управления появляется кнопка «Выпить». Боты используют его по тем же правилам: выходят с базы с одним напитком и применяют его, когда бой складывается неудачно.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
@@ -384,15 +359,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-10-03',
     title: 'Вандерсид: королевская битва на пятьдесят героев',
     body: [
-      'A new way to play: fifty champions on the Wanderseed, a small planet you can walk all ' +
-        'the way round. Pick where you land, open the glowing caches for the next piece of your ' +
-        'build, take the launch pads across the world, and stay in the light: the Dusk closes in ' +
-        'five phases and burns whoever it catches outside.',
-      'Two rule sets. In Respawn a death costs five seconds, and the most takedowns when the ' +
-        'last light goes out wins. In One life you get one, and the last one standing wins.',
-      'House bots fill every seat nobody takes, each with a name of its own and a bot mark ' +
-        'beside it, so you always know who is a person. Play now on the front page lands you in ' +
-        'Respawn, and the classic 5v5 is one click away.',
+      "Новый режим игры: пятьдесят героев на Вандерсиде — небольшой планете, которую можно обойти целиком. Выберите место высадки, открывайте светящиеся тайники и собирайте предметы, используйте стартовые площадки для перемещения по миру и оставайтесь на свету. Сумрак наступает в пять этапов и сжигает тех, кто остаётся за его пределами.",
+      "Доступны два правила. В режиме «Возрождение» гибель отнимает пять секунд, а победу получает игрок с наибольшим числом устранений, когда гаснет последний свет. В режиме «Одна жизнь» у вас только одна попытка, и побеждает последний выживший.",
+      "Свободные места занимают боты со своими именами и специальной отметкой — вы всегда видите, кто из участников настоящий игрок. Кнопка «Играть» на главной странице запускает режим «Возрождение», а классический матч 5 на 5 по-прежнему доступен в один переход.",
     ],
     image: 'wanderseed.webp',
     link: { label: 'Играть в королевскую битву', to: 'play' },
@@ -401,16 +370,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-30',
     title: 'Каждый матч приносит очки рейтинга',
     body: [
-      'The ladder now counts everyone who plays, accounts and Guests on one list. Every public ' +
-        'match scores points for what you do in it: a last hit, a kill, an assist, a tower your ' +
-        'team takes, a creature, the win. Points are banked the moment they land, so a match you ' +
-        'leave early keeps what it gave you.',
-      'None of it needs an account. Press Play on the front page, and your first last hit puts ' +
-        'your name on the ladder. At the end of the match, or in the pause menu, pick the name you ' +
-        'want beside your points.',
-      'Points count double when a person plays against you, and half again when one plays beside ' +
-        'you; against the gentle bots a first match meets, they count half. An account keeps your ' +
-        'points on every device, and making one in the same browser brings them along.',
+      "Теперь в общем рейтинге учитываются все игроки — и с аккаунтами, и без них. За каждый публичный матч начисляются очки за ваши действия: добивания, убийства, помощь союзникам, уничтожение башен, победу над чудовищами и итоговую победу. Очки сохраняются сразу после начисления, поэтому даже если вы покинете матч раньше, уже заработанное останется у вас.",
+      "Аккаунт для этого не нужен. Нажмите «Играть» на главной странице, и уже первое добивание добавит ваше имя в рейтинг. В конце матча или в меню паузы можно выбрать имя, которое будет отображаться рядом с очками.",
+      "Если против вас играет человек, очки удваиваются; если человек играет вместе с вами, начисляется дополнительный бонус. За матчи против простых ботов, с которыми проходит первая игра, начисляется половина очков. Аккаунт сохраняет рейтинг на всех устройствах, а регистрация в том же браузере перенесёт уже заработанные очки.",
     ],
     link: { label: 'Рейтинг', to: 'ladder' },
   },
@@ -418,16 +380,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-30',
     title: 'Пламенный клык выходит из огня',
     body: [
-      'The Pyrefang, the creature of the bot ring, has a body of its own. The stand-in shape ' +
-        'is retired; in its place prowls a rigged beast with lava in the cracks of its hide, ' +
-        'flames flickering along its back and embers rising off it. It walks like a big cat, ' +
-        'watches while it waits, and turns to face whoever comes for it.',
-      'It no longer simply appears. A column of fire bursts from the ring, crowned where the ' +
-        'platform ends, and the Pyrefang uncurls inside it, gets to its feet and roars. Its ' +
-        'bite is timed so the jaws close when the hit lands, and when it falls it plays its ' +
-        'death before the body fades. The Ascendant rises through the same fire.',
-      'Nothing in the numbers moved: its size on the ground, its reach, its health and its ' +
-        'rewards are the ones you fought yesterday.',
+      "Пламенный клык, чудовище кольца ботов, получил собственную модель. Вместо временной заготовки теперь в логове бродит анимированный зверь с лавой в трещинах шкуры, пламенем вдоль спины и поднимающимися угольками. Он движется как большая кошка, осматривается в ожидании и поворачивается к тем, кто приближается.",
+      "Теперь он не просто появляется на арене. Из кольца вырывается столб огня, а из пламени выходит Пламенный клык: расправляется, поднимается на лапы и рычит. Его укус синхронизирован с моментом попадания, а после гибели он проигрывает анимацию смерти, прежде чем исчезнуть. Вознесённая версия появляется из того же огня.",
+      "Характеристики не менялись: размер, дальность атак, здоровье и награды остались прежними.",
     ],
     image: 'pyrefang.webp',
     link: { label: 'Играть', to: 'play' },
@@ -436,18 +391,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-30',
     title: 'Выберите линию до начала матча',
     body: [
-      'Champion select now asks where you are going: top lane, mid lane, bot lane or the ' +
-        "forest. Your champion's own lane is picked for you until you pick another, and your " +
-        'teammates see your choice as you make it. A lane that is full is greyed out for the ' +
-        'rest of your team: first come, first served. Any champion may take the forest; one ' +
-        'that is not built for it is told the camps will be slow.',
-      'The bots now line up around what the people on their team chose. Take the forest and ' +
-        'there is no house Jungler beside you; take mid and the house brings a top laner ' +
-        'instead. Bot teams also stopped leaving mid empty now and then.',
-      'Once the match starts, a card names your lane and a tap on it walks you there, the lane ' +
-        'is drawn on the minimap, and an arrow beside your champion points the way until you ' +
-        "arrive. Joining a match in progress in place of a bot tells you that bot's lane the " +
-        'same way.',
+      "Теперь на экране выбора героя можно указать свою позицию: верхняя линия, центральная, нижняя или лес. Изначально предлагается линия, подходящая выбранному герою, но вы можете выбрать другую. Союзники видят ваш выбор сразу. Если линия уже занята, она становится недоступной для остальных: действует правило «кто первый выбрал». Любой герой может отправиться в лес, но если он не предназначен для этой роли, игра предупредит, что зачистка лагерей будет медленной.",
+      "Боты теперь подстраиваются под выбор игроков в команде. Если вы идёте в лес, штатный лесник не появится рядом с вами; если вы выбираете центр, бот займёт верхнюю линию. Команды ботов также перестали иногда оставлять центральную линию пустой.",
+      "После начала матча карточка показывает вашу линию. Нажмите на неё, чтобы герой направился туда; линия отображается на мини-карте, а стрелка рядом с героем указывает путь до прибытия. Если вы подключаетесь к уже начавшемуся матчу вместо бота, игра таким же образом покажет его линию.",
     ],
     link: { label: 'Играть', to: 'play' },
   },
