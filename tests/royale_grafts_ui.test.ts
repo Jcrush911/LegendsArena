@@ -141,7 +141,7 @@ describe('the cards', () => {
       top: [],
     };
     expect(royaleEnd({ ...base, grafts: ['bloodsap', 'chainsap'] }).grafts).toBe(
-      'Grafts: Bloodsap, Chainsap',
+      'Усиления: Bloodsap, Chainsap',
     );
     expect(royaleEnd(base).grafts).toBeNull();
   });
