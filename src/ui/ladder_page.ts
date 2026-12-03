@@ -456,7 +456,7 @@ export function openLadderPage(
         status.textContent =
           (r.winner === 0 ? 'Победа' : r.winner === 1 ? 'Поражение' : 'Нет победителя') +
           (r.rated && seat
-            ? `, ${seat.delta >= 0 ? '+' : ''}${seat.delta} (now ${seat.rating}).`
+            ? `, ${seat.delta >= 0 ? '+' : ''}${seat.delta} (теперь ${seat.rating}).`
             : ', без рейтинга.');
         if (r.replayId !== undefined) {
           const id = r.replayId;
