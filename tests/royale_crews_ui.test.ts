@@ -65,9 +65,9 @@ describe('the top line and the win line in Crews', () => {
       'В матче: 48 · 2 игрока · 16 команд',
     );
     expect(crewCountLine({ ...base, v: 'one_life' }, { n: 5, s: 7 })).toBe(
-      'Осталось команд: 5 · 7 устранений',
+      'Осталось: 5 команд · 7 устранений',
     );
-    expect(crewCountLine({ ...base, v: 'one_life' }, { n: 1, s: 7 }, true)).toBe('Осталось команд: 1 команда');
+    expect(crewCountLine({ ...base, v: 'one_life' }, { n: 1, s: 7 }, true)).toBe('Осталось: 1 команда');
     const ranked = { ...base, rk: 3, gap: 2 };
     expect(crewCountLine(ranked, { n: 16, s: 12 })).toBe(
       'Команда №3 из 16 · 12 устранений · Отставание: 2 от №2',
