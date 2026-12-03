@@ -50,7 +50,7 @@ export const CLASSIC_ART = tileArtUrl('ranked');
 // to someone who came to play; what it offers is a match right here, with
 // nothing to install and no account: the public queue as a Guest (ADR
 // 0024), people when they are on and bots in every empty seat.
-export const PLAY_NOW_CALL = 'Play in the browser now';
+export const PLAY_NOW_CALL = 'Играть в браузере';
 
 // The line under the hero's tagline, the first thing read after what the
 // game is: a game with a ladder, from the first match, with no account.
@@ -60,22 +60,21 @@ export const PLAY_NOW_CALL = 'Play in the browser now';
 // in their own words, until the page read as one promise three times (the
 // maintainer, 2026-10-02).
 export const HERO_RANKED_LINE =
-  'Ranked from your first match: every match scores on the ladder. No account needed.';
+  'Рейтинг с первого матча: каждая игра приносит очки. Регистрация не нужна.';
 
 // What the account card says an account adds: the points on every device,
 // and the three modes painted beside the form.
 export const ACCOUNT_LINE =
-  'It keeps your points on every device, and opens ranked, bots and the Forge.';
+  'Очки сохраняются на всех устройствах; доступны рейтинг, боты и Кузница.';
 
 // What the account card says, by who reads it (the own panel's answer,
 // src/net/landing.ts): the account as what keeps what a Guest holds, once
 // it holds something, offered and never demanded; the plain offer before
 // that, or with no answer; and nothing to an account, whose card is hidden.
-export const ACCOUNT_TITLE = 'Create a free account';
-export const KEEP_TITLE = 'Keep it on every device';
+export const ACCOUNT_TITLE = 'Создать бесплатный аккаунт';
+export const KEEP_TITLE = 'Сохранить на всех устройствах';
 export const KEEP_LINE =
-  'A free account carries your points, your level and your best to every device behind a ' +
-  'password, and opens ranked, bots and the Forge.';
+  'Бесплатный аккаунт сохранит ваши очки, уровень и рекорд на всех устройствах под защитой пароля, а также откроет рейтинг, ботов и Кузницу.';
 export function accountCardWords(own: LandingOwn | null): { title: string; line: string } | null {
   if (own?.account) return null;
   if (own && kept(own)) return { title: KEEP_TITLE, line: KEEP_LINE };
@@ -134,7 +133,7 @@ export type LandingWay =
   | (LandingWayBase & { id: 'classic' | 'lobby'; art: string });
 
 // The small heading over the rows.
-export const WAYS_LABEL = 'Five ways to play';
+export const WAYS_LABEL = 'Пять способов играть';
 
 // The battle royale's arrival, said at the top of the Play now card
 // (ADR 0031): the word New, the planet's name, and what one does there,
@@ -144,11 +143,10 @@ export const WAYS_LABEL = 'Five ways to play';
 // match to drop into (server/royale_service.ts), and a drop-in is set down
 // a few steps from a fair first fight rather than where it likes (ADR 0031,
 // amended 2026-10-08).
-export const NEW_TAG = 'New';
-export const NEW_TITLE = 'The Wanderseed';
+export const NEW_TAG = 'НОВОЕ';
+export const NEW_TITLE = 'Вандерсид';
 export const NEW_LINE =
-  'Fifty champions on a small planet you can walk all the way round. Drop into a match under ' +
-  'way, a fair fight a few steps off; loot, and stay in the light.';
+  'Пятьдесят героев на маленькой планете, которую можно обойти целиком. Выберите место высадки, сражайтесь, собирайте предметы и держитесь света.';
 
 export const LANDING_WAYS: readonly LandingWay[] = [
   {
@@ -178,43 +176,43 @@ export const LANDING_WAYS: readonly LandingWay[] = [
   },
   {
     id: 'classic',
-    kicker: 'Star Orchard',
+    kicker: 'Звёздный сад',
     title: CLASSIC_TITLE,
     line: CLASSIC_LINE,
     art: CLASSIC_ART,
-    door: { call: 'Play the 5v5', kind: 'guest', play: { to: 'classic' } },
+    door: { call: 'Играть 5 на 5', kind: 'guest', play: { to: 'classic' } },
   },
   {
     id: 'lobby',
-    kicker: 'Star Orchard',
-    title: 'Private lobby',
-    line: 'Your friends and one shared link. A 5v5 that is never rated.',
+    kicker: 'Звёздный сад',
+    title: 'Своя комната',
+    line: 'Друзья и одна общая ссылка. Матчи 5 на 5 без рейтинга.',
     // The home's lobby tile wears it: the door and the lobby look alike.
     art: tileArtUrl('lobby'),
-    door: { call: 'Play with friends', kind: 'guest', play: { to: 'lobby' } },
+    door: { call: 'Играть с друзьями', kind: 'guest', play: { to: 'lobby' } },
   },
 ];
 
 export const LANDING_MODES: readonly LandingMode[] = [
   {
     id: 'ranked',
-    call: 'Play in ranked',
-    title: 'Ranked',
-    line: 'The public queue, with a rating, a match history and a place on the rating ladder.',
+    call: 'Играть в рейтинге',
+    title: 'Рейтинг',
+    line: 'Открытая очередь, рейтинг, история матчей и место в таблице.',
     art: tileArtUrl('ranked'),
   },
   {
     id: 'bots',
-    call: 'Create your bot',
-    title: 'Bots',
-    line: "Write a bot's playbook in the Academy, spar it in seconds, then send it up the ladder.",
+    call: 'Создать бота',
+    title: 'Боты',
+    line: 'Создайте тактику бота в Академии, испытайте его и отправьте в бой.',
     art: tileArtUrl('bots'),
   },
   {
     id: 'forge',
-    call: 'Forge your champion',
-    title: 'Forge',
-    line: 'Build a champion from scratch, kit and all, then take it into the Forge queue.',
+    call: 'Создать героя',
+    title: 'Кузница',
+    line: 'Создайте героя с нуля и отправьте его в очередь Кузницы.',
     art: tileArtUrl('forge'),
   },
 ];
