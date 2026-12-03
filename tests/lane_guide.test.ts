@@ -57,30 +57,30 @@ describe('the words', () => {
   it('says every lane in full, and the forest as the forest', () => {
     const at = { touch: false, time: 0, arrived: false };
     expect(LANES.map((l) => laneCall(l, 'play', at).title)).toEqual([
-      'Top lane',
-      'Mid lane',
-      'Bot lane',
+      'Верхняя линия',
+      'Центральная линия',
+      'Нижняя линия',
     ]);
-    expect(laneCall(null, 'play', at).title).toBe('The forest');
+    expect(laneCall(null, 'play', at).title).toBe('Лес');
   });
 
   it('sends the player to the first tower, by the device in hand', () => {
     const mouse = laneCall('top', 'play', { touch: false, time: 0, arrived: false });
-    expect(mouse.line).toBe('Head for your first tower. Click here to walk there.');
+    expect(mouse.line).toBe('Идите к первой башне. Нажмите здесь, чтобы добраться туда.');
     expect(mouse.walk).toBe(true);
     const touch = laneCall('bot', 'play', { touch: true, time: 0, arrived: false });
-    expect(touch.line).toBe('Head for your first tower. Tap here to walk there.');
+    expect(touch.line).toBe('Идите к первой башне. Коснитесь здесь, чтобы добраться туда.');
   });
 
   it('shows the way back after a fall, for a lane and the forest', () => {
     const lane = laneCall('top', 'play', { touch: false, time: 300, arrived: false, again: true });
     expect(lane).toEqual({
-      title: 'Top lane',
-      line: 'Click here to walk back to your lane.',
+      title: 'Верхняя линия',
+      line: 'Нажмите здесь, чтобы вернуться на свою линию.',
       walk: true,
     });
     const forest = laneCall(null, 'play', { touch: true, time: 300, arrived: false, again: true });
-    expect(forest.line).toBe('Tap here to walk back to your camps.');
+    expect(forest.line).toBe('Коснитесь здесь, чтобы вернуться к своим лагерям.');
     expect(forest.walk).toBe(true);
     const there = laneCall('top', 'play', { touch: false, time: 330, arrived: true, again: true });
     expect(there.walk).toBe(false);
@@ -89,16 +89,16 @@ describe('the words', () => {
   it('gives the forest its camp clock', () => {
     const early = laneCall(null, 'play', { touch: false, time: 3, arrived: false });
     expect(CAMP_FIRST_SPAWN_S).toBe(30);
-    expect(early.line).toBe('Your camps rise at 0:30. Click here to walk to the first.');
+    expect(early.line).toBe('Лагеря появятся в 0:30. Нажмите здесь, чтобы добраться до первого лагеря.');
     const late = laneCall(null, 'play', { touch: true, time: 40, arrived: false });
-    expect(late.line).toBe('Your camps are up. Tap here to walk to the first.');
+    expect(late.line).toBe('Лагеря уже доступны. Коснитесь здесь, чтобы добраться до первого лагеря.');
   });
 
   it('offers no walk once the player is there (a newcomer dropped into a seat in its lane)', () => {
     const there = laneCall('mid', 'play', { touch: false, time: 200, arrived: true });
     expect(there).toEqual({
-      title: 'Mid lane',
-      line: 'You are in it. Hold it with your team.',
+      title: 'Центральная линия',
+      line: 'Вы на линии. Удерживайте её вместе с командой.',
       walk: false,
     });
     expect(laneCall(null, 'play', { touch: false, time: 10, arrived: true }).walk).toBe(false);
@@ -107,12 +107,12 @@ describe('the words', () => {
   it('tells a coach where the bot plays, with no walk: the bot walks itself', () => {
     const coach = laneCall('top', 'coach', { touch: false, time: 0, arrived: false });
     expect(coach).toEqual({
-      title: 'Your bot holds top lane',
-      line: 'It walks there on its own.',
+      title: 'Ваш бот держит на верхней линии',
+      line: 'Он сам туда переместится.',
       walk: false,
     });
     expect(laneCall(null, 'coach', { touch: true, time: 0, arrived: false }).title).toBe(
-      'Your bot holds the forest',
+      'Ваш бот держит в лесу',
     );
   });
 });

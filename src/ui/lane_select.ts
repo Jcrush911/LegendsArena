@@ -11,16 +11,17 @@ import type { ChampionRole } from '../sim/content/champions';
 import { defaultLane, forestFit, LANE_CHOICES, laneOpen } from '../sim/lane_picks';
 import type { LanePreference } from '../sim/playbook/types';
 import type { TeamId } from '../sim/types';
+import { championDisplayName } from './champion_localization';
 
 export { LANE_CHOICES };
 
 // A lane is always said in full: a bare "bot" is the owned bot (CONTEXT.md,
 // Bot lane), and the Jungler's post is "the forest" on screen.
 const TITLES: Readonly<Record<LanePreference, string>> = {
-  top: 'Top lane',
-  mid: 'Mid lane',
-  bot: 'Bot lane',
-  jungle: 'The forest',
+  top: 'Верхняя линия',
+  mid: 'Центральная линия',
+  bot: 'Нижняя линия',
+  jungle: 'Лес',
 };
 
 // The lane as a label or at the start of a line: "Top lane", "The forest".
@@ -30,7 +31,7 @@ export function laneTitle(lane: LanePreference): string {
 
 // The lane inside a sentence: "top lane", "the forest".
 export function laneWords(lane: LanePreference): string {
-  return lane === 'jungle' ? 'the forest' : `${lane} lane`;
+  return lane === 'top' ? 'на верхней линии' : lane === 'mid' ? 'на центральной линии' : lane === 'bot' ? 'на нижней линии' : 'в лесу';
 }
 
 // The player's lane at select: the lane on screen, and whether they chose
@@ -108,7 +109,7 @@ export function forestWarning(
   role: ChampionRole | null,
 ): string | null {
   if (lane !== 'jungle' || name === null || forestFit(role)) return null;
-  return `${name} is not built for the forest: camps will be slow.`;
+  return `${championDisplayName(name.toLowerCase(), name)} не подходит для леса: зачистка лагерей будет медленной.`;
 }
 
 // The lane an account's bot plays (ADR 0013): its playbook's first, which
@@ -143,10 +144,10 @@ export function laneBoard(
   own: LanePreference,
 ): BoardRow[] {
   return LANE_CHOICES.map((lane) => {
-    const who: string[] = lane === own ? ['You'] : [];
+    const who: string[] = lane === own ? ['Вы'] : [];
     for (const c of claims) {
       if (c.seat === self || c.lane !== lane) continue;
-      who.push(players[c.seat]?.name ?? 'A teammate');
+      who.push(players[c.seat]?.name ?? 'Союзник');
     }
     return { lane, label: laneTitle(lane), who, own: lane === own };
   });

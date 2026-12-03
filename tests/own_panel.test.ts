@@ -3,7 +3,7 @@
 // and the week's three, read for the four states the landing answers.
 
 import { describe, expect, it } from 'vitest';
-import { nameErrorMessage, validateName } from '../server/account_name';
+import { validateName } from '../server/account_name';
 import type { LandingOwn, LandingWeek } from '../src/net/landing';
 import * as words from '../src/ui/own_panel';
 import {
@@ -67,11 +67,11 @@ const MARROW: LandingOwn = {
 
 describe('who the visitor is', () => {
   it('says the day in UTC, the month short', () => {
-    expect(monthDay(OCT_6)).toBe('Oct 6');
-    expect(monthDay(SEP_12)).toBe('Sep 12');
+    expect(monthDay(OCT_6)).toBe('окт. 6');
+    expect(monthDay(SEP_12)).toBe('сент. 12');
     // Late on the 6th west of Greenwich is the 7th in UTC.
-    expect(monthDay(Date.UTC(2026, 9, 7, 1, 0))).toBe('Oct 7');
-    expect(monthDay(Date.UTC(2026, 0, 1))).toBe('Jan 1');
+    expect(monthDay(Date.UTC(2026, 9, 7, 1, 0))).toBe('окт. 7');
+    expect(monthDay(Date.UTC(2026, 0, 1))).toBe('янв. 1');
   });
 
   it('keeps a Guest that holds points or a name of its own, never an account', () => {
@@ -84,54 +84,54 @@ describe('who the visitor is', () => {
 
   it('says what the name is and what keeps it', () => {
     expect(ownSub(FRESH)).toBe(
-      'Your Guest name. No sign-up: one match or a name of your own keeps it.',
+      'Ваше имя гостя. Регистрация не нужна: сыграйте матч или выберите собственное имя.',
     );
-    expect(ownSub(HANDED)).toBe('Guest since Oct 6, saved for this browser.');
-    expect(ownSub(THORNWICK)).toBe('Guest since Oct 6, saved for this browser.');
-    expect(ownSub(MARROW)).toBe('Your account since Sep 12.');
+    expect(ownSub(HANDED)).toBe('Гость с окт. 6, сохранён в этом браузере.');
+    expect(ownSub(THORNWICK)).toBe('Гость с окт. 6, сохранён в этом браузере.');
+    expect(ownSub(MARROW)).toBe('Аккаунт с сент. 12.');
   });
 });
 
 describe('the three tiles', () => {
   it('the ladder: not yet, or the place and the points', () => {
     expect(ladderTile(FRESH)).toEqual({
-      label: 'Ladder',
-      value: 'Not yet',
-      line: 'One match puts you on it',
+      label: 'Рейтинг',
+      value: 'Пока нет',
+      line: 'Один матч добавит вас в рейтинг',
     });
-    expect(ladderTile(HANDED)).toEqual({ label: 'Ladder', value: '#31', line: '85 points' });
-    expect(ladderTile(THORNWICK)).toEqual({ label: 'Ladder', value: '#12', line: '340 points' });
-    expect(ladderTile(MARROW)).toEqual({ label: 'Ladder', value: '#3', line: '1,240 points' });
-    expect(ladderTile({ ...HANDED, points: 1 }).line).toBe('1 point');
+    expect(ladderTile(HANDED)).toEqual({ label: 'Рейтинг', value: '#31', line: '85 очков' });
+    expect(ladderTile(THORNWICK)).toEqual({ label: 'Рейтинг', value: '#12', line: '340 очков' });
+    expect(ladderTile(MARROW)).toEqual({ label: 'Рейтинг', value: '#3', line: '1\u00a0240 очков' });
+    expect(ladderTile({ ...HANDED, points: 1 }).line).toBe('1 очко');
   });
 
   it('the level: its number, what the next asks, and the bar on the end card curve', () => {
     expect(levelTile(FRESH)).toEqual({
-      label: 'Level',
+      label: 'Уровень',
       value: '1',
-      line: '50 points to Level 2',
+      line: '50 очков до уровня 2',
       share: 0.2,
     });
-    expect(levelTile(HANDED).line).toBe('40 points to Level 3');
+    expect(levelTile(HANDED).line).toBe('40 очков до уровня 3');
     const thorn = levelTile(THORNWICK);
     expect(thorn.value).toBe('4');
-    expect(thorn.line).toBe('10 points to Level 5');
+    expect(thorn.line).toBe('10 очков до уровня 5');
     expect(thorn.share).toBeCloseTo(0.92, 10);
-    expect(levelTile(MARROW).line).toBe('110 points to Level 10');
-    expect(levelTile({ ...THORNWICK, points: 349 }).line).toBe('1 point to Level 5');
+    expect(levelTile(MARROW).line).toBe('110 очков до уровня 10');
+    expect(levelTile({ ...THORNWICK, points: 349 }).line).toBe('1 очко до уровня 5');
   });
 
   it('the best: none yet, one takedown, or many', () => {
-    expect(bestTile(FRESH)).toEqual({ label: 'Best', value: '0', line: 'Set one in Respawn' });
+    expect(bestTile(FRESH)).toEqual({ label: 'Рекорд', value: '0', line: 'Установите рекорд в режиме «Возрождение»' });
     expect(bestTile({ ...FRESH, best: 1 })).toEqual({
-      label: 'Best',
+      label: 'Рекорд',
       value: '1',
-      line: 'takedown in one Respawn match',
+      line: 'Устранение за один матч «Возрождение»',
     });
     expect(bestTile(HANDED)).toEqual({
-      label: 'Best',
+      label: 'Рекорд',
       value: '3',
-      line: 'takedowns in one Respawn match',
+      line: 'Устранений за один матч «Возрождение»',
     });
     expect(bestTile(THORNWICK).value).toBe('9');
     expect(bestTile(MARROW).value).toBe('14');
@@ -140,36 +140,36 @@ describe('the three tiles', () => {
 
 describe('the next thing within reach', () => {
   it('puts a line not on the ladder yet on it, by its own name', () => {
-    expect(nextLine(FRESH)).toBe('Next: one match puts Wanderer 0421 on the ladder.');
+    expect(nextLine(FRESH)).toBe('Далее: один матч добавит игрока Wanderer 0421 в рейтинг.');
   });
 
   it('says the level alone to the line that leads the ladder', () => {
     expect(nextLine({ ...HANDED, rank: 1, above: null })).toBe(
-      'Next: 40 points to Level 3. You lead the ladder.',
+      'Далее: 40 очков до уровня 3. Вы возглавляете рейтинг.',
     );
   });
 
   it('says the nearer first', () => {
     // The line above is nearer than the level.
-    expect(nextLine(HANDED)).toBe('Next: 6 points to pass Wanderer 7710 at #30, 40 to Level 3.');
+    expect(nextLine(HANDED)).toBe('Далее: 6 очков, чтобы обойти Wanderer 7710 (№30); 40 до уровня 3.');
     // The level is nearer than the line above.
-    expect(nextLine(THORNWICK)).toBe('Next: 10 points to Level 5, 13 to pass Quillon at #11.');
-    expect(nextLine(MARROW)).toBe('Next: 63 points to pass Quillon at #2, 110 to Level 10.');
+    expect(nextLine(THORNWICK)).toBe('Далее: 10 очков до уровня 5; 13, чтобы обойти Quillon (№11).');
+    expect(nextLine(MARROW)).toBe('Далее: 63 очка, чтобы обойти Quillon (№2); 110 до уровня 10.');
   });
 
   it('says the level first on a tie', () => {
     const tie = { ...THORNWICK, above: { rank: 11, name: 'Quillon', points: 350, gap: 10 } };
-    expect(nextLine(tie)).toBe('Next: 10 points to Level 5, 10 to pass Quillon at #11.');
+    expect(nextLine(tie)).toBe('Далее: 10 очков до уровня 5; 10, чтобы обойти Quillon (№11).');
   });
 
   it('says one point, singular, on the first number', () => {
     const one = { ...HANDED, above: { rank: 30, name: 'Wanderer 7710', points: 85, gap: 1 } };
-    expect(nextLine(one)).toBe('Next: 1 point to pass Wanderer 7710 at #30, 40 to Level 3.');
+    expect(nextLine(one)).toBe('Далее: 1 очко, чтобы обойти Wanderer 7710 (№30); 40 до уровня 3.');
     expect(nextLine({ ...THORNWICK, points: 349 })).toBe(
-      'Next: 1 point to Level 5, 13 to pass Quillon at #11.',
+      'Далее: 1 очко до уровня 5; 13, чтобы обойти Quillon (№11).',
     );
     expect(nextLine({ ...HANDED, rank: 1, above: null, points: 124 })).toBe(
-      'Next: 1 point to Level 3. You lead the ladder.',
+      'Далее: 1 очко до уровня 3. Вы возглавляете рейтинг.',
     );
   });
 });
@@ -185,19 +185,19 @@ describe("the week's three", () => {
 
   it('names them short, with the days left', () => {
     expect(weekLine(week(5 * DAY + 3600_000), now)).toBe(
-      "This week's three: Korrath, Vesk and Maera, for 5 more days.",
+      'На этой неделе: Корат, Веск и Маэра, ещё 5 дн.',
     );
     expect(weekLine(week(DAY + 60_000), now)).toBe(
-      "This week's three: Korrath, Vesk and Maera, for one more day.",
+      'На этой неделе: Корат, Веск и Маэра, ещё 1 день.',
     );
     expect(weekLine(week(DAY - 1), now)).toBe(
-      "This week's three: Korrath, Vesk and Maera, for a few more hours.",
+      'На этой неделе: Корат, Веск и Маэра, ещё несколько часов.',
     );
   });
 
   it('shows an id the roster does not know capitalized, and nothing for no rotation', () => {
     expect(weekLine(week(3 * DAY, ['korrath', 'quillback', 'nisk']), now)).toBe(
-      "This week's three: Korrath, Quillback and Nisk, for 3 more days.",
+      'На этой неделе: Корат, Quillback и Ниск, ещё 3 дн.',
     );
     expect(weekLine(week(3 * DAY, []), now)).toBe('');
   });
@@ -225,13 +225,14 @@ describe('the name field', () => {
     ];
     for (const name of names) {
       const err = validateName(name);
-      expect(nameShapeError(name), name).toBe(err === null ? null : nameErrorMessage(err));
+      expect(nameShapeError(name) === null, name).toBe(err === null);
+      if (err !== null) expect(nameShapeError(name)).toMatch(/^Имя должно|^В имени разрешены/);
     }
-    expect(nameShapeError('ab')).toBe('A name needs at least 3 letters or digits.');
+    expect(nameShapeError('ab')).toBe('Имя должно содержать не менее 3 букв или цифр.');
     expect(nameShapeError('Bad name')).toBe(
-      'A name may use letters, digits, underscores and hyphens only.',
+      'В имени разрешены только латинские буквы, цифры, подчёркивание и дефис.',
     );
-    expect(nameShapeError('x'.repeat(17))).toBe('A name is at most 16 characters.');
+    expect(nameShapeError('x'.repeat(17))).toBe('Имя должно содержать не более 16 символов.');
   });
 });
 
@@ -255,14 +256,14 @@ describe('every word on the panel', () => {
   });
 
   it('names the controls', () => {
-    expect(words.OWN_CHANGE).toBe('Change');
-    expect(words.OWN_CHANGE_LABEL).toBe('Change your name');
-    expect(words.OWN_SAVE).toBe('Save');
-    expect(words.OWN_CANCEL).toBe('Cancel');
-    expect(words.OWN_SAVED).toBe('Saved.');
-    expect(words.OWN_FIELD_LABEL).toBe('Your name on the ladder');
-    expect(words.OWN_FIELD_HINT).toBe('3 to 16 letters, digits, _ or -. The ladder shows it.');
-    expect(words.OWN_KEEP).toBe('Keep it on every device');
-    expect(words.OWN_HOME).toBe('Open your home');
+    expect(words.OWN_CHANGE).toBe('Изменить');
+    expect(words.OWN_CHANGE_LABEL).toBe('Изменить имя');
+    expect(words.OWN_SAVE).toBe('Сохранить');
+    expect(words.OWN_CANCEL).toBe('Отмена');
+    expect(words.OWN_SAVED).toBe('Сохранено.');
+    expect(words.OWN_FIELD_LABEL).toBe('Ваше имя в рейтинге');
+    expect(words.OWN_FIELD_HINT).toBe('От 3 до 16 символов: латинские буквы, цифры, _ или -.');
+    expect(words.OWN_KEEP).toBe('Сохранить на всех устройствах');
+    expect(words.OWN_HOME).toBe('На главную');
   });
 });

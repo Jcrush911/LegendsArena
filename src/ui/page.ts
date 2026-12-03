@@ -81,6 +81,9 @@ export const CSS = `
 .pg-lockup { position: relative; flex: none; margin: 0; width: clamp(170px, 20vw, 240px); }
 .pg-lockup img { display: block; width: 100%; height: auto;
   filter: drop-shadow(0 16px 38px rgba(0, 0, 0, 0.62)); }
+.pg-wordmark { display: block; margin-top: 10px; font-family: Cinzel, Georgia, serif;
+  font-size: clamp(22px, 3.8vw, 36px); line-height: 1.12; letter-spacing: 1.8px;
+  text-transform: uppercase; color: #e6d7a8; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.65); }
 .pg-hero-copy { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 /* First in its column now, so the gap it used to keep from the title is
    the hero's flex gap instead. */
@@ -201,7 +204,7 @@ export function buildPage(variant: string, withHero: boolean): Page {
   const root = el('div', `pg ${variant}`);
   const inner = el('div', 'pg-inner');
   const bar = el('nav', 'pg-bar');
-  const brand = el('div', 'pg-brand', 'Claude of Legends');
+  const brand = el('div', 'pg-brand', 'Legends Arena');
   const links = el('div', 'pg-bar-links');
   const right = el('div', 'pg-bar-right');
   bar.append(brand, links, right);

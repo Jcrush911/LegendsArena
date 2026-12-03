@@ -19,7 +19,7 @@ export const PRACTICE_BOTS: readonly PracticeBots[] = ['gentle', 'normal', 'rang
 export const DEFAULT_PRACTICE_BOTS: PracticeBots = 'gentle';
 
 // What the select's row is called.
-export const PRACTICE_BOTS_LABEL = 'Enemy bots';
+export const PRACTICE_BOTS_LABEL = 'Боты противника';
 
 // Any junk from storage in, one of the three out.
 export function clampPracticeBots(raw: unknown): PracticeBots {
@@ -28,23 +28,23 @@ export function clampPracticeBots(raw: unknown): PracticeBots {
 
 // What its button says.
 export function practiceBotsTitle(bots: PracticeBots): string {
-  return bots === 'gentle' ? 'Gentle' : bots === 'normal' ? 'Normal' : 'None (Range)';
+  return bots === 'gentle' ? 'Щадящий режим' : bots === 'normal' ? 'Обычный режим' : 'Без ботов (Полигон)';
 }
 
 // What a long look at its button tells, the Gentle player's threshold
 // read off its playbook so the two cannot drift apart.
 export function practiceBotsHint(bots: PracticeBots): string {
-  if (bots === 'normal') return 'Normal: the house bots every other match meets.';
+  if (bots === 'normal') return 'Обычный режим: стандартные игровые боты.';
   if (bots === 'range') {
     return (
-      'None (Range): your champion alone in its base with two Strikeposts, ' +
-      'one bare and one plated, to try a kit on. They never fall.'
+      'Полигон: ваш герой один на базе и две тренировочные мишени — ' +
+      'обычная и бронированная. Они не разрушаются.'
     );
   }
   const at = `${Math.floor(GENTLE_FROM_S / 60)}:${String(GENTLE_FROM_S % 60).padStart(2, '0')}`;
   return (
-    'Gentle: they trade back when hit, never dive a tower, and start no fight ' +
-    `of their own before ${at} and level ${GENTLE_FROM_LEVEL}.`
+    'Щадящий режим: боты отвечают на атаки, не заходят под башни и сами не начинают бой ' +
+    `до ${at} и ${GENTLE_FROM_LEVEL}-го уровня.`
   );
 }
 
@@ -61,5 +61,5 @@ export function practiceOpponents(seats: readonly HouseSeat[], bots: PracticeBot
 // says why in the row's note. Null for every other choice, whose lane row
 // works as in any match.
 export function practiceLaneNote(bots: PracticeBots | null): string | null {
-  return bots === 'range' ? 'The Range has no lanes: you start in your base.' : null;
+  return bots === 'range' ? 'На Полигоне нет линий: вы начинаете на своей базе.' : null;
 }

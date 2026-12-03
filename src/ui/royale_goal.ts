@@ -75,7 +75,7 @@ export interface GoalModel {
 
 // A count as the own panel writes it ("1,000").
 export function goalCount(n: number): string {
-  return n.toLocaleString('en-US');
+  return n.toLocaleString('ru-RU');
 }
 
 export function goalModel(before: number, earned: number): GoalModel {
@@ -86,10 +86,11 @@ export function goalModel(before: number, earned: number): GoalModel {
   const step = goalStep(after);
   const reached = step.level > was.level ? step.level : null;
   const left = step.to - after;
-  const got =
-    gain === 0
-      ? 'No points this match'
-      : `+${goalCount(gain)} ${gain === 1 ? 'point' : 'points'} this match`;
+  const pointsWord = (n: number): string => {
+    const m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? 'очко' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'очка' : 'очков';
+  };
+  const got = gain === 0 ? 'За матч очков не начислено' : `+${goalCount(gain)} ${pointsWord(gain)} за матч`;
   return {
     level: step.level,
     next: step.level + 1,
@@ -98,8 +99,8 @@ export function goalModel(before: number, earned: number): GoalModel {
     now: goalShare(after, step),
     earned: gain,
     left,
-    title: reached !== null ? `Level ${reached} reached` : `Level ${step.level}`,
-    line: `${got} · ${goalCount(left)} more to Level ${step.level + 1}`,
+    title: reached !== null ? `Достигнут уровень ${reached}` : `Уровень ${step.level}`,
+    line: `${got} · ещё ${goalCount(left)} ${pointsWord(left)} до уровня ${step.level + 1}`,
   };
 }
 

@@ -24,8 +24,8 @@ import {
 
 describe('the words', () => {
   it('says every lane in full, and the forest as the forest', () => {
-    expect(LANE_CHOICES.map(laneTitle)).toEqual(['Top lane', 'Mid lane', 'Bot lane', 'The forest']);
-    expect(LANE_CHOICES.map(laneWords)).toEqual(['top lane', 'mid lane', 'bot lane', 'the forest']);
+    expect(LANE_CHOICES.map(laneTitle)).toEqual(['Верхняя линия', 'Центральная линия', 'Нижняя линия', 'Лес']);
+    expect(LANE_CHOICES.map(laneWords)).toEqual(['на верхней линии', 'на центральной линии', 'на нижней линии', 'в лесу']);
   });
 });
 
@@ -99,7 +99,7 @@ describe('the claims beside the player', () => {
 describe('the forest warning', () => {
   it('warns a champion the fill would never post there, and nobody else', () => {
     expect(forestWarning('jungle', 'Sylra', 'Mage')).toBe(
-      'Sylra is not built for the forest: camps will be slow.',
+      'Сильра не подходит для леса: зачистка лагерей будет медленной.',
     );
     expect(forestWarning('jungle', 'Torv', 'Support')).not.toBeNull();
     expect(forestWarning('jungle', 'Korrath', 'Tank')).toBeNull();
@@ -134,15 +134,15 @@ describe('the lane board', () => {
       { seat: 3, lane: null, locked: false },
     ];
     const board = laneBoard(claims, players, 0, 'bot');
-    expect(board.map((r) => r.label)).toEqual(['Top lane', 'Mid lane', 'Bot lane', 'The forest']);
+    expect(board.map((r) => r.label)).toEqual(['Верхняя линия', 'Центральная линия', 'Нижняя линия', 'Лес']);
     // The player's own claim is not repeated: they are where their row says.
-    expect(board.map((r) => r.who)).toEqual([[], ['Wanderer 0421'], ['You'], []]);
+    expect(board.map((r) => r.who)).toEqual([[], ['Wanderer 0421'], ['Вы'], []]);
     expect(board.map((r) => r.own)).toEqual([false, false, true, false]);
   });
 
   it('puts the player first beside a teammate on the same lane', () => {
     const claims: SelectClaim[] = [{ seat: 3, lane: 'bot', locked: true }];
-    expect(laneBoard(claims, players, 0, 'bot')[2]?.who).toEqual(['You', 'Oren']);
+    expect(laneBoard(claims, players, 0, 'bot')[2]?.who).toEqual(['Вы', 'Oren']);
   });
 
   it('names the teammates who claim no lane yet, never the other team', () => {

@@ -55,6 +55,7 @@ import { buildPage, ensurePageCss, mountLiveStats, navLink } from './page';
 import { planetEmblem } from './planet_emblem';
 import { buildRepoLink } from './repo_link';
 import { ROYALE_LABEL, royaleArtUrl } from './royale_modes';
+import { t } from './i18n';
 
 // Only what the landing page adds to the shared chrome: the bento, which
 // is the home's row of tiles as a visitor can have it.
@@ -686,7 +687,7 @@ export function showLanding(
     };
 
     // --- the bar: the same one the home wears, with the little it needs ---
-    const toPlay = el('button', '', 'Play');
+    const toPlay = el('button', '', 'Играть');
     toPlay.type = 'button';
     toPlay.addEventListener('click', () => {
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
@@ -696,7 +697,7 @@ export function showLanding(
     // nothing; this one scrolls to the section that actually makes the
     // case, because being open is the thing this game has that the genre
     // does not and a five letter nav link was hiding it.
-    const toGive = el('button', '', 'Contribute');
+    const toGive = el('button', '', 'Поддержать проект');
     toGive.type = 'button';
     toGive.addEventListener('click', () => {
       root.querySelector('.pg-give')?.scrollIntoView({ behavior: 'smooth' });
@@ -708,22 +709,22 @@ export function showLanding(
     bar.right.appendChild(navLink('GitHub', REPO));
     // Last, and quiet, but on the page a first-time visitor actually
     // reads: a site that counts anything owes them somewhere to look.
-    bar.right.appendChild(navLink('Privacy', PRIVACY));
+    bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
     // --- hero: the lockup, and the copy beside it ---
     // The name is art here rather than text: the lockup carries the crest
     // over the wordmark, so the bar needs no crest of its own. Still an h1,
     // because the page's heading is the game's name either way.
     const logo = el('img', '');
-    logo.src = '/logo.webp';
-    logo.alt = 'Claude of Legends';
-    logo.width = 960;
-    logo.height = 1181;
+    logo.src = '/icon-192.png';
+    logo.alt = 'Эмблема Legends Arena';
+    logo.width = 192;
+    logo.height = 192;
     logo.decoding = 'async';
     // The one image above the fold, and the largest thing on the page.
     logo.fetchPriority = 'high';
     const title = el('h1', 'pg-lockup');
-    title.appendChild(logo);
+    title.append(logo, el('span', 'pg-wordmark', 'Legends Arena'));
 
     const copy = el('div', 'pg-hero-copy');
     // What the game is, then the news under it in gold: every match is on
@@ -766,8 +767,8 @@ export function showLanding(
     const sayAccount = (words: ReturnType<typeof accountCardWords>): void => {
       online.hidden = words === null;
       if (!words) return;
-      onlineTitle.textContent = words.title;
-      onlineLine.textContent = words.line;
+      onlineTitle.textContent = t(words.title);
+      onlineLine.textContent = t(words.line);
     };
     sayAccount(accountCardWords(null));
     online.append(onlineTitle, onlineLine);
@@ -875,7 +876,7 @@ export function showLanding(
     // The word New on the title's own line, so a short screen can leave
     // the kicker out and keep it.
     const newTitle = el('h2', '');
-    newTitle.append(el('span', 'pg-new-tag', NEW_TAG), ` ${NEW_TITLE}`);
+    newTitle.append(el('span', 'pg-new-tag', NEW_TAG), ` ${t(NEW_TITLE)}`);
     bannerWords.append(el('div', 'pg-new-kicker', ROYALE_LABEL), newTitle, el('p', '', NEW_LINE));
     banner.append(planetEmblem('respawn'), bannerWords);
     playCard.append(banner, presence, playBtn, wayList);
@@ -1027,7 +1028,7 @@ export function showLanding(
     give.append(
       el('h2', '', CONTRIBUTE_TITLE),
       el('p', '', CONTRIBUTE_LEAD),
-      buildRepoLink('Open the repository'),
+      buildRepoLink('Открыть репозиторий'),
     );
     const giveRow = el('div', 'pg-give-row');
     for (const way of CONTRIBUTE_WAYS) {

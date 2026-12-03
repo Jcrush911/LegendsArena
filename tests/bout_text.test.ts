@@ -85,18 +85,18 @@ const start = (over: Partial<BoutStart> = {}): BoutStart => ({
 describe("a bout's top line", () => {
   it("says the bout's name and number through the Lull", () => {
     const drop = snap({ st: 'drop' });
-    expect(boutTopLine(STARGLEAN, 2, drop, 3)).toBe('Starglean · Bout 3 of 6');
-    expect(boutTopLine(LASTWICK, 5, drop, 3)).toBe('Lastwick · the Final');
+    expect(boutTopLine(STARGLEAN, 2, drop, 3)).toBe('Старглин · Раунд 3 из 6');
+    expect(boutTopLine(LASTWICK, 5, drop, 3)).toBe('Ластуик · Финал');
   });
 
   it('then its name, its clock and its count', () => {
     // Starglean: the seat's gleaned and its place, the clock to 105 s.
     const r = snap({ tf: { c: 7, pl: 2, bc: 9 } });
-    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57)).toBe('Starglean · 0:48 · 7 gleaned, 2nd');
+    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57)).toBe('Старглин · 0:48 · 7 собрано, 2-е место');
     // Lastwick: those still standing, the clock to the light going out
     // (104 s), not to its backstop at 120.
     const l = snap({ v: 'one_life', alive: 5 });
-    expect(boutTopLine(LASTWICK, 1, l, 10 + 51)).toBe('Lastwick · 0:53 · 5 left');
+    expect(boutTopLine(LASTWICK, 1, l, 10 + 51)).toBe('Ластуик · 0:53 · 5 осталось');
     expect(boutClockLeft(LASTWICK, l, 10)).toBe(104);
     expect(boutClockLeft(STARGLEAN, r, 10)).toBe(105);
     expect(boutClockLeft(STARGLEAN, r, 400)).toBe(0);
@@ -104,14 +104,14 @@ describe("a bout's top line", () => {
 
   it('drops the name and the count word on a phone', () => {
     const r = snap({ tf: { c: 7, pl: 2, bc: 9 } });
-    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57, true)).toBe('0:48 · 7, 2nd');
-    expect(boutTopLine(LASTWICK, 1, snap({ alive: 5 }), 10 + 51, true)).toBe('0:53 · 5 left');
+    expect(boutTopLine(STARGLEAN, 2, r, 10 + 57, true)).toBe('0:48 · 7, 2-е место');
+    expect(boutTopLine(LASTWICK, 1, snap({ alive: 5 }), 10 + 51, true)).toBe('0:53 · 5 осталось');
   });
 
   it('reads a count before any tf line, and a count of seconds held to a tenth', () => {
-    expect(boutCount(STARGLEAN, snap())).toBe('0 gleaned');
+    expect(boutCount(STARGLEAN, snap())).toBe('0 собрано');
     expect(boutCount(STARGLEAN, snap(), true)).toBe('0');
-    expect(boutCount(STARGLEAN, snap({ tf: { c: 3, pl: 0, bc: 3 } }))).toBe('3 gleaned');
+    expect(boutCount(STARGLEAN, snap({ tf: { c: 3, pl: 0, bc: 3 } }))).toBe('3 собрано');
     expect(countText(12.25)).toBe('12.3');
     expect(countText(12)).toBe('12');
     expect(countText(-1)).toBe('0');
@@ -120,18 +120,18 @@ describe("a bout's top line", () => {
 
 describe("a bout's win line and pill", () => {
   it('says the rule and the bout, the Final as such, nothing in the Lull', () => {
-    expect(boutWinLine(STARGLEAN, 2, snap())).toBe('Most gleaned wins · Bout 3 of 6');
+    expect(boutWinLine(STARGLEAN, 2, snap())).toBe('Собери больше · Раунд 3 из 6');
     const EMBERSTRAY = BOUT_KINDS.find((k) => k.id === 'emberstray')!;
-    expect(boutWinLine(EMBERSTRAY, 2, snap())).toBe('Hold the Glow longest · Bout 3 of 6');
+    expect(boutWinLine(EMBERSTRAY, 2, snap())).toBe('Дольше в Свете · Раунд 3 из 6');
     expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }))).toBe(
-      '12.4 s held, 2nd',
+      '12.4 с в Свете, 2-е место',
     );
-    expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }), true)).toBe('12.4, 2nd');
+    expect(boutCount(EMBERSTRAY, snap({ tf: { c: 12.4, pl: 2, bc: 20 } }), true)).toBe('12.4, 2-е место');
     expect(boutWinLine(LASTWICK, 5, snap())).toBe(
-      'Last one standing wins · Bout 6 of 6 · the Final',
+      'Последний выживший · Раунд 6 из 6 · Финал',
     );
-    expect(boutWinLine(LASTWICK, 5, snap(), true)).toBe('Last one standing wins · the Final');
-    expect(boutWinLine(STARGLEAN, 2, snap(), true)).toBe('Most gleaned wins · 3 of 6');
+    expect(boutWinLine(LASTWICK, 5, snap(), true)).toBe('Последний выживший · Финал');
+    expect(boutWinLine(STARGLEAN, 2, snap(), true)).toBe('Собери больше · 3 из 6');
     expect(boutWinLine(STARGLEAN, 2, snap({ st: 'drop' }))).toBeNull();
   });
 
@@ -146,43 +146,43 @@ describe("a bout's win line and pill", () => {
 describe('the bushels chip and the end beat', () => {
   it("reads the seat's bushels and place off the table it started with", () => {
     expect(ownStanding(start())).toEqual({ bushels: 9, place: 2 });
-    expect(bushelsChip(start())).toBe('9 bushels · 2nd');
-    expect(bushelsText(1)).toBe('1 bushel');
+    expect(bushelsChip(start())).toBe('9 снопов · 2-е место');
+    expect(bushelsText(1)).toBe('1 сноп');
     expect(bushelsChip(start({ s: 42 }))).toBeNull();
   });
 
   it("names the last bout's winner and its kind, from the prize's seat", () => {
     const name = (id: string): string | null => BOUT_KINDS.find((k) => k.id === id)?.name ?? null;
     const w = lastWinner(start(), name);
-    expect(w).toEqual({ seat: 3, name: 'Seat 3', kind: 'Starglean', self: false });
-    expect(endBeatText(w!)).toBe('STARGLEAN · Seat 3');
-    expect(endBeatText({ ...w!, self: true })).toBe('STARGLEAN · You');
+    expect(w).toEqual({ seat: 3, name: 'Seat 3', kind: 'Старглин', self: false });
+    expect(endBeatText(w!)).toBe('СТАРГЛИН · Seat 3');
+    expect(endBeatText({ ...w!, self: true })).toBe('СТАРГЛИН · Вы');
     // None in the first bout, nor without a prize's seat.
     expect(lastWinner(start({ b: 0 }), name)).toBeNull();
     expect(lastWinner(start({ p: undefined }), name)).toBeNull();
   });
 
   it('says a fall out of a One life bout, and its place of eight', () => {
-    expect(boutOutLine(undefined, false)).toBe('Out until the next bout');
-    expect(boutOutLine(6, false)).toBe(`Out until the next bout · 6th of ${BOUT_SEATS}`);
-    expect(boutOutLine(3, true)).toBe('Out of the Final · 3rd of 8');
+    expect(boutOutLine(undefined, false)).toBe('Выбыли до следующего раунда');
+    expect(boutOutLine(6, false)).toBe(`Выбыли до следующего раунда · 6-е место из ${BOUT_SEATS}`);
+    expect(boutOutLine(3, true)).toBe('Выбыли из финала · 3-е место из 8');
   });
 
   it("says the gathering's people and seconds", () => {
-    expect(gatherLine(2, 8, 13.2)).toBe('2 of 8 people · starts in 14 s');
-    expect(gatherLine(1, 8, 0)).toBe('1 of 8 people · starts in 0 s');
+    expect(gatherLine(2, 8, 13.2)).toBe('2 из 8 игроков · начало через 14 с');
+    expect(gatherLine(1, 8, 0)).toBe('1 из 8 игроков · начало через 0 с');
   });
 });
 
 describe("the bout's card", () => {
   it("is the kind's own, titled with its name and number", () => {
     expect(boutCardWords(STARGLEAN, 2)).toEqual({
-      title: 'Starglean · Bout 3 of 6',
-      lines: [...STARGLEAN.card],
+      title: 'Старглин · Раунд 3 из 6',
+      lines: ['Соберите больше добычи', 'Тайник — 1, золото — 2, семя — 3', 'Победа отнимает добычу врага'],
     });
     const final = boutCardWords(LASTWICK, 5);
-    expect(final.title).toBe('Lastwick · the Final');
-    expect(final.lines).toEqual([...LASTWICK.card]);
+    expect(final.title).toBe('Ластуик · Финал');
+    expect(final.lines).toEqual(['Последний выживший побеждает', 'Гибель исключает до раунда', 'Оставайтесь внутри света']);
     // Every kind keeps to a win card's four lines at most.
     for (const kind of BOUT_KINDS) {
       expect(boutCardWords(kind, 5).lines.length).toBeLessThanOrEqual(4);

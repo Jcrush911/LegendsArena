@@ -32,20 +32,20 @@ const RESULT: ThornfrayResult = {
 describe("a Thornfray's end", () => {
   it('says the place, the bushels, the winner and the points', () => {
     const m = thornfrayEnd(RESULT, kindName);
-    expect(m.title).toBe('You placed 2nd of 8');
+    expect(m.title).toBe('Ваше место: 2-е место из 8');
     expect(m.won).toBe(false);
     expect(m.lines).toEqual([
-      '17 bushels · 1 bout won',
-      'Fogtinder takes the Thornfray, 21 bushels.',
-      '+45 ladder points this match',
+      '17 снопов · 1 раунд выигран',
+      'Fogtinder победил в испытании «Сумрачный поход» — 21 сноп.',
+      'За матч начислено очков рейтинга: +45',
     ]);
   });
 
   it('says the win, and no points line when none were banked', () => {
     const m = thornfrayEnd({ ...RESULT, place: 1, points: 0 }, kindName);
-    expect(m.title).toBe('Thornfray won');
+    expect(m.title).toBe('Испытание пройдено!');
     expect(m.won).toBe(true);
-    expect(m.lines).toEqual(['17 bushels · 1 bout won']);
+    expect(m.lines).toEqual(['17 снопов · 1 раунд выигран']);
   });
 
   it('lists the table best first, the person marked, and their bouts in order', () => {
@@ -55,13 +55,13 @@ describe("a Thornfray's end", () => {
       [2, 'Wren', 17, 1, false, true],
       [3, 'Moss', 3, 0, true, false],
     ]);
-    expect(m.bouts).toEqual(['1. Lastwick 1st +5', '2. Starglean 4th +2']);
+    expect(m.bouts).toEqual(['1. Lastwick 1-е +5', '2. Starglean 4-е +2']);
     expect(boutLine(3, 'Unknown', 0, -1)).toBe('3. Unknown - +0');
-    expect(boutsWonText(2)).toBe('2 bouts won');
+    expect(boutsWonText(2)).toBe('2 раунда выиграно');
   });
 
-  it('offers Play again, the battle royale and home', () => {
+  it('offers Играть снова, the battle royale and home', () => {
     const m = thornfrayEnd(RESULT, kindName);
-    expect([m.again, m.other, m.home]).toEqual(['Play again', 'Battle royale', 'Back home']);
+    expect([m.again, m.other, m.home]).toEqual(['Играть снова', 'Королевская битва', 'На главную']);
   });
 });

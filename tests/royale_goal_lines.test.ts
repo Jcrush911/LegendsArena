@@ -32,19 +32,19 @@ describe('the line', () => {
       next: 2,
       left: 50,
       share: GOAL_HEAD_START,
-      text: 'Level 1 · 50 points to Level 2',
+      text: 'Уровень 1 · 50 очков до уровня 2',
     });
     // Level 3 runs from 125 to 225.
     const l = goalLine(155);
     expect(l).toMatchObject({ level: 3, next: 4, left: 70 });
     expect(l.share).toBeCloseTo(0.3);
-    expect(l.text).toBe('Level 3 · 70 points to Level 4');
+    expect(l.text).toBe('Уровень 3 · 70 очков до уровня 4');
   });
 
   it('says one point in the singular', () => {
-    expect(goalLine(49).text).toBe('Level 1 · 1 point to Level 2');
-    expect(pointsText(1)).toBe('1 point');
-    expect(pointsText(0)).toBe('0 points');
+    expect(goalLine(49).text).toBe('Уровень 1 · 1 очко до уровня 2');
+    expect(pointsText(1)).toBe('1 очко');
+    expect(pointsText(0)).toBe('0 очков');
   });
 
   it('reads junk as nothing and caps a stored total', () => {
@@ -57,18 +57,18 @@ describe('the line', () => {
 
 describe('the note under the pop in play', () => {
   it('says where the points leave the bar', () => {
-    expect(goalPopNote(20, 30)).toBe('20 to Level 2');
-    expect(goalPopNote(124, 125)).toBe('Level 3 reached');
+    expect(goalPopNote(20, 30)).toBe('20 очков до уровня 2');
+    expect(goalPopNote(124, 125)).toBe('Достигнут уровень 3');
   });
 
   it('says the level reached, the highest, when one award climbs past two', () => {
-    expect(goalPopNote(40, 130)).toBe('Level 3 reached');
+    expect(goalPopNote(40, 130)).toBe('Достигнут уровень 3');
   });
 
   it('agrees with the line the wash shows after it', () => {
     const after = 87;
     const line = goalLine(after);
-    expect(goalPopNote(82, after)).toBe(`${line.left} to Level ${line.next}`);
+    expect(goalPopNote(82, after)).toBe(`${line.left} очков до уровня ${line.next}`);
   });
 
   // A match's count whose browser read `cached` before the match.
@@ -81,17 +81,17 @@ describe('the note under the pop in play', () => {
   it("reads the line's total off the count, not the browser's copy", () => {
     const track = counted(900);
     track.earn(10, 40);
-    expect(goalPopNoteOn(track, 10)).toBe('10 to Level 2');
+    expect(goalPopNoteOn(track, 10)).toBe('10 очков до уровня 2');
     const climb = counted(0);
     climb.earn(10, 130);
-    expect(goalPopNoteOn(climb, 10)).toBe('Level 3 reached');
+    expect(goalPopNoteOn(climb, 10)).toBe('Достигнут уровень 3');
   });
 
   it('counts from the copy until a message carries the total', () => {
     const track = counted(20);
     track.earn(10);
-    expect(goalPopNoteOn(track, 10)).toBe('20 to Level 2');
-    expect(goalPopNoteOn(track, 0)).toBe('20 to Level 2');
+    expect(goalPopNoteOn(track, 10)).toBe('20 очков до уровня 2');
+    expect(goalPopNoteOn(track, 0)).toBe('20 очков до уровня 2');
   });
 });
 
@@ -113,7 +113,7 @@ describe('the level said before the card', () => {
       const tile = levelTile(own);
       const line = goalLine(points);
       expect(tile.value).toBe(String(line.level));
-      expect(tile.line).toBe(`${pointsText(line.left)} to Level ${line.next}`);
+      expect(tile.line).toBe(`${pointsText(line.left)} до уровня ${line.next}`);
       expect(tile.share).toBeCloseTo(line.share, 9);
     }
   });
@@ -143,39 +143,39 @@ describe('every place the level shows, for the same points', () => {
       // The own panel's tile, the words every other place repeats.
       const tile = levelTile(own);
       const wants = tile.line;
-      const left = wants.replace(/ points? to Level \d+$/, '');
       // The wash of a Respawn death and the home's greeting.
       const line = goalLine(points);
-      expect(line.text).toBe(`Level ${tile.value} · ${wants}`);
+      const left = pointsText(line.left);
+      expect(line.text).toBe(`Уровень ${tile.value} · ${wants}`);
       expect(goalWelcome({ points, best: 0, picked: true })?.text).toBe(line.text);
       // The pause menu's and the end screen's ladder box.
       expect(levelText(points)).toBe(line.text);
       // The note under a pop that lands on this total without a new level.
       if (points > step.from)
-        expect(goalPopNote(points - 1, points)).toBe(`${left} to Level ${line.next}`);
+        expect(goalPopNote(points - 1, points)).toBe(`${left} до уровня ${line.next}`);
       // Respawn's end card, its bar and its Play the next match, for a
       // match that brought the line here without a new level.
       const card = goalModel(step.from, points - step.from);
       expect(card.level).toBe(line.level);
-      expect(card.line.endsWith(` · ${left} more to Level ${line.next}`)).toBe(true);
+      expect(card.line.endsWith(` · ещё ${left} до уровня ${line.next}`)).toBe(true);
       expect(nextMatchNote(card)).toBe(wants);
     }
   });
 
   it('writes a thousand and more as the panel does', () => {
-    expect(goalLine(19_475).text).toBe('Level 39 · 1,000 points to Level 40');
-    expect(goalPopNote(19_000, 19_475)).toBe('Level 39 reached');
-    expect(goalPopNote(19_475, 19_476)).toBe('999 to Level 40');
-    expect(goalPopNote(19_474, 19_475)).toBe('Level 39 reached');
-    expect(goalModel(19_475, 0).line).toBe('No points this match · 1,000 more to Level 40');
-    expect(goalModel(0, 1_200).line).toMatch(/^\+1,200 points this match · /);
+    expect(goalLine(19_475).text).toBe('Уровень 39 · 1\u00a0000 очков до уровня 40');
+    expect(goalPopNote(19_000, 19_475)).toBe('Достигнут уровень 39');
+    expect(goalPopNote(19_475, 19_476)).toBe('999 очков до уровня 40');
+    expect(goalPopNote(19_474, 19_475)).toBe('Достигнут уровень 39');
+    expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1\u00a0000 очков до уровня 40');
+    expect(goalModel(0, 1_200).line).toMatch(/^\+1\u00a0200 очков за матч · /);
   });
 });
 
 describe('the note under Play the next match', () => {
   it("says the points the card's next level still wants", () => {
-    expect(nextMatchNote(goalModel(30, 34))).toBe('61 points to Level 3');
-    expect(nextMatchNote(goalModel(40, 100))).toBe('85 points to Level 4');
+    expect(nextMatchNote(goalModel(30, 34))).toBe('61 очко до уровня 3');
+    expect(nextMatchNote(goalModel(40, 100))).toBe('85 очков до уровня 4');
     expect(nextMatchNote(null)).toBeNull();
   });
 });
@@ -189,13 +189,13 @@ describe('the greeting', () => {
 
   it("greets a line with points with its level and the next level's points", () => {
     const back = goalWelcome({ ...fresh, points: 155 });
-    expect(back?.text).toBe('Level 3 · 70 points to Level 4');
+    expect(back?.text).toBe('Уровень 3 · 70 очков до уровня 4');
     expect(back).toEqual(goalLine(155));
-    expect(WELCOME_BACK).toBe('Welcome back');
+    expect(WELCOME_BACK).toBe('С возвращением');
   });
 
   it('greets one that played without points yet, from the first level', () => {
-    expect(goalWelcome({ ...fresh, picked: true })?.text).toBe('Level 1 · 50 points to Level 2');
+    expect(goalWelcome({ ...fresh, picked: true })?.text).toBe('Уровень 1 · 50 очков до уровня 2');
     expect(goalWelcome({ ...fresh, best: 2 })?.level).toBe(1);
   });
 

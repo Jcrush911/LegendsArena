@@ -12,18 +12,18 @@ import { nameSuggestion } from './points_text';
 export type LobbyMsg = Extract<ServerMsg, { t: 'lobby' }>;
 
 export const LOBBY_HOST_TAG = 'host';
-export const LOBBY_YOU_TAG = '(you)';
-export const LOBBY_PLAYING_TAG = 'in the match';
-export const LOBBY_BACK_TAG = 'coming back';
+export const LOBBY_YOU_TAG = '(вы)';
+export const LOBBY_PLAYING_TAG = 'в матче';
+export const LOBBY_BACK_TAG = 'возвращается';
 // A member whose connection dropped, held for a short grace: a reload, a
 // phone that slept. Never counted as coming back from the match.
-export const LOBBY_AWAY_TAG = 'reconnecting';
-export const LOBBY_REMOVE = 'Remove';
-export const LOBBY_CHANGE = 'Change';
-export const LOBBY_REJOIN = 'Rejoin the match';
+export const LOBBY_AWAY_TAG = 'переподключается';
+export const LOBBY_REMOVE = 'Удалить';
+export const LOBBY_CHANGE = 'Изменить';
+export const LOBBY_REJOIN = 'Вернуться в матч';
 // The end screen's first button and the party queue's Cancel when the
 // session belongs to a lobby that lives on.
-export const LOBBY_BACK_TO = 'Back to the lobby';
+export const LOBBY_BACK_TO = 'Назад в лобби';
 // How long a notice (a refusal that leaves the lobby standing) stays up,
 // unless the next one takes its place.
 export const LOBBY_NOTICE_MS = 8000;
@@ -106,29 +106,29 @@ export function canStart(msg: LobbyMsg): boolean {
 
 export function lobbyStatus(msg: LobbyMsg): { line: string; rejoin: boolean } {
   if (msg.seat && (msg.phase === 'select' || msg.phase === 'match')) {
-    return { line: 'Your seat in this match is kept for you.', rejoin: true };
+    return { line: 'Ваше место в этом матче сохранено.', rejoin: true };
   }
   if (msg.phase === 'select') {
     return {
-      line: 'Your lobby is choosing champions. You will play the next match.',
+      line: 'В лобби выбирают героев. Вы сыграете в следующем матче.',
       rejoin: false,
     };
   }
   if (msg.phase === 'match') {
-    return { line: 'Your lobby is in a match. You will play the next one.', rejoin: false };
+    return { line: 'В лобби идёт матч. Вы сыграете в следующем.', rejoin: false };
   }
   if (msg.phase === 'queue') {
-    return { line: 'Your lobby is queued for a match. You will play the next one.', rejoin: false };
+    return { line: 'Лобби ожидает начала матча. Вы сыграете в следующем.', rejoin: false };
   }
   // The host is named even while reconnecting: the server holds the host's
   // place through the grace. Only a return from the match is counted.
   const parts: string[] = [];
   if (!msg.host) {
     const host = msg.players.find((p) => p.host);
-    parts.push(host ? `Waiting for ${host.name} to start.` : 'Waiting for the host to start.');
+    parts.push(host ? `Ожидаем, когда ${host.name} начнёт игру.` : 'Ожидаем начала игры от создателя лобби.');
   }
   const back = msg.players.filter((p) => p.back).length;
-  if (back > 0) parts.push(`${back} coming back from the match.`);
+  if (back > 0) parts.push(`${back} игрок(а) возвращается после матча.`);
   return { line: parts.join(' '), rejoin: false };
 }
 
@@ -154,7 +154,7 @@ export function lobbyHint(msg: LobbyMsg, guest: boolean): string | null {
   if (!guest || !msg.host) return null;
   const me = msg.players.find((p) => p.you);
   if (!me || !handedOutName(me.name)) return null;
-  return `Friends see you as ${me.name}. Change it so they know it is you.`;
+  return `Друзья видят ваше имя: ${me.name}. Измените его, чтобы вас узнавали.`;
 }
 
 // A join session told the lobby is gone: `returning` when the code came
@@ -164,17 +164,17 @@ export function lobbyClosedWords(
   returning: boolean,
   guest: boolean,
 ): { title: string; line: string; button: string } {
-  const button = guest ? 'Back' : 'Back to menu';
+  const button = guest ? 'Назад' : 'В меню';
   if (returning) {
     return {
-      title: 'Your lobby has closed',
-      line: 'It stayed empty too long, or the game was updated. Open a new one and send the new link.',
+      title: 'Ваше лобби закрыто',
+      line: 'Лобби слишком долго пустовало или игра обновилась. Создайте новое лобби и отправьте друзьям новую ссылку.',
       button,
     };
   }
   return {
-    title: 'This lobby has closed',
-    line: 'Ask your friend for a new link, or open your own.',
+    title: 'Это лобби закрыто',
+    line: 'Попросите друга прислать новую ссылку или создайте своё лобби.',
     button,
   };
 }

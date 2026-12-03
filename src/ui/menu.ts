@@ -38,6 +38,7 @@ import {
 import { describeAbility, describeSigil } from './describe';
 import { startBackdrop } from './home_backdrop';
 import { t } from './i18n';
+import { championDisplayName, championRoleLabel } from './champion_localization';
 import { type SaveOutcome, saveName } from './ladder_box';
 import {
   botLane,
@@ -460,12 +461,12 @@ export function showQueue(
   container: HTMLElement,
   onStartNow: () => void,
   onCancel: () => void,
-  cancelLabel = 'Cancel',
+  cancelLabel = 'Отмена',
 ): QueueController {
   const { root, card } = screen(container);
-  card.append(el('h1', 'menu-title', 'In queue'));
-  const status = el('div', 'menu-status', 'Joining the queue...');
-  const startNow = el('button', 'menu-btn primary', 'Start now with bots') as HTMLButtonElement;
+  card.append(el('h1', 'menu-title', 'В очереди'));
+  const status = el('div', 'menu-status', 'Подключение к очереди...');
+  const startNow = el('button', 'menu-btn primary', 'Начать сейчас с ботами') as HTMLButtonElement;
   startNow.addEventListener('click', () => {
     // Inside the click gesture, so the match opens already fullscreen.
     requestGameFullscreen();
@@ -480,8 +481,8 @@ export function showQueue(
   return {
     setStatus(count, _needed, startsIn, ready) {
       const text = queueText(count, startsIn, ready);
-      status.textContent = text.status;
-      startNow.textContent = text.button;
+      status.textContent = t(text.status);
+      startNow.textContent = t(text.button);
       startNow.disabled = ready;
     },
     remove() {
@@ -515,19 +516,19 @@ export interface LobbyHandlers {
 export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyController {
   const { root, card } = screen(container);
   card.classList.add('lobby');
-  card.append(el('h1', 'menu-title', 'Private lobby'));
+  card.append(el('h1', 'menu-title', 'Своя комната'));
   const codeEl = el('div', 'menu-code', '------');
 
   // The invite link: one click to share, one click for the friend to land
   // here (src/main.ts consumes ?join=CODE at boot).
   let link = '';
-  const copy = el('button', 'menu-btn', 'Copy invite link');
+  const copy = el('button', 'menu-btn', 'Скопировать ссылку-приглашение');
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = 'Link copied!';
+      copy.textContent = t('Link copied!');
       window.setTimeout(() => {
-        copy.textContent = 'Copy invite link';
+        copy.textContent = t('Скопировать ссылку-приглашение');
       }, 1600);
     });
   });
@@ -544,7 +545,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let noticeTimer = 0;
   const showNoticeLine = (text: string): void => {
     window.clearTimeout(noticeTimer);
-    notice.textContent = text;
+    notice.textContent = t(text);
     notice.hidden = false;
     noticeTimer = window.setTimeout(() => {
       notice.hidden = true;
@@ -556,9 +557,9 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   const teamsWrap = el('div', 'menu-teams');
   const cols = ([0, 1] as const).map((team) => {
     const box = el('div', `menu-team ${team === 0 ? 'blue' : 'red'}`);
-    box.appendChild(el('h4', '', `Team ${team + 1}`));
+    box.appendChild(el('h4', '', `Команда ${team + 1}`));
     const list = el('div', 'menu-lobby-rows');
-    const btn = el('button', 'menu-btn', 'Play on this side');
+    const btn = el('button', 'menu-btn', 'Играть за эту команду');
     btn.addEventListener('click', () => h.onPickTeam(team));
     box.append(list, btn);
     teamsWrap.appendChild(box);
@@ -576,7 +577,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   field.setAttribute('autocapitalize', 'off');
   field.spellcheck = false;
   field.enterKeyHint = 'done';
-  field.setAttribute('aria-label', OWN_FIELD_LABEL);
+  field.setAttribute('aria-label', t(OWN_FIELD_LABEL));
   const save = el('button', 'menu-btn primary', OWN_SAVE) as HTMLButtonElement;
   save.type = 'submit';
   const cancel = el('button', 'menu-btn', OWN_CANCEL) as HTMLButtonElement;
@@ -589,7 +590,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let busy = false;
   const openName = (): void => {
     field.value = lobbyNameValue(myName);
-    nameSay.textContent = OWN_FIELD_HINT;
+    nameSay.textContent = t(OWN_FIELD_HINT);
     nameForm.hidden = false;
     field.focus();
     field.select();
@@ -607,7 +608,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     }
     const wrong = nameShapeError(typed);
     if (wrong) {
-      nameSay.textContent = wrong;
+      nameSay.textContent = t(wrong);
       field.focus();
       return;
     }
@@ -617,7 +618,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
       busy = false;
       save.disabled = false;
       if (!out.ok) {
-        nameSay.textContent = out.error;
+        nameSay.textContent = t(out.error);
         field.focus();
         return;
       }
@@ -632,7 +633,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     requestGameFullscreen();
     h.onRejoin();
   });
-  const start = el('button', 'menu-btn primary', 'Start match');
+  const start = el('button', 'menu-btn primary', 'Начать матч');
   start.style.display = 'none';
   start.addEventListener('click', () => {
     // Inside the click gesture, so the match opens already fullscreen.
@@ -641,10 +642,10 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   });
   // Host only, parties of up to five: the whole lobby queues publicly
   // on ONE side (the two-column split above is for private matches).
-  const party = el('button', 'menu-btn', 'Queue as a party') as HTMLButtonElement;
+  const party = el('button', 'menu-btn', 'В очередь группой') as HTMLButtonElement;
   party.style.display = 'none';
   party.addEventListener('click', h.onQueueParty);
-  const leave = el('button', 'menu-btn', 'Leave');
+  const leave = el('button', 'menu-btn', 'Выйти');
   leave.addEventListener('click', () => {
     window.clearTimeout(noticeTimer);
     root.remove();
@@ -653,7 +654,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   const actions = el('div', 'menu-lobby-actions');
   actions.append(rejoin, start, party, leave);
   card.append(
-    el('div', 'menu-label', 'Share this code'),
+    el('div', 'menu-label', 'Поделитесь этим кодом'),
     codeEl,
     copy,
     status,
@@ -671,7 +672,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     if (row.change) {
       const change = el('button', 'menu-lobby-link', LOBBY_CHANGE);
       change.type = 'button';
-      change.setAttribute('aria-label', OWN_CHANGE_LABEL);
+      change.setAttribute('aria-label', t(OWN_CHANGE_LABEL));
       change.addEventListener('click', openName);
       line.appendChild(change);
     }
@@ -697,20 +698,20 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
         col.list.replaceChildren(
           ...(members.length > 0
             ? members.map(rowEl)
-            : [el('div', 'menu-lobby-empty', 'Empty (bots fill in)')]),
+            : [el('div', 'menu-lobby-empty', 'Пусто (место займут боты)')]),
         );
         // Your own side needs no button; a full side takes nobody else.
         col.btn.style.display = msg.team === team ? 'none' : 'block';
         col.btn.disabled = seatedOn(msg.players, team) >= 5;
       }
       const said = lobbyStatus(msg);
-      status.textContent = said.line;
+      status.textContent = t(said.line);
       status.hidden = said.line === '';
       rejoin.style.display = said.rejoin ? 'block' : 'none';
       // A message without a notice leaves the last one up.
       if (msg.notice) showNoticeLine(msg.notice);
       const hinted = lobbyHint(msg, h.guest);
-      hint.textContent = hinted ?? '';
+      hint.textContent = hinted ? t(hinted) : '';
       hint.hidden = hinted === null;
       const starts = canStart(msg);
       start.style.display = starts ? 'block' : 'none';
@@ -824,7 +825,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   preloadChampionAssets();
   const { root, card } = screen(container);
   card.classList.add('select');
-  card.append(el('h1', 'menu-title', 'Champion select'));
+  card.append(el('h1', 'menu-title', 'Выбор героя'));
 
   // Online, the own team's box is its lane board (filled by renderLanes);
   // the other team's shows names only: lanes stay inside a team, as the
@@ -835,7 +836,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const teams = el('div', 'menu-teams');
     for (const t of [0, 1] as const) {
       const box = el('div', `menu-team ${t === 0 ? 'blue' : 'red'}`);
-      box.appendChild(el('h4', '', t === team ? `Team ${t + 1} (you)` : `Team ${t + 1}`));
+      box.appendChild(el('h4', '', t === team ? `Команда ${t + 1} (вы)` : `Команда ${t + 1}`));
       if (t === team) {
         box.classList.add('board');
         board = el('div', 'menu-board');
@@ -896,7 +897,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     laneNote.textContent =
       rangeNote ??
       (heldLane !== null
-        ? `Your bot holds ${laneWords(heldLane)}: its lane is set in the Academy.`
+        ? `Ваш бот закреплён ${laneWords(heldLane)}: линия настроена в Академии.`
         : (forestWarning(choice.lane, champName, role) ?? ''));
     if (board && roster) {
       board.textContent = '';
@@ -911,8 +912,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
           'div',
           'menu-board-note',
           waiting.length > 0
-            ? `Still choosing: ${waiting.join(', ')}. Bots fill the rest.`
-            : 'Bots fill the rest.',
+            ? `Ещё выбирают: ${waiting.join(', ')}. Остальные места займут боты.`
+            : 'Остальные места займут боты.',
         ),
       );
     }
@@ -980,7 +981,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     skinRow.textContent = '';
     const list = championId ? (SKINS[championId] ?? []) : [];
     for (const [i, s] of list.entries()) {
-      const btn = el('button', 'menu-skin', s.name) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin', t(s.name)) as HTMLButtonElement;
       btn.classList.toggle('picked', i === skinIndex);
       const swatch = el('span', 'menu-skin-swatch');
       const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
@@ -1006,16 +1007,16 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     portrait.alt = '';
     btn.appendChild(portrait);
     const body = el('div', 'menu-champ-body');
-    body.appendChild(el('div', 'menu-champ-name', c.name));
-    const role = el('div', 'menu-champ-role', c.role);
+    body.appendChild(el('div', 'menu-champ-name', championDisplayName(c.id, c.name)));
+    const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
-    body.appendChild(el('div', 'menu-champ-blurb', c.blurb));
+    body.appendChild(el('div', 'menu-champ-blurb', t(c.blurb)));
     btn.appendChild(body);
     attachTooltip(btn, () => [
-      `${c.name} (${c.role})`,
-      c.blurb,
-      `Passive, ${c.passive.name}: ${c.passive.description}`,
+      `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
+      t(c.blurb),
+      `Пассивное умение «${t(c.passive.name)}»: ${t(c.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
     ]);
     // Locked and free-this-week both need saying, and a locked card names
@@ -1023,7 +1024,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const standing = standingOf(collection ?? null, c.id);
     if (standing !== 'owned') {
       const line = el('div', `menu-champ-standing${standing === 'rotation' ? ' free' : ''}`);
-      line.textContent = standingLine(collection ?? null, c.id);
+      line.textContent = t(standingLine(collection ?? null, c.id));
       body.appendChild(line);
     }
     if (standing === 'locked') btn.classList.add('locked');
@@ -1032,11 +1033,11 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       if (standing === 'locked') {
         const away = matchesAway(collection ?? null, c.id);
         wallNote.textContent =
-          `${c.name.split(',')[0]} is not in your collection: ` +
-          `${standingLine(collection ?? null, c.id)}` +
+          `Героя «${championDisplayName(c.id, c.name)}» пока нет в вашей коллекции. ` +
+          `${t(standingLine(collection ?? null, c.id))}` +
           (away > 0
-            ? `, about ${away} more won match${away > 1 ? 'es' : ''} away. Recruit it under Champions.`
-            : '. You can recruit it now under Champions.');
+            ? `. До открытия осталось примерно ${away} побед.`
+            : '. Вы можете открыть его сейчас в разделе «Герои».');
         return;
       }
       wallNote.textContent = '';
@@ -1079,12 +1080,12 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   // rewritten twice a second, so a refusal written there is gone before it
   // is read (ADR 0018).
   const wallNote = el('div', 'menu-wall-note', '');
-  const lock = el('button', 'menu-btn primary', 'Lock in') as HTMLButtonElement;
+  const lock = el('button', 'menu-btn primary', 'Подтвердить выбор') as HTMLButtonElement;
   lock.disabled = true;
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
     lock.disabled = true;
-    lock.textContent = 'Locked';
+    lock.textContent = t('Locked');
     lockedIn = true;
     renderLanes();
     renderBotsChoice();
@@ -1105,7 +1106,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const botsGrid = el('div', 'menu-grid');
     for (const b of bots) {
       const btn = el('button', 'menu-champ bot') as HTMLButtonElement;
-      btn.appendChild(el('span', 'menu-champ-badge', 'BOT'));
+      btn.appendChild(el('span', 'menu-champ-badge', 'БОТ'));
       const portrait = document.createElement('img');
       portrait.className = 'menu-champ-portrait';
       setPortrait(portrait, b.championId, team === 0 ? 0x4a7dd6 : 0xd65c5c);
@@ -1113,13 +1114,13 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       btn.appendChild(portrait);
       const body = el('div', 'menu-champ-body');
       body.appendChild(el('div', 'menu-champ-name', b.name));
-      body.appendChild(el('div', 'menu-champ-role', `Your bot, v${b.version}`));
+      body.appendChild(el('div', 'menu-champ-role', `Ваш бот, версия ${b.version}`));
       const champ = CHAMPION_LIST.find((c) => c.id === b.championId);
       body.appendChild(
         el(
           'div',
           'menu-champ-blurb',
-          champ ? `Plays ${champ.name.split(',')[0]}. You coach.` : 'You coach.',
+          champ ? `Играет за ${champ.name.split(',')[0]}. Вы управляете им.` : 'Вы управляете ботом.',
         ),
       );
       btn.appendChild(body);
@@ -1141,7 +1142,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       champButtons.set(`bot:${b.id}`, btn);
       botsGrid.appendChild(btn);
     }
-    botsBlock = [el('div', 'menu-label', 'Your bots (the bot plays, you coach)'), botsGrid];
+    botsBlock = [el('div', 'menu-label', 'Ваши боты (бот играет, вы управляете)'), botsGrid];
   }
 
   // Forge queue: forged cards (own and community) share one builder wired
@@ -1172,7 +1173,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     attachTooltip(btn, () => [
       `${def.name}, ${def.title} (${def.role})`,
       def.tagline,
-      `Passive, ${resolved.passive.name}: ${resolved.passive.description}`,
+      `Пассивное умение «${t(resolved.passive.name)}»: ${t(resolved.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, resolved.abilities[k]).slice(0, 3).join(' ')),
     ]);
     btn.addEventListener('click', () => {
@@ -1192,8 +1193,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   let forgedBlock: HTMLElement[] = [];
   if (forged && forged.length > 0) {
     const forgedGrid = el('div', 'menu-grid');
-    for (const f of forged) forgedGrid.appendChild(forgedCard(f.def, f.def.role, f.splash));
-    forgedBlock = [el('div', 'menu-label', 'Your forged champions'), forgedGrid];
+    for (const f of forged) forgedGrid.appendChild(forgedCard(f.def, championRoleLabel(f.def.role), f.splash));
+    forgedBlock = [el('div', 'menu-label', 'Ваши герои из Кузни'), forgedGrid];
   }
 
   // The community tab (plan-forge phase 7): every shared champion, popular
@@ -1203,7 +1204,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (community && community.length > 0) {
     const communityGrid = el('div', 'menu-grid');
     const searchBox = el('input', 'menu-input') as HTMLInputElement;
-    searchBox.placeholder = 'Search shared champions or creators';
+    searchBox.placeholder = t('Search shared champions or creators');
     const renderCommunity = (): void => {
       communityGrid.textContent = '';
       const needle = searchBox.value.trim().toLowerCase();
@@ -1218,20 +1219,20 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
         .sort((a, b) => Number(b.likedByMe) - Number(a.likedByMe));
       for (const c of list) {
         communityGrid.appendChild(
-          forgedCard(c.def, `${c.def.role}, by ${c.creator} (${c.likes} likes)`, c.splash),
+          forgedCard(c.def, `${championRoleLabel(c.def.role)}, автор: ${c.creator} (лайков: ${c.likes})`, c.splash),
         );
       }
     };
     searchBox.addEventListener('input', renderCommunity);
     renderCommunity();
     communityBlock = [
-      el('div', 'menu-label', 'Community champions (popular first, your liked ones pinned)'),
+      el('div', 'menu-label', 'Герои сообщества (сначала популярные, понравившиеся закреплены сверху)'),
       searchBox,
       communityGrid,
     ];
   }
 
-  const randomBtn = el('button', 'menu-btn', 'Random champion');
+  const randomBtn = el('button', 'menu-btn', 'Случайный герой');
   randomBtn.addEventListener('click', () => {
     const free = CHAMPION_LIST.filter(
       (c) => !takenSet.has(c.id) && playable(collection ?? null, c.id),
@@ -1247,7 +1248,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   const side = el('div', 'menu-select-side');
   const champPane = el('div', 'menu-pane');
   champPane.append(
-    el('div', 'menu-label', 'Pick your champion (hover for the kit)'),
+    el('div', 'menu-label', 'Выберите героя (наведите, чтобы увидеть умения)'),
     wallNote,
     grid,
   );
@@ -1272,8 +1273,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       tabs.appendChild(b);
       return b;
     };
-    tab('Champions', champPane).classList.add('on');
-    tab(`Your bots (${bots?.length ?? 0})`, botsPane);
+    tab('Герои', champPane).classList.add('on');
+    tab(`Ваши боты (${bots?.length ?? 0})`, botsPane);
     main.append(tabs, champPane, botsPane);
   } else {
     main.append(champPane);
@@ -1282,21 +1283,21 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   // top and pin the actions to its foot (the landscape rule above).
   if (teamsBox) side.appendChild(teamsBox);
   const laneBlock = el('div', 'menu-lane-block');
-  laneBlock.append(el('div', 'menu-label', 'Your lane'), laneRow, laneNote);
+  laneBlock.append(el('div', 'menu-label', 'Ваша линия'), laneRow, laneNote);
   if (practiceBots !== null) {
     laneBlock.append(el('div', 'menu-label', PRACTICE_BOTS_LABEL), botsChoiceRow);
   }
   const looks = el('div', 'menu-select-looks');
   looks.append(
-    el('div', 'menu-label', 'Skin (cosmetic only)'),
+    el('div', 'menu-label', 'Облик (только внешний вид)'),
     skinRow,
-    el('div', 'menu-label', 'Pick two sigils (first goes on D, second on F)'),
+    el('div', 'menu-label', 'Выберите два знака (первый — D, второй — F)'),
     sigilRow,
   );
   const actions = el('div', 'menu-select-actions');
   actions.append(lock, status);
   if (onBack) {
-    const back = el('button', 'menu-btn', 'Back');
+    const back = el('button', 'menu-btn', 'Назад');
     back.addEventListener('click', onBack);
     actions.appendChild(back);
   }
@@ -1308,7 +1309,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (deadline !== null) {
     const update = (): void => {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      status.textContent = `${status.dataset.locked ?? ''} Auto-lock in ${left}s`;
+      status.textContent = `${status.dataset.locked ?? ''} Автовыбор через ${left} с`;
     };
     update();
     timer = window.setInterval(update, 500);
@@ -1316,8 +1317,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
 
   return {
     setLocked(locked, total, taken) {
-      status.dataset.locked = `${locked}/${total} locked.`;
-      if (deadline === null) status.textContent = `${locked}/${total} locked.`;
+      status.dataset.locked = `Выбрано: ${locked}/${total}.`;
+      if (deadline === null) status.textContent = `Выбрано: ${locked}/${total}.`;
       if (taken) {
         takenSet = new Set(taken.filter((id) => id !== championId));
         for (const [id, b] of champButtons) {
@@ -1360,7 +1361,7 @@ export function showNotice(
   container: HTMLElement,
   title: string,
   body: string,
-  button = 'Back to menu',
+  button = 'В меню',
 ): Promise<void> {
   return new Promise((resolve) => {
     const { root, card } = screen(container);

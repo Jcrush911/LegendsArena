@@ -19,24 +19,24 @@ describe('the pop', () => {
   it('says the number, and the reason when it is more than a last hit', () => {
     expect(popText(1, 'last_hit')).toBe('+1');
     expect(popText(2, 'last_hit')).toBe('+2');
-    expect(popText(10, 'kill')).toBe('+10 kill');
-    expect(popText(8, 'assist')).toBe('+8 assist');
-    expect(popText(15, 'tower')).toBe('+15 tower');
-    expect(popText(15, 'creature')).toBe('+15 creature');
-    expect(popText(25, 'ascendant')).toBe('+25 Ascendant');
-    expect(popText(50, 'victory')).toBe('+50 victory');
-    expect(popText(15, 'finish')).toBe('+15 played out');
+    expect(popText(10, 'kill')).toBe('+10 за убийство');
+    expect(popText(8, 'assist')).toBe('+8 за помощь');
+    expect(popText(15, 'tower')).toBe('+15 за башню');
+    expect(popText(15, 'creature')).toBe('+15 за монстра');
+    expect(popText(25, 'ascendant')).toBe('+25 за Вознесённого');
+    expect(popText(50, 'victory')).toBe('+50 за победу');
+    expect(popText(15, 'finish')).toBe('+15 за завершение матча');
     // The battle royale's (ADR 0031).
-    expect(popText(1, 'cache')).toBe('+1 cache');
-    expect(popText(50, 'last_standing')).toBe('+50 last standing');
-    expect(popText(25, 'top_five')).toBe('+25 top five');
-    expect(popText(15, 'top_ten')).toBe('+15 top ten');
-    expect(popText(50, 'best_score')).toBe('+50 best score');
+    expect(popText(1, 'cache')).toBe('+1 за тайник');
+    expect(popText(50, 'last_standing')).toBe('+50 за выживание');
+    expect(popText(25, 'top_five')).toBe('+25 за топ-5');
+    expect(popText(15, 'top_ten')).toBe('+15 за топ-10');
+    expect(popText(50, 'best_score')).toBe('+50 за рекорд');
   });
 
   it("says plainly, on a Guest's first points, that the match is on a ladder", () => {
-    expect(firstPointsText(1)).toBe('+1 point. You are on the ladder');
-    expect(firstPointsText(2)).toBe('+2 points. You are on the ladder');
+    expect(firstPointsText(1)).toBe('+1 очко. Вы в рейтинге');
+    expect(firstPointsText(2)).toBe('+2 очка. Вы в рейтинге');
   });
 });
 
@@ -44,18 +44,18 @@ describe('the ladder box', () => {
   const guest = { rank: 12, points: 340, name: 'Wanderer 4821', guest: true, named: false };
 
   it('says where the player stands, or that the first points put them there', () => {
-    expect(placeText(guest)).toBe('You are #12 on the ladder with 340 points.');
+    expect(placeText(guest)).toBe('Ваше место в рейтинге: №12. Очки: 340 очков.');
     expect(placeText({ ...guest, rank: 1, points: 1 })).toBe(
-      'You are #1 on the ladder with 1 point.',
+      'Ваше место в рейтинге: №1. Очки: 1 очко.',
     );
-    expect(placeText({ ...guest, rank: null, points: 0 })).toMatch(/first points/);
-    expect(pointsCount(12_500)).toBe('12,500 points');
+    expect(placeText({ ...guest, rank: null, points: 0 })).toMatch(/Первые очки/);
+    expect(pointsCount(12_500)).toBe('12 500 очков');
   });
 
   it('says what this match has banked, and nothing before its first points', () => {
     expect(earnedText(0)).toBe('');
-    expect(earnedText(1)).toBe('+1 this match');
-    expect(earnedText(1_250)).toBe('+1,250 this match');
+    expect(earnedText(1)).toBe('+1 за матч');
+    expect(earnedText(1_250)).toBe('+1 250 за матч');
   });
 
   // The handed-out name has a space no chosen name may hold: the box must
@@ -109,9 +109,9 @@ describe('the ladder box', () => {
 
 describe('the level under the place', () => {
   it("reads the line's points on the goal curve, with what the next level wants", () => {
-    expect(levelText(0)).toBe('Level 1 · 50 points to Level 2');
-    expect(levelText(35)).toBe('Level 1 · 15 points to Level 2');
-    expect(levelText(50)).toBe('Level 2 · 75 points to Level 3');
-    expect(levelText(340)).toBe('Level 4 · 10 points to Level 5');
+    expect(levelText(0)).toBe('Уровень 1 · 50 очков до уровня 2');
+    expect(levelText(35)).toBe('Уровень 1 · 15 очков до уровня 2');
+    expect(levelText(50)).toBe('Уровень 2 · 75 очков до уровня 3');
+    expect(levelText(340)).toBe('Уровень 4 · 10 очков до уровня 5');
   });
 });

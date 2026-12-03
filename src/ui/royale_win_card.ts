@@ -19,19 +19,19 @@ export interface WinCardWords {
 
 const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'Most takedowns when the light goes out wins',
+    title: 'Устранения решают исход матча',
     lines: [
-      'Fight champions for takedowns',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Сражайтесь за устранения',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
   one_life: {
-    title: 'Last one standing wins',
+    title: 'Последний выживший',
     lines: [
-      'One life: a fall ends your match',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Одна жизнь: гибель завершает матч',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
 };
@@ -39,19 +39,19 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
 // In Crews (ADR 0034): the crew wins or falls as one.
 const CREW_CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
   respawn: {
-    title: 'The crew with the most takedowns wins',
+    title: 'Побеждает команда с большим счётом',
     lines: [
-      'Your crew shares its sight and score',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Команда делит обзор и счёт',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
   one_life: {
-    title: 'Last crew standing wins',
+    title: 'Последняя команда побеждает',
     lines: [
-      'One life: then you watch your crew',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'После гибели вы наблюдаете за командой',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
 };
@@ -61,7 +61,7 @@ export function winCardWords(v: RoyaleVariant, crews = false): WinCardWords {
 }
 
 // The close button's name, for a screen reader.
-export const WIN_CARD_CLOSE = 'Close';
+export const WIN_CARD_CLOSE = 'Закрыть';
 
 // How long the card shows, counted while nothing covers it (the pause
 // menu, the wash of a death, the Graft cards opened again, a phone's

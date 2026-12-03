@@ -12,18 +12,56 @@
 import type { BoutStart, SnapBout, SnapRoyale } from '../net/royale_wire';
 import { BOUT_SEATS, BOUTS, FINAL_FACTOR } from '../sim/content/bouts/match';
 import type { BoutKind } from '../sim/content/bouts/types';
-import { clockText, ordinal } from './royale_text';
+import { clockText } from './royale_text';
+
+
+// Player-facing Russian names for Thornfray rounds. Simulation ids and
+// source content remain English so protocol and saved match data are stable.
+const BOUT_RU: Readonly<Record<string, { name: string; rule: string; word: string; card: readonly string[] }>> = {
+  lastwick: { name: 'Ластуик', rule: 'Последний выживший', word: 'осталось', card: [
+    'Последний выживший побеждает',
+    'Гибель исключает до раунда',
+    'Оставайтесь внутри света',
+  ] },
+  starglean: { name: 'Старглин', rule: 'Собери больше', word: 'собрано', card: [
+    'Соберите больше добычи',
+    'Тайник — 1, золото — 2, семя — 3',
+    'Победа отнимает добычу врага',
+  ] },
+  emberstray: { name: 'Эмберстрей', rule: 'Дольше в Свете', word: 'с в Свете', card: [
+    'Дольше оставайтесь в Свете',
+    'Следуйте за движущимся Светом',
+    'Вытесняйте врагов из Света',
+  ] },
+  mauldrum: { name: 'Маулдрум', rule: 'Больше урона', word: 'урона', card: [
+    'Нанесите больше урона',
+    'Последний удар даёт 400 очков',
+    'Победа забирает часть счёта врага',
+  ] },
+};
+
+export function boutName(kind: Pick<BoutKind, 'id' | 'name'>): string {
+  return BOUT_RU[kind.id]?.name ?? kind.name;
+}
+export function boutRule(kind: Pick<BoutKind, 'id' | 'rule'>): string {
+  return BOUT_RU[kind.id]?.rule ?? kind.rule;
+}
+export function boutHudWord(kind: Pick<BoutKind, 'id' | 'hud'>): string {
+  return BOUT_RU[kind.id]?.word ?? kind.hud.word;
+}
+export function boutCardLines(kind: Pick<BoutKind, 'id' | 'card'>): string[] {
+  return [...(BOUT_RU[kind.id]?.card ?? kind.card)];
+}
 
 // The mode's name and what it is, for the quick pick and the gathering,
 // under the planet it is played on.
-export const THORNFRAY_LABEL = 'Wanderseed';
-export const THORNFRAY_TITLE = 'Thornfray';
+export const THORNFRAY_LABEL = 'Вандерсид';
+export const THORNFRAY_TITLE = 'Торнфрей';
 export const THORNFRAY_LINE =
-  'Eight champions, six short bouts, each to a rule of its own. Places pay bushels; the Final ' +
-  'pays double, and the most bushels wins.';
+  'Восемь героев, шесть коротких раундов с разными правилами. За места дают снопы, в финале награда удваивается. Побеждает тот, кто собрал больше.';
 // What its button says where it has one of its own: the landing's way in
 // and the home's tile (ui/landing_modes.ts, ui/royale_tiles.ts).
-export const THORNFRAY_CALL = 'Play Thornfray';
+export const THORNFRAY_CALL = 'Играть в Торнфрей';
 
 // Whether a bout is the Final (the sixth, every place paying double).
 export function isFinal(b: number): boolean {
@@ -32,7 +70,7 @@ export function isFinal(b: number): boolean {
 
 // "Bout 3 of 6", counted from one.
 export function boutOfText(b: number): string {
-  return `Bout ${b + 1} of ${BOUTS}`;
+  return `Раунд ${b + 1} из ${BOUTS}`;
 }
 
 // A count as the top line shows it: whole, or to a tenth for a count of
@@ -58,16 +96,16 @@ export function boutClockLeft(
 // place ("7 gleaned, 2nd"). On a phone (`compact`) a number drops its word
 // ("7, 2nd"), so the line keeps inside the top line's box.
 export function boutCount(
-  kind: Pick<BoutKind, 'hud'>,
+  kind: Pick<BoutKind, 'id' | 'hud'>,
   r: Pick<SnapRoyale, 'alive'> & { tf?: SnapBout },
   compact = false,
 ): string {
-  if (kind.hud.place) return `${r.alive} ${kind.hud.word}`;
+  if (kind.hud.place) return `${r.alive} ${boutHudWord(kind)}`;
   const tf = r.tf;
-  if (!tf) return compact ? '0' : `0 ${kind.hud.word}`;
+  if (!tf) return compact ? '0' : `0 ${boutHudWord(kind)}`;
   const c = countText(tf.c);
-  const place = tf.pl > 0 ? `, ${ordinal(tf.pl)}` : '';
-  return compact ? `${c}${place}` : `${c} ${kind.hud.word}${place}`;
+  const place = tf.pl > 0 ? `, ${tf.pl}-е место` : '';
+  return compact ? `${c}${place}` : `${c} ${boutHudWord(kind)}${place}`;
 }
 
 // The top line's count in a bout: during the Lull the bout's name and
@@ -77,16 +115,16 @@ export function boutCount(
 // line and the name ran past the top line's box (COMPACT_TOP_LINE_HALF_W_PX),
 // and the win line under it says the bout's rule.
 export function boutTopLine(
-  kind: Pick<BoutKind, 'name' | 'hud' | 'playS' | 'dusk'>,
+  kind: Pick<BoutKind, 'id' | 'name' | 'hud' | 'playS' | 'dusk'>,
   b: number,
   r: Pick<SnapRoyale, 'st' | 'de' | 'alive'> & { tf?: SnapBout },
   time: number,
   compact = false,
 ): string {
-  if (r.st === 'drop') return `${kind.name} · ${isFinal(b) ? 'the Final' : boutOfText(b)}`;
+  if (r.st === 'drop') return `${boutName(kind)} · ${isFinal(b) ? 'Финал' : boutOfText(b)}`;
   const clock = clockText(boutClockLeft(kind, r, time));
   const count = `${clock} · ${boutCount(kind, r, compact)}`;
-  return compact ? count : `${kind.name} · ${count}`;
+  return compact ? count : `${boutName(kind)} · ${count}`;
 }
 
 // The win line in a bout: the rule and the bout's number, "Most gleaned
@@ -95,15 +133,15 @@ export function boutTopLine(
 // Dusk's pill or the bushels chip beside it, the number short ("Most
 // gleaned wins · 3 of 6") and the Final named alone.
 export function boutWinLine(
-  kind: Pick<BoutKind, 'rule'>,
+  kind: Pick<BoutKind, 'id' | 'rule'>,
   b: number,
   r: Pick<SnapRoyale, 'st'>,
   compact = false,
 ): string | null {
   if (r.st !== 'play') return null;
-  if (compact) return `${kind.rule} · ${isFinal(b) ? 'the Final' : `${b + 1} of ${BOUTS}`}`;
-  if (!isFinal(b)) return `${kind.rule} · ${boutOfText(b)}`;
-  return `${kind.rule} · ${boutOfText(b)} · the Final`;
+  if (compact) return `${boutRule(kind)} · ${isFinal(b) ? 'Финал' : `${b + 1} из ${BOUTS}`}`;
+  if (!isFinal(b)) return `${boutRule(kind)} · ${boutOfText(b)}`;
+  return `${boutRule(kind)} · ${boutOfText(b)} · Финал`;
 }
 
 // The x2 pill beside the count in the Final: every place pays double.
@@ -112,7 +150,9 @@ export function finalBadge(b: number): string | null {
 }
 
 export function bushelsText(n: number): string {
-  return n === 1 ? '1 bushel' : `${n} bushels`;
+  const m10 = n % 10, m100 = n % 100;
+  const form = m10 === 1 && m100 !== 11 ? 'сноп' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'снопа' : 'снопов';
+  return `${n} ${form}`;
 }
 
 // The seat's own row of the table a bout started with, and its place on it
@@ -126,7 +166,7 @@ export function ownStanding(start: BoutStart): { bushels: number; place: number 
 // The bushels chip in the leader badge's slot: "17 bushels · 2nd".
 export function bushelsChip(start: BoutStart): string | null {
   const own = ownStanding(start);
-  return own ? `${bushelsText(own.bushels)} · ${ordinal(own.place)}` : null;
+  return own ? `${bushelsText(own.bushels)} · ${own.place}-е место` : null;
 }
 
 // The last bout's winner, read from the table the next bout starts with:
@@ -139,15 +179,16 @@ export function lastWinner(
   if (start.b <= 0 || start.p === undefined) return null;
   const row = start.t.find((r) => r[0] === start.p);
   const id = start.k[start.b - 1];
-  const kind = id !== undefined ? kindName(id) : null;
-  if (!row || kind === null) return null;
+  const rawKind = id !== undefined ? kindName(id) : null;
+  if (!row || rawKind === null || id === undefined) return null;
+  const kind = boutName({ id, name: rawKind });
   return { seat: row[0], name: row[2], kind, self: row[0] === start.s };
 }
 
 // The bout's end beat, said in the spotlight at the start of the next
 // Lull: the kind, then who took it, "LASTWICK · Wren" ("LASTWICK · You").
 export function endBeatText(winner: { name: string; kind: string; self: boolean }): string {
-  return `${winner.kind.toUpperCase()} · ${winner.self ? 'You' : winner.name}`;
+  return `${winner.kind.toUpperCase()} · ${winner.self ? 'Вы' : winner.name}`;
 }
 
 // How long the end beat holds the Lull before its card, seconds.
@@ -156,15 +197,15 @@ export const END_BEAT_S = 2;
 // The wash over a champion out of a One life bout: out until the next
 // bout, and where it placed once the server says, "6th of 8".
 export function boutOutLine(place: number | undefined, final: boolean): string {
-  const next = final ? 'Out of the Final' : 'Out until the next bout';
-  return place ? `${next} · ${ordinal(place)} of ${BOUT_SEATS}` : next;
+  const next = final ? 'Выбыли из финала' : 'Выбыли до следующего раунда';
+  return place ? `${next} · ${place}-е место из ${BOUT_SEATS}` : next;
 }
 
 // The gathering's card: "2 of 8 people · starts in 14 s".
 export function gatherLine(people: number, of: number, startsIn: number): string {
-  const who = people === 1 ? `1 of ${of} people` : `${people} of ${of} people`;
-  return `${who} · starts in ${Math.max(0, Math.ceil(startsIn))} s`;
+  const who = people === 1 ? `1 из ${of} игроков` : `${people} из ${of} игроков`;
+  return `${who} · начало через ${Math.max(0, Math.ceil(startsIn))} с`;
 }
 
 // What the gathering's card says under its line: bots fill the seats.
-export const GATHER_FILL = 'House bots take the seats nobody does.';
+export const GATHER_FILL = 'Боты займут свободные места.';

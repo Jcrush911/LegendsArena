@@ -18,18 +18,17 @@ export interface RoyaleMode {
 }
 
 // The kicker over the two: what they both are.
-export const ROYALE_LABEL = 'Battle royale';
+export const ROYALE_LABEL = 'Королевская битва';
 
 export const RESPAWN_LINE =
-  'Fifty champions on a small planet, alone or in crews. Come back five seconds after a ' +
-  'death; the most takedowns when the last light goes out wins.';
+  'Пятьдесят героев на маленькой планете, в одиночку или командами. Возвращайтесь через пять секунд после гибели. Побеждает тот, кто набрал больше устранений к исчезновению света.';
 export const ONE_LIFE_LINE =
-  'Fifty champions, one life each, alone or in crews. The last one standing wins.';
+  'Пятьдесят героев, одна жизнь на каждого, в одиночку или командами. Побеждает последний выживший.';
 
 // Respawn first: it is what Play now launches.
 export const ROYALE_MODES: readonly RoyaleMode[] = [
-  { variant: 'respawn', title: 'Respawn', line: RESPAWN_LINE, call: 'Play Respawn' },
-  { variant: 'one_life', title: 'One life', line: ONE_LIFE_LINE, call: 'Play One life' },
+  { variant: 'respawn', title: 'Возрождение', line: RESPAWN_LINE, call: 'Играть: Возрождение' },
+  { variant: 'one_life', title: 'Одна жизнь', line: ONE_LIFE_LINE, call: 'Играть: Одна жизнь' },
 ];
 
 export function royaleMode(variant: RoyaleVariant): RoyaleMode {
@@ -46,9 +45,9 @@ export interface CrewChoice {
 }
 
 export const CREW_CHOICES: readonly CrewChoice[] = [
-  { crew: 1, title: 'Solo', line: 'Each for themself, fifty champions.' },
-  { crew: 3, title: 'Trios', line: 'Sixteen crews of three: shared sight, one score.' },
-  { crew: 5, title: 'Fives', line: 'Ten crews of five: shared sight, one score.' },
+  { crew: 1, title: 'Соло', line: 'Каждый сам за себя: пятьдесят героев.' },
+  { crew: 3, title: 'Тройки', line: 'Шестнадцать команд по три героя: общий обзор и счёт.' },
+  { crew: 5, title: 'Пятёрки', line: 'Десять команд по пять героев: общий обзор и счёт.' },
 ];
 
 export function crewChoice(crew: RoyaleCrew | undefined): CrewChoice {
@@ -62,9 +61,9 @@ export function otherVariant(variant: RoyaleVariant): RoyaleVariant {
 
 // The 5v5 on the Star Orchard, as the landing names it now that Play now
 // is the battle royale: the game it has always been, as one tile of three.
-export const CLASSIC_TITLE = 'Classic 5v5';
+export const CLASSIC_TITLE = 'Классика 5 на 5';
 export const CLASSIC_LINE =
-  'Five against five on the Star Orchard: three lanes, towers, and the Sanctum to take.';
+  'Пять на пять в Звёздном саду: три линии, башни и захват Святилища.';
 
 // The Wanderseed's own pictures (public/art/royale/, made from the planet's
 // Blender previews, docs/planet.md): the globe seen from orbit, round on a

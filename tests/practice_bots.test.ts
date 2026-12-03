@@ -20,7 +20,7 @@ describe('the enemy bots of Practice', () => {
   it('offers Gentle first and preselects it, the Range last', () => {
     expect(PRACTICE_BOTS).toEqual(['gentle', 'normal', 'range']);
     expect(DEFAULT_PRACTICE_BOTS).toBe('gentle');
-    expect(PRACTICE_BOTS.map(practiceBotsTitle)).toEqual(['Gentle', 'Normal', 'None (Range)']);
+    expect(PRACTICE_BOTS.map(practiceBotsTitle)).toEqual(['Щадящий режим', 'Обычный режим', 'Без ботов (Полигон)']);
   });
 
   it('reads anything but Normal or the Range from storage as Gentle', () => {
@@ -33,13 +33,13 @@ describe('the enemy bots of Practice', () => {
   });
 
   it("says what Gentle holds back, with the playbook's own threshold", () => {
-    expect(practiceBotsHint('gentle')).toContain('before 2:00 and level 3');
-    expect(practiceBotsHint('normal')).toMatch(/^Normal:/);
-    expect(practiceBotsHint('range')).toMatch(/^None \(Range\):.*Strikeposts/);
+    expect(practiceBotsHint('gentle')).toContain('до 2:00 и 3-го уровня');
+    expect(practiceBotsHint('normal')).toMatch(/^Обычный режим:/);
+    expect(practiceBotsHint('range')).toMatch(/^Полигон:.*мишени/);
   });
 
   it('holds the lane row in the Range only, and says why', () => {
-    expect(practiceLaneNote('range')).toMatch(/Range has no lanes/);
+    expect(practiceLaneNote('range')).toMatch(/Полигоне нет линий/);
     expect(practiceLaneNote('gentle')).toBeNull();
     expect(practiceLaneNote('normal')).toBeNull();
     // Online, with no enemy bots row, the lane row works as ever.

@@ -35,16 +35,16 @@ describe('the Academy steps', () => {
   it('go from the bot to play, one way through', () => {
     expect(STEPS.map((s) => s.id)).toEqual(['bot', 'kit', 'playbook', 'spar', 'play']);
     expect(STEPS.map((s) => s.label)).toEqual([
-      'The bot',
-      'The kit',
-      'The playbook',
-      'Sparring',
-      'Play',
+      'Бот',
+      'Набор умений',
+      'Тактика',
+      'Тренировка',
+      'Игра',
     ]);
     for (const s of STEPS) expect(s.lead.length).toBeGreaterThan(20);
     expect(stepIndex('bot')).toBe(0);
     expect(stepIndex('play')).toBe(4);
-    expect(stepOf('kit').label).toBe('The kit');
+    expect(stepOf('kit').label).toBe('Набор умений');
   });
 
   it('knows the step before and after, and none past either end', () => {
@@ -62,48 +62,48 @@ describe('the Academy steps', () => {
   });
 
   it('says what the bot is, and that the other steps wait for it', () => {
-    expect(stepStatus('bot', facts())).toBe('Torv, Riftstep and Mend, v3');
-    expect(stepStatus('bot', facts({ bot: null }))).toBe('Not made yet');
+    expect(stepStatus('bot', facts())).toBe('Torv, Riftstep и Mend, версия 3');
+    expect(stepStatus('bot', facts({ bot: null }))).toBe('Ещё не создан');
     for (const id of ['kit', 'playbook', 'spar', 'play'] as const) {
-      expect(stepStatus(id, facts({ bot: null }))).toBe('After it is made');
+      expect(stepStatus(id, facts({ bot: null }))).toBe('После создания');
     }
   });
 
   it('says whose build it is and how many items', () => {
-    expect(stepStatus('kit', facts())).toBe("7 items, the role's build");
+    expect(stepStatus('kit', facts())).toBe('7 предметов, стандартная сборка роли');
     expect(stepStatus('kit', facts({ kit: { items: 6, roleBuild: false, variants: 2 } }))).toBe(
-      '6 items, your own build, 2 variants',
+      '6 предметов, ваша сборка, 2 варианта',
     );
     expect(stepStatus('kit', facts({ kit: { items: 1, roleBuild: false, variants: 1 } }))).toBe(
-      '1 item, your own build, 1 variant',
+      '1 предмет, ваша сборка, 1 вариант',
     );
     expect(stepStatus('kit', facts({ kit: { items: 0, roleBuild: false, variants: 0 } }))).toBe(
-      'No build: it buys what its role does',
+      'Сборка не задана: бот использует стандартную',
     );
   });
 
   it('counts the plays, the ones off, and an unsaved edit', () => {
-    expect(stepStatus('playbook', facts())).toBe('16 plays');
+    expect(stepStatus('playbook', facts())).toBe('16 тактик');
     expect(stepStatus('playbook', facts({ plays: { total: 9, off: 2 }, dirty: true }))).toBe(
-      '9 plays, 2 off, unsaved',
+      '9 тактик, 2 отключено, не сохранено',
     );
-    expect(stepStatus('playbook', facts({ plays: { total: 1, off: 0 } }))).toBe('1 play');
+    expect(stepStatus('playbook', facts({ plays: { total: 1, off: 0 } }))).toBe('1 тактика');
   });
 
   it('reads the Record for the sparring step', () => {
-    expect(stepStatus('spar', facts({ record: null }))).toBe('Reading the Record');
-    expect(stepStatus('spar', facts())).toBe('Not sparred yet');
-    expect(stepStatus('spar', facts({ record: { games: 1, wins: 1 } }))).toBe('1 match, 1 won');
-    expect(stepStatus('spar', facts({ record: { games: 6, wins: 4 } }))).toBe('6 matches, 4 won');
+    expect(stepStatus('spar', facts({ record: null }))).toBe('Загрузка истории матчей');
+    expect(stepStatus('spar', facts())).toBe('Тренировок пока нет');
+    expect(stepStatus('spar', facts({ record: { games: 1, wins: 1 } }))).toBe('1 матч, побед: 1');
+    expect(stepStatus('spar', facts({ record: { games: 6, wins: 4 } }))).toBe('6 матчей, побед: 4');
   });
 
   it('says whether the bot is ranked, and how it has done', () => {
-    expect(stepStatus('play', facts())).toBe('Not ranked');
+    expect(stepStatus('play', facts())).toBe('Без рейтинга');
     const ranked = facts();
     ranked.bot = { ...ranked.bot!, deposited: true };
-    expect(stepStatus('play', ranked)).toBe('Ranked');
+    expect(stepStatus('play', ranked)).toBe('В рейтинге');
     ranked.bot = { ...ranked.bot, tally: { wins: 7, losses: 3 } };
-    expect(stepStatus('play', ranked)).toBe('Ranked, 7-3 rated');
+    expect(stepStatus('play', ranked)).toBe('Рейтинг: 7 побед — 3 поражений');
   });
 
   it('keeps exactly two sigils, the older one giving way', () => {

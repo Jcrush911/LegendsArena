@@ -11,7 +11,7 @@
 // it: its own panel shows the level. ui/royale_goal_line.ts draws the line
 // with its small bar.
 
-import { GOAL_MAX_POINTS, type GoalModel, goalCount, goalShare, goalStep } from './royale_goal';
+import { GOAL_MAX_POINTS, type GoalModel, goalShare, goalStep } from './royale_goal';
 
 // Where a total stands: the level, the next one, the points still wanted
 // for it, how full the level's bar is (0 to 1, the first from its head
@@ -29,7 +29,11 @@ const whole = (points: number): number =>
 
 // "70 points", "1 point", "1,000 points": as the own panel writes them.
 export function pointsText(n: number): string {
-  return `${goalCount(n)} ${n === 1 ? 'point' : 'points'}`;
+  const count = Math.max(0, Math.floor(n)).toLocaleString('ru-RU');
+  const v = Math.abs(Math.floor(n)) % 100;
+  const last = v % 10;
+  const word = v >= 11 && v <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
+  return `${count} ${word}`;
 }
 
 // "Level 3 · 70 points to Level 4".
@@ -42,7 +46,7 @@ export function goalLine(total: number): GoalLine {
     next: step.level + 1,
     left,
     share: goalShare(points, step),
-    text: `Level ${step.level} · ${pointsText(left)} to Level ${step.level + 1}`,
+    text: `Уровень ${step.level} · ${pointsText(left)} до уровня ${step.level + 1}`, 
   };
 }
 
@@ -52,8 +56,8 @@ export function goalLine(total: number): GoalLine {
 export function goalPopNote(before: number, after: number): string {
   const was = goalStep(whole(before));
   const now = goalStep(whole(after));
-  if (now.level > was.level) return `Level ${now.level} reached`;
-  return `${goalCount(now.to - whole(after))} to Level ${now.level + 1}`;
+  if (now.level > was.level) return `Достигнут уровень ${now.level}`;
+  return `${pointsText(now.to - whole(after))} до уровня ${now.level + 1}`;
 }
 
 // The pop's note once an award has landed on the match's count
@@ -67,7 +71,7 @@ export function goalPopNoteOn(count: { total(): number }, delta: number): string
 // Under the end card's Play the next match: the points the next level
 // still wants. Null when the card shows no goal.
 export function nextMatchNote(goal: GoalModel | null): string | null {
-  return goal ? `${pointsText(goal.left)} to Level ${goal.next}` : null;
+  return goal ? `${pointsText(goal.left)} до уровня ${goal.next}` : null;
 }
 
 // What the greeting reads: the line's points and its Respawn best, and
@@ -79,7 +83,7 @@ export interface GoalWelcomeInput {
   picked: boolean;
 }
 
-export const WELCOME_BACK = 'Welcome back';
+export const WELCOME_BACK = 'С возвращением';
 
 // The greeting's line, for an account that has played a battle royale
 // before; null for one that never has, which reads the planet's own words

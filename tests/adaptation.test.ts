@@ -154,9 +154,9 @@ describe('the lineup triggers', () => {
       expect(v.ok, kind).toBe(true);
     }
     expect(describeTrigger({ kind: 'roles', side: 'enemy', role: 'Mage', atLeast: 2 })).toBe(
-      'the enemy fields at least 2 mage',
+      'команда противника: не менее 2 — Маг',
     );
-    expect(describeTrigger({ kind: 'laneOpponent', is: 'vesk' })).toMatch(/Vesk/);
+    expect(describeTrigger({ kind: 'laneOpponent', is: 'vesk' })).toMatch(/Веск/);
   });
 
   it('are refused with a bad side, role, item or champion', () => {
@@ -205,9 +205,9 @@ describe('the lane preference', () => {
     const cleared = applyPatchOp(set.def, { op: 'lanes', lanes: null });
     expect(cleared.ok && cleared.def.lanes).toBeUndefined();
     expect(describeOp({ op: 'lanes', lanes: ['top', 'mid'] })).toBe(
-      'lane preference: top lane, then mid lane',
+      'Предпочитаемые линии: на верхней линии, затем на центральной линии',
     );
-    expect(describeOp({ op: 'lanes', lanes: null })).toMatch(/home lane/);
+    expect(describeOp({ op: 'lanes', lanes: null })).toMatch(/домашняя линия/);
   });
 });
 

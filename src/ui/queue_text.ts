@@ -10,12 +10,12 @@ export interface QueueText {
 }
 
 export function queueText(count: number, startsIn: number | null, ready: boolean): QueueText {
-  const who = count <= 1 ? 'You are the only one queued.' : `${count} people queued together.`;
-  if (ready) return { status: `${who} Starting with bots...`, button: 'Starting...' };
-  if (startsIn === null) return { status: who, button: 'Start now with bots' };
-  const when = startsIn <= 0 ? 'now' : `in ${startsIn}s`;
+  const who = count <= 1 ? 'Вы пока единственный игрок в очереди.' : `Игроков в очереди: ${count}.`;
+  if (ready) return { status: `${who} Начинаем матч с ботами…`, button: 'Начинаем…' };
+  if (startsIn === null) return { status: who, button: 'Начать с ботами' };
+  const when = startsIn <= 0 ? 'сейчас' : `через ${startsIn} с`;
   return {
-    status: `${who} The match fills with bots and starts ${when}; anyone who queues meanwhile plays in it too.`,
-    button: 'Start now with bots',
+    status: `${who} Матч заполнится ботами и начнётся ${when}. Игроки, вставшие в очередь до начала, тоже присоединятся.`,
+    button: 'Начать с ботами',
   };
 }

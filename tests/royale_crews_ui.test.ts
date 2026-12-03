@@ -23,12 +23,12 @@ describe('the crew size on the quick pick', () => {
 
   it('offers Solo, Trios and Fives, Solo first', () => {
     expect(CREW_CHOICES.map((c) => [c.crew, c.title])).toEqual([
-      [1, 'Solo'],
-      [3, 'Trios'],
-      [5, 'Fives'],
+      [1, 'Соло'],
+      [3, 'Тройки'],
+      [5, 'Пятёрки'],
     ]);
-    expect(crewChoice(undefined).title).toBe('Solo');
-    expect(crewChoice(5).title).toBe('Fives');
+    expect(crewChoice(undefined).title).toBe('Соло');
+    expect(crewChoice(5).title).toBe('Пятёрки');
   });
 
   it('keeps Solo off the pick, as on the wire, and sends the size it holds', () => {
@@ -52,8 +52,8 @@ describe('the crew size on the quick pick', () => {
   });
 
   it('says what the joining card waits on', () => {
-    expect(joiningLine(1)).toMatch(/fifty seats/);
-    expect(joiningLine(3)).toBe('Finding you a crew of three, bots in the empty seats.');
+    expect(joiningLine(1)).toMatch(/Подбираем игроков/);
+    expect(joiningLine(3)).toBe('Подбираем команду из трёх игроков. Свободные места займут боты.');
   });
 });
 
@@ -62,40 +62,40 @@ describe('the top line and the win line in Crews', () => {
 
   it("counts the crews: in the drop, One life's left, Respawn's rank", () => {
     expect(crewCountLine({ ...base, st: 'drop' }, { n: 16, s: 0 })).toBe(
-      '48 in the match, 2 people · 16 crews',
+      'В матче: 48 · 2 игрока · 16 команд',
     );
     expect(crewCountLine({ ...base, v: 'one_life' }, { n: 5, s: 7 })).toBe(
-      '5 crews left · 7 takedowns',
+      'Осталось: 5 команд · 7 устранений',
     );
-    expect(crewCountLine({ ...base, v: 'one_life' }, { n: 1, s: 7 }, true)).toBe('1 crew left');
+    expect(crewCountLine({ ...base, v: 'one_life' }, { n: 1, s: 7 }, true)).toBe('Осталось: 1 команда');
     const ranked = { ...base, rk: 3, gap: 2 };
     expect(crewCountLine(ranked, { n: 16, s: 12 })).toBe(
-      'Crew #3 of 16 · 12 takedowns · 2 behind #2',
+      'Команда №3 из 16 · 12 устранений · Отставание: 2 от №2',
     );
-    expect(crewCountLine(ranked, { n: 16, s: 12 }, true)).toBe('Crew #3 of 16 · 2 behind #2');
+    expect(crewCountLine(ranked, { n: 16, s: 12 }, true)).toBe('Команда №3 из 16 · Отставание: 2 от №2');
     expect(countLine({ ...ranked, cw: { n: 16, s: 12 } })).toBe(
-      'Crew #3 of 16 · 12 takedowns · 2 behind #2',
+      'Команда №3 из 16 · 12 устранений · Отставание: 2 от №2',
     );
     // Solo as before.
-    expect(countLine({ ...base, v: 'one_life' })).toBe('48 left · 1 takedown');
+    expect(countLine({ ...base, v: 'one_life' })).toBe('Осталось: 48 · 1 устранение');
   });
 
   it('says what wins in Crews', () => {
     const r = { ...base, end: 610, rk: 3, cw: { n: 16, s: 4 } };
-    expect(winLine(r, 358)).toBe('Top crew wins · 4:12 left · your crew is 3rd');
-    expect(winLine(r, 358, true)).toBe('Top crew wins · 4:12 left');
+    expect(winLine(r, 358)).toBe('Командные устранения · 4:12 · команда №3');
+    expect(winLine(r, 358, true)).toBe('Командные устранения · 4:12');
     const oneLife = { ...r, v: 'one_life' as const, cw: { n: 5, s: 0 } };
-    expect(winLine(oneLife, 100)).toBe('Last crew standing wins · 5 left');
+    expect(winLine(oneLife, 100)).toBe('Последняя команда побеждает · 5 команд');
     // On a phone the count beside the Dusk line says the crews left.
-    expect(winLine(oneLife, 100, true)).toBe('Last crew standing wins');
-    expect(winCardWords('respawn', true).title).toBe('The crew with the most takedowns wins');
-    expect(winCardWords('one_life', true).title).toBe('Last crew standing wins');
-    expect(winCardWords('one_life').title).toBe('Last one standing wins');
+    expect(winLine(oneLife, 100, true)).toBe('Последняя команда побеждает');
+    expect(winCardWords('respawn', true).title).toBe('Побеждает команда с большим счётом');
+    expect(winCardWords('one_life', true).title).toBe('Последняя команда побеждает');
+    expect(winCardWords('one_life').title).toBe('Последний выживший');
   });
 
   it('tells a champion out for good where its crew placed, or that it watches it', () => {
-    expect(crewOutLine(undefined)).toBe('Your crew fights on: watching them');
-    expect(crewOutLine(3)).toBe('Your crew placed 3rd');
+    expect(crewOutLine(undefined)).toBe('Ваша команда продолжает бой — наблюдайте за ней');
+    expect(crewOutLine(3)).toBe('Ваша команда заняла 3-е место');
   });
 });
 
@@ -124,14 +124,14 @@ describe('the end screen in Crews', () => {
 
   it("names the crew's place, what it scored and the crew that won", () => {
     const m = royaleEnd(result());
-    expect(m.title).toBe('Your crew placed 2nd of 10');
+    expect(m.title).toBe('Место вашей команды: 2-е место из 10');
     expect(m.won).toBe(false);
     expect(m.lines).toEqual([
-      'You: 3 takedowns',
-      'Your crew: 6 takedowns',
-      'Ash and Moss are the last crew standing.',
+      'Вы: 3 устранения',
+      'Ваша команда: 6 устранений',
+      'Ash и Moss — последняя выжившая команда.',
     ]);
-    expect(m.heading).toBe('The top crews');
+    expect(m.heading).toBe('Лучшие команды');
     expect(m.rows.map((r) => [r.place, r.self])).toEqual([
       [1, false],
       [1, false],
@@ -142,19 +142,19 @@ describe('the end screen in Crews', () => {
 
   it('crowns the winning crew', () => {
     const won = royaleEnd(result({ place: 1 }));
-    expect(won.title).toBe('Last crew standing');
+    expect(won.title).toBe('Последняя выжившая команда');
     expect(won.won).toBe(true);
     const respawn = royaleEnd(result({ v: 'respawn', place: 4, held: 125 }));
-    expect(respawn.title).toBe('Your crew placed 4th of 10');
-    expect(respawn.lines).toContain('You: 3 takedowns in 2:05');
-    expect(respawn.lines).toContain('Ash and Moss won with 5 takedowns');
-    expect(royaleEnd(result({ v: 'respawn', place: 1 })).title).toBe('Your crew wins');
+    expect(respawn.title).toBe('Место вашей команды: 4-е место из 10');
+    expect(respawn.lines).toContain('Вы: 3 устранения за 2:05');
+    expect(respawn.lines).toContain('Ash и Moss победили с результатом: 5 устранений');
+    expect(royaleEnd(result({ v: 'respawn', place: 1 })).title).toBe('Ваша команда победила');
   });
 
   it('lists a crew by name', () => {
     expect(namesText([])).toBe('');
     expect(namesText(['Ash'])).toBe('Ash');
-    expect(namesText(['Ash', 'Moss', 'Fern'])).toBe('Ash, Moss and Fern');
+    expect(namesText(['Ash', 'Moss', 'Fern'])).toBe('Ash, Moss и Fern');
   });
 });
 

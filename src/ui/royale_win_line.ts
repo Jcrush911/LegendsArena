@@ -16,7 +16,7 @@
 // ui/royale_win_view.ts draws it.
 
 import type { SnapRoyale } from '../net/royale_wire';
-import { clockText, ordinal } from './royale_text';
+import { clockText, ordinal, peopleText } from './royale_text';
 
 // Its size and padding, a desktop's and a phone's, and the gap to the
 // Dusk's pill beside it on a phone (ui/royale_win_view.ts).
@@ -29,10 +29,10 @@ export const WIN_ROW_GAP_PX = 6;
 // line in the widest face it had (DejaVu Sans).
 export const WIN_LINE_EM_PER_CHAR = 0.6;
 
-export const RESPAWN_WINS = 'Most takedowns wins';
-export const ONE_LIFE_WINS = 'Last one standing wins';
-export const CREW_RESPAWN_WINS = 'Top crew wins';
-export const CREW_ONE_LIFE_WINS = 'Last crew standing wins';
+export const RESPAWN_WINS = 'Устранения решают';
+export const ONE_LIFE_WINS = 'Последний выживший';
+export const CREW_RESPAWN_WINS = 'Командные устранения';
+export const CREW_ONE_LIFE_WINS = 'Последняя команда побеждает';
 
 export function winLine(
   r: Pick<SnapRoyale, 'v' | 'st' | 'end' | 'alive' | 'rk' | 'cw'>,
@@ -43,12 +43,12 @@ export function winLine(
   if (r.v === 'one_life') {
     // On a phone the count beside the Dusk line already says the crews
     // left (royale_text.ts crewCountLine), and the row has no room for both.
-    if (r.cw) return compact ? CREW_ONE_LIFE_WINS : `${CREW_ONE_LIFE_WINS} · ${r.cw.n} left`;
-    return `${ONE_LIFE_WINS} · ${r.alive} left`;
+    if (r.cw) return compact ? CREW_ONE_LIFE_WINS : `${CREW_ONE_LIFE_WINS} · ${r.cw.n} команд`;
+    return compact ? `${ONE_LIFE_WINS} · ${r.alive}` : `${ONE_LIFE_WINS} · ${peopleText(r.alive)} осталось`;
   }
-  const parts = [r.cw ? CREW_RESPAWN_WINS : RESPAWN_WINS, `${clockText(r.end - time)} left`];
+  const parts = [r.cw ? CREW_RESPAWN_WINS : RESPAWN_WINS, clockText(r.end - time)];
   if (!compact && r.rk !== undefined && r.rk > 0) {
-    parts.push(r.cw ? `your crew is ${ordinal(r.rk)}` : `you are ${ordinal(r.rk)}`);
+    parts.push(r.cw ? `команда №${r.rk}` : `№${r.rk}`);
   }
   return parts.join(' · ');
 }
