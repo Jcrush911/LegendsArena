@@ -28,7 +28,7 @@ export async function createProtocolMatch(assets: Assets) {
   const abilityTester = built.sim.units.get(built.unitIds[0]!);
   if (abilityTester) {
     abilityTester.level = 6;
-    abilityTester.skillPoints = 4;
+    abilityTester.skillPoints = 3;
   }
   // Bring one opposing pair into a controlled duel so the wire test can
   // verify real auto-attack damage without depending on lane travel time.
