@@ -211,7 +211,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
   back.addEventListener('click', close);
   head.append(
     el('h1', 'gal-title', 'Галерея'),
-    el('span', 'gal-sub', 'Every finalized champion, from every creator'),
+    el('span', 'gal-sub', 'Все опубликованные герои сообщества'),
     search,
     recentBtn,
     popularBtn,
@@ -239,7 +239,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     const like = el(
       'button',
       `gal-btn${entry.likedByMe ? ' on' : ''}`,
-      `${entry.likedByMe ? 'Нравится' : 'Нравится'} (${entry.likes})`,
+      `${entry.likedByMe ? 'Убрать отметку' : 'Нравится'} (${entry.likes})`,
     );
     like.addEventListener('click', () => {
       void api('/api/gallery/like', { id: entry.id, on: !entry.likedByMe }).then((r) => {
