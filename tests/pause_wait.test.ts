@@ -9,13 +9,13 @@ import { pauseWaitLine } from '../src/ui/pause_menu';
 describe('the pause menu over a fall', () => {
   it('says when a Respawn champion comes back, with its level and build', () => {
     expect(pauseWaitLine('respawn', true, false, 3.24)).toBe(
-      'Back in 3.2 s with your level and build',
+      'Возвращение через 3.2 с. Уровень и предметы сохранятся',
     );
   });
 
   it('never counts below zero while the return is on its way', () => {
     expect(pauseWaitLine('respawn', true, false, -0.3)).toBe(
-      'Back in 0.0 s with your level and build',
+      'Возвращение через 0.0 с. Уровень и предметы сохранятся',
     );
   });
 

@@ -227,11 +227,11 @@ describe('the name field', () => {
       const err = validateName(name);
       expect(nameShapeError(name), name).toBe(err === null ? null : nameErrorMessage(err));
     }
-    expect(nameShapeError('ab')).toBe('A name needs at least 3 letters or digits.');
+    expect(nameShapeError('ab')).toBe('Имя должно содержать не менее 3 букв или цифр.');
     expect(nameShapeError('Bad name')).toBe(
-      'A name may use letters, digits, underscores and hyphens only.',
+      'В имени разрешены только латинские буквы, цифры, подчёркивание и дефис.',
     );
-    expect(nameShapeError('x'.repeat(17))).toBe('A name is at most 16 characters.');
+    expect(nameShapeError('x'.repeat(17))).toBe('Имя должно быть не длиннее 16 символов.');
   });
 });
 

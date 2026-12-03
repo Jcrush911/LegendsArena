@@ -68,7 +68,7 @@ describe('the note under the pop in play', () => {
   it('agrees with the line the wash shows after it', () => {
     const after = 87;
     const line = goalLine(after);
-    expect(goalPopNote(82, after)).toBe(`${line.left} to Level ${line.next}`);
+    expect(goalPopNote(82, after)).toBe(`${line.left} очков до уровня ${line.next}`);
   });
 
   // A match's count whose browser read `cached` before the match.
@@ -81,7 +81,7 @@ describe('the note under the pop in play', () => {
   it("reads the line's total off the count, not the browser's copy", () => {
     const track = counted(900);
     track.earn(10, 40);
-    expect(goalPopNoteOn(track, 10)).toBe('10 to Level 2');
+    expect(goalPopNoteOn(track, 10)).toBe('10 очков до уровня 2');
     const climb = counted(0);
     climb.earn(10, 130);
     expect(goalPopNoteOn(climb, 10)).toBe('Достигнут уровень 3');
@@ -113,7 +113,7 @@ describe('the level said before the card', () => {
       const tile = levelTile(own);
       const line = goalLine(points);
       expect(tile.value).toBe(String(line.level));
-      expect(tile.line).toBe(`${pointsText(line.left)} to Level ${line.next}`);
+      expect(tile.line).toBe(`${pointsText(line.left)} до уровня ${line.next}`);
       expect(tile.share).toBeCloseTo(line.share, 9);
     }
   });
@@ -146,7 +146,7 @@ describe('every place the level shows, for the same points', () => {
       const left = wants.replace(/ points? to Level \d+$/, '');
       // The wash of a Respawn death and the home's greeting.
       const line = goalLine(points);
-      expect(line.text).toBe(`Level ${tile.value} · ${wants}`);
+      expect(line.text).toBe(`Уровень ${tile.value} · ${wants}`);
       expect(goalWelcome({ points, best: 0, picked: true })?.text).toBe(line.text);
       // The pause menu's and the end screen's ladder box.
       expect(levelText(points)).toBe(line.text);
@@ -157,25 +157,25 @@ describe('every place the level shows, for the same points', () => {
       // match that brought the line here without a new level.
       const card = goalModel(step.from, points - step.from);
       expect(card.level).toBe(line.level);
-      expect(card.line.endsWith(` · ${left} more to Level ${line.next}`)).toBe(true);
+      expect(card.line.endsWith(` · ещё ${left} до уровня ${line.next}`)).toBe(true);
       expect(nextMatchNote(card)).toBe(wants);
     }
   });
 
   it('writes a thousand and more as the panel does', () => {
-    expect(goalLine(19_475).text).toBe('Level 39 · 1,000 points to Level 40');
+    expect(goalLine(19_475).text).toBe('Уровень 39 · 1 000 очков до уровня 40');
     expect(goalPopNote(19_000, 19_475)).toBe('Level 39 reached');
-    expect(goalPopNote(19_475, 19_476)).toBe('999 to Level 40');
+    expect(goalPopNote(19_475, 19_476)).toBe('999 очков до уровня 40');
     expect(goalPopNote(19_474, 19_475)).toBe('Level 39 reached');
-    expect(goalModel(19_475, 0).line).toBe('No points this match · 1,000 more to Level 40');
-    expect(goalModel(0, 1_200).line).toMatch(/^\+1,200 points this match · /);
+    expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1 000 до уровня 40');
+    expect(goalModel(0, 1_200).line).toMatch(/^\+1 200 очков за матч · /);
   });
 });
 
 describe('the note under Play the next match', () => {
   it("says the points the card's next level still wants", () => {
-    expect(nextMatchNote(goalModel(30, 34))).toBe('61 points to Level 3');
-    expect(nextMatchNote(goalModel(40, 100))).toBe('85 points to Level 4');
+    expect(nextMatchNote(goalModel(30, 34))).toBe('61 очко до уровня 3');
+    expect(nextMatchNote(goalModel(40, 100))).toBe('85 очков до уровня 4');
     expect(nextMatchNote(null)).toBeNull();
   });
 });
@@ -191,7 +191,7 @@ describe('the greeting', () => {
     const back = goalWelcome({ ...fresh, points: 155 });
     expect(back?.text).toBe('Уровень 3 · 70 очков до уровня 4');
     expect(back).toEqual(goalLine(155));
-    expect(WELCOME_BACK).toBe('Welcome back');
+    expect(WELCOME_BACK).toBe('С возвращением');
   });
 
   it('greets one that played without points yet, from the first level', () => {

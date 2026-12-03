@@ -109,9 +109,9 @@ describe('the ladder box', () => {
 
 describe('the level under the place', () => {
   it("reads the line's points on the goal curve, with what the next level wants", () => {
-    expect(levelText(0)).toBe('Level 1 · 50 points to Level 2');
-    expect(levelText(35)).toBe('Level 1 · 15 points to Level 2');
-    expect(levelText(50)).toBe('Level 2 · 75 points to Level 3');
-    expect(levelText(340)).toBe('Level 4 · 10 points to Level 5');
+    expect(levelText(0)).toBe('Уровень 1 · 50 очков до уровня 2');
+    expect(levelText(35)).toBe('Уровень 1 · 15 очков до уровня 2');
+    expect(levelText(50)).toBe('Уровень 2 · 75 очков до уровня 3');
+    expect(levelText(340)).toBe('Уровень 4 · 10 очков до уровня 5');
   });
 });
