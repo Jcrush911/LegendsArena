@@ -20,7 +20,7 @@ describe('the enemy bots of Practice', () => {
   it('offers Gentle first and preselects it, the Range last', () => {
     expect(PRACTICE_BOTS).toEqual(['gentle', 'normal', 'range']);
     expect(DEFAULT_PRACTICE_BOTS).toBe('gentle');
-    expect(PRACTICE_BOTS.map(practiceBotsTitle)).toEqual(['Gentle', 'Normal', 'None (Range)']);
+    expect(PRACTICE_BOTS.map(practiceBotsTitle)).toEqual(['Щадящий режим', 'Обычный режим', 'Без ботов (Полигон)']);
   });
 
   it('reads anything but Normal or the Range from storage as Gentle', () => {
