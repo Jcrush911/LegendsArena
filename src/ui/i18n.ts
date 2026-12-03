@@ -265,7 +265,6 @@ const RU: Record<string, string> = {
   "The coach reads the playbook and proposes changes you apply or discard": "Тренер анализирует тактику и предлагает изменения, которые можно принять или отклонить",
   "Forget this conversation (the play list stays)": "Очистить переписку (тактика сохранится)",
   "The match sheet: both teams, the plays, the deaths": "Статистика матча: обе команды, действия и смерти",
-  "Press Enter to send, Esc to cancel": "Enter — отправить, Esc — отменить",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
