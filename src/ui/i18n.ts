@@ -5,6 +5,10 @@ export type GameLanguage = 'en' | 'ru';
 let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
+  Riftstep: 'Шаг разлома',
+  Zephyr: 'Зефир',
+  Mend: 'Исцеление',
+  Sear: 'Опаляющий удар',
   Recruit: 'Новобранец',
   Regular: 'Боец',
   Veteran: 'Ветеран',
