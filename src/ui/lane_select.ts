@@ -30,7 +30,7 @@ export function laneTitle(lane: LanePreference): string {
 
 // The lane inside a sentence: "top lane", "the forest".
 export function laneWords(lane: LanePreference): string {
-  return lane === 'jungle' ? 'the forest' : `${lane} lane`;
+  return lane === 'top' ? 'на верхней линии' : lane === 'mid' ? 'на центральной линии' : lane === 'bot' ? 'на нижней линии' : 'в лесу';
 }
 
 // The player's lane at select: the lane on screen, and whether they chose
@@ -108,7 +108,7 @@ export function forestWarning(
   role: ChampionRole | null,
 ): string | null {
   if (lane !== 'jungle' || name === null || forestFit(role)) return null;
-  return `${name} is not built for the forest: camps will be slow.`;
+  return `${name} не подходит для леса: зачистка лагерей будет медленной.`;
 }
 
 // The lane an account's bot plays (ADR 0013): its playbook's first, which
@@ -143,10 +143,10 @@ export function laneBoard(
   own: LanePreference,
 ): BoardRow[] {
   return LANE_CHOICES.map((lane) => {
-    const who: string[] = lane === own ? ['You'] : [];
+    const who: string[] = lane === own ? ['Вы'] : [];
     for (const c of claims) {
       if (c.seat === self || c.lane !== lane) continue;
-      who.push(players[c.seat]?.name ?? 'A teammate');
+      who.push(players[c.seat]?.name ?? 'Союзник');
     }
     return { lane, label: laneTitle(lane), who, own: lane === own };
   });
