@@ -211,7 +211,7 @@ const LINES: readonly string[] = [
   ...LAST_LIGHT_CALLS.map((c) => c.text),
   seedfallCallText(3, 30),
   'Вы уничтожили Странника 0000',
-  +10 очков. Вы в рейтинге,
+  '+10 очков. Вы в рейтинге',
   ...[1, 2, 3, 4, 5, 6].map((p) => duskTurn({ p: p - 1, sh: 0 }, { p, sh: 1 }) ?? ''),
   duskTurn({ p: 0, sh: 0 }, { p: 1, sh: 0 }) ?? '',
 ];
