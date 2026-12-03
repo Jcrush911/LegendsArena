@@ -37,7 +37,7 @@ describe('the presence line', () => {
     const on = { ...none, royale: { playing: 0, joinable: true, endsInS: 372 } };
     expect(presenceLine(on)).toBe('A battle royale is on right now, 6:12 left. Jump in.');
     const someone = { ...none, royale: { playing: 1, joinable: true, endsInS: 372 } };
-    expect(presenceLine(someone)).toBe('Someone is on the Wanderseed right now. Jump in.');
+    expect(presenceLine(someone)).toBe('Сейчас кто-то играет на Вандерсиде. Присоединяйтесь.');
     const two = { ...none, royale: { playing: 2, joinable: true, endsInS: 372 } };
     expect(presenceLine(two)).toMatch(/^2 people are on the Wanderseed/);
     // Nothing to drop into: the 5v5's line, or nothing.
