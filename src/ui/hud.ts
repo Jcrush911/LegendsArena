@@ -1661,8 +1661,8 @@ export class Hud {
       // Authored text (a forged passive's name and flavor) rides these
       // lines as HTML: escaped like every other authored string.
       attachTooltip(passive, () => [
-        `${escapeAuthored(def.passive.name)} (passive)`,
-        escapeAuthored(def.passive.description),
+        `Пассивное умение: ${escapeAuthored(t(def.passive.name))}`,
+        escapeAuthored(t(def.passive.description)),
       ]);
       slots.appendChild(passive);
     }
