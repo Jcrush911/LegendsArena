@@ -163,12 +163,12 @@ describe('every place the level shows, for the same points', () => {
   });
 
   it('writes a thousand and more as the panel does', () => {
-    expect(goalLine(19_475).text).toBe('Уровень 39 · 1 000 очков до уровня 40');
+    expect(goalLine(19_475).text).toBe('Уровень 39 · 1\u00a0000 очков до уровня 40');
     expect(goalPopNote(19_000, 19_475)).toBe('Достигнут уровень 39');
     expect(goalPopNote(19_475, 19_476)).toBe('999 очков до уровня 40');
     expect(goalPopNote(19_474, 19_475)).toBe('Достигнут уровень 39');
-    expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1 000 до уровня 40');
-    expect(goalModel(0, 1_200).line).toMatch(/^\+1 200 очков за матч · /);
+    expect(goalModel(19_475, 0).line).toBe('За матч очков не начислено · ещё 1\u00a0000 очков до уровня 40');
+    expect(goalModel(0, 1_200).line).toMatch(/^\+1\u00a0200 очков за матч · /);
   });
 });
 
