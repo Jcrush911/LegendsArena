@@ -1,0 +1,27 @@
+// Real 5v5 protocol-test match, built from the same shared simulation and map as live matches.
+import { buildMatchSim } from '../src/net/replay';
+import { assembleStarOrchard, type StarOrchardLayout, type StarOrchardManifest } from '../src/sim/content/star_orchard';
+
+interface Assets { fetch(request: Request): Promise<Response> }
+async function readJson<T>(assets: Assets, name: string): Promise<T> {
+  const response = await assets.fetch(new Request('https://assets.invalid/map/star-orchard/' + name));
+  if (!response.ok) throw new Error('Map asset ' + name + ' unavailable (' + response.status + ')');
+  return response.json() as Promise<T>;
+}
+export async function createProtocolMatch(assets: Assets) {
+  const [manifest, layout, navResponse] = await Promise.all([
+    readJson<StarOrchardManifest>(assets, 'manifest.json'),
+    readJson<StarOrchardLayout>(assets, 'gameplay.json'),
+    assets.fetch(new Request('https://assets.invalid/map/star-orchard/navigation.bin')),
+  ]);
+  if (!navResponse.ok) throw new Error('Map navigation unavailable (' + navResponse.status + ')');
+  const orchard = assembleStarOrchard(layout, manifest, await navResponse.arrayBuffer());
+  const picks = Array.from({ length: 10 }, (_, i) => ({
+    name: 'Protocol Player ' + (i + 1),
+    team: (i < 5 ? 0 : 1) as 0 | 1,
+    championId: 'fenn',
+    sigils: ['riftstep', 'mend'] as [string, string],
+  }));
+  const built = buildMatchSim(orchard, 20261203, picks);
+  return { sim: built.sim, unitIds: built.unitIds, mapRevision: orchard.revision };
+}
