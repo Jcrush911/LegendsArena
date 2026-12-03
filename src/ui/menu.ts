@@ -825,7 +825,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   preloadChampionAssets();
   const { root, card } = screen(container);
   card.classList.add('select');
-  card.append(el('h1', 'menu-title', 'Champion select'));
+  card.append(el('h1', 'menu-title', 'Выбор героя'));
 
   // Online, the own team's box is its lane board (filled by renderLanes);
   // the other team's shows names only: lanes stay inside a team, as the
@@ -1194,7 +1194,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (forged && forged.length > 0) {
     const forgedGrid = el('div', 'menu-grid');
     for (const f of forged) forgedGrid.appendChild(forgedCard(f.def, championRoleLabel(f.def.role), f.splash));
-    forgedBlock = [el('div', 'menu-label', 'Your forged champions'), forgedGrid];
+    forgedBlock = [el('div', 'menu-label', 'Ваши герои из Кузни'), forgedGrid];
   }
 
   // The community tab (plan-forge phase 7): every shared champion, popular
@@ -1317,7 +1317,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
 
   return {
     setLocked(locked, total, taken) {
-      status.dataset.locked = `${locked}/${total} locked.`;
+      status.dataset.locked = `Выбрано: ${locked}/${total}.`;
       if (deadline === null) status.textContent = `Выбрано: ${locked}/${total}.`;
       if (taken) {
         takenSet = new Set(taken.filter((id) => id !== championId));
