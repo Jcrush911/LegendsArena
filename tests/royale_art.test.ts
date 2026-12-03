@@ -65,14 +65,11 @@ describe("the Wanderseed's pictures", () => {
 
 describe("the landing's New banner", () => {
   it('names the planet and says what one does there, in one line', () => {
-    expect(NEW_TAG).toBe('New');
-    expect(NEW_TITLE).toBe('The Wanderseed');
+    expect(NEW_TAG).toBe('НОВОЕ');
+    expect(NEW_TITLE).toBe('Вандерсид');
     // What the gold button gives: a drop into the match under way, set down
     // by a fair first fight, never a landing of one's choosing.
-    expect(NEW_LINE).toBe(
-      'Fifty champions on a small planet you can walk all the way round. Drop into a match ' +
-        'under way, a fair fight a few steps off; loot, and stay in the light.',
-    );
+    expect(NEW_LINE).toBe('Пятьдесят героев на маленькой планете, которую можно обойти целиком. Выберите место высадки, сражайтесь, собирайте предметы и держитесь света.');
     expect(NEW_LINE).not.toMatch(/where you like/);
   });
 
@@ -84,7 +81,7 @@ describe("the landing's New banner", () => {
     expect(landing).not.toContain('bots in every empty seat');
     // The gold button still plays Respawn, and still says where it plays.
     expect(PLAY_NOW.play).toEqual({ to: 'royale', variant: 'respawn', solo: true });
-    expect(PLAY_NOW_CALL).toBe('Play in the browser now');
+    expect(PLAY_NOW_CALL).toBe('Играть в браузере');
   });
 });
 
