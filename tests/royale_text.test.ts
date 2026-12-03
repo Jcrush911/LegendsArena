@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SnapRoyale } from '../src/net/royale_wire';
 import { ITEM_PASSIVES } from '../src/sim/content/item_passives';
+import { t } from '../src/ui/i18n';
 import { ITEMS } from '../src/sim/content/items';
 import { nextLootPiece, seatBuild } from '../src/sim/royale/loot';
 import { CACHE_OPEN_S, MARK_SHOWN_S } from '../src/sim/royale/types';
@@ -259,13 +260,13 @@ describe('the badge of a mark the viewer carries', () => {
 
 describe('the notices and the places', () => {
   it('says the loot and the level', () => {
-    expect(lootText('Storm Staff')).toBe('+ Storm Staff');
+    expect(lootText('Storm Staff')).toBe('+ Посох бури');
     expect(levelText(5)).toBe('Уровень 5');
   });
 
   it('says what a component adds, in words', () => {
     expect(lootNotice('iron_blade')).toEqual({
-      text: '+ Iron Blade · +10 физический урон',
+      text: '+ Железный клинок · +10 физический урон',
       completed: false,
     });
     expect(lootNotice('swift_fang').text).toBe('+ Swift Fang · +12% скорость атаки');
@@ -280,11 +281,11 @@ describe('the notices and the places', () => {
     expect(lootNotice('doombrand').completed).toBe(true);
     // No passive: what it adds over its parts (two Iron Blades into 56).
     expect(itemGain(ITEMS.warbrand!).ad).toBe(36);
-    expect(completedText(ITEMS.warbrand!)).toBe('Собрано: Warbrand · +36 физический урон');
+    expect(completedText(ITEMS.warbrand!)).toBe('Собрано: Клеймо войны · +36 физический урон');
   });
 
   it("says only the item and its passive's name on a phone, where the long line wraps", () => {
-    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Doombrand · Deathmark');
+    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Печать погибели · Метка смерти');
     expect(lootNotice('doombrand', true)).toEqual({
       text: 'Собрано: Doombrand · Deathmark',
       completed: true,
@@ -297,7 +298,7 @@ describe('the notices and the places', () => {
   it("keeps each passive's short line true to its description", () => {
     for (const [id, p] of Object.entries(ITEM_PASSIVES)) {
       const line = passiveLine(id)!;
-      expect(line.startsWith(`${p.name}, `)).toBe(true);
+      expect(line.startsWith(`${t(p.name)}, `)).toBe(true);
       for (const n of line.match(/[0-9.]+/g) ?? []) {
         expect(p.description, `${id}: ${n}`).toContain(n);
       }
@@ -426,7 +427,7 @@ describe('the keys and the bag in a battle royale', () => {
 describe('a Respawn death', () => {
   it('names the killer with its level, champion and health while its body was seen', () => {
     expect(royaleRecap('Pinetinder', { champion: 'Korrath', level: 6, hpShare: 0.31 })).toBe(
-      'Вас победил Pinetinder: Korrath, герой 6 уровня, здоровье 31%',
+      'Вас победил Pinetinder: Корат, герой 6 уровня, здоровье 31%',
     );
     // The title after the comma goes; a sliver of health still reads 1%.
     expect(
