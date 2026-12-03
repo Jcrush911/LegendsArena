@@ -117,3 +117,14 @@ socket origin on the production branch as part of an unverified experiment.
   matchmaking queue, ratings/results/replay persistence, and production
   account/session integration remain to be completed. No production Worker
   or `main` branch route was changed.
+
+
+### Authoritative ability verification
+
+- The 10-client protocol harness now runs through `server/Match`, not the
+  former direct-simulation test adapter.
+- Its Cloudflare smoke test confirms all four Fenn abilities are learned and
+  cast through `Match.handleCommand`: Q/W/E/R ranks and cast events all pass.
+- The playable preview currently auto-selects Fenn. Champion select, a durable
+  multi-room queue, match-result/rating persistence, and recovery after a
+  Durable Object restart are still outstanding.
