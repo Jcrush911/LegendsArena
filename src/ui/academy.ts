@@ -774,7 +774,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // The form itself stands in the main column, where it has the room
     // for the champions as cards; the rail only opens it.
     const make = el('button', `ac-btn wide${creating || bots.length === 0 ? ' primary' : ''}`);
-    make.textContent = 'New bot';
+    make.textContent = t('New bot');
     make.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
       startNew();
@@ -1798,7 +1798,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     for (const k of kinds) {
       const o = document.createElement('option');
       o.value = k;
-      o.textContent = forms[k]?.label ?? k;
+      o.textContent = t(forms[k]?.label ?? k);
       s.append(o);
     }
     s.value = value;
@@ -1819,7 +1819,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       c.options.forEach((opt, i) => {
         const o = document.createElement('option');
         o.value = opt;
-        o.textContent = c.labels?.[i] ?? opt;
+        o.textContent = t(c.labels?.[i] ?? opt);
         s.append(o);
       });
       s.value = String(obj[c.key] ?? c.options[0]);
