@@ -122,7 +122,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-26',
-    title: 'The way back to your lane',
+    title: 'Как вернуться на свою линию',
     body: [
       'In a 5v5, a champion who falls comes back at the fountain, far from where the fight was. ' +
         'The lane card now comes back with it: one click, or one tap on a phone, walks you back ' +
@@ -135,7 +135,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-25',
-    title: 'Smooth from the first seconds on a slower machine',
+    title: 'Плавная игра даже на слабых устройствах',
     body: [
       'On a computer or phone that draws a match only a few frames a second, the game used to ' +
         'wait twenty seconds or more, the drop over the planet included, before drawing more ' +
@@ -151,7 +151,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-23',
-    title: 'Smoother 5v5 matches online',
+    title: 'Более плавные сетевые матчи 5 на 5',
     body: [
       'Over a long connection the updates of a 5v5 match can arrive unevenly, two at once and ' +
         'then none for a moment, and everything on screen jumped and paused with them.',
@@ -163,7 +163,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-23',
-    title: 'Shop while you wait',
+    title: 'Покупайте предметы во время возрождения',
     body: [
       'A fall in a 5v5 is shopping time: a fallen champion buys from anywhere on the map. ' +
         'When your gold reaches the item the shop suggests, the screen over your fall now says ' +
@@ -175,7 +175,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-23',
-    title: 'Emberstray, a new Thornfray bout',
+    title: 'Эмберстрей — новая схватка в Терновнике',
     body: [
       'A third kind of bout joins the Thornfray. In Emberstray a ring of light, the Glow, ' +
         'stands at the heart of the Thornyard. It rests for twelve seconds, then drifts at a ' +
@@ -191,7 +191,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-22',
-    title: 'Tempest Core opens the fight: Firstbolt',
+    title: 'Ядро бури открывает бой: Первый разряд',
     body: [
       "The mages' finished item now has a signature of its own. Firstbolt: your abilities deal 12% more damage to a target above 70% of its health. Deathmark finishes a fight; Firstbolt starts one, so the spell you open with hits hardest.",
       'Tempest Core gives 160 ability power instead of 175 to make room for it. The house bots that build it get Firstbolt too, in the lanes and on the Wanderseed.',
@@ -200,7 +200,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-19',
-    title: 'Back from a fall, beside a cache',
+    title: 'Возвращение после гибели рядом с тайником',
     body: [
       'In Respawn, a champion who falls and picks no point on the globe now comes back a step from a cache, at least ten meters from every enemy, instead of at the edge of the light. Stand still for a second and a half and your next piece is on its way while you get your bearings.',
       'The house bots come back the same way. Tap the globe during the wait and you return exactly where you chose, as before; with no cache standing in the light, you return at its edge.',
@@ -209,7 +209,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-17',
-    title: 'No landing point? You come down beside a cache',
+    title: 'Не выбрали место высадки? Вы появитесь рядом с тайником',
     body: [
       'On the Wanderseed, a champion who picks no landing point during the drop now comes down a step from a cache instead of in an empty field. Take one step, stand still for a second and a half, and the first piece of your build is yours.',
       'Your company lands close by as always, so you may have to win that cache first. Pick a point on the globe and you land exactly where you chose, as before.',
@@ -218,7 +218,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-15',
-    title: 'Play with friends, no account needed',
+    title: 'Играйте с друзьями без регистрации',
     body: [
       'A private lobby no longer needs an account. Press Play with friends on the front page, or the Private lobby tile on your home, and share the invite link or its six-letter code.',
       'A friend who opens the link sees whose lobby it is and how many are already in. They pick the name they will play under, which is also their name on the ladder, and press Join the lobby. If they would rather sign in or make an account first, the invitation waits for them. A code typed under the ways to play on the front page works too.',
@@ -229,7 +229,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-15',
-    title: 'Gloamglass: a fourth look for every champion',
+    title: 'Сумрачное стекло: четвёртый облик каждого героя',
     body: [
       'All twelve champions now have a fourth skin, Gloamglass: a body of dark glass lit from within, each champion in their own glow. It is the same line across the whole roster, so a crew can match.',
       'Pick it under the champion card before a match, in the battle royale, in Thornfray and in a 5v5, or for your own bot in the Academy. In the battle royale, the house bots wear it too.',
@@ -238,7 +238,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-10',
-    title: 'The Pyrefang and the Voidmaul wake early in Respawn',
+    title: 'Пламенный клык и Чернокрушитель раньше пробуждаются в режиме «Возрождение»',
     body: [
       'In Respawn, the two big creatures of the Wanderseed now rise at 1:40 instead of 3:00. They are called at 1:10, just after the first Seedfall lands, and their markers count down at the edge of your screen.',
       'The last hit pays two pieces of your build, all your health and mana, and a Heartwood Graft, and everyone sees who took it. Coming back is cheap in Respawn, so go for the steal. Once one falls, it rises again two and a half minutes later. One life keeps its 3:00.',
@@ -247,7 +247,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-09',
-    title: 'A warning before a bot takes your champion',
+    title: 'Предупреждение перед передачей героя боту',
     body: [
       'In a 5v5 with other people in it, a champion left without orders for two minutes goes to a bot, so the match stays fair for everyone else. Until now that happened without a word.',
       'Now, after a minute and a half of silence, the game tells you so, and the tab title says "Still there?" if you are on another tab. Any order in the next 30 seconds keeps your champion yours.',
@@ -256,7 +256,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-06',
-    title: 'Your spells light up in your first fight',
+    title: 'Умения подсвечиваются в первом бою',
     body: [
       'On the Wanderseed, a champion that only swings loses most duels. Now, when you take a hit and have not cast a spell yet this match, every spell you could cast right then glows gold on your bar.',
       'Press it, or tap it on a phone, and the glow is gone for the rest of the match.',
@@ -265,7 +265,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-05',
-    title: 'Walk with the arrow keys',
+    title: 'Передвигайтесь клавишами со стрелками',
     body: [
       'Clicking the ground is still how most of us walk, but now the arrow keys walk too. Hold one and your champion keeps going that way on the screen; hold two for a diagonal, and let go to stop.',
       'It works in 5v5, on the Wanderseed and in Thornfray. Q W E R, A, S and the sigils keep their keys.',
@@ -274,7 +274,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-03',
-    title: 'The Star Orchard loads faster on a slow connection',
+    title: 'Звёздный сад быстрее загружается при медленном соединении',
     body: [
       'The Star Orchard is a big download, and on a slow connection the loading card could stay up for minutes while your match went on without you.',
       'Now the game watches how fast the map is coming in. When the full map would take too long, it fetches the lighter one phones already use, the same orchard with smaller textures, so you reach your lane in a fraction of the time.',
@@ -282,7 +282,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-02',
-    title: 'Every champion on the battle royale pick',
+    title: 'Все герои на экране выбора королевской битвы',
     body: [
       'The battle royale pick now lays all twelve champions in two rows. On a phone held sideways, Nisk and Ostrand had slipped below the card and could not be chosen; now they sit beside the rest.',
       'On a short desktop window the rows no longer overlap, and Random and Back stay on the card.',
@@ -291,7 +291,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-01',
-    title: 'Ostrand, the Pledgeblade',
+    title: 'Остранд — Клятвенный клинок',
     body: [
       'A twelfth champion takes the field: Ostrand, the Pledgeblade, a knight who picks one ' +
         'enemy and will not let go. The first enemy champion he strikes becomes his Sworn, ' +
@@ -312,7 +312,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-28',
-    title: 'More time to look around when you join',
+    title: 'Больше времени на осмотр после подключения',
     body: [
       'When you join a Respawn match already under way, your champion now stays Untouchable ' +
         'for up to 15 seconds until your first order, up from 6. Take your time with the guide ' +
@@ -322,7 +322,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-24',
-    title: 'Click a cache to open it',
+    title: 'Нажмите на тайник, чтобы открыть его',
     body: [
       'A click or a tap on a glowing cache, or on the ground just beside it, now walks your ' +
         'champion right up to it, close enough to open it. Before, a click on the chest itself ' +
@@ -332,7 +332,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-21',
-    title: 'A cache opening keeps through a passing enemy',
+    title: 'Открытие тайника не прерывается из-за проходящего врага',
     body: [
       'Standing by a cache to open it, your champion no longer swings by itself at an enemy ' +
         'who walks into reach, a swing that used to break the opening. The champion holds its ' +
@@ -342,7 +342,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-20',
-    title: 'Thornfray: eight champions, six bouts',
+    title: 'Терновник: восемь героев и шесть схваток',
     body: [
       'A new way to play on the Wanderseed. Eight champions land on a Thornyard, a small part ' +
         "of the planet around one region's heart, and play a bout of a minute and a half or so " +
@@ -366,7 +366,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-18',
-    title: 'The Opening Seedfall',
+    title: 'Первая высадка семян',
     body: [
       'Respawn on the Wanderseed no longer waits two minutes for its first Seedfall. Thirty ' +
         'seconds after landing, two seeds are called; a minute in, they hit the ground.',
@@ -378,7 +378,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-18',
-    title: 'A pointer to your first cache',
+    title: 'Указатель на ближайший тайник',
     body: [
       'Caches hold the pieces of your build on the Wanderseed. Until you open your first one ' +
         'in a match, a pale blue pointer at the edge of the screen shows the way to the nearest ' +
@@ -389,7 +389,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-15',
-    title: 'Crews on the Wanderseed',
+    title: 'Команды на Вандерсиде',
     body: [
       'The battle royale plays in crews now, as well as alone. On the card where you pick your ' +
         'champion, choose Solo, Trios or Fives: sixteen crews of three, or ten crews of five, in ' +
@@ -406,7 +406,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-15',
-    title: 'The Range: try a champion on the Strikeposts',
+    title: 'Тренировочная зона: испытайте героя на боевых столбах',
     body: [
       'Practice has a third choice under Enemy bots: None (Range). Your champion starts alone ' +
         'in its base, with no minions, no camps and no bots, and two Strikeposts standing just ' +
@@ -419,7 +419,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-11',
-    title: 'The Voidmaul rises in its own body',
+    title: 'Чернокрушитель получил собственную модель',
     body: [
       'The creature of the top ring has its own body at last: some fourteen metres of stone ' +
         'and void that climbs out of a rift in the ground when it rises, at six and a half ' +
@@ -436,7 +436,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-06',
-    title: 'The Sapdraught: a drink for a rough lane',
+    title: 'Сок живицы: напиток для тяжёлой линии',
     body: [
       'The shop sells its first drink. A Sapdraught costs 50 gold and gives back 150 health ' +
         'over ten seconds, wherever you are. A hit does not stop it, so a lost trade is no ' +
@@ -449,7 +449,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-10-03',
-    title: 'The Wanderseed: a battle royale for fifty champions',
+    title: 'Вандерсид: королевская битва на пятьдесят героев',
     body: [
       'A new way to play: fifty champions on the Wanderseed, a small planet you can walk all ' +
         'the way round. Pick where you land, open the glowing caches for the next piece of your ' +
@@ -466,7 +466,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-30',
-    title: 'Every match puts you on the ladder',
+    title: 'Каждый матч приносит очки рейтинга',
     body: [
       'The ladder now counts everyone who plays, accounts and Guests on one list. Every public ' +
         'match scores points for what you do in it: a last hit, a kill, an assist, a tower your ' +
@@ -483,7 +483,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-30',
-    title: 'The Pyrefang rises out of its fire',
+    title: 'Пламенный клык выходит из огня',
     body: [
       'The Pyrefang, the creature of the bot ring, has a body of its own. The stand-in shape ' +
         'is retired; in its place prowls a rigged beast with lava in the cracks of its hide, ' +
@@ -501,7 +501,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-30',
-    title: 'Pick your lane before the match',
+    title: 'Выберите линию до начала матча',
     body: [
       'Champion select now asks where you are going: top lane, mid lane, bot lane or the ' +
         "forest. Your champion's own lane is picked for you until you pick another, and your " +
@@ -520,7 +520,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-18',
-    title: 'Elowen, in a body of her own',
+    title: 'Эловен получила собственную модель',
     body: [
       'Elowen, Mistward, has a body of her own, the fourth of the roster after Korrath, Vesk ' +
         'and Sylra. The ghost she borrowed from a shared pack is retired; in her place hovers ' +
@@ -542,7 +542,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-16',
-    title: 'Sylra, in her own body',
+    title: 'Сильра получила собственную модель',
     body: [
       'Sylra, Thornweaver, has a body of her own, after Korrath and Vesk. The hooded mage ' +
         'she borrowed from a shared pack is retired; in her place stands the witch of the ' +
@@ -562,7 +562,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-11',
-    title: 'The forest round',
+    title: 'Сражения в лесу',
     body: [
       'The two forests of the Star Orchard are no longer empty ground between the lanes. ' +
         'Three kinds of camp stand in them: the Spinecrest, a lone prowler; the Brackenlings, ' +
@@ -580,7 +580,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-11',
-    title: 'Two rings and the last creature',
+    title: 'Два логова и последнее чудовище',
     body: [
       'The two raised stone circles at the elbows of the side lanes have creatures on them. ' +
         'The Pyrefang rises on the bottom ring at 4:00, the Voidmaul on the top one at 6:30, ' +
@@ -599,7 +599,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-03',
-    title: 'Bots: the Academy and the Arena',
+    title: 'Боты: Академия и Арена',
     body: [
       'An account can field a bot in its seat instead of playing by hand. A bot is a playbook, ' +
         'ordered plays that one deterministic Policy reads inside the sim: never code, and never ' +
@@ -614,7 +614,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-09-01',
-    title: 'The Forge: build the eleventh champion',
+    title: 'Кузница: создайте одиннадцатого героя',
     body: [
       'The Forge builds a champion of your own: a name, a look, stats, four abilities and a ' +
         'passive, described in words and compiled onto the same primitives the ten champions ' +
@@ -629,7 +629,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-08-30',
-    title: 'v0.1.0: Legends Arena is open',
+    title: 'v0.1.0: Legends Arena открывает двери',
     body: [
       'A 5v5 MOBA in a browser tab: three lanes, ten champions with full kits, fog of war, ' +
         'items, sigils and skins, an authoritative server for online play, and a practice match ' +
