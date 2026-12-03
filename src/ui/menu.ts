@@ -577,7 +577,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   field.setAttribute('autocapitalize', 'off');
   field.spellcheck = false;
   field.enterKeyHint = 'done';
-  field.setAttribute('aria-label', OWN_FIELD_LABEL);
+  field.setAttribute('aria-label', t(OWN_FIELD_LABEL));
   const save = el('button', 'menu-btn primary', OWN_SAVE) as HTMLButtonElement;
   save.type = 'submit';
   const cancel = el('button', 'menu-btn', OWN_CANCEL) as HTMLButtonElement;
@@ -590,7 +590,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let busy = false;
   const openName = (): void => {
     field.value = lobbyNameValue(myName);
-    nameSay.textContent = OWN_FIELD_HINT;
+    nameSay.textContent = t(OWN_FIELD_HINT);
     nameForm.hidden = false;
     field.focus();
     field.select();
@@ -672,7 +672,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     if (row.change) {
       const change = el('button', 'menu-lobby-link', LOBBY_CHANGE);
       change.type = 'button';
-      change.setAttribute('aria-label', OWN_CHANGE_LABEL);
+      change.setAttribute('aria-label', t(OWN_CHANGE_LABEL));
       change.addEventListener('click', openName);
       line.appendChild(change);
     }
@@ -897,7 +897,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     laneNote.textContent =
       rangeNote ??
       (heldLane !== null
-        ? `Your bot holds ${laneWords(heldLane)}: its lane is set in the Academy.`
+        ? `Ваш бот закреплён ${laneWords(heldLane)}: линия настроена в Академии.`
         : (forestWarning(choice.lane, champName, role) ?? ''));
     if (board && roster) {
       board.textContent = '';
@@ -1033,11 +1033,11 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       if (standing === 'locked') {
         const away = matchesAway(collection ?? null, c.id);
         wallNote.textContent =
-          `${c.name.split(',')[0]} is not in your collection: ` +
-          `${standingLine(collection ?? null, c.id)}` +
+          `Героя «${championDisplayName(c.id, c.name)}» пока нет в вашей коллекции. ` +
+          `${t(standingLine(collection ?? null, c.id))}` +
           (away > 0
-            ? `, about ${away} more won match${away > 1 ? 'es' : ''} away. Recruit it under Champions.`
-            : '. You can recruit it now under Champions.');
+            ? `. До открытия осталось примерно ${away} побед.`
+            : '. Вы можете открыть его сейчас в разделе «Герои».');
         return;
       }
       wallNote.textContent = '';
@@ -1204,7 +1204,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (community && community.length > 0) {
     const communityGrid = el('div', 'menu-grid');
     const searchBox = el('input', 'menu-input') as HTMLInputElement;
-    searchBox.placeholder = 'Search shared champions or creators';
+    searchBox.placeholder = t('Search shared champions or creators');
     const renderCommunity = (): void => {
       communityGrid.textContent = '';
       const needle = searchBox.value.trim().toLowerCase();
