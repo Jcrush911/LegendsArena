@@ -250,6 +250,22 @@ const RU: Record<string, string> = {
   'Покупайте рамки профиля за заработанные кристаллы Арены. Они не влияют на силу героя и характеристики.': 'Покупайте рамки профиля за Кристаллы Арены. Они не влияют на силу героя и его характеристики.',
   'Recruit it to keep it.': 'Наймите героя, чтобы оставить его себе.',
   'Loading the champions: ': 'Загрузка героев: ',
+  "New bot": "Новый бот",
+  "as the default (Q then W then E)": "по умолчанию (сначала Q, затем W, затем E)",
+  "After the bot is made": "После создания бота",
+  "Save this bot as its next version": "Сохранить бота как новую версию",
+  "Nothing to save": "Нет несохранённых изменений",
+  "Every saved version, and the way back to one": "Все сохранённые версии и возможность восстановить любую из них",
+  "The live queue: pick this bot at champion select, then coach it from the bar": "Очередь матчей: выберите этого бота при выборе героя и управляйте им во время боя",
+  "Enabled": "Включено",
+  "lowercase letters, digits, hyphens": "строчные латинские буквы, цифры и дефисы",
+  "default": "по умолчанию",
+  "Remove this condition": "Удалить это условие",
+  "How should this bot play?": "Как должен играть этот бот?",
+  "The coach reads the playbook and proposes changes you apply or discard": "Тренер анализирует тактику и предлагает изменения, которые можно принять или отклонить",
+  "Forget this conversation (the play list stays)": "Очистить переписку (тактика сохранится)",
+  "The match sheet: both teams, the plays, the deaths": "Статистика матча: обе команды, действия и смерти",
+  "Press Enter to send, Esc to cancel": "Enter — отправить, Esc — отменить",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
