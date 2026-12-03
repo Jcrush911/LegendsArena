@@ -37,8 +37,8 @@ const DTYPE_CLS: Record<string, string> = {
 // A value with its scaling ratios, each colored by the stat it scales on.
 function amount(base: number, adRatio: number, apRatio: number, cls: string): string {
   let s = span(cls, `${Math.round(base)}`);
-  if (adRatio) s += ` ${span('tt-phys', `(+${pct(adRatio)} AD)`)}`;
-  if (apRatio) s += ` ${span('tt-magic', `(+${pct(apRatio)} AP)`)}`;
+  if (adRatio) s += ` ${span('tt-phys', `(+${pct(adRatio)} к физ. атаке)`)}`;
+  if (apRatio) s += ` ${span('tt-magic', `(+${pct(apRatio)} к силе умений)`)}`;
   return s;
 }
 
@@ -92,10 +92,10 @@ function clause(e: EffectSpec): string {
         const onExpire = e.burst.onExpire ?? [];
         const when =
           onBreak.length > 0 && onExpire.length > 0
-            ? 'breaks or expires'
+            ? 'разрушается или истекает'
             : onBreak.length > 0
               ? 'is broken'
-              : 'expires';
+              : 'истекает';
         const payload = joinAnd((onBreak.length > 0 ? onBreak : onExpire).map(clause));
         s += `; когда щит ${when}, он взрывается (радиус ${e.burst.radius}): ${payload}`;
       }
@@ -153,7 +153,7 @@ function clause(e: EffectSpec): string {
     }
     case 'conditional': {
       let s = `${predicatePhrase(e.when)}, ${joinAnd(e.effects.map(clause))}`;
-      if (e.otherwise?.length) s += `; otherwise ${joinAnd(e.otherwise.map(clause))}`;
+      if (e.otherwise?.length) s += `; в противном случае: ${joinAnd(e.otherwise.map(clause))}`;
       return s;
     }
     case 'swear':
@@ -236,7 +236,7 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
         const inner = spec.leaveZone.onTick?.length ? `: ${sentence(spec.leaveZone.onTick)}` : '';
         lines.push(
           `После взрыва остаётся поле (радиус ${spec.leaveZone.radius}, ` +
-            `${spec.leaveZone.duration}s)${inner}.`,
+            `${spec.leaveZone.duration} с)${inner}.`,
         );
       }
       return lines;
@@ -283,7 +283,7 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
           `через ${spec.armDelay} с; враги видят её только в раскрытой области. ` +
           `Одновременно может быть установлено не более ${spec.maxLive} ловушек.`,
         `Когда вражеский герой наступает на неё, ловушка выпускает облако (радиус ${b.radius}, ` +
-          `${b.duration}s).`,
+          `${b.duration} с).`,
       ];
       if (b.onEnter?.length) lines.push(`Враги, которых задевает облако: ${sentence(b.onEnter)}.`);
       if (b.onTick?.length) {
