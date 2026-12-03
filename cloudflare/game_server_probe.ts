@@ -1,4 +1,5 @@
 import { createProtocolMatch } from './protocol_match';
+import { runProductionMatchCoreProbe } from './match_core_probe';
 import { parseClientMsg } from '../src/net/protocol';
 import { applySimCommand } from '../src/net/replay';
 import { buildSnapshot } from '../server/snapshot';
@@ -158,6 +159,14 @@ export default {
         playersPerRoom: players, totalPlayers: rooms * players, durationMs,
         wallElapsedMs: Date.now() - startedAt, totalTicks, rooms: reports });
     }
+    if (url.pathname === '/match-core-test' && request.method === 'GET') {
+      try {
+        const report = await runProductionMatchCoreProbe({ fetch: (assetRequest) => env.ASSETS.fetch(assetRequest) });
+        return json(report, report.passed ? 200 : 500);
+      } catch (error) {
+        return json({ passed: false, engine: 'server/Match', error: error instanceof Error ? error.message : String(error) }, 500);
+      }
+    }
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'legends-arena-game-probe', isolated: true });
     }
@@ -177,7 +186,7 @@ export default {
       const id = env.MATCH_ROOM.idFromName(room);
       return env.MATCH_ROOM.get(id).fetch(new Request('https://match-room.internal/run', { method: 'POST' }));
     }
-    return json({ error: 'Use GET /health, /probe?room=demo, /ws-test, /tick-test, or WebSocket /ws?room=demo' }, 404);
+    return json({ error: 'Use GET /health, /match-core-test, /probe?room=demo, /ws-test, /tick-test, or WebSocket /ws?room=demo' }, 404);
   },
 };
 
