@@ -46,6 +46,6 @@ export function burrWashLine(
 ): string | null {
   const b = r?.st === 'play' ? r.bu : undefined;
   if (!b || time > b.u) return null;
-  const name = nameOf(b.i) ?? 'Your killer';
-  return `${name} carries your Burr: take them down for double`;
+  const name = nameOf(b.i) ?? 'Ваш убийца';
+  return `${name} несёт ваш шип: устраните его, чтобы получить двойные очки`;
 }
