@@ -687,7 +687,7 @@ export function showLanding(
     };
 
     // --- the bar: the same one the home wears, with the little it needs ---
-    const toPlay = el('button', '', 'Play');
+    const toPlay = el('button', '', 'Играть');
     toPlay.type = 'button';
     toPlay.addEventListener('click', () => {
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
@@ -697,7 +697,7 @@ export function showLanding(
     // nothing; this one scrolls to the section that actually makes the
     // case, because being open is the thing this game has that the genre
     // does not and a five letter nav link was hiding it.
-    const toGive = el('button', '', 'Contribute');
+    const toGive = el('button', '', 'Поддержать проект');
     toGive.type = 'button';
     toGive.addEventListener('click', () => {
       root.querySelector('.pg-give')?.scrollIntoView({ behavior: 'smooth' });
@@ -709,7 +709,7 @@ export function showLanding(
     bar.right.appendChild(navLink('GitHub', REPO));
     // Last, and quiet, but on the page a first-time visitor actually
     // reads: a site that counts anything owes them somewhere to look.
-    bar.right.appendChild(navLink('Privacy', PRIVACY));
+    bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
     // --- hero: the lockup, and the copy beside it ---
     // The name is art here rather than text: the lockup carries the crest
@@ -1028,7 +1028,7 @@ export function showLanding(
     give.append(
       el('h2', '', CONTRIBUTE_TITLE),
       el('p', '', CONTRIBUTE_LEAD),
-      buildRepoLink('Open the repository'),
+      buildRepoLink('Открыть репозиторий'),
     );
     const giveRow = el('div', 'pg-give-row');
     for (const way of CONTRIBUTE_WAYS) {
