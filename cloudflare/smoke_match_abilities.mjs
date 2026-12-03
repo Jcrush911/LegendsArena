@@ -65,7 +65,7 @@ const completed = new Promise((resolve, reject) => {
       }
       if (message.t !== 'snap') return;
       player.ticks++;
-      if (i === 0 && message.self) player.lastSelf = { level: message.self.level, skillPoints: message.self.skillPoints, abilityRanks: message.self.abilityRanks };
+      if (player.isTester && message.self) player.lastSelf = { level: message.self.level, skillPoints: message.self.skillPoints, abilityRanks: message.self.abilityRanks };
       if (player.isTester && message.self) {
         for (const key of keys) {
           if ((message.self.abilityRanks || {})[key] >= 1) ranked[key] = true;
