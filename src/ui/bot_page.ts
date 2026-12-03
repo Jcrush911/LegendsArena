@@ -14,6 +14,7 @@ import type { PlaybookDef } from '../sim/playbook/types';
 import { laneWords } from './lane_select';
 import { el } from './menu';
 import { championDisplayName } from './champion_localization';
+import { t } from './i18n';
 import { describeBehavior, describeTrigger } from './playbook_text';
 import { fmtClock, fmtWhen, kindLabel, resultOf } from './record_view';
 import { buildIcons } from './scoreboard_table';
