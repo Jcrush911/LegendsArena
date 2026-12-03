@@ -66,7 +66,7 @@ async function newIsolatedPage(browser, name) {
 async function leaveViaEscape(page) {
   await page.keyboard.press('Escape');
   await sleep(300);
-  await clickButton(page, 'Leave match');
+  await clickButton(page, 'Покинуть матч');
 }
 
 // The name on the reader's own row of the lobby.
@@ -132,11 +132,11 @@ const run = async () => {
   const guest = await newContextPage(browser);
   guest.on('pageerror', (e) => errors.push(`guest: ${e}`));
   await guest.goto(`${URL}/?join=${code}&quality=low`, { waitUntil: 'load' });
-  await waitFor(guest, findBtn('Join the lobby'), 'the invitation card');
+  await waitFor(guest, findBtn('Войти в комнату'), 'the invitation card');
   const guestSearch = await guest.evaluate(() => window.location.search);
   if (guestSearch !== '') throw new Error(`join query not consumed for the Guest: ${guestSearch}`);
   await guest.evaluate(() => history.replaceState(history.state, '', '/?quality=low'));
-  await clickButton(guest, 'Join the lobby');
+  await clickButton(guest, 'Войти в комнату');
   await waitFor(
     guest,
     `${LOBBY_UP} && document.body.textContent.includes('(you)')`,
@@ -220,8 +220,8 @@ const run = async () => {
   await guest2.setViewport(VIEW);
   guest2.on('pageerror', (e) => errors.push(`guest: ${e}`));
   await guest2.goto(`${URL}/?join=${code}&quality=low`, { waitUntil: 'load' });
-  await waitFor(guest2, findBtn('Join the lobby'), 'the invitation card again');
-  await clickButton(guest2, 'Join the lobby');
+  await waitFor(guest2, findBtn('Войти в комнату'), 'the invitation card again');
+  await clickButton(guest2, 'Войти в комнату');
   await waitFor(guest2, sideHas('red', guestName), 'Guest back on red');
   await waitFor(host, findBtn('Start match'), 'the opener hosts again');
   await waitFor(waiter, `!(${findBtn('Start match')})`, 'the waiter does not host');
