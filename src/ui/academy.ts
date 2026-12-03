@@ -1814,7 +1814,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       });
       s.value = String(obj[c.key] ?? c.options[0]);
       s.addEventListener('change', () => onChange({ ...obj, [c.key]: s.value }));
-      f.append(el('span', '', c.label), s);
+      f.append(el('span', '', t(c.label)), s);
       wrap.append(f);
     }
     for (const n of form.nums ?? []) {
@@ -1839,7 +1839,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         }
         onChange(next);
       });
-      f.append(el('span', '', n.pct ? `${n.label} (%)` : n.label), input);
+      f.append(el('span', '', n.pct ? `${t(n.label)} (%)` : t(n.label)), input);
       wrap.append(f);
     }
     return wrap;
