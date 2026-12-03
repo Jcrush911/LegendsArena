@@ -5,6 +5,12 @@ export type GameLanguage = 'en' | 'ru';
 let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
+  Might: 'Мощь',
+  Tide: 'Прилив',
+  Tempo: 'Темп',
+  Bulwark: 'Оплот',
+  Swiftness: 'Стремительность',
+  Resolve: 'Решимость',
   Recruit: 'Новобранец',
   Regular: 'Боец',
   Veteran: 'Ветеран',
