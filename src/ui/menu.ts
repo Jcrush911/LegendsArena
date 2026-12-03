@@ -836,7 +836,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const teams = el('div', 'menu-teams');
     for (const t of [0, 1] as const) {
       const box = el('div', `menu-team ${t === 0 ? 'blue' : 'red'}`);
-      box.appendChild(el('h4', '', t === team ? `Team ${t + 1} (you)` : `Team ${t + 1}`));
+      box.appendChild(el('h4', '', t === team ? `Команда ${t + 1} (вы)` : `Команда ${t + 1}`));
       if (t === team) {
         box.classList.add('board');
         board = el('div', 'menu-board');
@@ -1106,7 +1106,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const botsGrid = el('div', 'menu-grid');
     for (const b of bots) {
       const btn = el('button', 'menu-champ bot') as HTMLButtonElement;
-      btn.appendChild(el('span', 'menu-champ-badge', 'BOT'));
+      btn.appendChild(el('span', 'menu-champ-badge', 'БОТ'));
       const portrait = document.createElement('img');
       portrait.className = 'menu-champ-portrait';
       setPortrait(portrait, b.championId, team === 0 ? 0x4a7dd6 : 0xd65c5c);
