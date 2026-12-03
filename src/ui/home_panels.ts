@@ -10,6 +10,7 @@ import { nextTier, tierOf } from '../net/tiers';
 import { CHAMPIONS, type ChampionRole } from '../sim/content/champions';
 import { openBotPage } from './bot_page';
 import { ROLE_COLORS, setPortrait } from './champion_art';
+import { championDisplayName } from './champion_localization';
 import { kdaPerMatch } from './kda_text';
 import { myBots, type WatchReplay } from './ladder_bots';
 import { MIN_RATED_GAMES, type Place, placeLine, WAY_LABELS } from './ladder_card';
@@ -241,7 +242,7 @@ function ensureCss(): void {
 const UNREACHABLE = 'Недоступно: нет связи с игровым сервером.';
 
 function champName(id: string): string {
-  return (CHAMPIONS[id]?.name ?? id).split(',')[0] ?? id;
+  return CHAMPIONS[id] ? championDisplayName(id, CHAMPIONS[id].name) : id;
 }
 
 // The champion's illustration, at a thumbnail's size; the procedural
