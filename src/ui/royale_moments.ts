@@ -162,7 +162,7 @@ export class RoyaleMoments {
     const takedown = isTakedown(k);
     if (takedown && !this.firstBlood) {
       this.firstBlood = true;
-      if (this.sawDrop) calls.push({ text: 'First blood', color: '#ff7a5a', voice: 'first_blood' });
+      if (this.sawDrop) calls.push({ text: 'Первая кровь', color: '#ff7a5a', voice: 'first_blood' });
     }
     // Every champion death feeds the ladder (a victim's chain ends with
     // it), and only the viewer's own rungs are called: private, as the
@@ -177,7 +177,7 @@ export class RoyaleMoments {
     this.run += 1;
     if (this.lastKiller !== null && this.lastKiller === k.unitId) {
       this.lastKiller = null;
-      calls.push({ text: 'Payback', color: '#7ee0ff', sfx: 'chime', gain: 0.9 });
+      calls.push({ text: 'Возмездие', color: '#7ee0ff', sfx: 'chime', gain: 0.9 });
     }
     const look = rung ? multikillLook(rung.tier) : null;
     if (look) calls.push({ text: look.text, color: look.color, voice: look.voice });
@@ -191,7 +191,7 @@ export class RoyaleMoments {
     const ladder = RUN_LADDER[this.variant];
     if (run === ladder.ablaze) {
       return {
-        text: 'ABLAZE',
+        text: 'В ПЛАМЕНИ',
         color: EMBER,
         spotlight: true,
         holdMs: 3000,
@@ -202,7 +202,7 @@ export class RoyaleMoments {
     }
     if (run === ladder.wildfire) {
       return {
-        text: 'WILDFIRE',
+        text: 'ПОЖАР',
         color: FIRE,
         spotlight: true,
         top: true,
@@ -229,7 +229,7 @@ export class RoyaleMoments {
     for (const n of notes) {
       if (n.kind === 'snuffed' && n.killerId === this.selfId && n.unitId !== this.selfId) {
         calls.push({
-          text: 'SNUFFED OUT',
+          text: 'ПОТУШЕН',
           color: '#9fe8ff',
           spotlight: true,
           holdMs: 2600,
@@ -260,7 +260,7 @@ export class RoyaleMoments {
     }
     if (landed > 0) {
       calls.push({
-        text: landed === 1 ? 'A Seedfall has landed' : `${countWord(landed)} Seedfalls have landed`,
+        text: landed === 1 ? 'Семя высадилось' : `Высадились семена: ${landed}`,
         color: '#ffe7a0',
       });
     }
@@ -273,7 +273,7 @@ export class RoyaleMoments {
 export const LAST_LIGHT_COLOR = '#ffd36b';
 export const LAST_LIGHT_CALLS: readonly MomentCall[] = [
   {
-    text: 'LAST LIGHT',
+    text: 'ПОСЛЕДНИЙ СВЕТ',
     color: LAST_LIGHT_COLOR,
     spotlight: true,
     holdMs: 3000,
@@ -281,7 +281,7 @@ export const LAST_LIGHT_CALLS: readonly MomentCall[] = [
     duckMs: RUN_DUCK_MS,
   },
   {
-    text: 'Takedowns count double until the light goes out',
+    text: 'Устранения дают двойные очки до исчезновения света',
     color: LAST_LIGHT_COLOR,
     keep: true,
     holdMs: 4200,
@@ -289,14 +289,14 @@ export const LAST_LIGHT_CALLS: readonly MomentCall[] = [
 ];
 
 function countWord(n: number): string {
-  return n === 2 ? 'Two' : n === 3 ? 'Three' : String(n);
+  return String(n);
 }
 
 // The call of a Seedfall: how many and how long until they land.
 export function seedfallCallText(count: number, seconds: number): string {
   return count === 1
-    ? `A Seedfall in ${seconds} s`
-    : `${countWord(count)} Seedfalls in ${seconds} s`;
+    ? `Высадка семян через ${seconds} с`
+    : `Высадка семян: ${count} шт. через ${seconds} с`;
 }
 
 // A seed's rush through the sky leads into its landing: the whoosh rises
@@ -455,7 +455,7 @@ export class FoldCount {
 
 // The words of the folded line.
 export function elsewhereText(n: number): string {
-  return `+${n} elsewhere`;
+  return `и ещё +${n}`;
 }
 
 // The score's weight, 0 to 3, as music.ts setMusicIntensity reads it: 0
