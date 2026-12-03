@@ -12,6 +12,7 @@
 import type { SnapGraftOffer, SnapRoyale } from '../net/royale_wire';
 import { GRAFTS } from '../sim/content/grafts';
 import { setHidden } from './dom_write';
+import { t } from './i18n';
 import { cardsRoomCss } from './royale_cards_room';
 import {
   CARD_GAP_PX,
