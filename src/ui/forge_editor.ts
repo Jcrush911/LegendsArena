@@ -62,22 +62,22 @@ import { openWorkshop } from './workshop';
 // axis only while the champion is ranged, and ap (pinned at zero) and
 // radius (free) stay off it.
 const BASE_AXES: readonly { key: keyof ChampionBaseStats; label: string }[] = [
-  { key: 'hp', label: 'HP' },
-  { key: 'mana', label: 'Mana' },
-  { key: 'ad', label: 'Attack' },
-  { key: 'armor', label: 'Armor' },
-  { key: 'mr', label: 'MR' },
-  { key: 'attackSpeed', label: 'Atk speed' },
-  { key: 'moveSpeed', label: 'Speed' },
-  { key: 'hpRegen', label: 'HP regen' },
-  { key: 'manaRegen', label: 'MP regen' },
+  { key: 'hp', label: 'Здоровье' },
+  { key: 'mana', label: 'Мана' },
+  { key: 'ad', label: 'Атака' },
+  { key: 'armor', label: 'Броня' },
+  { key: 'mr', label: 'Сопр. магии' },
+  { key: 'attackSpeed', label: 'Скор. атаки' },
+  { key: 'moveSpeed', label: 'Скорость' },
+  { key: 'hpRegen', label: 'Реген. здоровья' },
+  { key: 'manaRegen', label: 'Реген. маны' },
 ];
 const GROWTH_LABELS: Record<string, string> = {
-  hp: 'HP',
-  mana: 'Mana',
-  ad: 'Attack',
-  armor: 'Armor',
-  mr: 'MR',
+  hp: 'Здоровье',
+  mana: 'Мана',
+  ad: 'Атака',
+  armor: 'Броня',
+  mr: 'Сопр. магии',
 };
 
 const CSS = `${BALANCE_CSS}
@@ -489,12 +489,12 @@ const EXAMPLE_LINES = [
 // The prefix a build's error wears when the reference check is what
 // stopped it (server/reference_check.ts holds the same string; the
 // client cannot import server code, and a wire marker is the seam).
-const REFERENCE_REFUSAL = 'this reference will not build:';
+const REFERENCE_REFUSAL = 'Эта ссылка не подходит для сборки:';
 
 const BRIEF_EXAMPLES = [
-  'A siege engineer who plants turrets and never moves twice in the same fight',
-  'A blind swordsman who reads footsteps: he hits harder the longer he stands still',
-  'A tide priestess who heals allies by pulling water out of her own health',
+  'Инженер осады, который устанавливает турели и меняет позицию в каждом бою',
+  'Слепой мечник, читающий шаги: чем дольше он стоит, тем сильнее его удары',
+  'Жрица приливов, исцеляющая союзников, расходуя собственное здоровье',
 ] as const;
 
 // The editor's ear for calls that fail as a whole: the server not
@@ -505,9 +505,8 @@ const BRIEF_EXAMPLES = [
 let apiTrouble: ((message: string | null) => void) | null = null;
 export const API_TROUBLE = {
   session:
-    'Your session has ended: reload the page and sign in again. Your drafts, icons and ' +
-    'conversations are kept on the server.',
-  network: 'The server did not answer. Check that it is running, then reload the page.',
+    'Сессия завершена. Обновите страницу и войдите снова. Ваши проекты, изображения и переписки сохранены на сервере.',
+  network: 'Сервер не отвечает. Проверьте его работу и обновите страницу.',
 } as const;
 
 // Identity rides the session cookie (ADR 0006), never a token in the URL.
@@ -563,7 +562,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'fe-head');
-  const back = el('button', 'fe-back', 'Back');
+  const back = el('button', 'fe-back', 'Назад');
   back.addEventListener('click', close);
   // The balance sits in the header, not in the panel that happens to
   // spend it (ADR 0017): every act on every tab costs embers, so the
@@ -577,12 +576,12 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (embers >= 0) emberTag.appendChild(balanceTag('embers', embers, 13));
     emberTag.title =
       embers >= 0
-        ? 'What this account holds. The grant refills weekly and unspent embers roll over.'
+        ? 'Баланс аккаунта. Начисление обновляется каждую неделю, остаток переносится.'
         : '';
   };
   head.append(
-    el('h1', 'fe-title', 'The Forge'),
-    el('span', 'fe-sub', 'Design the art, shape the kit, tune the numbers'),
+    el('h1', 'fe-title', 'Кузница'),
+    el('span', 'fe-sub', 'Создайте образ героя, настройте умения и характеристики'),
     emberTag,
     back,
   );
@@ -592,9 +591,9 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const tabs = el('div', 'fe-tabs');
   const tabButtons = new Map<EditorTab, HTMLButtonElement>();
   const TAB_DEFS: readonly { key: EditorTab; label: string }[] = [
-    { key: 'design', label: '1. Design' },
-    { key: 'spells', label: '2. Spells' },
-    { key: 'tuning', label: '3. Tuning' },
+    { key: 'design', label: '1. Образ' },
+    { key: 'spells', label: '2. Умения' },
+    { key: 'tuning', label: '3. Баланс' },
   ];
   for (const { key, label } of TAB_DEFS) {
     const btn = el('button', 'fe-tab', label) as HTMLButtonElement;
