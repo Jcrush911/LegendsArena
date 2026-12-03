@@ -748,8 +748,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   function renderRail(): void {
     rail.textContent = '';
     const list = el('div', 'ac-panel');
-    list.append(el('h3', '', 'Your bots'));
-    if (bots.length === 0) list.append(el('p', 'ac-lead', 'No bots yet. Make your first one.'));
+    list.append(el('h3', '', 'Ваши боты'));
+    if (bots.length === 0) list.append(el('p', 'ac-lead', 'Ботов пока нет. Создайте первого.'));
     for (const b of bots) {
       const btn = el('button', `ac-bot${!creating && current?.id === b.id ? ' picked' : ''}`);
       const champ = CHAMPIONS[b.championId];
@@ -812,7 +812,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     if (!current || !working) {
       const p = el('div', 'ac-panel');
       p.append(
-        el('h3', '', 'A bot'),
+        el('h3', '', 'Бот'),
         el('p', 'ac-lead', 'Pick one of your bots on the left, or make a new one.'),
       );
       main.append(p);
@@ -968,7 +968,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       b.addEventListener('click', () => go(next.id));
       right.append(b);
     } else {
-      const b = el('button', 'ac-btn', 'Make another bot');
+      const b = el('button', 'ac-btn', 'Создать ещё одного бота');
       b.addEventListener('click', () => {
         if (dirty && !window.confirm('Discard the unsaved changes on this bot?')) return;
         startNew();
@@ -1105,7 +1105,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       ),
     );
 
-    panel.append(el('div', 'ac-fieldlabel', 'Sigils, pick two'));
+    panel.append(el('div', 'ac-fieldlabel', 'Печати: выберите две'));
     panel.append(
       sigilGrid(draft.sigils, (next) => {
         draft.sigils = next;
@@ -1149,7 +1149,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   function botStep(bot: BotView): HTMLElement {
     const box = el('div', '');
     const who = el('div', 'ac-panel');
-    who.append(el('h3', '', 'Who it is'));
+    who.append(el('h3', '', 'Профиль бота'));
     who.append(el('div', 'ac-fieldlabel', 'Name'));
     const name = el('input', 'ac-input ac-name wide') as HTMLInputElement;
     name.value = bot.name;
@@ -1172,7 +1172,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
           'A bot keeps its champion; make another bot for another one.',
       ),
     );
-    who.append(el('div', 'ac-fieldlabel', 'Sigils, two of the four'));
+    who.append(el('div', 'ac-fieldlabel', 'Печати: две из четырёх'));
     who.append(
       sigilGrid(bot.sigils, (next) => {
         bot.sigils = next;
@@ -1197,7 +1197,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     box.append(who);
 
     const own = el('div', 'ac-panel');
-    own.append(el('h3', '', 'Its own settings'));
+    own.append(el('h3', '', 'Личные настройки'));
     // The playbook readable by anyone on the bot's page (CONTEXT.md).
     const open = el('label', 'ac-switch');
     const openBox = el('input', '') as HTMLInputElement;
@@ -1221,7 +1221,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const openText = el('span', '');
     openText.append(
       el('b', '', 'Open playbook'),
-      document.createTextNode("Anyone may read this playbook on the bot's page, from the ladder."),
+      document.createTextNode('Любой игрок может открыть эту тактику на странице бота в рейтинге.'),
     );
     open.append(openBox, openText);
     own.append(open);
@@ -1266,7 +1266,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     if (versions) {
       const table = el('table', 'ac-table');
       const hr = el('tr', '');
-      for (const h of ['Version', 'By', 'When', '']) hr.append(el('th', '', h));
+      for (const h of ['Version', 'By', 'Условие', '']) hr.append(el('th', '', h));
       table.append(hr);
       for (const v of [...versions].reverse()) {
         const tr = el('tr', '');
@@ -1308,7 +1308,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   function playbookPanel(def: PlaybookDef): HTMLElement {
     // The play list.
     const list = el('div', 'ac-panel');
-    list.append(el('h3', '', 'The playbook'));
+    list.append(el('h3', '', 'Тактика'));
     list.append(
       el(
         'p',
@@ -1340,7 +1340,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   // live queue beside the Arena it feeds.
   function playPanel(bot: BotView): HTMLElement {
     const panel = el('div', 'ac-panel');
-    panel.append(el('h3', '', 'Ranked'));
+    panel.append(el('h3', '', 'Рейтинг'));
     const sw = el('label', 'ac-switch');
     const box = el('input', '') as HTMLInputElement;
     box.type = 'checkbox';
@@ -1436,7 +1436,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       box.append(show);
       return box;
     }
-    if (full) box.append(el('div', 'ac-sub', `A build lists at most ${MAX_BUILD} items.`));
+    if (full) box.append(el('div', 'ac-sub', `В сборке может быть не более ${MAX_BUILD} предметов.`));
     box.append(
       itemCatalog({
         onPick: (id) => onChange([...items, id]),
@@ -1480,7 +1480,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
 
   function kitPanel(bot: BotView, def: PlaybookDef): HTMLElement {
     const panel = el('div', 'ac-panel');
-    panel.append(el('h3', '', 'The kit'));
+    panel.append(el('h3', '', 'Набор умений'));
     panel.append(
       el(
         'p',
@@ -1497,7 +1497,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const role = roleBuild(bot.championId);
     // The lane the bot asks for, ahead of its home lane.
     const laneRow = el('div', 'ac-row');
-    laneRow.append(el('h4', '', 'Lane'));
+    laneRow.append(el('h4', '', 'Линия'));
     const laneSel = document.createElement('select');
     // Lanes are always said in full: a bare "bot" is the owned bot
     // (CONTEXT.md, Bot lane).
@@ -1520,7 +1520,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     laneRow.append(laneSel);
     panel.append(laneRow);
     const buildHead = el('div', 'ac-row');
-    buildHead.append(el('h4', '', 'Build'));
+    buildHead.append(el('h4', '', 'Сборка'));
     if (kit.build) {
       const back = el('button', 'ac-btn mini', `Back to the ${champ?.role ?? 'role'} build`);
       back.disabled = coaching;
@@ -1542,7 +1542,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     } else {
       // The role build, shown as it will be bought; picking a card starts
       // the owner's build from it, as Write my own does.
-      buildHead.append(el('span', 'ac-sub', `The ${champ?.role ?? 'role'} build`));
+      buildHead.append(el('span', 'ac-sub', `Сборка: ${t(champ?.role ?? 'role')}`));
       const own = el('button', 'ac-btn mini', 'Write my own');
       own.disabled = coaching;
       own.addEventListener('click', () =>
@@ -1630,7 +1630,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     row.append(head);
     if (editingVariant !== i) return row;
     const box = el('div', 'ac-editor');
-    box.append(el('h4', '', 'When'));
+    box.append(el('h4', '', 'Условие'));
     box.append(
       triggerEditor(
         v.when,
@@ -1642,7 +1642,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       ),
     );
     const buildHead = el('div', 'ac-row');
-    buildHead.append(el('h4', '', 'Build'));
+    buildHead.append(el('h4', '', 'Сборка'));
     const own = el('label', 'ac-check');
     const cb = el('input', '') as HTMLInputElement;
     cb.type = 'checkbox';
@@ -1658,7 +1658,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         }
       }),
     );
-    own.append(cb, document.createTextNode('its own build'));
+    own.append(cb, document.createTextNode('собственная сборка'));
     buildHead.append(own);
     box.append(buildHead);
     if (v.build) {
@@ -1771,7 +1771,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     });
     idRow.append(el('span', 'ac-sub', 'name'), id);
     box.append(idRow);
-    box.append(el('h4', '', 'When'));
+    box.append(el('h4', '', 'Условие'));
     box.append(
       triggerEditor(
         play.when,
@@ -1782,7 +1782,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         1,
       ),
     );
-    box.append(el('h4', '', 'Do'));
+    box.append(el('h4', '', 'Действие'));
     box.append(
       behaviorEditor(play.do, (b) =>
         edit((plays) => {
@@ -1934,7 +1934,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         else delete next.regroupAt;
         onChange(next as unknown as Behavior);
       });
-      never.append(cb, document.createTextNode('never regroup mid'));
+      never.append(cb, document.createTextNode('не перегруппировываться в центре'));
       box.append(never);
     }
     return box;
@@ -1963,7 +1963,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // column scrolls, and the chat log scrolls inside.
     coach.style.minHeight = '360px';
     coach.style.overflow = 'hidden';
-    coach.append(el('h3', '', 'The coach'));
+    coach.append(el('h3', '', 'Тренер'));
     coach.append(
       el(
         'p',
@@ -1983,7 +1983,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     for (const turn of chat) {
       const bubble = el('div', `ac-bubble ${turn.role === 'user' ? 'user' : 'ai'}`, turn.bubble);
       if (turn.refused && turn.refused.length > 0) {
-        bubble.append(el('small', '', `Refused: ${turn.refused.join('; ')}`));
+        bubble.append(el('small', '', `Отклонено: ${turn.refused.join('; ')}`));
       }
       log.append(bubble);
     }
@@ -1994,7 +1994,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         coachText !== '' ? coachText : `${coachStage || 'Thinking'}...`,
       );
       if (coachRefused.length > 0)
-        bubble.append(el('small', '', `Refused: ${coachRefused.join('; ')}`));
+        bubble.append(el('small', '', `Отклонено: ${coachRefused.join('; ')}`));
       log.append(bubble);
     }
     // Scroll events arrive a frame late, after the streamed text grew
@@ -2011,10 +2011,10 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // noun (ui/balances.ts). The sentence used to say "ember" twice and
     // pluralise it by hand.
     const cost = el('div', 'ac-embers', '');
-    cost.append(document.createTextNode('A turn with the coach costs '));
+    cost.append(document.createTextNode('Один запрос к тренеру стоит '));
     cost.appendChild(balanceTag('embers', coachPrice, 12));
     if (embers >= 0) {
-      cost.append(document.createTextNode('. You have '));
+      cost.append(document.createTextNode('. У вас '));
       cost.appendChild(balanceTag('embers', embers, 12));
     }
     cost.append(document.createTextNode('.'));
@@ -2083,7 +2083,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
           if (live && bubble) {
             bubble.textContent = coachText !== '' ? coachText : `${coachStage || 'Thinking'}...`;
             if (coachRefused.length > 0) {
-              bubble.append(el('small', '', `Refused: ${coachRefused.join('; ')}`));
+              bubble.append(el('small', '', `Отклонено: ${coachRefused.join('; ')}`));
             }
             stickLog(live);
           }
@@ -2123,7 +2123,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     deepCb.addEventListener('change', () => {
       deep = deepCb.checked;
     });
-    deepBox.append(deepCb, document.createTextNode('Deep rework (slower, for a rewrite)'));
+    deepBox.append(deepCb, document.createTextNode('Глубокая переработка (медленнее, для полного пересмотра)'));
     opts.append(deepBox);
     if (chat.length > 0 && !coaching) {
       const clear = el('button', 'ac-btn mini', 'Start over');
@@ -2149,7 +2149,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   // house bots here, the series, the newest entry's line, the Record.
   function sparPanel(bot: BotView, def: PlaybookDef): HTMLElement {
     const sparBox = el('div', 'ac-panel ac-spar');
-    sparBox.append(el('h3', '', 'Sparring'));
+    sparBox.append(el('h3', '', 'Тренировка'));
     sparBox.append(
       el(
         'p',
@@ -2280,7 +2280,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // build, the way into its sheet and its replay; the whole Record is the
     // big view. Nothing to dismiss: an entry stays on the Record.
     const latest = record?.[0] ?? null;
-    if (record === null) sparBox.append(el('div', 'ac-sub', 'Reading the Record...'));
+    if (record === null) sparBox.append(el('div', 'ac-sub', 'Загружаем историю матчей...'));
     else if (latest) {
       if (latest.kind === 'series' && latest.seriesId !== undefined) {
         // The series the newest entry belongs to, summed.
@@ -2361,7 +2361,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   // The Arena, now: one rated match on demand for a ranked bot.
   function arenaPanel(bot: BotView): HTMLElement {
     const box = el('div', 'ac-panel');
-    box.append(el('h3', '', 'The Arena'));
+    box.append(el('h3', '', 'Арена'));
     box.append(
       el(
         'p',
@@ -2441,7 +2441,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       }
     }
     if (!bot.deposited) {
-      box.append(el('div', 'ac-sub', 'Rank the bot above to enter it.'));
+      box.append(el('div', 'ac-sub', 'Сначала получите рейтинг бота, чтобы допустить его к матчам.'));
     }
     return box;
   }
@@ -2451,7 +2451,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
   // what sparring said about it.
   function briefPanel(bot: BotView): HTMLElement {
     const brief = el('div', 'ac-panel');
-    brief.append(el('h3', '', 'The Briefing'));
+    brief.append(el('h3', '', 'Сводка'));
     if (!briefing) {
       const load = el(
         'button',
@@ -2512,7 +2512,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       if (b.proposal) {
         const p = b.proposal;
         const box = el('div', 'ac-play');
-        box.append(el('div', 'ac-play-id', 'The coach proposes'));
+        box.append(el('div', 'ac-play-id', 'Предложение тренера'));
         box.append(el('div', 'ac-play-text', p.comment));
         for (const op of p.ops) box.append(el('div', 'ac-sub', describeOp(op)));
         box.append(
@@ -2543,7 +2543,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         box.append(apply, dismiss);
         brief.append(box);
       } else {
-        brief.append(el('div', 'ac-sub', 'No proposal waiting.'));
+        brief.append(el('div', 'ac-sub', 'Нет ожидающих предложений.'));
       }
       const auto = el('label', 'ac-check');
       const autoBox = el('input', '') as HTMLInputElement;
@@ -2563,7 +2563,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       });
       auto.append(
         autoBox,
-        document.createTextNode("Apply the coach's passing proposals on their own"),
+        document.createTextNode('Автоматически принимать успешные предложения тренера'),
       );
       const refresh = el('button', 'ac-btn mini', 'Refresh');
       refresh.addEventListener('click', () => {
