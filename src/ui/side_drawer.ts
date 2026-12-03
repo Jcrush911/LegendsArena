@@ -68,7 +68,7 @@ export function openDrawer(host: HTMLElement, title: string): Drawer {
   const scrim = el('div', 'dr-scrim');
   const sheet = el('aside', 'dr');
   const head = el('div', 'dr-head');
-  const closeBtn = el('button', 'dr-close', 'Close');
+  const closeBtn = el('button', 'dr-close', 'Закрыть');
   closeBtn.type = 'button';
   head.append(el('h2', 'dr-title', title), closeBtn);
   const body = el('div', 'dr-body');
