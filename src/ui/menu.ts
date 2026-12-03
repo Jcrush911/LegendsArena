@@ -480,8 +480,8 @@ export function showQueue(
   return {
     setStatus(count, _needed, startsIn, ready) {
       const text = queueText(count, startsIn, ready);
-      status.textContent = text.status;
-      startNow.textContent = text.button;
+      status.textContent = t(text.status);
+      startNow.textContent = t(text.button);
       startNow.disabled = ready;
     },
     remove() {
@@ -525,9 +525,9 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = 'Link copied!';
+      copy.textContent = t('Link copied!');
       window.setTimeout(() => {
-        copy.textContent = 'Copy invite link';
+        copy.textContent = t('Copy invite link');
       }, 1600);
     });
   });
@@ -544,7 +544,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   let noticeTimer = 0;
   const showNoticeLine = (text: string): void => {
     window.clearTimeout(noticeTimer);
-    notice.textContent = text;
+    notice.textContent = t(text);
     notice.hidden = false;
     noticeTimer = window.setTimeout(() => {
       notice.hidden = true;
@@ -607,7 +607,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
     }
     const wrong = nameShapeError(typed);
     if (wrong) {
-      nameSay.textContent = wrong;
+      nameSay.textContent = t(wrong);
       field.focus();
       return;
     }
@@ -617,7 +617,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
       busy = false;
       save.disabled = false;
       if (!out.ok) {
-        nameSay.textContent = out.error;
+        nameSay.textContent = t(out.error);
         field.focus();
         return;
       }
@@ -704,13 +704,13 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
         col.btn.disabled = seatedOn(msg.players, team) >= 5;
       }
       const said = lobbyStatus(msg);
-      status.textContent = said.line;
+      status.textContent = t(said.line);
       status.hidden = said.line === '';
       rejoin.style.display = said.rejoin ? 'block' : 'none';
       // A message without a notice leaves the last one up.
       if (msg.notice) showNoticeLine(msg.notice);
       const hinted = lobbyHint(msg, h.guest);
-      hint.textContent = hinted ?? '';
+      hint.textContent = hinted ? t(hinted) : '';
       hint.hidden = hinted === null;
       const starts = canStart(msg);
       start.style.display = starts ? 'block' : 'none';
@@ -1023,7 +1023,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const standing = standingOf(collection ?? null, c.id);
     if (standing !== 'owned') {
       const line = el('div', `menu-champ-standing${standing === 'rotation' ? ' free' : ''}`);
-      line.textContent = standingLine(collection ?? null, c.id);
+      line.textContent = t(standingLine(collection ?? null, c.id));
       body.appendChild(line);
     }
     if (standing === 'locked') btn.classList.add('locked');
@@ -1084,7 +1084,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
     lock.disabled = true;
-    lock.textContent = 'Locked';
+    lock.textContent = t('Locked');
     lockedIn = true;
     renderLanes();
     renderBotsChoice();
@@ -1308,7 +1308,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   if (deadline !== null) {
     const update = (): void => {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      status.textContent = `${status.dataset.locked ?? ''} Auto-lock in ${left}s`;
+      status.textContent = `${status.dataset.locked ?? ''} Автовыбор через ${left} с`;
     };
     update();
     timer = window.setInterval(update, 500);
@@ -1317,7 +1317,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   return {
     setLocked(locked, total, taken) {
       status.dataset.locked = `${locked}/${total} locked.`;
-      if (deadline === null) status.textContent = `${locked}/${total} locked.`;
+      if (deadline === null) status.textContent = `Выбрано: ${locked}/${total}.`;
       if (taken) {
         takenSet = new Set(taken.filter((id) => id !== championId));
         for (const [id, b] of champButtons) {
