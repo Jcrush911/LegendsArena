@@ -67,7 +67,7 @@ describe("the Lull's card", () => {
   it('heads with the bout, its rule and when it lands', () => {
     const m = lullModel(start(), STARGLEAN, drop(), 3.2, desk);
     expect(m.title).toBe('Раунд 3 из 6 · Старглин');
-    expect(m.rule).toBe('Побеждает собравший больше');
+    expect(m.rule).toBe('Собери больше');
     expect(m.final).toBeNull();
     expect(m.clock).toBe('Высадка через 7 с');
     expect(lullModel(start(), STARGLEAN, drop(), 3.2, phone).clock).toBe('7 с');
