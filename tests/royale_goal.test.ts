@@ -50,8 +50,8 @@ describe('the card', () => {
     expect(g).toMatchObject({ level: 1, next: 2, reached: null, earned: 34, left: 16 });
     expect(g.was).toBe(GOAL_HEAD_START);
     expect(g.now).toBeGreaterThan(g.was);
-    expect(g.title).toBe('Level 1');
-    expect(g.line).toBe('+34 points this match · 16 more to Level 2');
+    expect(g.title).toBe('Уровень 1');
+    expect(g.line).toBe('+34 очка за матч · ещё 16 очков до уровня 2');
   });
 
   it('carries the bar from where the last match left it', () => {
@@ -66,13 +66,13 @@ describe('the card', () => {
     expect(g).toMatchObject({ level: 3, next: 4, reached: 3, left: 85 });
     expect(g.was).toBe(0);
     expect(g.now).toBeCloseTo(15 / 100);
-    expect(g.title).toBe('Level 3 reached');
-    expect(g.line).toBe('+100 points this match · 85 more to Level 4');
+    expect(g.title).toBe('Достигнут уровень 3');
+    expect(g.line).toBe('+100 очков за матч · ещё 85 очков до уровня 4');
   });
 
   it('says a match without points plainly, one point in the singular', () => {
-    expect(goalModel(10, 0).line).toBe('No points this match · 40 more to Level 2');
-    expect(goalModel(10, 1).line).toBe('+1 point this match · 39 more to Level 2');
+    expect(goalModel(10, 0).line).toBe('За матч очков не начислено · ещё 40 очков до уровня 2');
+    expect(goalModel(10, 1).line).toBe('+1 очко за матч · ещё 39 очков до уровня 2');
     expect(goalModel(10, -5).earned).toBe(0);
   });
 });
