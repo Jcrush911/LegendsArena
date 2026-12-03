@@ -266,7 +266,7 @@ function portrait(img: HTMLImageElement, championId: string): void {
 
 function winPct(wins: number, losses: number): string | null {
   const games = wins + losses;
-  return games > 0 ? `${Math.round((100 * wins) / games)}% won` : null;
+  return games > 0 ? `${Math.round((100 * wins) / games)}% побед` : null;
 }
 
 interface Panel {
