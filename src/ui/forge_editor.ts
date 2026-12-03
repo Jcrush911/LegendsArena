@@ -1144,7 +1144,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       });
       bar.append(iterate);
     }
-    const done = el('button', 'fe-btn', 'Close');
+    const done = el('button', 'fe-btn', 'Закрыть');
     done.style.width = 'auto';
     done.style.marginTop = '0';
     done.addEventListener('click', closeBox);
@@ -2396,7 +2396,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             renderMain();
           });
           rowEl.append(sel);
-          const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+          const play = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
           play.title = t('Play this pick on the mannequin');
           play.addEventListener('click', () => animPreview?.show(sel.value, role));
           rowEl.append(play);
@@ -2803,7 +2803,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       playSfx(attackSoundOf(current, false));
       refresh();
     });
-    const atkHear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const atkHear = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     atkHear.title = t('Hear the basic attack');
     atkHear.addEventListener('click', () => playSfx(attackSoundOf(current, false)));
     atkRow.append(atkSel, atkHear);
@@ -3129,7 +3129,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     if (bakedPick !== undefined && choices.some((c) => c.id === bakedPick)) sel.value = bakedPick;
     rowEl.append(sel);
-    const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const play = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     play.title = t('Play this pick on the mannequin');
     play.addEventListener('click', () => {
       if (sel.value !== '') animPreview?.show(sel.value, 'cast');
@@ -3185,7 +3185,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       playCastSfx(castSoundOf(ability));
       refresh();
     });
-    const hear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const hear = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     hear.title = t('Hear this cast');
     hear.addEventListener('click', () => playCastSfx(castSoundOf(ability)));
     soundRow.append(soundSel, hear);
