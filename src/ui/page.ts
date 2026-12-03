@@ -201,7 +201,7 @@ export function buildPage(variant: string, withHero: boolean): Page {
   const root = el('div', `pg ${variant}`);
   const inner = el('div', 'pg-inner');
   const bar = el('nav', 'pg-bar');
-  const brand = el('div', 'pg-brand', 'Claude of Legends');
+  const brand = el('div', 'pg-brand', 'Legends Arena');
   const links = el('div', 'pg-bar-links');
   const right = el('div', 'pg-bar-right');
   bar.append(brand, links, right);
