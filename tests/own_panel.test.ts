@@ -99,15 +99,15 @@ describe('the three tiles', () => {
       value: 'Пока нет',
       line: 'Один матч добавит вас в рейтинг',
     });
-    expect(ladderTile(HANDED)).toEqual({ label: 'Ladder', value: '#31', line: '85 очков' });
-    expect(ladderTile(THORNWICK)).toEqual({ label: 'Ladder', value: '#12', line: '340 очков' });
-    expect(ladderTile(MARROW)).toEqual({ label: 'Ladder', value: '#3', line: '1 240 очков' });
-    expect(ladderTile({ ...HANDED, points: 1 }).line).toBe('1 point');
+    expect(ladderTile(HANDED)).toEqual({ label: 'Рейтинг', value: '#31', line: '85 очков' });
+    expect(ladderTile(THORNWICK)).toEqual({ label: 'Рейтинг', value: '#12', line: '340 очков' });
+    expect(ladderTile(MARROW)).toEqual({ label: 'Рейтинг', value: '#3', line: '1 240 очков' });
+    expect(ladderTile({ ...HANDED, points: 1 }).line).toBe('1 очко');
   });
 
   it('the level: its number, what the next asks, and the bar on the end card curve', () => {
     expect(levelTile(FRESH)).toEqual({
-      label: 'Level',
+      label: 'Уровень',
       value: '1',
       line: '50 очков до уровня 2',
       share: 0.2,
@@ -122,14 +122,14 @@ describe('the three tiles', () => {
   });
 
   it('the best: none yet, one takedown, or many', () => {
-    expect(bestTile(FRESH)).toEqual({ label: 'Best', value: '0', line: 'Установите рекорд в режиме «Возрождение»' });
+    expect(bestTile(FRESH)).toEqual({ label: 'Рекорд', value: '0', line: 'Установите рекорд в режиме «Возрождение»' });
     expect(bestTile({ ...FRESH, best: 1 })).toEqual({
-      label: 'Best',
+      label: 'Рекорд',
       value: '1',
       line: 'Устранение за один матч «Возрождение»',
     });
     expect(bestTile(HANDED)).toEqual({
-      label: 'Best',
+      label: 'Рекорд',
       value: '3',
       line: 'Устранений за один матч «Возрождение»',
     });
@@ -185,19 +185,19 @@ describe("the week's three", () => {
 
   it('names them short, with the days left', () => {
     expect(weekLine(week(5 * DAY + 3600_000), now)).toBe(
-      'На этой неделе: Korrath, Vesk и Maera, ещё 5 дн.',
+      'На этой неделе: Корат, Веск и Маэра, ещё 5 дн.',
     );
     expect(weekLine(week(DAY + 60_000), now)).toBe(
-      'На этой неделе: Korrath, Vesk и Maera, ещё 1 день.',
+      'На этой неделе: Корат, Веск и Маэра, ещё 1 день.',
     );
     expect(weekLine(week(DAY - 1), now)).toBe(
-      'На этой неделе: Korrath, Vesk и Maera, ещё несколько часов.',
+      'На этой неделе: Корат, Веск и Маэра, ещё несколько часов.',
     );
   });
 
   it('shows an id the roster does not know capitalized, and nothing for no rotation', () => {
     expect(weekLine(week(3 * DAY, ['korrath', 'quillback', 'nisk']), now)).toBe(
-      'На этой неделе: Korrath, Quillback и Nisk, ещё 3 дн.',
+      'На этой неделе: Корат, Quillback и Ниск, ещё 3 дн.',
     );
     expect(weekLine(week(3 * DAY, []), now)).toBe('');
   });
