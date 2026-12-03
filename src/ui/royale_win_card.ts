@@ -30,8 +30,8 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
     title: 'Побеждает последний выживший',
     lines: [
       'Одна жизнь: гибель завершает матч',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
 };
