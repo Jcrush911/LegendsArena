@@ -150,9 +150,9 @@ export class RoyaleHudGrafts {
     const title = el('div', 'ttl', GRAFT_TITLE);
     title.appendChild(el('small', '', host.subtitle ?? GRAFT_SUBTITLE));
     this.row = el('div', 'row');
-    const later = el('button', 'later', 'Later');
+    const later = el('button', 'later', 'Позже');
     later.type = 'button';
-    later.title = 'Fold the cards: they wait for you';
+    later.title = 'Свернуть карточки: они будут ждать вас';
     later.addEventListener('click', () => {
       if (!this.offer) return;
       this.putOff = offerKey(this.offer);
