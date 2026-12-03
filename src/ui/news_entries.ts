@@ -629,7 +629,7 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-08-30',
-    title: 'v0.1.0: Claude of Legends is open',
+    title: 'v0.1.0: Legends Arena is open',
     body: [
       'A 5v5 MOBA in a browser tab: three lanes, ten champions with full kits, fog of war, ' +
         'items, sigils and skins, an authoritative server for online play, and a practice match ' +
