@@ -146,7 +146,7 @@ const RU: Record<string, string> = {
   'Spark Rod': 'Жезл искр',
   'Guard Plate': 'Защитная пластина',
   'Null Cloak': 'Плащ пустоты',
-  'Heart Gem': 'Сердце жизни',
+  'Heart Gem': 'Сердечный самоцвет',
   'Mind Gem': 'Кристалл разума',
   'Swift Fang': 'Быстрый клык',
   'Traveler Soles': 'Сапоги путника',
