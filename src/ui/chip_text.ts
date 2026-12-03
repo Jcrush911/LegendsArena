@@ -26,24 +26,24 @@ export interface ChipFace {
 // slow's share, the shield's points or the mark's stacks past one, and the
 // fact in a sentence in the tip.
 const STATUS_WORDS: Readonly<Record<Status['kind'], [word: string, tip: string]>> = {
-  stun: ['Stun', 'Stunned'],
-  airborne: ['Airborne', 'Knocked airborne'],
-  untargetable: ['Untouchable', 'Untouchable'],
-  root: ['Rooted', 'Rooted'],
-  recall: ['Recall', 'Recalling'],
-  draught: ['Drink', 'Drinking a Sapdraught'],
-  slow: ['Slow', 'Slowed'],
-  shield: ['Shield', 'Shield'],
-  mark: ['Mark', 'Marked'],
-  sworn: ['Sworn', 'Sworn: Ostrand hunts this champion'],
-  dot: ['Burn', 'Burning'],
-  grievous: ['Grievous', 'Grievous wounds, less healing'],
-  stealth: ['Hidden', 'Hidden'],
-  taunt: ['Taunted', 'Taunted'],
-  buff: ['Boost', 'Boosted'],
-  blind: ['Blind', 'Blinded'],
-  fumble: ['Fumble', 'Fumbling: attacks miss'],
-  empower: ['Empower', 'Next attack empowered'],
+  stun: ['Оглушение', 'Оглушён'],
+  airborne: ['Подброс', 'Подброшен'],
+  untargetable: ['Неуязвимость', 'Неуязвим'],
+  root: ['Обездвижен', 'Обездвижен'],
+  recall: ['Возврат', 'Возвращается на базу'],
+  draught: ['Напиток', 'Пьёт сок живицы'],
+  slow: ['Замедление', 'Замедлен'],
+  shield: ['Щит', 'Щит'],
+  mark: ['Метка', 'Помечен'],
+  sworn: ['Клятвенный', 'Клятвенный: Остранд охотится за этим героем'],
+  dot: ['Горение', 'Горит'],
+  grievous: ['Тяжёлые раны', 'Тяжёлые раны: лечение снижено'],
+  stealth: ['Скрытность', 'Скрыт'],
+  taunt: ['Провокация', 'Спровоцирован'],
+  buff: ['Усиление', 'Усилен'],
+  blind: ['Ослепление', 'Ослеплён'],
+  fumble: ['Промахи', 'Атаки не попадают'],
+  empower: ['Усиление атаки', 'Следующая атака усилена'],
 };
 
 export function statusWord(kind: Status['kind']): string {
@@ -96,32 +96,32 @@ export function graceWaitChip(from: number, time: number): ChipFace {
   const [word, says] = STATUS_WORDS.untargetable;
   if (time < from) {
     const secs = Math.max(1, Math.ceil(from - time));
-    return { glyph: word, sub: `${secs}s`, tip: `${says}, ${secs} s left, then until you move` };
+    return { glyph: word, sub: `${secs}s`, tip: `${says}: ${secs} с, затем до вашего перемещения` };
   }
-  return { glyph: word, sub: '', tip: `${says} until you move` };
+  return { glyph: word, sub: '', tip: `${says} до вашего перемещения` };
 }
 
 export function statusChip(s: Status, time: number, held = false): ChipFace {
   const [word, says] = STATUS_WORDS[s.kind];
   const secs = Math.max(1, Math.ceil(s.until - time));
-  const left = held ? 'while the aura holds' : `${secs} s left`;
+  const left = held ? 'пока действует аура' : `осталось ${secs} с`;
   if (s.kind === 'slow') {
     const pct = `${Math.round(s.pct * 100)}%`;
-    return { glyph: word, sub: pct, tip: `${says} ${pct}, ${left}` };
+    return { glyph: word, sub: pct, tip: `${says}: ${pct}, ${left}` };
   }
   if (s.kind === 'shield') {
     const n = String(Math.max(0, Math.round(s.remaining)));
-    return { glyph: word, sub: n, tip: `${says} of ${n}, ${left}` };
+    return { glyph: word, sub: n, tip: `${says}: прочность ${n}, ${left}` };
   }
   if (s.kind === 'mark') {
     const stacks = s.stacks > 1 ? `x${s.stacks}` : '';
     return {
       glyph: word,
       sub: stacks,
-      tip: `${says}${s.stacks > 1 ? ` ${s.stacks} times` : ''}, ${left}`,
+      tip: `${says}${s.stacks > 1 ? `: ${s.stacks} раза` : ''}, ${left}`,
     };
   }
-  return { glyph: word, sub: held ? '' : `${secs}s`, tip: `${says}, ${left}` };
+  return { glyph: word, sub: held ? '' : `${secs}с`, tip: `${says}, ${left}` };
 }
 
 // A favor's chip word: the aspect's own name.
@@ -133,16 +133,16 @@ export function aspectGlyph(aspect: AspectId): string {
 export function boonChipFace(pct: number, secondsLeft: number, enemy: boolean): ChipFace {
   const s = Math.max(0, Math.ceil(secondsLeft));
   return {
-    glyph: 'Boon',
+    glyph: 'Дар',
     sub: `${s}s`,
-    tip: `${enemy ? 'ENEMY ' : ''}BOON +${pct}% damage, ${s}s left`,
+    tip: `${enemy ? 'ВРАЖЕСКИЙ ' : ''}ДАР: +${pct}% к урону, осталось ${s} с`,
   };
 }
 
 // The Wrath's chip: its name, the seconds left, what it does in the tip.
 export function wrathChipFace(text: string, secondsLeft: number, enemy: boolean): ChipFace {
   const s = Math.max(0, Math.ceil(secondsLeft));
-  return { glyph: 'Wrath', sub: `${s}s`, tip: `${enemy ? 'ENEMY ' : ''}${text}` };
+  return { glyph: 'Гнев', sub: `${s}s`, tip: `${enemy ? 'ВРАЖЕСКИЙ ' : ''}${text}` };
 }
 
 // A favor's chip: the aspect's name, the stacks past one as the sub line,
@@ -156,6 +156,6 @@ export function favorChipFace(
   return {
     glyph: aspectGlyph(aspect),
     sub: stacks > 1 ? `x${stacks}` : '',
-    tip: `${enemy ? 'ENEMY ' : ''}${text}`,
+    tip: `${enemy ? 'ВРАЖЕСКИЙ ' : ''}${text}`,
   };
 }
