@@ -745,7 +745,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     div.appendChild(balanceTag('embers', embers, 12));
     div.append(
-      document.createTextNode(' left. The grant refills weekly and unspent ones roll over.'),
+      document.createTextNode(' осталось. Пополнение каждую неделю; неиспользованные искры переносятся.'),
     );
     return div;
   };
@@ -754,7 +754,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const span = el('span', 'fe-quota', '');
     if (embers < 0) return span;
     span.appendChild(balanceTag('embers', embers, 12));
-    span.appendChild(document.createTextNode(' left'));
+    span.appendChild(document.createTextNode(' осталось'));
     return span;
   };
 
@@ -1195,7 +1195,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       delete refineFrom[kind];
       renderMain();
     });
-    badge.append(img, document.createTextNode('iterating from this image'), clear);
+    badge.append(img, document.createTextNode('на основе этого изображения'), clear);
     return badge;
   };
 
