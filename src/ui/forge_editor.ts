@@ -270,7 +270,7 @@ const CSS = `${BALANCE_CSS}
 .fe-cand:hover { border-color: #a08030; }
 .fe-cand.chosen { border-color: #d8b45a; box-shadow: 0 0 8px rgba(216, 180, 90, 0.45); }
 .fe-cand.chosen::after {
-  content: 'PICKED'; position: absolute; left: 0; right: 0; bottom: 0;
+  content: 'ВЫБРАНО'; position: absolute; left: 0; right: 0; bottom: 0;
   background: rgba(216, 180, 90, 0.9); color: #241a08; font-size: 9px; font-weight: 800;
   text-align: center; padding: 2px 0; letter-spacing: 1px; line-height: 1.2;
 }
@@ -763,17 +763,17 @@ export function openForgeEditor(container: HTMLElement): () => void {
   // the first half only: animation is ALWAYS the last step, its own
   // click, never a side effect of the model build.
   const BUILD_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'reference', label: 'Sending your chosen reference' },
-    { key: 'classify', label: 'Checking the image' },
-    { key: 'model', label: 'Sculpting the 3D model' },
-    { key: 'rig', label: 'Rigging the skeleton' },
-    { key: 'weapon', label: 'Forging the weapon' },
-    { key: 'download', label: 'Bringing the model home' },
+    { key: 'reference', label: 'Отправка выбранного изображения' },
+    { key: 'classify', label: 'Проверка изображения' },
+    { key: 'model', label: 'Создание 3D-модели' },
+    { key: 'rig', label: 'Настройка скелета' },
+    { key: 'weapon', label: 'Создание оружия' },
+    { key: 'download', label: 'Загрузка модели' },
   ];
   const ANIM_STAGES: readonly { key: string; label: string }[] = [
     { key: 'rig', label: 'Rigging the skeleton' },
-    { key: 'animate', label: 'Applying your animations' },
-    { key: 'download', label: 'Bringing the clips home' },
+    { key: 'animate', label: 'Применение анимаций' },
+    { key: 'download', label: 'Загрузка анимаций' },
   ];
   const WEAPON_STAGES: readonly { key: string; label: string }[] = [
     { key: 'weapon', label: 'Forging the weapon' },
@@ -1125,7 +1125,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     };
     window.addEventListener('keydown', onBoxKey, true);
     if (!sealed && !c.chosen) {
-      const use = el('button', 'fe-gen small', 'Use this one');
+      const use = el('button', 'fe-gen small', 'Использовать');
       use.addEventListener('click', () => {
         closeBox();
         pickArt(c.cid);
