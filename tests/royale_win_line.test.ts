@@ -36,10 +36,10 @@ describe('the win line', () => {
 
   it('says One life: last one standing wins, and how many are left', () => {
     expect(winLine(snap({ v: 'one_life', alive: 23, score: 2 }), 300)).toBe(
-      'Последний выживший · 23 осталось',
+      'Последний выживший · 23 игрока осталось',
     );
     expect(winLine(snap({ v: 'one_life', alive: 23 }), 300, true)).toBe(
-      'Последний выживший · 23 осталось',
+      'Последний выживший · 23',
     );
   });
 
