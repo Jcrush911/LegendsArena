@@ -96,11 +96,11 @@ export function fmtClock(ticks: number): string {
 
 export function fmtWhen(at: number, now = Date.now()): string {
   const d = now - at;
-  if (d < 60_000) return 'just now';
-  if (d < 3_600_000) return `${Math.floor(d / 60_000)} min ago`;
-  if (d < 86_400_000) return `${Math.floor(d / 3_600_000)} h ago`;
+  if (d < 60_000) return 'только что';
+  if (d < 3_600_000) { const n = Math.floor(d / 60_000); return `${n} мин. назад`; }
+  if (d < 86_400_000) { const n = Math.floor(d / 3_600_000); return `${n} ч назад`; }
   const date = new Date(at);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return date.toLocaleDateString('ru-RU');
 }
 
 export function kindLabel(r: {
@@ -109,7 +109,7 @@ export function kindLabel(r: {
   seriesOf?: number;
 }): string {
   if (r.kind === 'series' && r.seriesIndex !== undefined && r.seriesOf !== undefined) {
-    return `Series ${r.seriesIndex}/${r.seriesOf}`;
+    return `Серия ${r.seriesIndex}/${r.seriesOf}`;
   }
   return KIND_LABEL[r.kind];
 }
@@ -118,8 +118,8 @@ export function resultOf(r: { team: TeamId; winner: TeamId | null }): {
   cls: 'won' | 'lost' | '';
   text: string;
 } {
-  if (r.winner === null) return { cls: '', text: 'No winner' };
-  return r.winner === r.team ? { cls: 'won', text: 'Won' } : { cls: 'lost', text: 'Lost' };
+  if (r.winner === null) return { cls: '', text: 'Ничья' };
+  return r.winner === r.team ? { cls: 'won', text: 'Победа' } : { cls: 'lost', text: 'Поражение' };
 }
 
 // The result and the line in one row of words: "Won 18:32, 7 / 3 / 5".
@@ -228,7 +228,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   const line = entry.score.find((r) => r.unitId === entry.botUnitId) ?? null;
   const head = el('div', 'rv-line');
   head.append(
-    el('span', `big rv-res ${res.cls}`, `${res.text} after ${fmtClock(entry.ticks)}`),
+    el('span', `big rv-res ${res.cls}`, `${res.text} · ${fmtClock(entry.ticks)}`),
     el('span', 'rv-kda big', kda(line)),
     el('span', 'dim', `${line?.cs ?? 0} cs`),
     el(
@@ -243,10 +243,10 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   box.append(head);
   if (line) box.append(buildIcons(line.items, 28));
   const tools = el('div', '');
-  const watch = el('button', 'rv-btn', 'Watch the replay') as HTMLButtonElement;
+  const watch = el('button', 'rv-btn', 'Смотреть повтор') as HTMLButtonElement;
   if (entry.replayId === null) {
     watch.disabled = true;
-    watch.title = 'No replay was kept for this match';
+    watch.title = 'Повтор этого матча не сохранён';
   } else {
     const id = entry.replayId;
     watch.addEventListener('click', () => opts.onWatch(id, undefined, entry.botUnitId));
@@ -254,24 +254,24 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   tools.append(watch);
   box.append(tools);
 
-  box.append(el('h4', '', 'Scoreboard'));
+  box.append(el('h4', '', 'Таблица счёта'));
   for (const team of [0, 1] as const) {
     box.append(
       el(
         'div',
         `rv-team ${team === 0 ? 'blue' : 'red'}`,
-        `${team === 0 ? 'Blue' : 'Red'} side${team === entry.team ? ' (the bot)' : ''}`,
+        `${team === 0 ? 'Синяя' : 'Красная'} команда${team === entry.team ? ' (бот)' : ''}`,
       ),
     );
     box.append(teamTable(entry.score, team, entry.botUnitId));
   }
 
   const mine = entry.report.units.find((u) => u.unitId === entry.botUnitId);
-  box.append(el('h4', '', 'Plays'));
+  box.append(el('h4', '', 'Тактики'));
   if (mine && Object.keys(mine.plays).length > 0) {
     const table = el('table', 'rv-table');
     const hr = el('tr', '');
-    for (const h of ['Play', 'Time', 'Deaths']) hr.append(el('th', '', h));
+    for (const h of ['Play', 'Time', 'Смерти']) hr.append(el('th', '', h));
     table.append(hr);
     for (const [id, st] of Object.entries(mine.plays).sort((a, b) => b[1].ticks - a[1].ticks)) {
       const tr = el('tr', '');
@@ -283,18 +283,18 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
       table.append(tr);
     }
     box.append(table);
-  } else box.append(el('div', 'rv-empty', 'No plays were recorded for this seat.'));
+  } else box.append(el('div', 'rv-empty', 'Для этого игрока тактики не записаны.'));
 
   box.append(el('h4', '', 'Deaths'));
   const deaths = mine?.deathsAt ?? [];
   if (deaths.length === 0) {
     box.append(
-      el('div', 'rv-empty', mine ? 'No deaths.' : 'The deaths of this match were not dated.'),
+      el('div', 'rv-empty', mine ? 'Без смертей.' : 'Время смертей в этом матче неизвестно.'),
     );
   } else {
     const table = el('table', 'rv-table');
     const hr = el('tr', '');
-    for (const h of ['At', 'Play', 'Killed by', 'Scene', '']) hr.append(el('th', '', h));
+    for (const h of ['Время', 'Play', 'Кто победил', 'Событие', '']) hr.append(el('th', '', h));
     table.append(hr);
     const nameOf = (unitId: number): string => {
       const r = entry.score.find((x) => x.unitId === unitId);
@@ -311,13 +311,13 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
       const scene = el('td', 'rv-scene');
       if (d.scene) {
         scene.append(deathCard(d.scene, entry.team));
-      } else scene.append(el('span', 'dim', 'not recorded'));
+      } else scene.append(el('span', 'dim', 'не записано'));
       tr.append(scene);
       const cell = el('td', 'num');
       if (entry.replayId !== null) {
         const id = entry.replayId;
         const go = el('button', 'rv-btn mini', 'Watch');
-        go.title = 'Open the replay a few seconds before';
+        go.title = 'Открыть повтор за несколько секунд до события';
         // Five seconds before the death: the fight is on screen.
         go.addEventListener('click', () =>
           opts.onWatch(id, Math.max(0, d.tick - 100), entry.botUnitId),
@@ -355,10 +355,10 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
   drawTally();
 
   const head = el('div', 'rv-head');
-  head.append(el('h2', '', `The Record of ${opts.bot.name}`), tallyText);
+  head.append(el('h2', '', `История матчей: ${opts.bot.name}`), tallyText);
   const filters = el('div', 'rv-filters');
   // The Record opens from the sparring step, and closes back onto it.
-  const back = el('button', 'rv-back', 'Back to sparring');
+  const back = el('button', 'rv-back', 'Назад к тренировке');
   back.addEventListener('click', opts.onBack);
   head.append(filters, back);
   const body = el('div', 'rv-body');
@@ -385,7 +385,7 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
   const drawSheet = (): void => {
     sheetBox.textContent = '';
     if (selected === null) {
-      sheetBox.append(el('div', 'rv-empty', 'Pick a match on the left to read its sheet.'));
+      sheetBox.append(el('div', 'rv-empty', 'Выберите матч слева, чтобы посмотреть статистику.'));
       return;
     }
     const id = selected;
@@ -395,10 +395,10 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
       return;
     }
     if (cached === null) {
-      sheetBox.append(el('div', 'rv-empty', 'This entry could not be read.'));
+      sheetBox.append(el('div', 'rv-empty', 'Не удалось прочитать эту запись.'));
       return;
     }
-    sheetBox.append(el('div', 'rv-empty', 'Reading the sheet...'));
+    sheetBox.append(el('div', 'rv-empty', 'Загружаем статистику...'));
     void opts.fetchEntry(id).then((entry) => {
       cache.set(id, entry);
       if (selected === id) drawSheet();
@@ -414,8 +414,8 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
           'div',
           'rv-empty',
           opts.rows.length === 0
-            ? 'Nothing played yet. Spar the bot, or send it to the Arena.'
-            : 'No match of that kind yet.',
+            ? 'Матчей пока нет. Проведите тренировку с ботом или отправьте его на Арену.'
+            : 'Матчей этого типа пока нет.',
         ),
       );
       return;
