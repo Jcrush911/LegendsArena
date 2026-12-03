@@ -11,6 +11,7 @@ import type { ChampionRole } from '../sim/content/champions';
 import { defaultLane, forestFit, LANE_CHOICES, laneOpen } from '../sim/lane_picks';
 import type { LanePreference } from '../sim/playbook/types';
 import type { TeamId } from '../sim/types';
+import { championDisplayName } from './champion_localization';
 
 export { LANE_CHOICES };
 
@@ -108,7 +109,7 @@ export function forestWarning(
   role: ChampionRole | null,
 ): string | null {
   if (lane !== 'jungle' || name === null || forestFit(role)) return null;
-  return `${name} не подходит для леса: зачистка лагерей будет медленной.`;
+  return `${championDisplayName(name.toLowerCase(), name)} не подходит для леса: зачистка лагерей будет медленной.`;
 }
 
 // The lane an account's bot plays (ADR 0013): its playbook's first, which
