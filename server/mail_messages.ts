@@ -44,9 +44,9 @@ function days(ms: number): number {
 export function confirmMail(to: string, name: string, url: string, ttlMs: number): Mail {
   return {
     to,
-    subject: 'Confirm your Claude of Legends account',
+    subject: 'Confirm your Legends Arena account',
     text: [
-      `Someone registered the Claude of Legends account "${name}" with this address.`,
+      `Someone registered the Legends Arena account "${name}" with this address.`,
       '',
       'If that was you, confirm it here:',
       url,
@@ -63,9 +63,9 @@ export function confirmMail(to: string, name: string, url: string, ttlMs: number
 export function resetMail(to: string, name: string, url: string, ttlMs: number): Mail {
   return {
     to,
-    subject: 'Reset your Claude of Legends password',
+    subject: 'Reset your Legends Arena password',
     text: [
-      `A password reset was requested for the Claude of Legends account "${name}".`,
+      `A password reset was requested for the Legends Arena account "${name}".`,
       '',
       'Set a new password here:',
       url,
