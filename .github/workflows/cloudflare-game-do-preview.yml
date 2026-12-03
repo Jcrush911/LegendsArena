@@ -54,3 +54,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke-test production Match core on isolated preview
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error https://legends-arena-game-probe.itolki58.workers.dev/match-core-test; then
+              echo
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Production Match core preview smoke test failed"
+          exit 1
