@@ -381,7 +381,6 @@ const RU: Record<string, string> = {
   'What it does: the plays, top to bottom. The coach edits them from a sentence.': 'Что делает бот: список тактик по порядку. Тренер может изменить его по вашему описанию.',
   'Sparring': 'Тренировка',
   'A whole match against house bots, played here in seconds, then its Record and replays.': 'Полный матч против встроенных ботов за несколько секунд, затем статистика и повторы.',
-  'Play': 'Игра',
   'Rank it for the Arena and the live queue, play now, and read what the night did.': 'Получите рейтинг для Арены и общей очереди, запускайте матчи и смотрите сводку.',
   // Match record.
   'Series': 'Серия',
