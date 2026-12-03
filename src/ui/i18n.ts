@@ -684,6 +684,21 @@ const RU: Record<string, string> = {
   'the server did not answer': 'Сервер не ответил',
   'the image could not be generated': 'Не удалось создать изображение',
   'the build could not be started': 'Не удалось запустить сборку',
+  'Inside every envelope and under the burst caps: playable as is.': 'Все параметры в допустимых пределах: героя уже можно тестировать.',
+  'Build the 3D model first (Step 4)': 'Сначала создайте 3D-модель (шаг 4)',
+  'Give it its animations first (Step 5)': 'Сначала добавьте анимации (шаг 5)',
+  'The kit must fully validate first: see the power budget above': 'Сначала полностью проверьте набор умений — см. бюджет силы выше',
+  'Returns the champion to a draft; it leaves the gallery until resealed': 'Возвращает героя в черновики: он исчезнет из галереи до повторного утверждения',
+  'Locks the kit, the art and the model; free, and reversible': 'Блокирует набор умений, изображения и модель. Бесплатно, можно отменить.',
+  'Sealed: the kit, the art and the model are locked and the champion is in the gallery. Its animations stay yours to change.': 'Герой утверждён: набор умений, изображения и модель заблокированы, герой добавлен в галерею. Анимации можно менять.',
+  'Sealing locks the kit, the art and the model (the animations stay editable) and lets the champion into the gallery. Free, and you can unseal any time.': 'Утверждение блокирует набор умений, изображения и модель, но оставляет анимации доступными для редактирования. Герой появится в галерее. Бесплатно; утверждение можно отменить в любой момент.',
+  'Sealed: the kit, art and model are locked; animations stay editable.': 'Герой утверждён: набор умений, изображения и модель заблокированы, анимации можно менять.',
+  'Unsealed: the kit is editable again; the champion leaves the gallery until resealed.': 'Утверждение снято: набор умений снова доступен для редактирования, герой временно удалён из галереи.',
+  'that did not work': 'Не удалось выполнить действие',
+  'Stats': 'Характеристики',
+  'Growth': 'Рост характеристик',
+  'Passive': 'Пассивное умение',
+  'the kit must fully validate first: see the power budget above': 'Сначала полностью проверьте набор умений — см. бюджет силы выше',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
