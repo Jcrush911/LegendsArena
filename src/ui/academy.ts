@@ -10,6 +10,7 @@
 // through the validator before it lands.
 
 import { versioned } from '../game/asset_version';
+import { t } from './i18n';
 import { appNav, type Frame } from '../game/nav';
 import { runSeries, runSparring } from '../game/sparring';
 import { SERIES_SEEDS, type SparResult } from '../game/sparring_core';
@@ -1184,7 +1185,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     for (const [i, s] of (SKINS[bot.championId] ?? []).entries()) {
       const o = document.createElement('option');
       o.value = String(i);
-      o.textContent = s.name;
+      o.textContent = t(s.name);
       skin.append(o);
     }
     skin.value = String(bot.skin);
@@ -1461,12 +1462,12 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const s = el('select', 'ac-select') as HTMLSelectElement;
     const none = document.createElement('option');
     none.value = '';
-    none.textContent = 'as the default (Q then W then E)';
+    none.textContent = t('as the default (Q then W then E)');
     s.append(none);
     for (const order of SKILL_ORDERS) {
       const o = document.createElement('option');
       o.value = order.join('');
-      o.textContent = order.join(' then ');
+      o.textContent = order.map(x => t(x)).join(' → ');
       s.append(o);
     }
     s.value = current ? current.join('') : '';
@@ -1507,7 +1508,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     ] as const) {
       const o = document.createElement('option');
       o.value = value;
-      o.textContent = label;
+      o.textContent = t(label);
       laneSel.append(o);
     }
     laneSel.value = def.lanes?.[0] ?? 'home';
