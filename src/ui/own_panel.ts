@@ -6,6 +6,7 @@
 // src/net/landing.ts's.
 
 import type { LandingOwn, LandingWeek } from '../net/landing';
+import { t } from './i18n';
 import { CHAMPION_LIST } from '../sim/content/champions';
 import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
