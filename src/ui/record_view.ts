@@ -75,18 +75,18 @@ function ensureCss(): void {
 }
 
 const KIND_LABEL: Record<RecordKind, string> = {
-  sparring: 'Sparring',
-  series: 'Series',
-  arena: 'Arena',
-  live: 'Live',
+  sparring: 'Тренировка',
+  series: 'Серия',
+  arena: 'Арена',
+  live: 'Матч',
 };
 
 const FILTERS: readonly (readonly [RecordKind | 'all', string])[] = [
-  ['all', 'All'],
-  ['sparring', 'Sparring'],
-  ['series', 'Series'],
-  ['arena', 'Arena'],
-  ['live', 'Live'],
+  ['all', 'Все'],
+  ['sparring', 'Тренировки'],
+  ['series', 'Серии'],
+  ['arena', 'Арена'],
+  ['live', 'Матчи'],
 ];
 
 export function fmtClock(ticks: number): string {
@@ -146,11 +146,11 @@ export interface RecordViewOptions {
 // the map around the spot, allies blue, enemies red, structures square.
 export function sceneWords(s: DeathScene): string {
   const parts: string[] = [];
-  parts.push(s.allies === 0 ? 'alone' : `${s.allies} ${s.allies === 1 ? 'ally' : 'allies'} near`);
+  parts.push(s.allies === 0 ? 'Без союзников' : `Союзников рядом: ${s.allies}`);
   parts.push(
-    s.enemies === 0 ? 'no enemy near' : `${s.enemies} ${s.enemies === 1 ? 'enemy' : 'enemies'}`,
+    s.enemies === 0 ? 'Врагов рядом нет' : `Врагов рядом: ${s.enemies}`,
   );
-  if (s.underTower) parts.push('under their tower');
+  if (s.underTower) parts.push('Под вражеской башней');
   return parts.join(', ');
 }
 
