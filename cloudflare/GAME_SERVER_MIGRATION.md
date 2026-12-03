@@ -92,3 +92,28 @@ socket origin on the production branch as part of an unverified experiment.
   milestone only: it does not yet provide authenticated player sockets,
   matchmaking, a persistent 20 Hz live match loop, or production deployment.
   Those remain release blockers.
+
+
+## Authenticated playable preview (2026-12-03)
+
+- The isolated Worker now serves the built browser client at `/` and
+  forwards `/api/*` to its own `GameDatabase` Durable Object. Preview
+  accounts are intentionally separate from production accounts.
+- `/ws` is routed to `LiveMatchRoom`, which validates the preview session
+  against that same account database before accepting a socket.
+- The first queued player starts a 5v5 `Match` with the existing house-bot
+  fill. Later players can take open bot seats in the running match. The room
+  streams production `Match.buildSnapshotFor()` snapshots at 20 Hz and
+  forwards movement, attacks, casts, skills, chat and pings through the
+  production match command path. Disconnects become bot-controlled seats;
+  a reconnect reservation is held in the room while it remains alive.
+- The deployment smoke test passed on the isolated preview: two separately
+  registered accounts joined the same match on opposing teams, both received
+  authoritative snapshots, and a movement order was acknowledged by the
+  production Match instance.
+- This is now a playable preview, not a production release. It currently has
+  one shared live room, immediate bot-fill matchmaking, and in-memory match
+  and reconnect state. Persistent match recovery, a durable multi-room
+  matchmaking queue, ratings/results/replay persistence, and production
+  account/session integration remain to be completed. No production Worker
+  or `main` branch route was changed.
