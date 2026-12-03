@@ -6,7 +6,6 @@
 // src/net/landing.ts's.
 
 import type { LandingOwn, LandingWeek } from '../net/landing';
-import { t } from './i18n';
 import { CHAMPION_LIST } from '../sim/content/champions';
 import { NAME_FIELD_MAX, nameSuggestion } from './points_text';
 import { goalShare } from './royale_goal';
@@ -122,7 +121,7 @@ function championName(id: string): string {
 
 function listed(names: readonly string[]): string {
   if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}`;
 }
 
 const HOW_MANY = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
@@ -136,7 +135,7 @@ export function weekLine(week: LandingWeek, now: number): string {
   const until =
     days >= 2 ? `for ${days} more days` : days === 1 ? 'for one more day' : 'for a few more hours';
   const many = HOW_MANY[week.rotation.length] ?? String(week.rotation.length);
-  return `This week's ${many}: ${names}, ${until}.`;
+  return `На этой неделе ${many}: ${names}, ${until}.`;
 }
 
 // What the name field offers: a handed-out name without what the account
@@ -160,10 +159,10 @@ const ALLOWED = /^[A-Za-z0-9_-]+$/;
 // word filter and a name already taken stay the server's to say; the client
 // never ships a word list.
 export function nameShapeError(name: string): string | null {
-  if (name.length > NAME_FIELD_MAX) return `A name is at most ${NAME_FIELD_MAX} characters.`;
-  if (!ALLOWED.test(name)) return 'A name may use letters, digits, underscores and hyphens only.';
+  if (name.length > NAME_FIELD_MAX) return `Имя должно содержать не более ${NAME_FIELD_MAX} символов.`;
+  if (!ALLOWED.test(name)) return 'В имени разрешены только латинские буквы, цифры, подчёркивание и дефис.';
   if (name.length < NAME_MIN || name.replace(/[_-]/g, '').length < NAME_MIN) {
-    return `A name needs at least ${NAME_MIN} letters or digits.`;
+    return `Имя должно содержать не менее ${NAME_MIN} букв или цифр.`;
   }
   return null;
 }
