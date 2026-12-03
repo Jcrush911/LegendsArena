@@ -61,7 +61,7 @@ describe('the invitation, by the answer', () => {
       expect(inviteState(none)).toBe('waiting');
       expect(inviteWords(none)).toEqual({ state: 'waiting', title: INVITE_TITLE, line: '' });
     }
-    expect(INVITE_TITLE).toBe('You are invited to a private lobby');
+    expect(INVITE_TITLE).toBe('Вас пригласили в комнату');
   });
 
   it('names the host and says how many are in', () => {
@@ -73,7 +73,7 @@ describe('the invitation, by the answer', () => {
     expect(inviteWords(open(1)).line).toBe(
       '1 of 10 in the lobby. A 5v5 among friends, never rated.',
     );
-    expect(inviteWords(open(0)).line).toBe('Nobody in it yet: you will be the first.');
+    expect(inviteWords(open(0)).line).toBe('Пока никого нет — вы будете первым.');
   });
 
   it('says when the lobby is playing, and that a join plays the next one', () => {
@@ -84,7 +84,7 @@ describe('the invitation, by the answer', () => {
       'They are in a match now. Join to play the next one.',
     );
     expect(inviteWords(open(4, 'queue')).line).toBe(
-      'They are queued for a match. Join to play the next one.',
+      'Они уже ждут матч. Присоединитесь, чтобы сыграть следующую игру.',
     );
     expect(inviteWords(open(6, 'match')).title).toBe('Marrow invited you to a private lobby');
   });
@@ -94,7 +94,7 @@ describe('the invitation, by the answer', () => {
       expect(inviteWords(open(players))).toEqual({
         state: 'full',
         title: 'This lobby is full',
-        line: 'Ask your friend to make room, or open your own.',
+        line: 'Попросите друга освободить место или создайте свою комнату.',
       });
     }
     expect(inviteState(open(10, 'match'))).toBe('full');
@@ -103,8 +103,8 @@ describe('the invitation, by the answer', () => {
   it('says a closed lobby has closed, whatever closed it', () => {
     expect(inviteWords({ open: false })).toEqual({
       state: 'closed',
-      title: 'This lobby has closed',
-      line: 'Ask your friend for a new link, or open your own.',
+      title: 'Эта комната закрыта',
+      line: 'Попросите друга прислать новую ссылку или создайте свою комнату.',
     });
   });
 
@@ -148,23 +148,23 @@ describe('the invitation, by the answer', () => {
 describe('its buttons', () => {
   it('joins the lobby by its code as a Guest', () => {
     expect(inviteDoor('KMNPQR')).toEqual({
-      call: 'Join the lobby',
+      call: 'Войти в комнату',
       kind: 'guest',
       play: { to: 'lobby', code: 'KMNPQR' },
     });
-    expect(INVITE_CALL).toBe('Join the lobby');
+    expect(INVITE_CALL).toBe('Войти в комнату');
   });
 
   it('opens a lobby of your own from a closed or full one', () => {
-    expect(OPEN_OWN_DOOR).toEqual({ call: 'Open a lobby', kind: 'guest', play: { to: 'lobby' } });
-    expect(INVITE_OPEN_OWN).toBe('Open a lobby');
+    expect(OPEN_OWN_DOOR).toEqual({ call: 'Создать свою комнату', kind: 'guest', play: { to: 'lobby' } });
+    expect(INVITE_OPEN_OWN).toBe('Создать свою комнату');
   });
 
   it('says its quiet links and its field in these words', () => {
-    expect(INVITE_SIGN_IN).toBe('Sign in');
-    expect(INVITE_REGISTER).toBe('Create an account');
-    expect(INVITE_NOT_NOW).toBe('Not now');
-    expect(INVITE_FIELD_LABEL).toBe('Your name (also your name on the ladder)');
+    expect(INVITE_SIGN_IN).toBe('Войти');
+    expect(INVITE_REGISTER).toBe('Создать аккаунт');
+    expect(INVITE_NOT_NOW).toBe('Не сейчас');
+    expect(INVITE_FIELD_LABEL).toBe('Ваше имя (также отображается в рейтинге)');
   });
 
   it('keeps the code through a sign-in, and drops it on every other way out', () => {
@@ -226,11 +226,11 @@ describe('the code line under the ways to play', () => {
 
   it('refuses what is not the shape of a code', () => {
     for (const bad of ['', 'abc', 'KMN-PQ', 'KMNPQRS', '12345']) expect(codePlay(bad)).toBeNull();
-    expect(CODE_WRONG).toBe('A lobby code is five or six letters.');
+    expect(CODE_WRONG).toBe('Код комнаты состоит из пяти или шести букв.');
   });
 
   it('asks in a few words', () => {
-    expect(CODE_PROMPT).toBe('Have a code?');
+    expect(CODE_PROMPT).toBe('Есть код?');
     expect(CODE_JOIN).toBe('Join');
   });
 });
