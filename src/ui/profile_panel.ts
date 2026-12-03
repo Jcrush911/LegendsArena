@@ -85,7 +85,7 @@ export interface ApiProfile {
 }
 
 function champName(id: string): string {
-  return (CHAMPIONS[id]?.name ?? id).split(',')[0] ?? id;
+  return CHAMPIONS[id] ? championDisplayName(id, CHAMPIONS[id].name) : id;
 }
 
 function el(tag: string, cls: string, text?: string): HTMLElement {
