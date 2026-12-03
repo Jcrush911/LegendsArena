@@ -13,6 +13,7 @@ import type { BoutStart, SnapRoyale } from '../net/royale_wire';
 import { boutKindOf } from '../sim/content/bouts';
 import type { BoutKind } from '../sim/content/bouts/types';
 import {
+  boutName,
   boutOutLine,
   boutTopLine,
   boutWinLine,
@@ -68,7 +69,7 @@ const chip = (where: 'head' | 'sub'): HTMLElement => {
   return e;
 };
 
-const kindName = (id: string): string | null => boutKindOf(id)?.name ?? null;
+const kindName = (id: string): string | null => { const kind = boutKindOf(id); return kind ? boutName(kind) : null; };
 
 export class RoyaleHudBout {
   private readonly host: BoutHudHost;
