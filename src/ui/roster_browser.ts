@@ -252,7 +252,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     const price = priceOf(state, c.id);
     if (price === null) return box;
     if (standing === 'rotation') {
-      box.appendChild(el('div', 'rb-note', 'Бесплатно на этой неделе. Нанмите героя, чтобы оставить его навсегда.'));
+      box.appendChild(el('div', 'rb-note', 'Бесплатно на этой неделе. Наймите героя, чтобы оставить его навсегда.'));
     }
     // "Recruit for" and the mark: the noun is in the mark, and the button
     // is the one place on this screen where the number is the decision.
