@@ -76,7 +76,7 @@ function abilityTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena all abilities test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — all abilities protocol test</h2><p id="status">Opening 10 clients; learning and casting Q/W/E/R…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
 const keys=['Q','W','E','R'],room='abilities-'+Date.now(),sockets=[];
-const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,ack:0}));
+const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,foeId:null,ack:0}));
 let finished=false;
 const tester=state[0],ranked={},castSeen={},learnSent={},castSentAt={},castAttempts={};let castCursor=0;
 function report(){
@@ -95,7 +95,7 @@ for(let i=0;i<10;i++){
  ws.onopen=()=>{state[i].opened=true;report()};
  ws.onmessage=e=>{
   let m;try{m=JSON.parse(e.data)}catch{return}
-  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;}
+  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;state[i].foeId=m.combatTargetId??null;}
   if(m.t==='snap'){
    state[i].ticks++;
    if(i===0&&m.self){
@@ -107,9 +107,9 @@ for(let i=0;i<10;i++){
      for(let step=0;step<keys.length;step++){
       const k=keys[(castCursor+step)%keys.length];
       if(!castSeen[k]&&(castSentAt[k]===undefined||state[i].ticks-castSentAt[k]>=24)){
-       const foe=Array.isArray(m.units)?m.units.find(u=>u.i===5):null;
+       const foe=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].foeId):null;
        const own=Array.isArray(m.units)?m.units.find(u=>u.i===state[i].selfId):null;
-       const aim=(k==='E'||k==='Q'||k==='R')?(own||{x:50,z:50}):(foe||own||{x:50,z:50});
+       const aim=k==='E'?(own||{x:50,z:50}):(foe||own||{x:50,z:50});
        castSentAt[k]=state[i].ticks;castAttempts[k]=(castAttempts[k]||0)+1;
        castCursor=(keys.indexOf(k)+1)%keys.length;
        ws.send(JSON.stringify({t:'cast',key:k,x:aim.x,z:aim.z,n:100+keys.indexOf(k)}));
