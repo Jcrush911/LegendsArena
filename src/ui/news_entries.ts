@@ -401,20 +401,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-18',
     title: 'Эловен получила собственную модель',
     body: [
-      'Elowen, Mistward, has a body of her own, the fourth of the roster after Korrath, Vesk ' +
-        'and Sylra. The ghost she borrowed from a shared pack is retired; in her place hovers ' +
-        'the spirit of the splash art, halo above her head, her sleeves, skirt and hair on ' +
-        'chains of their own that swing with every gesture. Eight movements were made for her: ' +
-        'the levitation she idles in, the glide she moves by, the open hand of a basic attack, ' +
-        'one gesture per spell, and the death, in which she folds and dissipates upward.',
-      'Her mist is modelled beside her rather than drawn on the fly. The auto leaves her ' +
-        'hand as a wisp and bursts where it lands, the Mist Lance flies from her palm and ' +
-        'unfurls on what it hits, the Veil is laid down as a curtain over the ground, the ' +
-        'Drifting Step flashes at both ends of the blink with a streak between them, and the ' +
-        'Whiteout comes down as a storm that fills her circle.',
-      'Nothing in the numbers moved: her ranges, damage and durations are the ones you ' +
-        'played last week. Six champions still wear the shared bodies; they will get theirs ' +
-        'one at a time.',
+      "Эловен, Страж тумана, получила собственную модель — четвёртую в ростере после Кората, Веска и Сильры. Прежний призрачный персонаж из общего набора удалён. Теперь в воздухе парит дух с иллюстрации: нимб над головой, рукава, юбка и волосы движутся на отдельных цепочках при каждом жесте. Для неё создали восемь анимаций: парение в покое, скольжение при движении, обычную атаку раскрытой ладонью, отдельный жест для каждого умения и анимацию гибели, в которой она складывается и растворяется вверх.",
+      "Её туман теперь создан как отдельные эффекты рядом с моделью. Обычная атака выпускает из руки сгусток, который взрывается при попадании. «Туманный клинок» вылетает из ладони и раскрывается при столкновении. «Завеса» ложится на землю занавесом, «Скользящий шаг» вспыхивает в начальной и конечной точках перемещения, соединённых световым следом, а «Белая мгла» опускается бурей и заполняет отмеченную область.",
+      "Характеристики не менялись: дальность, урон и длительность умений остались прежними. Шесть героев всё ещё используют общие модели — собственные появятся у них постепенно.",
     ],
     image: 'elowen.webp',
     link: { label: 'Герои', to: 'champions' },
@@ -423,18 +412,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-16',
     title: 'Сильра получила собственную модель',
     body: [
-      'Sylra, Thornweaver, has a body of her own, after Korrath and Vesk. The hooded mage ' +
-        'she borrowed from a shared pack is retired; in her place stands the witch of the ' +
-        'splash art, thorn-wrapped, with her staff in hand and eight movements authored for ' +
-        'her: the idle, the cane walk, the swing of a basic attack, one gesture per spell, ' +
-        'and the fall, which drops the staff.',
-      'Her spells wear effects drawn beside the model. The thorn bolt leaves the tip of the ' +
-        'staff and bursts on what it hits, the bramble field grows out of the ground where ' +
-        'she plants it, the verdant shell rides whoever she gives it to and bursts when it ' +
-        'goes, and the overgrowth erupts into roots where she calls it.',
-      'Nothing in the numbers moved: her ranges, damage and durations are the ones you ' +
-        'played last week. Seven champions still wear the shared bodies; they will get ' +
-        'theirs one at a time.',
+      "Сильра, Плетущая тернии, получила собственную модель после Кората и Веска. Прежний персонаж в капюшоне из общего набора удалён. Теперь на поле стоит ведьма с иллюстрации, оплетённая шипами и держащая посох. Для неё создали восемь анимаций: ожидание, ходьбу с посохом, обычную атаку, отдельный жест для каждого умения и падение, во время которого она выпускает посох.",
+      "Умения получили эффекты, созданные специально для модели. Терновый снаряд вылетает с кончика посоха и взрывается при попадании. Поле колючек вырастает из земли в выбранной точке. Зелёный панцирь окутывает союзника и взрывается, когда заканчивается. Заросли вырываются из земли корнями в указанном месте.",
+      "Характеристики не менялись: дальность, урон и длительность умений остались прежними. Семь героев всё ещё используют общие модели — собственные появятся у них постепенно.",
     ],
     image: 'sylra.webp',
     link: { label: 'Герои', to: 'champions' },
@@ -443,16 +423,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-11',
     title: 'Сражения в лесу',
     body: [
-      'The two forests of the Star Orchard are no longer empty ground between the lanes. ' +
-        'Three kinds of camp stand in them: the Spinecrest, a lone prowler; the Brackenlings, ' +
-        'a pack of three; and the Barkmaw, the brute whose death lends its killer a burst of ' +
-        'attack speed for a minute and a half.',
-      'Every house team fields a Jungler now, a seat that holds no lane and clears the forest ' +
-        'on a round of its own, from the first camps at 0:30 to the fights it joins once it ' +
-        'has the levels for them.',
-      'The Warden rises at the plaza first, then at a pit drawn among the rooms of the ' +
-        'forests, told to nobody until it rises. And the fog covers the two rings and their ' +
-        'creatures: a clock is public, a body is seen only with sight on the ring.',
+      "Два леса Звёздного сада больше не пустуют между линиями. В них появились три вида лагерей: одинокий хищник Шипогрив, стая из трёх Терновников и Короед — крупное чудовище, после победы над которым убийца на полторы минуты получает повышенную скорость атаки.",
+      "Теперь в каждой команде есть штатный лесник — бот, который не занимает линию и зачищает лес по собственному маршруту. Первые лагеря появляются на отметке 0:30, а после набора уровней лесник присоединяется к командным боям.",
+      "Страж сначала появляется на площади, а затем переносится в логово среди лесных комнат. До его пробуждения место скрыто. Туман войны также закрывает два кольца и их чудовищ: таймер появления виден всем, но само чудовище можно увидеть только при наличии обзора.",
     ],
     image: 'forest.webp',
     link: { label: 'Играть', to: 'play' },
@@ -461,17 +434,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-11',
     title: 'Два логова и последнее чудовище',
     body: [
-      'The two raised stone circles at the elbows of the side lanes have creatures on them. ' +
-        'The Pyrefang rises on the bottom ring at 4:00, the Voidmaul on the top one at 6:30, ' +
-        'each back three minutes after its death, and each is sized for a duo: a lone champion ' +
-        'takes a minute and leaves bleeding.',
-      'Whoever slays one takes its favor for the whole team, permanent, surviving death: ' +
-        'Might, Tide and Tempo from the Pyrefang, Bulwark, Swiftness and Resolve from the ' +
-        'Voidmaul, each once a match. The Warden keeps the Boon, bigger and temporary, and ' +
-        'moves to 12:00.',
-      'Late in the match each creature returns as its Ascendant, a body for a full team, ' +
-        'whose death hands the Wrath: for 150 seconds the team finishes any champion it brings ' +
-        'under a fifth of its health, and every hit burns.',
+      "В двух каменных кольцах у боковых линий теперь обитают чудовища. Пламенный клык появляется в нижнем логове на отметке 4:00, а Чернокрушитель — в верхнем на 6:30. После гибели каждый возвращается через три минуты. Оба рассчитаны на бой вдвоём: одиночному герою потребуется около минуты, и он выйдет из схватки с тяжёлыми ранениями.",
+      "Победивший чудовище получает постоянное благословение для всей команды, которое сохраняется даже после гибели. Пламенный клык даёт Мощь, Прилив и Темп, а Чернокрушитель — Оплот, Стремительность и Решимость. Каждое благословение можно получить один раз за матч. Страж сохраняет более сильное, но временное Благословение и теперь появляется на отметке 12:00.",
+      "Позже в матче каждое чудовище возвращается в Вознесённой форме — это уже бой для всей команды. Победа над ним даёт Гнев: в течение 150 секунд команда может добить любого героя, чьё здоровье опустилось ниже 20%, а каждое попадание дополнительно обжигает цель.",
     ],
     image: 'rings.webp',
     link: { label: 'Играть', to: 'play' },
@@ -480,13 +445,9 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-03',
     title: 'Боты: Академия и Арена',
     body: [
-      'An account can field a bot in its seat instead of playing by hand. A bot is a playbook, ' +
-        'ordered plays that one deterministic Policy reads inside the sim: never code, and never ' +
-        'a model call during a match.',
-      'The Academy is where it is written, by talking to the coach or by editing the plays, ' +
-        'then sparred against the house bots in seconds. Queue with it, coach it live with a ' +
-        'right-click, or deposit it in the Arena and read the Briefing in the morning.',
-      'Three ladders rank the three ways to play: by hand, your bot, and a forged champion.',
+      "Владелец аккаунта может выставить своего бота вместо себя. Бот работает по тактическому плану — последовательности команд, которые детерминированная система выполняет внутри симуляции. Это не программный код и не вызов модели во время матча.",
+      "Тактику можно создать в Академии: поговорить с тренером или отредактировать последовательность действий вручную. Затем бота можно за несколько секунд проверить против штатных ботов. Вы можете встать с ним в очередь, руководить им во время матча правой кнопкой мыши или отправить его на Арену и прочитать утренний отчёт.",
+      "Для трёх способов игры предусмотрены отдельные рейтинги: личный, вашего бота и героя, созданного в Кузнице.",
     ],
     image: 'bots.webp',
     link: { label: 'Открыть Академию', to: 'academy' },
@@ -495,13 +456,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-09-01',
     title: 'Кузница: создайте одиннадцатого героя',
     body: [
-      'The Forge builds a champion of your own: a name, a look, stats, four abilities and a ' +
-        'passive, described in words and compiled onto the same primitives the ten champions ' +
-        'run on. Nothing you write runs as code; the validator and its power budget are the ' +
-        'only balance authority.',
-      'A forged champion gets a generated model on a turntable, a test drive against bots, ' +
-        'and once sealed a place in the gallery where anyone can play it. Everything paid is ' +
-        'priced in embers, on one ledger, with every failure refunded.',
+      "Кузница позволяет создать собственного героя: придумать имя и внешний вид, настроить характеристики, четыре умения и пассивный эффект. Описание записывается словами и преобразуется в те же игровые механики, на которых работают десять стандартных героев. Пользовательский текст не исполняется как код: баланс контролируют проверка и установленный бюджет силы.",
+      "Созданный герой получает сгенерированную 3D-модель на вращающейся подставке и возможность пройти тестовый матч против ботов. После сохранения он попадает в галерею, где его смогут опробовать другие игроки. Все действия оплачиваются искрами из единого счёта; при любой неудаче средства возвращаются.",
     ],
     image: 'forge.webp',
     link: { label: 'Открыть Кузницу', to: 'forge' },
@@ -510,12 +466,8 @@ export const NEWS: readonly NewsEntry[] = [
     day: '2026-08-30',
     title: 'v0.1.0: Legends Arena открывает двери',
     body: [
-      'A 5v5 MOBA in a browser tab: three lanes, ten champions with full kits, fog of war, ' +
-        'items, sigils and skins, an authoritative server for online play, and a practice match ' +
-        'against bots that needs no account.',
-      'The whole game was vibe coded with Claude in a 48 hour sprint, then polished in the ' +
-        'open. The source is on GitHub under the MIT license, with the commit history kept as ' +
-        'the build log.',
+      "MOBA 5 на 5 прямо в браузере: три линии, десять героев с полными наборами умений, туман войны, предметы, знаки и облики. Для сетевой игры используется сервер, а тренировочный матч против ботов запускается без аккаунта.",
+      "Вся игра была создана с помощью Claude за 48-часовой спринт, а затем доработана в открытом доступе. Исходный код опубликован на GitHub под лицензией MIT, а история коммитов сохранена как журнал разработки.",
     ],
     image: 'open.webp',
     link: { label: 'Играть', to: 'play' },
