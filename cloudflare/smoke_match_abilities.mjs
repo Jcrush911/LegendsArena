@@ -63,11 +63,10 @@ const completed = new Promise((resolve, reject) => {
       if (message.t !== 'snap') return;
       player.ticks++;
       if (i === 0 && message.self) {
-        for (const key of ['Q', 'W', 'E']) {
+        for (const key of keys) {
           if ((message.self.abilityRanks || {})[key] >= 1) ranked[key] = true;
         }
-        if (message.self.level >= 6 && (message.self.abilityRanks || {}).R >= 1) ranked.R = true;
-        const nextLearn = ['Q', 'W', 'E'].find((key) => !ranked[key] && !learnSent[key]);
+        const nextLearn = keys.find((key) => !ranked[key] && !learnSent[key]);
         if (nextLearn) {
           learnSent[nextLearn] = true;
           socket.send(JSON.stringify({ t: 'skill', key: nextLearn }));
