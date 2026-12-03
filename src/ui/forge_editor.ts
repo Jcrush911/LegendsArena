@@ -1956,9 +1956,9 @@ export function openForgeEditor(container: HTMLElement): () => void {
         const p = briefProposal;
         const prop = el('div', 'fe-panel');
         prop.append(el('h3', '', 'Proposed champion'));
-        if (p.comment) prop.append(el('p', 'fe-lead', p.comment));
+        if (p.comment) prop.append(el('p', 'fe-lead', t(p.comment)));
         const head = el('div', 'fe-prop-spell');
-        head.append(el('strong', '', `${p.name}${p.title ? `, ${p.title}` : ''} (${p.role})`));
+        head.append(el('strong', '', `${p.name}${p.title ? `, ${p.title}` : ''} (${t(p.role)})`));
         if (p.tagline) head.append(el('p', 'fe-desc fe-flavor', p.tagline));
         prop.append(head);
         const tpl = PASSIVE_TEMPLATES[p.passive.template];
@@ -1970,7 +1970,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         for (const key of ['Q', 'W', 'E', 'R'] as const) {
           const a = p.abilities[key];
           const block = el('div', 'fe-prop-spell');
-          block.append(el('strong', '', `${key}: ${a.name}`));
+          block.append(el('strong', '', `${key}: ${t(a.name)}`));
           const line = el('p', 'fe-desc');
           setRichLine(line, describeAbility(key, a).join(' '));
           block.append(line);
@@ -1995,9 +1995,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           );
         }
         const take = el('button', 'fe-gen', 'Take this champion (free)') as HTMLButtonElement;
-        take.title =
-          'Fills the identity, the kit and the stats, and prefills the splash line; your art ' +
-          'and your 3D stay as they are';
+        take.title = t('Fills the identity, the kit and the stats, and prefills the splash line; your art and your 3D stay as they are');
         take.addEventListener('click', takeBrief);
         const actions = el('div', 'fe-anim-actions');
         actions.append(take);
@@ -2224,11 +2222,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         const rebuild = el('button', 'fe-gen', 'Rebuild the 3D model') as HTMLButtonElement;
         const blocker = forgeBlocker();
         rebuild.disabled = blocker !== null;
-        rebuild.title =
-          blocker ??
-          `Replaces the model from your chosen reference and rigs it again; costs ${format(
-            buildPrice(),
-          )} embers`;
+        rebuild.title = blocker ? t(blocker) : `Пересоздаёт модель по выбранному образцу и добавляет скелет. Стоимость: ${format(buildPrice())} искр.`;
         rebuild.addEventListener('click', () => runForge());
         right.append(rebuild);
       }
@@ -2250,8 +2244,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
           const claim = pricedBtn('fe-gen', 'Forge the 3D weapon', 'weapon');
           claim.disabled = busy || finalizing || animating || !chosenOf('weapon');
           claim.title = chosenOf('weapon')
-            ? `Builds the 3D weapon from your chosen image; costs ${format(priceOf('weapon'))} embers`
-            : 'Generate and pick a weapon image first (Step 3)';
+            ? `Создаёт 3D-оружие по выбранному изображению. Стоимость: ${format(priceOf('weapon'))} искр.`
+            : t('Generate and pick a weapon image first (Step 3)');
           claim.addEventListener('click', forgeWeaponNow);
           buildPanel.append(claim);
         }
@@ -2276,8 +2270,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       build.append(document.createTextNode(t(' ')), balanceTag('embers', buildPrice(), 12));
       const blocker = forgeBlocker();
       build.disabled = blocker !== null;
-      build.title =
-        blocker ?? 'Runs on your chosen reference, rigs it; a failure refunds every ember';
+      build.title = blocker ? t(blocker) : t('Runs on your chosen reference, rigs it; a failure refunds every ember');
       build.addEventListener('click', () => runForge());
       buildPanel.append(build);
       // The balance stands beside the dearest act on the page, because a
@@ -2393,7 +2386,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           for (const c of choices) {
             const opt = document.createElement('option');
             opt.value = c.id;
-            opt.textContent = c.label;
+            opt.textContent = t(c.label);
             opt.title = c.id;
             sel.append(opt);
           }
@@ -2419,7 +2412,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           } else if (changed) {
             const one = el('button', 'fe-mini gold', 'Apply this one (free)') as HTMLButtonElement;
             one.disabled = busy || finalizing || weaponForging;
-            one.title = `Replaces only the ${label.toLowerCase()} animation; spends nothing`;
+            one.title = `Заменяет только анимацию «${label.toLowerCase()}» и ничего не расходует.`;
             one.addEventListener('click', () => {
               const pick = animPicks[role];
               if (pick !== undefined) runAnimate({ [role]: pick });
@@ -2451,8 +2444,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
         );
         bake.disabled = !row?.model || busy || finalizing || weaponForging;
         bake.title = !row?.model
-          ? 'Build the 3D model first (Step 4)'
-          : 'Applies your five picks to your rigged model';
+          ? t('Build the 3D model first (Step 4)')
+          : t('Applies your five picks to your rigged model');
         bake.addEventListener('click', () => runAnimate(animPicks));
         actions.append(bake);
         // Said in plain sight, not only in the hover title: a grayed
@@ -2590,7 +2583,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       prop.append(el('h3', '', 'Proposed kit'));
       const tpl = PASSIVE_TEMPLATES[p.passive.template];
       const pass = el('div', 'fe-prop-spell');
-      pass.append(el('strong', '', `Passive: ${p.passive.name || 'Passive'}`));
+      pass.append(el('strong', '', `${t('Passive')}: ${t(p.passive.name || 'Passive')}`));
       if (p.passive.flavor) pass.append(el('p', 'fe-desc fe-flavor', p.passive.flavor));
       if (tpl) pass.append(el('p', 'fe-desc', tpl.describe(p.passive.params)));
       prop.append(pass);
@@ -2884,7 +2877,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const b = el('button', 'fe-key fe-keytab', key) as HTMLButtonElement;
       b.type = 'button';
       b.classList.toggle('on', spellSlot === key);
-      b.title = key === 'P' ? 'Edit the passive' : `Edit ${key}`;
+      b.title = key === 'P' ? t('Edit the passive') : `Изменить умение ${key}`;
       b.addEventListener('click', () => {
         if (spellSlot === key) return;
         spellSlot = key;
@@ -3049,8 +3042,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
     dial.value = '100';
     dial.disabled = sealed;
     dial.title = sealed
-      ? 'This champion is sealed; unseal it to retune'
-      : 'Scales the amounts of this spell; the kit envelope and the burst cap are the walls';
+      ? t('This champion is sealed; unseal it to retune')
+      : t('Scales the amounts of this spell; the kit envelope and the burst cap are the walls');
     const stopTag = el('span', 'fe-stop', '');
     const costNote = el('span', 'fe-step-text', '');
     const syncCost = (): void => {
@@ -3058,8 +3051,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const kit = envelopeSpend(bill).kit;
       const hit = burstOf(current).abilities[key];
       costNote.textContent =
-        `costs ${Math.round(bill.abilities[key])} of the kit's ${Math.round(kit)} / ` +
-        `${ENVELOPES.kit}; one cast deals ${Math.round(hit)} of ${Math.round(burstCapOf(key))}`;
+        `Стоимость: ${Math.round(bill.abilities[key])} из бюджета набора ${Math.round(kit)} / ` +
+        `${ENVELOPES.kit}; одно применение наносит ${Math.round(hit)} из ${Math.round(burstCapOf(key))}`;
     };
     syncCost();
     panel.addEventListener('input', syncCost);
@@ -3152,7 +3145,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     apply.disabled = !row?.model || animating || finalizing || weaponForging;
     apply.title = !row?.model
       ? 'Build the 3D model first (Step 4)'
-      : `Bakes this animation for ${key} alone; spends nothing`;
+      : `Создаёт анимацию только для умения ${key}; бесплатно.`;
     apply.addEventListener('click', () => {
       if (sel.value !== '') runAnimate({ [slot]: sel.value });
     });
