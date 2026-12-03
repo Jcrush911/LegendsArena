@@ -11,7 +11,7 @@
 // it: its own panel shows the level. ui/royale_goal_line.ts draws the line
 // with its small bar.
 
-import { GOAL_MAX_POINTS, type GoalModel, goalCount, goalShare, goalStep } from './royale_goal';
+import { GOAL_MAX_POINTS, type GoalModel, goalShare, goalStep } from './royale_goal';
 
 // Where a total stands: the level, the next one, the points still wanted
 // for it, how full the level's bar is (0 to 1, the first from its head
@@ -83,7 +83,7 @@ export interface GoalWelcomeInput {
   picked: boolean;
 }
 
-export const WELCOME_BACK = 'Welcome back';
+export const WELCOME_BACK = 'С возвращением';
 
 // The greeting's line, for an account that has played a battle royale
 // before; null for one that never has, which reads the planet's own words
