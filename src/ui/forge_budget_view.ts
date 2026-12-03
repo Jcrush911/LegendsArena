@@ -87,8 +87,8 @@ export interface LiveView<T> {
 }
 
 const ENVELOPE_NAMES: Record<EnvelopeKey, string> = {
-  stats: 'Stats',
-  growth: 'Growth',
+  stats: 'Характеристики',
+  growth: 'Рост',
   kit: 'Kit',
 };
 
@@ -134,7 +134,7 @@ export function envelopeStrip(): LiveView<BudgetBreakdown> {
 
 type KitPart = 'P' | AbilityKey;
 const KIT_PARTS: readonly { key: KitPart; label: string }[] = [
-  { key: 'P', label: 'Passive' },
+  { key: 'P', label: 'Пассивное' },
   { key: 'Q', label: 'Q' },
   { key: 'W', label: 'W' },
   { key: 'E', label: 'E' },
@@ -179,7 +179,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
   const root = h('div', 'fe-kit');
   const head = h('div', 'fe-kit-head');
   const headNum = h('span', '', '');
-  head.append(h('b', '', 'Kit envelope'), headNum);
+  head.append(h('b', '', 'Бюджет набора'), headNum);
   const bar = h('div', 'fe-seg-bar');
   const segs = {} as Record<KitPart, HTMLElement>;
   for (const part of KIT_PARTS) {
@@ -201,8 +201,8 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
   }
   const burstTitle = h('div', 'fe-burst-title');
   burstTitle.append(
-    h('b', '', 'Burst'),
-    h('span', '', `one cast on one fresh target of ${BURST_REF.hp} health, rank 1`),
+    h('b', '', 'Взрывной урон'),
+    h('span', '', `Одно применение по полной цели с ${BURST_REF.hp} здоровья, ранг 1`),
   );
   const chips = h('div', 'fe-burst');
   const spellChips = {} as Record<AbilityKey, BurstChip>;
@@ -211,7 +211,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
     chips.append(chip.root);
     spellChips[key] = chip;
   }
-  const together = burstChip(h('span', '', 'Q, W and E together'), true);
+  const together = burstChip(h('span', '', 'Q, W и E вместе'), true);
   chips.append(together.root);
   root.append(head, bar, legend, burstTitle, chips);
   return {
@@ -236,7 +236,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
       }
       const room = cap - spend;
       free.textContent =
-        room >= 0.5 && (100 * room) / scale >= 10 ? `${Math.round(room)} free` : '';
+        room >= 0.5 && (100 * room) / scale >= 10 ? `Свободно: ${Math.round(room)}` : '';
       const burst = burstOf(def);
       for (const key of SPELL_KEYS)
         setBurst(spellChips[key], burst.abilities[key], burstCapOf(key));
@@ -249,11 +249,11 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
 export function dialStopLabel(stop: DialStop): string {
   switch (stop) {
     case 'envelope':
-      return 'kit envelope';
+      return 'бюджет набора';
     case 'burst':
-      return 'burst cap';
+      return 'предел урона';
     case 'kit_burst':
-      return 'basics burst cap';
+      return 'предел урона базовых умений';
   }
 }
 
@@ -261,10 +261,10 @@ export function dialStopLabel(stop: DialStop): string {
 export function dialStopHint(stop: DialStop): string {
   switch (stop) {
     case 'envelope':
-      return 'The kit envelope is full: lighten another spell or the passive to make room.';
+      return 'Бюджет набора исчерпан: уменьшите силу другого умения или пассивного эффекта.';
     case 'burst':
-      return 'This spell already deals what one cast may deal to a single target at rank 1.';
+      return 'Это умение уже наносит максимально допустимый урон одной цели за применение на первом ранге.';
     case 'kit_burst':
-      return 'Q, W and E together already deal what the three basics may: lighten one of the others.';
+      return 'Умения Q, W и E вместе уже достигли предела урона: уменьшите силу одного из них.';
   }
 }
