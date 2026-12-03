@@ -119,7 +119,7 @@ describe('the battle royale first steps', () => {
     s = stepRoyaleSteps(s, at(CACHE_AFTER_S + 1, { overtaken: true }));
     expect(s.current).toBe('br_dusk');
     // Its line is unchanged.
-    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Stay in the light: the Dusk burns.');
+    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Оставайтесь на свету: Сумрак сжигает тех, кто выходит за его пределы.');
   });
 
   it('tell what a takedown gives when an enemy is near, done by the first one', () => {
@@ -190,9 +190,9 @@ describe('the battle royale first steps', () => {
       'Click a glowing cache to walk to it, and stand there to open it: it holds the next piece of your build.',
     );
     expect(royaleStepLine('br_pad', 'mouse')).toBe('Step on a launch pad to fly 50 m.');
-    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Stay in the light: the Dusk burns.');
+    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Оставайтесь на свету: Сумрак сжигает тех, кто выходит за его пределы.');
     expect(royaleStepLine('br_takedown', 'mouse')).toBe(
-      'Takedowns heal you and give you the next piece.',
+      'Устранение противника восстанавливает здоровье и приносит следующий предмет.',
     );
     expect(royaleStepLine('br_ult', 'mouse')).toBe('Level 6: your ultimate is ready on R.');
     expect(royaleStepLine('br_ult', 'tap')).toMatch(/tap R/);
@@ -214,7 +214,7 @@ describe('the battle royale first steps', () => {
       'Tap an enemy champion to attack it, then tap a spell and where to cast it.',
     );
     expect(royaleStepLine('br_fight', 'thumbs')).toBe(
-      'Hold the stick toward an enemy and tap the attack button; tap a spell to cast it at them.',
+      'Направьте джойстик на врага и нажмите кнопку атаки. Коснитесь умения, чтобы применить его.',
     );
     for (const id of ROYALE_STEP_IDS) {
       for (const input of ['mouse', 'tap', 'thumbs'] as const) {
