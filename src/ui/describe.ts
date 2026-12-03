@@ -94,7 +94,7 @@ function clause(e: EffectSpec): string {
           onBreak.length > 0 && onExpire.length > 0
             ? 'разрушается или истекает'
             : onBreak.length > 0
-              ? 'is broken'
+              ? 'разрушается'
               : 'истекает';
         const payload = joinAnd((onBreak.length > 0 ? onBreak : onExpire).map(clause));
         s += `; когда щит ${when}, он взрывается (радиус ${e.burst.radius}): ${payload}`;
@@ -148,7 +148,7 @@ function clause(e: EffectSpec): string {
     }
     case 'mark': {
       const trigger = joinAnd(e.onTrigger.map(clause));
-      const nth = ORDINALS[e.stacksToTrigger] ?? `${e.stacksToTrigger}th`;
+      const nth = ORDINALS[e.stacksToTrigger] ?? `${e.stacksToTrigger}-ю`;
       return `накладывает ${span('tt-util', 'метку')} на ${e.duration} с; ${nth} метка вызывает: ${trigger}`;
     }
     case 'conditional': {
@@ -166,7 +166,7 @@ function clause(e: EffectSpec): string {
       const which =
         (e.hits ?? 1) > 1
           ? `каждую атаку в течение ${e.duration} с`
-          : `your next attack within ${e.duration}s`;
+           : `вашу следующую атаку в течение ${e.duration} с`;
       let s = `усиливает ${which}: ${joinAnd(e.bonus.map(clause))}`;
       if (e.splash?.length) {
         s += `; эффект также задевает врагов вокруг цели (радиус ${e.splashRadius ?? 0}): ${joinAnd(
@@ -187,8 +187,8 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
   switch (spec.kind) {
     case 'skillshot': {
       const flight = spec.pierce
-        ? 'piercing every enemy in its path'
-        : 'stopping on the first enemy hit';
+        ? 'пронзая всех врагов на пути'
+        : 'останавливаясь при первом попадании по врагу';
       const lines = [`Выпускает снаряд на расстояние до ${spec.range}: ${flight}. ${sentence(spec.onHit)}.`];
       if (spec.allyEffects?.length) {
         lines.push(`Союзники, которых задевает волна: ${sentence(spec.allyEffects)}.`);
@@ -348,7 +348,7 @@ export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
 export function describeSigil(def: SigilDef): string[] {
   return [
     `${def.name} (знак)`,
-    `${def.cooldown}s cooldown.`,
+    `Перезарядка: ${def.cooldown} с.`,
     ...describeCast(def.spec, def.castRange),
   ];
 }
