@@ -21,11 +21,11 @@ export function popText(delta: number, reason: PointsReason): string {
 }
 
 export function pointsWord(points: number): string {
-  return points === 1 ? 'очко' : points >= 2 && points <= 4 ? 'очка' : 'очков';
+  const n = Math.abs(points) % 100;\n  const last = n % 10;\n  return n >= 11 && n <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
 }
 
 export function pointsCount(points: number): string {
-  return `${points.toLocaleString('en-US')} ${pointsWord(points)}`;
+  return `${points.toLocaleString('ru-RU')} ${pointsWord(points)}`;
 }
 
 // The first points of a Guest's first match, said plainly once per viewer
