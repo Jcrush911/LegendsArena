@@ -57,7 +57,7 @@ describe("a Thornfray's end", () => {
     ]);
     expect(m.bouts).toEqual(['1. Lastwick 1-е +5', '2. Starglean 4-е +2']);
     expect(boutLine(3, 'Unknown', 0, -1)).toBe('3. Unknown - +0');
-    expect(boutsWonText(2)).toBe('2 bouts won');
+    expect(boutsWonText(2)).toBe('2 раунда выиграно');
   });
 
   it('offers Играть снова, the battle royale and home', () => {
