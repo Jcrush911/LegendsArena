@@ -1015,8 +1015,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     btn.appendChild(body);
     attachTooltip(btn, () => [
       `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
-      c.blurb,
-      `Пассивное умение «${c.passive.name}»: ${c.passive.description}`,
+      t(c.blurb),
+      `Пассивное умение «${t(c.passive.name)}»: ${t(c.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
     ]);
     // Locked and free-this-week both need saying, and a locked card names
