@@ -618,7 +618,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const trouble = el('div', 'fe-alert', '');
   trouble.hidden = true;
   apiTrouble = (message) => {
-    trouble.textContent = message ?? '';
+    trouble.textContent = message ? t(message) : '';
     trouble.hidden = message === null;
   };
   root.append(head, tabs, trouble, body);
@@ -741,7 +741,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const stockLine = (): HTMLElement => {
     const div = el('div', 'fe-stock', '');
     if (embers < 0) {
-      div.textContent = 'The grant is weekly; unspent embers roll over.';
+      div.textContent = t('The grant is weekly; unspent embers roll over.');
       return div;
     }
     div.appendChild(balanceTag('embers', embers, 12));
@@ -886,7 +886,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   let saving: Promise<boolean> | null = null;
   let saveAgain = false;
   const setSaveState = (text: string, err = false): void => {
-    saveState.textContent = text;
+    saveState.textContent = t(text);
     saveState.className = `fe-savestate${err ? ' err' : ''}`;
   };
   const saveNow = (): Promise<boolean> => {
@@ -967,7 +967,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         turns: state.turns,
         proposal: prop,
       }).then((r) => {
-        if (!r?.ok) status.textContent = r?.error ?? 'the conversation could not be saved';
+        if (!r?.ok) status.textContent = t(r?.error ?? 'the conversation could not be saved');
       });
     });
   };
@@ -1084,7 +1084,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       })
       .catch((err: unknown) => {
         generating = null;
-        status.textContent = err instanceof Error ? err.message : 'generation failed';
+        status.textContent = t(err instanceof Error ? err.message : 'generation failed');
         void loadArt().then(() => renderMain());
       });
   };
@@ -1096,7 +1096,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       cid,
     }).then((r) => {
       if (!r?.ok) {
-        status.textContent = r?.error ?? 'pick failed';
+        status.textContent = t(r?.error ?? 'pick failed');
         return;
       }
       return loadArt().then(() => {
@@ -1304,7 +1304,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const row = currentRow();
     const sealed = isSealed();
     const busy = generating !== null || finalizing || animating || weaponForging;
-    sealBtn.textContent = sealed ? 'Unseal (edit the kit again)' : 'Seal the champion';
+    sealBtn.textContent = t(sealed ? 'Unseal (edit the kit again)' : 'Seal the champion');
     const kit = validateForged(current);
     const missing = sealed
       ? null
@@ -1336,13 +1336,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
   saveBtn.title = 'Every change saves on its own; this saves this instant';
   saveBtn.addEventListener('click', () => {
     void saveNow().then((ok) => {
-      status.textContent = ok ? 'Draft saved.' : (lastSaveError ?? 'save failed');
+      status.textContent = ok ? t('Draft saved.') : t(lastSaveError ?? 'save failed');
     });
   });
   deleteBtn.addEventListener('click', () => {
     void api<{ ok: boolean; error?: string }>('/api/forge/draft/delete', { id: current.id }).then(
       (r) => {
-        status.textContent = r?.ok ? 'Draft deleted.' : (r?.error ?? 'delete failed');
+        status.textContent = r?.ok ? t('Draft deleted.') : t(r?.error ?? 'delete failed');
         if (r?.ok) {
           current = newDraft();
           artCandidates = [];
@@ -1362,7 +1362,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   sealBtn.addEventListener('click', () => {
     const sealing = !isSealed();
     const route = sealing ? '/api/forge/seal' : '/api/forge/unseal';
-    status.textContent = sealing ? 'Sealing...' : 'Unsealing...';
+    status.textContent = t(sealing ? 'Sealing...' : 'Unsealing...');
     void api<{ ok: boolean; error?: string }>(route, { id: current.id }).then((r) => {
       status.textContent = r?.ok
         ? sealing
@@ -1400,7 +1400,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const runForge = (force = false): void => {
     const blocker = forgeBlocker();
     if (blocker !== null) {
-      status.textContent = blocker;
+      status.textContent = t(blocker);
       return;
     }
     if (!force) refusedReference = null;
@@ -1408,7 +1408,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     currentStage = '';
     renderMain();
     refresh();
-    status.textContent = 'Saving, then starting the 3D build...';
+    status.textContent = t('Saving, then starting the 3D build...');
     const settle = (message: string): void => {
       finalizing = false;
       status.textContent = message;
