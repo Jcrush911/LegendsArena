@@ -1475,11 +1475,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-lead',
-        'What the bot works toward: its build, items in the order it buys them (the engine ' +
-          'buys the pieces, sells what the build no longer wants, and past a full bag ' +
-          'replaces the cheapest item; an item listed twice is bought twice), and which ' +
-          'spell it maxes first. A variant swaps them while its condition holds; the first ' +
-          'that holds wins, checked at every purchase.',
+        'Здесь задаётся развитие бота: сборка и порядок покупки предметов. Движок сам покупает компоненты, продаёт ненужные предметы и при полном инвентаре заменяет самый дешёвый. Повторяющийся предмет покупается несколько раз. Также выберите приоритет прокачки умений. Варианты сборки автоматически включаются при выполнении заданных условий.',
       ),
     );
     const kit = def.kit ?? {};
@@ -1493,7 +1489,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     // (CONTEXT.md, Bot lane).
     const home = homeLane(champ?.role);
     for (const [value, label] of [
-      ['home', home ? `home lane (${laneWords(home)})` : 'home lane (any)'],
+      ['home', home ? `Своя линия (${laneWords(home)})` : 'Любая линия'],
       ...LANE_CHOICES.map((lane) => [lane, laneWords(lane)] as const),
     ] as const) {
       const o = document.createElement('option');
@@ -1597,8 +1593,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
     const head = el('div', 'ac-play-head');
     const text = el('span', 'ac-play-text');
     const parts: string[] = [];
-    if (v.build) parts.push(`build ${itemNames(v.build)}`);
-    if (v.skills) parts.push(`max ${v.skills.join('то ')}`);
+    if (v.build) parts.push(`Сборка: ${itemNames(v.build)}`);
+    if (v.skills) parts.push(`Прокачка: ${v.skills.join(' → ')}`);
     text.append(
       el('b', '', 'если '),
       describeTrigger(v.when),
@@ -1606,11 +1602,11 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       parts.join('; '),
     );
     const { tools, mk } = miniTools();
-    mk(editingVariant === i ? 'close' : 'edit', 'Edit this variant', () => {
+    mk(editingVariant === i ? 'Закрыть' : 'Изменить', 'Изменить этот вариант', () => {
       editingVariant = editingVariant === i ? null : i;
       renderMain();
     });
-    mk('x', 'Remove this variant', () => {
+    mk('×', 'Удалить этот вариант', () => {
       editingVariant = null;
       editKit((k) => {
         k.variants = (k.variants ?? []).filter((_, j) => j !== i);
@@ -1709,8 +1705,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       tools.append(b);
     };
     mk(
-      'up',
-      'Earlier plays win',
+      '↑',
+      'Поднять тактику выше в списке'
       () =>
         edit((plays) => {
           const [p] = plays.splice(index, 1);
@@ -1719,8 +1715,8 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       index === 0,
     );
     mk(
-      'down',
-      'Later plays only act when nothing above can',
+      '↓',
+      'Опустить тактику ниже в списке'
       () =>
         edit((plays) => {
           const [p] = plays.splice(index, 1);
@@ -1728,11 +1724,11 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
         }),
       index === (working?.plays.length ?? 1) - 1,
     );
-    mk(editingId === play.id ? 'close' : 'edit', 'Edit this play', () => {
+    mk(editingId === play.id ? 'Закрыть' : 'Изменить', 'Изменить тактику', () => {
       editingId = editingId === play.id ? null : play.id;
       renderMain();
     });
-    mk('x', 'Remove this play', () =>
+    mk('×', 'Удалить тактику', () =>
       edit((plays) => {
         plays.splice(index, 1);
       }),
