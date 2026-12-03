@@ -63,7 +63,7 @@ function pointsCount(n: number): string {
 
 export function ladderTile(own: LandingOwn): OwnTile {
   if (own.rank === null) {
-    return { label: 'Ladder', value: 'Not yet', line: 'One match puts you on it' };
+    return { label: t('Ladder'), value: t('Not yet'), line: t('One match puts you on it') };
   }
   return { label: t('Ladder'), value: `#${count(own.rank)}`, line: pointsCount(own.points) };
 }
@@ -85,9 +85,9 @@ export function levelTile(own: LandingOwn): OwnLevelTile {
 export function bestTile(own: LandingOwn): OwnTile {
   if (own.best === 0) return { label: t('Best'), value: '0', line: t('Set one in Respawn') };
   return {
-    label: 'Best',
+    label: t('Best'),
     value: count(own.best),
-    line: `${own.best === 1 ? 'takedown' : 'takedowns'} in one Respawn match`,
+    line: `${own.best === 1 ? 'Устранение' : 'Устранений'} за один матч «Возрождение»`,
   };
 }
 
@@ -99,7 +99,7 @@ export function nextLine(own: LandingOwn): string {
   const toLevel = left(own);
   const level = own.level.level + 1;
   if (own.rank === 1)
-    return `Next: ${pointsCount(toLevel)} to Level ${level}. You lead the ladder.`;
+    return `Далее: ${pointsCount(toLevel)} до уровня ${level}. Вы возглавляете рейтинг.`;
   const above = own.above;
   if (above === null) return `Далее: ${pointsCount(toLevel)} до уровня ${level}.`;
   const pass = `обойти ${above.name} (№${count(above.rank)})`;
