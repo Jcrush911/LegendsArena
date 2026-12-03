@@ -133,7 +133,7 @@ function clause(e: EffectSpec): string {
         return `наносит ${span(cls, `${e.perSecond}/с`)} ${e.dtype === 'physical' ? 'физического' : e.dtype === 'magic' ? 'магического' : 'чистого'} урона в течение ${e.duration} с`;
       }
       const rate = amount(e.perSecond, e.adRatio ?? 0, e.apRatio ?? 0, cls);
-      const renew = e.refresh ? ', renewed rather than stacked by a second one' : '';
+      const renew = e.refresh ? ', эффект обновляется, а не суммируется' : '';
       return `наносит ${rate} ${e.dtype === 'physical' ? 'физического' : e.dtype === 'magic' ? 'магического' : 'чистого'} урона в секунду в течение ${e.duration} с${renew ? ', эффект обновляется, а не суммируется' : ''}`;
     }
     case 'grievous':
@@ -144,7 +144,7 @@ function clause(e: EffectSpec): string {
       if (e.asPct) parts.push(span('tt-util', `+${pct(e.asPct)} к скорости атаки`));
       if (e.armor) parts.push(span('tt-util', `+${e.armor} к броне`));
       if (e.mr) parts.push(span('tt-util', `+${e.mr} к сопротивлению магии`));
-      return `grants ${joinAnd(parts)} for ${e.duration}s`;
+      return `даёт ${joinAnd(parts)} на ${e.duration} с`;
     }
     case 'mark': {
       const trigger = joinAnd(e.onTrigger.map(clause));
@@ -165,7 +165,7 @@ function clause(e: EffectSpec): string {
     case 'empower': {
       const which =
         (e.hits ?? 1) > 1
-          ? `every attack for ${e.duration}s`
+          ? `каждую атаку в течение ${e.duration} с`
           : `your next attack within ${e.duration}s`;
       let s = `усиливает ${which}: ${joinAnd(e.bonus.map(clause))}`;
       if (e.splash?.length) {
@@ -285,9 +285,9 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
         `Когда вражеский герой наступает на неё, ловушка выпускает облако (радиус ${b.radius}, ` +
           `${b.duration}s).`,
       ];
-      if (b.onEnter?.length) lines.push(`Enemies the cloud catches: ${sentence(b.onEnter)}.`);
+      if (b.onEnter?.length) lines.push(`Враги, которых задевает облако: ${sentence(b.onEnter)}.`);
       if (b.onTick?.length) {
-        lines.push(`Enemies inside, every ${b.tickEvery ?? 0.5}s: ${sentence(b.onTick)}.`);
+        lines.push(`Враги внутри облака, каждые ${b.tickEvery ?? 0.5} с: ${sentence(b.onTick)}.`);
       }
       return lines;
     }
@@ -370,7 +370,7 @@ export function statLabel(s: ItemStats): string {
 }
 
 export function describeItem(def: ItemDef, statLine: string): string[] {
-  const lines = [`${def.name} (${def.cost}g)`];
+  const lines = [`${def.name} (${def.cost} зол.)`];
   if (statLine) lines.push(statLine);
   if (def.drink) {
     lines.push(`Зелье: восстанавливает ${def.drink.heal} здоровья за ${def.drink.seconds} с. Можно использовать по одному.`);
@@ -379,7 +379,7 @@ export function describeItem(def: ItemDef, statLine: string): string[] {
   if (passive) lines.push(`Пассивный эффект, ${passive.name}: ${passive.description}`);
   if (def.buildsFrom) {
     const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
-    lines.push(`Builds from: ${names.join(' + ')}.`);
+    lines.push(`Собирается из: ${names.join(' + ')}.`);
   }
   return lines;
 }
