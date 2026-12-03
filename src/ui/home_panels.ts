@@ -337,7 +337,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     const next = nextTier(hand.rating);
     rating.append(
       document.createTextNode(
-        next ? `, ещё ${next.min - hand.rating} до уровня «${next.name}»` : ', the top tier',
+        next ? `, ещё ${next.min - hand.rating} до уровня «${next.name}»` : ', высший ранг',
       ),
     );
     text.append(
@@ -362,7 +362,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
         cells.append(
           cell(
             champName(c.favorite.championId),
-            `most played, ${n} ${n === 1 ? 'матч' : 'матчей'}`,
+            `чаще всего: ${n} матч.`,
           ),
         );
       }
@@ -374,7 +374,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
       cells.append(
         cell(
           String(me.bots.total),
-          `${me.bots.total === 1 ? 'бот' : 'ботов'}, ${me.bots.ranked} ranked`,
+          `${me.bots.total === 1 ? 'бот' : 'ботов'}, в рейтинге: ${me.bots.ranked}`,
         ),
       );
     }
@@ -468,7 +468,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
       );
       return;
     }
-    forged.sub.textContent = 'The newest champions sealed, from every creator';
+    forged.sub.textContent = 'Последние опубликованные герои сообщества';
     setMore(forged, 'Галерея', () => o.openGallery());
     const cards = el('div', 'hp-cards');
     for (const f of page.forged) {
