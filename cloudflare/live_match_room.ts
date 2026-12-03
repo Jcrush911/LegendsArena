@@ -21,7 +21,7 @@ interface LiveSeat {
 }
 
 export class LiveMatchRoom extends DurableObject {
-  private readonly env: Env;
+  private readonly environment: Env;
   private mapPromise: Promise<StarOrchard> | null = null;
   private match: Match | null = null;
   private nextClientId = 1;
@@ -32,7 +32,7 @@ export class LiveMatchRoom extends DurableObject {
 
   constructor(ctx: any, env: Env) {
     super(ctx, env);
-    this.env = env;
+    this.environment = env;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -40,7 +40,7 @@ export class LiveMatchRoom extends DurableObject {
       return new Response('WebSocket upgrade required', { status: 426 });
     }
     const cookie = request.headers.get('cookie') ?? '';
-    const dbId = this.env.GAME_DB.idFromName('legends-arena-preview');
+    const dbId = this.environment.GAME_DB.idFromName('legends-arena-preview');
     const auth = await this.env.GAME_DB.get(dbId).fetch(new Request('https://accounts.internal/api/me', {
       headers: { cookie },
     }));
@@ -77,7 +77,7 @@ export class LiveMatchRoom extends DurableObject {
   private async map(): Promise<StarOrchard> {
     this.mapPromise ??= (async () => {
       const read = async <T>(name: string): Promise<T> => {
-        const response = await this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/' + name));
+        const response = await this.environment.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/' + name));
         if (!response.ok) throw new Error('Map asset ' + name + ' unavailable (' + response.status + ')');
         return response.json() as Promise<T>;
       };
