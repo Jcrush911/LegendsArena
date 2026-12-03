@@ -5,7 +5,7 @@ const keys = ['Q', 'W', 'E', 'R'];
 const room = 'ci-abilities-' + Date.now();
 const sockets = [];
 const players = Array.from({ length: 10 }, () => ({
-  opened: false, started: false, ticks: 0, selfId: null, foeId: null, ack: 0,
+  opened: false, started: false, ticks: 0, selfId: null, foeId: null, ack: 0, lastSelf: null,
 }));
 const ranked = {}, castSeen = {}, learnSent = {}, castSentAt = {}, castAttempts = {};
 let castCursor = 0;
@@ -21,6 +21,7 @@ function summary() {
     allFourLearned: keys.every((key) => ranked[key]),
     allFourCast: keys.every((key) => castSeen[key]),
     minSnapshotsPerClient: Math.min(...players.map((p) => p.ticks)),
+    firstSelf: players[0].lastSelf,
     room,
   };
 }
@@ -63,6 +64,7 @@ const completed = new Promise((resolve, reject) => {
       }
       if (message.t !== 'snap') return;
       player.ticks++;
+      if (i === 0 && message.self) player.lastSelf = { level: message.self.level, skillPoints: message.self.skillPoints, abilityRanks: message.self.abilityRanks };
       if (i === 0 && message.self) {
         for (const key of keys) {
           if ((message.self.abilityRanks || {})[key] >= 1) ranked[key] = true;
