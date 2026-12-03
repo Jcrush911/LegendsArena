@@ -37,6 +37,7 @@ import {
 } from './collection';
 import { describeAbility, describeSigil } from './describe';
 import { startBackdrop } from './home_backdrop';
+import { t } from './i18n';
 import { type SaveOutcome, saveName } from './ladder_box';
 import {
   botLane,
@@ -445,7 +446,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
