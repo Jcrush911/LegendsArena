@@ -191,11 +191,11 @@ describe('the name a Guest joins under', () => {
   it("says a wrong shape in the server's words, before any request", () => {
     expect(nameStep('ab', FRESH)).toEqual({
       kind: 'wrong',
-      error: 'A name needs at least 3 letters or digits.',
+      error: 'Имя должно содержать не менее 3 букв или цифр.',
     });
     expect(nameStep('Bad name', FRESH)).toEqual({
       kind: 'wrong',
-      error: 'A name may use letters, digits, underscores and hyphens only.',
+      error: 'В имени разрешены только латинские буквы, цифры, подчёркивание и дефис.',
     });
   });
 
