@@ -89,21 +89,21 @@ export const NEWS: readonly NewsEntry[] = [
   },
   {
     day: '2026-11-27',
-    title: 'Ysmer, the Turnlamp',
+    title: 'Исмер — Фонарь перемен',
     body: [
-      'A thirteenth champion takes the field: Ysmer, the Turnlamp, a hooded lamplighter ' +
-        'whose lantern trades places. She and another champion stand, in one beat, each ' +
-        'where the other stood, with a thread of amber light between the two spots.',
-      'Wick Shot is a bolt of lamplight that slows. Hung Lantern hangs a lantern just ahead ' +
-        'of her that mends allies and shows enemies under it; press it again and she is back ' +
-        'where she stood when she hung it. Changeling Spark trades her with the first enemy champion it ' +
-        'strikes, so their marksman suddenly stands among her team. And In My Stead reaches ' +
-        'the champion nearest her aim, friend or foe: an ally in trouble is taken out under ' +
-        'a shield while she takes their place, an enemy is pulled in and held. Allies near ' +
-        'her move faster while badly hurt.',
-      'She plays bot lane as a Support, in 5v5 and on the Wanderseed alike, and the house ' +
-        'bots play her too. She costs 500 laurels and comes with four looks: Default, ' +
-        'Ashlantern, Mirelamp and Gloamglass.',
+      'На поле выходит тринадцатый герой — Исмер, Фонарь перемен, таинственная хранительница фонаря, '
+        'способная меняться местами с другими героями. За одно мгновение она и выбранная цель оказываются '
+        'на местах друг друга, а между точками остаётся янтарный след.',
+      '«Искра фитиля» выпускает замедляющий луч света. «Подвешенный фонарь» размещает фонарь впереди: он лечит союзников и раскрывает врагов; повторное применение возвращает Исмер на исходное место. '
+        ''
+        '«Искра подмены» меняет её местами с первым вражеским героем, которого заденет. '
+        'В результате стрелок противника может оказаться прямо среди её союзников. «Вместо меня» достигает '
+        'ближайшего к прицелу героя — друга или врага: союзника она укрывает щитом и занимает его место, '
+        'а врага притягивает и удерживает. Союзники рядом с ней '
+        'быстрее передвигаются, если их здоровье на исходе.',
+      'Исмер играет на нижней линии в роли поддержки в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать её. '
+        'Она стоит 500 лавров и доступна в четырёх обликах: стандартном, '
+        'Пепельный фонарь, Болотный свет и Сумрачное стекло.',
     ],
     image: 'ysmer.webp',
     link: { label: 'See the champions', to: 'champions' },
