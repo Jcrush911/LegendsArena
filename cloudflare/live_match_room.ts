@@ -276,11 +276,11 @@ export class LiveMatchRoom extends DurableObject {
     );
     const championId = CHAMPIONS[msg.championId] && !teamTaken
       ? msg.championId
-      : CHAMPION_LIST.find((id) => !draft.picks.some((pick, i) =>
+      : CHAMPION_LIST.find((champion) => !draft.picks.some((pick, i) =>
           i !== index && pick.team === current.team &&
           (pick.clientId < 0 || draft.locked.has(pick.clientId)) &&
-          pick.championId === id,
-        )) ?? DEFAULT_CHAMPION_ID;
+          pick.championId === champion.id,
+        ))?.id ?? DEFAULT_CHAMPION_ID;
     const sigils: [string, string] =
       msg.sigils.length === 2 && msg.sigils[0] !== msg.sigils[1] && SIGILS[msg.sigils[0]] && SIGILS[msg.sigils[1]]
         ? [msg.sigils[0], msg.sigils[1]]
