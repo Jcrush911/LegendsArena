@@ -12,7 +12,7 @@
 import type { BoutStart, SnapBout, SnapRoyale } from '../net/royale_wire';
 import { BOUT_SEATS, BOUTS, FINAL_FACTOR } from '../sim/content/bouts/match';
 import type { BoutKind } from '../sim/content/bouts/types';
-import { clockText, ordinal } from './royale_text';
+import { clockText } from './royale_text';
 
 
 // Player-facing Russian names for Thornfray rounds. Simulation ids and
@@ -104,7 +104,7 @@ export function boutCount(
   const tf = r.tf;
   if (!tf) return compact ? '0' : `0 ${boutHudWord(kind)}`;
   const c = countText(tf.c);
-  const place = tf.pl > 0 ? `, ${ordinal(tf.pl)}` : '';
+  const place = tf.pl > 0 ? `, ${tf.pl}-е место` : '';
   return compact ? `${c}${place}` : `${c} ${boutHudWord(kind)}${place}`;
 }
 
@@ -166,7 +166,7 @@ export function ownStanding(start: BoutStart): { bushels: number; place: number 
 // The bushels chip in the leader badge's slot: "17 bushels · 2nd".
 export function bushelsChip(start: BoutStart): string | null {
   const own = ownStanding(start);
-  return own ? `${bushelsText(own.bushels)} · ${ordinal(own.place)}` : null;
+  return own ? `${bushelsText(own.bushels)} · ${own.place}-е место` : null;
 }
 
 // The last bout's winner, read from the table the next bout starts with:
@@ -179,8 +179,9 @@ export function lastWinner(
   if (start.b <= 0 || start.p === undefined) return null;
   const row = start.t.find((r) => r[0] === start.p);
   const id = start.k[start.b - 1];
-  const kind = id !== undefined ? kindName(id) : null;
-  if (!row || kind === null) return null;
+  const rawKind = id !== undefined ? kindName(id) : null;
+  if (!row || rawKind === null || id === undefined) return null;
+  const kind = boutName({ id, name: rawKind });
   return { seat: row[0], name: row[2], kind, self: row[0] === start.s };
 }
 
