@@ -53,6 +53,7 @@ import { buildCastEditor, type KitHooks, numField } from './forge_kit';
 import { championProgress } from './forge_progress';
 import { startMenuBackdrop } from './menu_backdrop';
 import { setRichLine } from './rich_text';
+import { t } from './i18n';
 import { grantStat, MELEE_REACH, RANGED_MIN } from './stat_budget';
 import { type PolyAxis, statPolygon } from './stat_polygon';
 import { openWorkshop } from './workshop';
@@ -426,7 +427,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
