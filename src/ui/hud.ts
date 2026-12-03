@@ -2031,7 +2031,7 @@ export class Hud {
     const nudgeWords = el('div', 'hud-nudge-words');
     nudgeWords.append(el('b', '', FEEDBACK_ASK), el('span', '', nudgeCall(coarsePointer)));
     const nudgeClose = el('button', 'hud-nudge-close', '\u00d7');
-    nudgeClose.setAttribute('aria-label', t('Close'));
+    nudgeClose.setAttribute('aria-label', t('Закрыть'));
     nudgeClose.addEventListener('click', (e) => {
       e.stopPropagation();
       this.endNudge();
@@ -2084,7 +2084,7 @@ export class Hud {
     this.laneLineEl = el('span', '');
     laneWords.append(this.laneTitleEl, this.laneLineEl);
     const laneClose = el('button', 'hud-lane-close', '\u00d7');
-    laneClose.setAttribute('aria-label', t('Close'));
+    laneClose.setAttribute('aria-label', t('Закрыть'));
     laneClose.addEventListener('click', (e) => {
       e.stopPropagation();
       this.laneCardClosed = true;
