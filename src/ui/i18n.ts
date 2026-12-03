@@ -5,8 +5,6 @@ export type GameLanguage = 'en' | 'ru';
 let language: GameLanguage = 'ru';
 
 const RU: Record<string, string> = {
-  Pyrefang: 'Пламенный клык',
-  Voidmaul: 'Чернокрушитель',
   Warden: 'Страж',
   Spinecrest: 'Шипогрив',
   Brackenlings: 'Терновники',
@@ -621,11 +619,11 @@ const RU: Record<string, string> = {
   'back': 'назад',
   'group': 'собраться',
   'hold': 'удерживать',
-  'Pyrefang': 'Пироклык',
-  'Voidmaul': 'Пустомолот',
+  'Pyrefang': 'Пламенный клык',
+  'Voidmaul': 'Чернокрушитель',
   'Ascendant': 'Вознесённый',
-  'the Pyrefang': 'Пироклык',
-  'the Voidmaul': 'Пустомолот',
+  'the Pyrefang': 'Пламенный клык',
+  'the Voidmaul': 'Чернокрушитель',
   'the Ascendant': 'Вознесённый',
   'An immovable frontline anchor who soaks damage and locks enemies down.': 'Несокрушимый защитник передовой: принимает урон и обездвиживает врагов.',
   'A brawler who wants long trades: attacks build Heat for empowered abilities.': 'Боец затяжных схваток: атаки накапливают Жар, усиливающий умения.',
