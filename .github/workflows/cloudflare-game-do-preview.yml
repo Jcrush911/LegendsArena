@@ -68,3 +68,5 @@ jobs:
           exit 1
       - name: Smoke-test authenticated two-player live match
         run: node cloudflare/smoke_live_match.mjs
+      - name: Smoke-test QWER abilities through production Match
+        run: node cloudflare/smoke_match_abilities.mjs
