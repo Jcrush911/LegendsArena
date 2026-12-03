@@ -10,13 +10,14 @@
 import type { SnapGraftOffer } from '../net/royale_wire';
 import { GRAFTS, graftStacks } from '../sim/content/grafts';
 import type { GraftGrade } from '../sim/royale/types';
+import { t } from './i18n';
 import { championBox, type ScreenBox } from './royale_layout';
 import { foldForFight } from './royale_steps';
 
 export const GRADE_NAMES: Readonly<Record<GraftGrade, string>> = {
-  sprout: 'Sprout',
-  bough: 'Bough',
-  heartwood: 'Heartwood',
+  sprout: 'Росток',
+  bough: 'Ветвь',
+  heartwood: 'Сердцевина',
 };
 
 // The grade's color on a card and the chip.
@@ -70,9 +71,9 @@ export function graftCards(offer: SnapGraftOffer, me: GraftReader | null): Graft
     return {
       id,
       key: String(i + 1),
-      name: def?.name ?? id,
+      name: def ? t(def.name) : id,
       grade: def?.grade ?? offer.g,
-      text: def?.text ?? '',
+      text: def ? t(def.text) : '',
       delta: sproutDelta(id, me),
     };
   });
@@ -80,19 +81,19 @@ export function graftCards(offer: SnapGraftOffer, me: GraftReader | null): Graft
 
 // The cards' title, and what each grade does, in words a newcomer reads
 // (the maintainer, 2026-10-04: "on comprend pas").
-export const GRAFT_TITLE = 'Choose a Graft';
-export const GRAFT_SUBTITLE = 'A power for the rest of this match. Take your time.';
+export const GRAFT_TITLE = 'Выберите усиление';
+export const GRAFT_SUBTITLE = 'Усиление на весь матч. Не торопитесь.';
 // A Thornfray's prize (ADR 0035, PRIZE_LASTS): a power for the bout it
 // leads into, or for the rest of the match.
 export function prizeSubtitle(lasts: 'next' | 'all'): string {
   return lasts === 'next'
-    ? 'A power for the next bout. Take your time.'
-    : 'A power for the rest of this match. Take your time.';
+    ? 'Усиление на следующий раунд. Не торопитесь.'
+    : 'Усиление на весь матч. Не торопитесь.';
 }
 export const GRADE_HINTS: Readonly<Record<GraftGrade, string>> = {
-  sprout: 'Stat boost, stacks twice',
-  bough: 'Changes a rule',
-  heartwood: 'Changes your spells',
+  sprout: 'Усиление характеристик, складывается дважды',
+  bough: 'Меняет правило',
+  heartwood: 'Меняет ваши умения',
 };
 
 // The folded chip's words: the cards wait, with no time limit.
