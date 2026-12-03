@@ -2,14 +2,14 @@
 // champion to a bot (server/afk.ts): a toast held until the sweep would
 // come, and a tab title that says it to a page in the background.
 
-export const AFK_TITLE_MARK = 'Still there? ';
+export const AFK_TITLE_MARK = 'Вы ещё здесь? ';
 
 export function afkWarnLine(seconds: number): string {
-  return `Still there? Give any order within ${seconds} s or a bot takes your champion over.`;
+  return `Отдайте любой приказ в течение ${seconds} с, иначе героя возьмёт под управление бот.`;
 }
 
 // Said by the first order after the warning.
-export const AFK_KEPT_LINE = 'You keep your champion.';
+export const AFK_KEPT_LINE = 'Герой остаётся под вашим управлением.';
 
 // The tab's title while the warning stands, and back once it is over;
 // never marked twice.

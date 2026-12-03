@@ -42,11 +42,11 @@ export function seatLinesPast<T>(standing: readonly T[]): T[] {
 // Short enough that a Guest's line in the 5v5's feed on a phone stays
 // clear of the team score (tests/seat_lines.test.ts).
 export const SEAT_WORDS = {
-  joined: 'joined the match',
-  back: 'is back in the match',
-  left: 'left, a bot plays on',
+  joined: 'присоединился к матчу',
+  back: 'вернулся в матч',
+  left: 'вышел, вместо него играет бот',
   // A coach's seat (ADR 0013): their own bot was playing it already.
-  leftOwn: 'left, their bot plays on',
+  leftOwn: 'вышел, его бот продолжает игру',
 } as const;
 
 // The line a server message makes, or null when it is none (another

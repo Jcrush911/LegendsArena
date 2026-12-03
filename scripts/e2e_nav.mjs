@@ -43,7 +43,7 @@ const LADDER_UP = `document.querySelector('.lp') !== null`;
 const ACADEMY_UP = `document.querySelector('.ac') !== null`;
 const TILES_UP = `${HOME_UP} && !document.querySelector('.pg.home.with-section')`;
 const HUD_UP = `!!document.querySelector('.hud')`;
-const PAUSE_UP = `[...document.querySelectorAll('.hud-overlay.open')].some((o) => (o.textContent || '').includes('Leave match'))`;
+const PAUSE_UP = `[...document.querySelectorAll('.hud-overlay.open')].some((o) => (o.textContent || '').includes('Покинуть матч'))`;
 
 // The browser's Back, as the person presses it: waits for the app to have
 // reacted (a popstate handler runs on the next task).
@@ -171,7 +171,7 @@ const run = async () => {
   // The deliberate way out.
   await page.keyboard.press('Escape');
   await sleep(200);
-  await clickButton(page, 'Leave match');
+  await clickButton(page, 'Покинуть матч');
   await waitFor(page, HOME_UP, 'home after Leave match');
   await sleep(300);
   s = await state(page);

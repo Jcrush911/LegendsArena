@@ -59,7 +59,7 @@ function ensureCss(): void {
 }
 
 const SECTIONS: readonly (readonly [1 | 2 | 3, string])[] = [
-  [1, 'Components'],
+  [1, 'Компоненты'],
   [2, 'Finished items, built from two components'],
   [3, 'Legendary upgrades, built from a finished item'],
 ];
@@ -139,7 +139,7 @@ export function buildRow(
   ensureCss();
   const row = el('div', 'ic-build');
   if (build.length === 0) {
-    row.append(el('div', 'ic-empty', 'Nothing yet: pick items below, in the order to buy them.'));
+    row.append(el('div', 'ic-empty', 'Пока пусто: выберите ниже предметы в порядке покупки.'));
     return row;
   }
   const swapped = (a: number, b: number): string[] => {
@@ -171,8 +171,8 @@ export function buildRow(
         b.addEventListener('click', fn);
         tools.append(b);
       };
-      mk('<', 'Buy it earlier', () => change(swapped(i, i - 1)), i === 0);
-      mk('>', 'Buy it later', () => change(swapped(i, i + 1)), i === build.length - 1);
+      mk('<', 'Купить раньше', () => change(swapped(i, i - 1)), i === 0);
+      mk('>', 'Купить позже', () => change(swapped(i, i + 1)), i === build.length - 1);
       mk('x', 'Drop it from the build', () => change(build.filter((_, j) => j !== i)), false);
       slot.append(tools);
     }

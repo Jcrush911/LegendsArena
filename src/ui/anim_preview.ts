@@ -35,7 +35,7 @@ export function createAnimPreview(): AnimPreview {
   note.style.cssText =
     'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
     'color:#97854f;font-size:12px;text-align:center;padding:12px;pointer-events:none;';
-  note.textContent = 'Loading the preview mannequin...';
+  note.textContent = 'Загрузка модели для предпросмотра...';
   root.append(note);
   const caption = document.createElement('div');
   caption.style.cssText =
@@ -77,7 +77,7 @@ export function createAnimPreview(): AnimPreview {
     .then((m) => {
       if (!m || disposed) {
         note.textContent =
-          'The preview mannequin is not built yet; previews light up once it ships.';
+          'Модель для предпросмотра ещё не готова; анимации появятся после её добавления.';
         return null;
       }
       manifest = m;
@@ -103,7 +103,7 @@ export function createAnimPreview(): AnimPreview {
       });
     })
     .catch(() => {
-      note.textContent = 'The preview mannequin could not load.';
+      note.textContent = 'Не удалось загрузить модель для предпросмотра.';
       return null;
     });
 
@@ -126,7 +126,7 @@ export function createAnimPreview(): AnimPreview {
       if (!m || !manifest || disposed || token !== pending) return;
       const file = manifest.clips[preset];
       if (file === undefined) {
-        note.textContent = 'No preview for this one yet.';
+        note.textContent = 'Для этого действия пока нет предпросмотра.';
         action?.stop();
         action = null;
         return;
@@ -135,7 +135,7 @@ export function createAnimPreview(): AnimPreview {
         if (disposed || token !== pending || !mixer || !model) return;
         const clip = anims?.find((a) => a.name === preset) ?? null;
         if (!clip) {
-          note.textContent = 'No preview for this one yet.';
+          note.textContent = 'Для этого действия пока нет предпросмотра.';
           return;
         }
         note.textContent = '';

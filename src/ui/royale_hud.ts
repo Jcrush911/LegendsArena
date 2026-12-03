@@ -427,7 +427,7 @@ export class RoyaleHud {
     this.feed = el('div', 'br-feed');
     this.openEl = el('div', 'br-open');
     this.ring = el('div', 'br-ring');
-    this.openEl.append(this.ring, el('b', '', 'Opening'));
+    this.openEl.append(this.ring, el('b', '', 'Открытие'));
     this.openEl.hidden = true;
     this.notes = el('div', 'br-notes');
     this.layer.append(top, this.dropEl, this.feed, this.openEl, this.notes);
@@ -760,21 +760,21 @@ export class RoyaleHud {
     const r = this.state();
     // A Thornfray's One life bout: out until the next, its place of eight.
     if (this.host.variant === 'one_life' && this.bout) {
-      return { title: 'OUT', sub: this.bout.outLine(r?.place) };
+      return { title: 'ВЫБЫЛ', sub: this.bout.outLine(r?.place) };
     }
     if (this.host.variant === 'one_life' && r?.cw) {
-      return { title: 'OUT', sub: crewOutLine(r.place) };
+      return { title: 'ВЫБЫЛ', sub: crewOutLine(r.place) };
     }
     if (this.host.variant === 'one_life') {
       return {
-        title: 'OUT',
+        title: 'ВЫБЫЛ',
         sub: r?.place
-          ? `You placed ${placeText(r.place, ROYALE_SEATS)}`
-          : 'One life, and it is spent',
+          ? `Ваше место: ${placeText(r.place, ROYALE_SEATS)}`
+          : 'Одна жизнь — она потрачена',
       };
     }
     return {
-      title: 'SLAIN',
+      title: 'ПОГИБ',
       sub: backLine(u.respawnAt - this.host.world.time, first),
     };
   }
@@ -851,7 +851,7 @@ export class RoyaleHud {
       setPortrait(img, row.championId, 0x6b5a2e);
       const who = el('span', 'who');
       who.appendChild(el('b', '', row.name));
-      if (row.bot) who.appendChild(el('span', 'br-bot', 'BOT'));
+      if (row.bot) who.appendChild(el('span', 'br-bot', 'БОТ'));
       const champ = CHAMPIONS[row.championId]?.name.split(',')[0];
       if (champ) who.appendChild(el('small', '', champ));
       line.append(
@@ -872,7 +872,7 @@ export class RoyaleHud {
     const lines = el('div', 'end-lines');
     for (const line of model.lines) lines.appendChild(el('p', 'br-end-line', line));
     card.append(
-      el('div', 'br-end-kicker', `Battle royale · ${royaleMode(result.v).title}`),
+      el('div', 'br-end-kicker', `Королевская битва · ${royaleMode(result.v).title}`),
       el('h2', '', model.title),
       lines,
     );

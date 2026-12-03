@@ -19,10 +19,10 @@ export const WALK_KNOWN_CLICKS = 5;
 export const WALK_HINT_HOLD_MS = 4200;
 
 export function walkHintLine(leftClickMoves: boolean): string {
-  const click = leftClickMoves ? 'Click' : 'Right-click';
+  const click = leftClickMoves ? 'Левой кнопкой мыши' : 'Правой кнопкой мыши';
   return (
-    `${click} the ground or hold the arrow keys to walk. ` +
-    'Here W casts, A attack-moves, S stops and D is a sigil.'
+    `${click} по земле или удерживайте клавиши со стрелками для перемещения. ` +
+    'Здесь W применяет умение, A — атакует с движением, S — останавливается, D — знак.'
   );
 }
 

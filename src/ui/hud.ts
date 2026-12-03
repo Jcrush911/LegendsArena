@@ -504,7 +504,7 @@ const CSS = `
 .hud-card.suggested { border-color: #ffd94a;
   animation: hud-suggest-glow 1.6s ease-in-out infinite alternate; }
 .hud-card.suggested::before {
-  content: 'Suggested'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  content: 'Рекомендуем'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
   z-index: 2; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
   background: #ffd94a; color: #241a08; font-size: 9.5px; font-weight: 800;
   letter-spacing: 0.6px; text-transform: uppercase;
@@ -1616,16 +1616,16 @@ export class Hud {
       const me = this.world.units.get(this.selfId);
       if (!me) return [];
       return me.level >= MAX_LEVEL
-        ? [`Level ${me.level}`, 'Maximum level reached.']
-        : [`Level ${me.level}`, `XP ${Math.floor(me.xp)} / ${xpForNext(me.level)} to next level.`];
+        ? [`Уровень ${me.level}`, 'Достигнут максимальный уровень.']
+        : [`Уровень ${me.level}`, `Опыт ${Math.floor(me.xp)} / ${xpForNext(me.level)} до следующего уровня.`];
     });
     const goldBox = el('div', 'hud-gold');
     this.goldText = el('span', '', '0g');
     goldBox.append(el('span', 'hud-coin'), this.goldText);
     attachTooltip(goldBox, () => [
-      'Gold',
-      'Earned from minions, kills, towers, and over time.',
-      'Spend it in the shop (P) at your fountain.',
+      'Золото',
+      'Золото дают миньоны, убийства, башни и течение времени.',
+      'Тратьте золото в магазине (P) у своего фонтана.',
     ]);
     const mainRow = el('div', 'hud-main');
     // No gold in a battle royale: loot is the build (ADR 0031).
@@ -1819,8 +1819,8 @@ export class Hud {
       const recall = el('div', 'hud-slot recall');
       recall.append(recallMark(), el('span', 'hud-slot-key', 'B'));
       attachTooltip(recall, () => [
-        'Recall (B)',
-        'Stand still a few seconds: you go home, heal, and can shop.',
+        'Возвращение на базу (B)',
+        'Не двигайтесь несколько секунд: вернётесь на базу, восстановите здоровье и сможете покупать предметы.',
       ]);
       recall.addEventListener('click', () => this.recallPress?.());
       slots.appendChild(recall);
@@ -1842,7 +1842,7 @@ export class Hud {
         // Nothing to sell it for in a battle royale: no gold, no fountain.
         if (royale) return lines;
         if (itemDef.drink) lines.push(`Click or press ${i + 1} to drink it.`);
-        return [...lines, 'Right-click to sell (70 percent back, at fountain).'];
+        return [...lines, 'Продажа правой кнопкой (возврат 70% стоимости у фонтана).'];
       });
       // A click on a Sapdraught drinks it, anywhere.
       slot.addEventListener('click', () => this.drinkSlot(i));
@@ -1855,13 +1855,13 @@ export class Hud {
         if (!u || itemId === undefined) return;
         if (!this.canShop()) {
           playSfx('deny');
-          this.toast('You can only sell at your fountain.');
+          this.toast('Продавать предметы можно только у своего фонтана.');
           return;
         }
         const def = ITEMS[itemId];
         if (this.world.sellItem(this.selfId, i)) {
           playSfx('buy');
-          if (def) this.toast(`Sold ${def.name} for ${Math.floor(def.cost * 0.7)}g.`);
+          if (def) this.toast(`Продано: ${def.name}. Получено ${Math.floor(def.cost * 0.7)} зол.`);
           this.update();
         }
       });
@@ -1892,21 +1892,21 @@ export class Hud {
       ? royaleHints(this.stepsInput, getSettings().leftClickMoves)
       : coarsePointer
         ? getSettings().touchScheme === 'thumbs'
-          ? 'Left thumb: the stick walks. Right thumb: tap a spell to cast it, slide it to ' +
-            'aim. ATK attacks. Tap the + to level up.'
-          : 'Tap: move / attack. Tap a spell, then tap the ground to cast it (tap the spell ' +
-            'again to cancel). Drag pans the camera, pinch zooms, Center snaps back to your ' +
-            'champion. Level up: tap the +.'
+          ? 'Левый палец управляет джойстиком. Правый: нажмите умение, проведите для ' +
+            'прицеливания. АТК — атака. Нажмите +, чтобы улучшить умение.'
+          : 'Нажатие: движение / атака. Нажмите умение, затем место на земле для применения (повторное нажатие ' +
+            'отменяет выбор). Перетаскивайте экран для обзора, сведите пальцы для масштаба. Центр возвращает камеру к ' +
+            'герою. Улучшение уровня: нажмите +.'
         : stepsFinished(this.steps)
-          ? `${getSettings().leftClickMoves ? 'Click' : 'Right-click'}: move / attack. ` +
-            'Arrows: walk. A: attack-move. S: stop and hold. B: recall. ' +
-            'Q W E R: hold to aim, release to cast (right-click cancels). D F: sigils. P: shop. ' +
-            'Tab: scoreboard. Enter: chat. G: ping. Esc: menu. Screen edges pan the camera; ' +
-            'Space recenters; left-click the minimap to look. Level up: Alt+key or click +.'
+          ? `${getSettings().leftClickMoves ? 'Левая кнопка мыши' : 'Правая кнопка мыши'}: move / attack. ` +
+            'Стрелки: движение. A: атака с перемещением. S: остановиться. B: возврат на базу. ' +
+            'Q W E R: удерживайте для прицеливания, отпустите для применения (правая кнопка отменяет). D F: знаки. P: магазин. ' +
+            'Tab: таблица счёта. Enter: чат. G: сигнал. Esc: меню. Края экрана двигают камеру; ' +
+            'Пробел: вернуть камеру. Нажмите на мини-карту для обзора. Улучшение: Alt+клавиша или +.'
           : // While the first steps lead a newcomer, the keys they need and no
             // more: the steps say the rest when it comes up.
-            `${getSettings().leftClickMoves ? 'Click' : 'Right-click'}: move / attack. ` +
-            'Arrows: walk. Q W E R: spells. B: recall. P: shop. Esc: menu.';
+            `${getSettings().leftClickMoves ? 'Левая кнопка мыши' : 'Правая кнопка мыши'}: move / attack. ` +
+            'Стрелки: движение. Q W E R: умения. B: возврат на базу. P: магазин. Esc: меню.';
 
     // The always-visible personal score: K / D / A plus creep
     // score, top right.
@@ -1918,10 +1918,10 @@ export class Hud {
     this.pointsBox = el('div', 'hud-points');
     this.pointsTotal = el('div', '', '0');
     this.pointsPop = el('div', 'hud-points-pop');
-    this.pointsLabel = el('span', 'label', 'points');
+    this.pointsLabel = el('span', 'label', 'очки');
     this.pointsBox.append(this.pointsTotal, this.pointsLabel, this.pointsPop);
     kda.append(this.kdaText, this.kdaCs, this.pointsBox);
-    attachTooltip(kda, () => ['Kills / Deaths / Assists', 'CS: minions last-hit.']);
+    attachTooltip(kda, () => ['Убийства / Смерти / Помощь', 'Фарм: добивания миньонов.']);
 
     // The attacked target's frame: portrait, name, and health at
     // the top of the screen while an attack order stands.
@@ -2031,7 +2031,7 @@ export class Hud {
     const nudgeWords = el('div', 'hud-nudge-words');
     nudgeWords.append(el('b', '', FEEDBACK_ASK), el('span', '', nudgeCall(coarsePointer)));
     const nudgeClose = el('button', 'hud-nudge-close', '\u00d7');
-    nudgeClose.setAttribute('aria-label', t('Close'));
+    nudgeClose.setAttribute('aria-label', t('Закрыть'));
     nudgeClose.addEventListener('click', (e) => {
       e.stopPropagation();
       this.endNudge();
@@ -2084,7 +2084,7 @@ export class Hud {
     this.laneLineEl = el('span', '');
     laneWords.append(this.laneTitleEl, this.laneLineEl);
     const laneClose = el('button', 'hud-lane-close', '\u00d7');
-    laneClose.setAttribute('aria-label', t('Close'));
+    laneClose.setAttribute('aria-label', t('Закрыть'));
     laneClose.addEventListener('click', (e) => {
       e.stopPropagation();
       this.laneCardClosed = true;
@@ -2116,7 +2116,7 @@ export class Hud {
 
     this.deathOverlay = el('div', 'hud-overlay');
     this.deathSub = el('div', 'hud-overlay-sub');
-    this.deathTitle = el('div', 'hud-overlay-title', 'SLAIN');
+    this.deathTitle = el('div', 'hud-overlay-title', 'ПОГИБ');
     this.deathLife = el('div', 'hud-overlay-life');
     this.deathLife.hidden = true;
     this.deathGoal = royale ? goalLineView('hud-overlay-goal') : null;
@@ -2139,7 +2139,7 @@ export class Hud {
     const endAgain = el(
       'button',
       'hud-menu-btn primary',
-      again === 'lobby' ? 'Back to the lobby' : 'Play again',
+      again === 'lobby' ? 'Вернуться в комнату' : 'Играть ещё раз',
     );
     endAgain.addEventListener('click', () => {
       // The rematch may reuse the last pick and skip the lock-in click, so
@@ -2974,7 +2974,7 @@ export class Hud {
         } else if (this.lastRingAscendant.get(clock.ring)) {
           // An Ascendant fell: whose Wrath moved forward this frame holds it.
           if (mineWrath > this.lastWrathMineUntil) {
-            this.announce('Your team holds the Wrath', WRATH_COLOR.css);
+            this.announce('Ваша команда владеет Гневом', WRATH_COLOR.css);
             playSfx('levelup');
             announceVoice('wrath_ours', true);
           } else if (enemyWrath > this.lastWrathEnemyUntil) {
@@ -3224,7 +3224,7 @@ export class Hud {
 
     const into = ITEM_LIST.filter((i) => (i.buildsFrom ?? []).includes(def.id));
     if (into.length > 0) {
-      d.appendChild(mk('hud-build-label', 'Builds into'));
+      d.appendChild(mk('hud-build-label', 'Из компонентов собирается'));
       const row = mk('hud-build-row');
       for (const item of into) row.appendChild(buildIcon(item.id, false));
       d.appendChild(row);
@@ -3251,8 +3251,8 @@ export class Hud {
     buy.disabled = !shopOk || u.gold < eff || full;
     buy.addEventListener('click', () => this.tryBuy(def.id));
     d.appendChild(buy);
-    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Return to your fountain to buy.'));
-    else if (full) d.appendChild(mk('hud-buy-why', `You carry ${DRAUGHT_CARRY} already.`));
+    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Вернитесь к своему фонтану, чтобы купить предмет.'));
+    else if (full) d.appendChild(mk('hud-buy-why', `Вы уже несёте максимальное количество напитков: ${DRAUGHT_CARRY}.`));
     else if (u.gold < eff)
       d.appendChild(mk('hud-buy-why', `You need ${Math.ceil(eff - u.gold)} more gold.`));
   }
@@ -3302,16 +3302,16 @@ export class Hud {
         const killerRow2 = rowOf(k.killerId);
         const killerUnit2 = this.world.units.get(k.killerId);
         let recap = killerRow2
-          ? `Killed by ${who(killerRow2)}`
+          ? `Убит игроком ${who(killerRow2)}`
           : killerUnit2?.kind === 'tower'
-            ? 'Killed by a tower'
+            ? 'Убит башней'
             : killerUnit2?.kind === 'warden'
-              ? 'Killed by the Warden'
+              ? 'Убит Стражем'
               : killerUnit2?.kind === 'creature' && killerUnit2.creatureId
-                ? `Killed by the ${CREATURES[killerUnit2.creatureId].name}`
+                ? `Убит чудовищем ${t(CREATURES[killerUnit2.creatureId].name)}`
                 : killerUnit2?.kind === 'camp' && killerUnit2.campKind
-                  ? `Killed by the ${CAMPS[killerUnit2.campKind].name}`
-                  : 'Killed by minions';
+                  ? `Убит существом ${t(CAMPS[killerUnit2.campKind].name)}`
+                  : 'Убит миньонами';
         const me = this.world.units.get(this.selfId);
         if (me) {
           const helpers = me.recentDamagers
@@ -3321,7 +3321,7 @@ export class Hud {
               return hit ? who(hit) : undefined;
             })
             .filter((n): n is string => n !== undefined);
-          if (helpers.length > 0) recap += ` (with ${helpers.join(', ')})`;
+          if (helpers.length > 0) recap += ` (помощь: ${helpers.join(', ')})`;
         }
         this.deathRecap = recap;
       } else if (k.killerId === this.selfId) {
@@ -3332,7 +3332,7 @@ export class Hud {
           // read aloud is noise, and the line runs long enough to still be
           // talking over the next fight). Side and outcome is all it calls;
           // the kill feed and the center text carry the name.
-          this.announce(`You killed ${victimRow.name}`, '#ffd94a');
+          this.announce(`Вы уничтожили ${victimRow.name}`, '#ffd94a');
           announceVoice('self_kill', true, true);
         }
       } else if (!shout) {
@@ -3354,12 +3354,12 @@ export class Hud {
         announceVoice(shout.voice, true, true, shout.intensity);
       }
       const killerRow = rowOf(k.killerId);
-      let killerName = killerRow ? who(killerRow) : 'The lane';
+      let killerName = killerRow ? who(killerRow)  : 'Линия';
       let killerColor = killerRow ? TEAM_TEXT_COLORS[this.look(killerRow.team)] : '#c9d8ae';
       if (!killerRow) {
         const killerUnit = this.world.units.get(k.killerId);
-        if (killerUnit?.kind === 'tower') killerName = 'A tower';
-        else if (killerUnit?.kind === 'minion') killerName = 'Minions';
+        if (killerUnit?.kind === 'tower') killerName = 'Башня';
+        else if (killerUnit?.kind === 'minion') killerName = 'Миньоны';
         if (killerUnit) killerColor = TEAM_TEXT_COLORS[this.look(killerUnit.team)];
       }
       const entry = document.createElement('div');
@@ -3793,14 +3793,14 @@ export class Hud {
         this.lastDetailSig = '';
       }
       this.shopStatus.textContent = u.dead
-        ? 'Dead, so spend the wait: buying works from here.'
+        ? 'Вы погибли. Используйте ожидание возрождения для покупок.'
         : shopOk
           ? suggestion !== null
             ? this.openingShopUp
               ? OPENING_SHOP_LINE
-              : 'The glowing item suits your champion: Buy, or double-click an item.'
-            : 'Click an item to inspect it; Buy or double-click to purchase.'
-          : 'Browse anywhere; buying needs your fountain.';
+              : 'Подсвеченный предмет подходит герою. Нажмите «Купить» или дважды нажмите на предмет.'
+            : 'Выберите предмет для просмотра, затем нажмите «Купить» или дважды нажмите на него.'
+          : 'Просматривать предметы можно везде, покупать — только у фонтана.';
       this.shopGoldText.textContent = `${Math.floor(u.gold)} зол.`;
       for (const item of [...ITEM_LIST, ...CONSUMABLE_LIST]) {
         const btn = this.itemButtons.get(item.id);
@@ -3851,18 +3851,18 @@ export class Hud {
         } else {
           const label =
             target.kind === 'tower'
-              ? 'Tower'
+              ? 'Башня'
               : target.kind === 'sanctum'
-                ? 'Sanctum'
+                ? 'Святилище'
                 : target.kind === 'warden'
-                  ? 'Warden'
+                  ? 'Страж'
                   : target.kind === 'creature' && target.creatureId
                     ? CREATURES[target.creatureId].name
                     : target.kind === 'camp'
                       ? CAMPS[target.campKind ?? 'spinecrest'].name
                       : target.kind === 'post'
                         ? STRIKEPOSTS[target.postKind ?? 'bare'].name
-                        : 'Minion';
+                        : 'Миньон';
           const look = aspectColor(target.aspect);
           this.targetPortrait.src =
             target.kind === 'warden'

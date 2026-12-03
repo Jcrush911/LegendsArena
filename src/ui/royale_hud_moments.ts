@@ -479,12 +479,12 @@ export class RoyaleHudMoments {
     const who = (id: number, name: string, bot: boolean): HTMLElement => {
       const wrap = el('span', 'br-who');
       const cls = id === selfId ? 'me' : mate(id) ? 'mate' : '';
-      wrap.appendChild(el('span', cls, id === selfId ? 'You' : name));
-      if (id !== selfId && bot) wrap.appendChild(el('span', 'br-bot', 'BOT'));
+      wrap.appendChild(el('span', cls, id === selfId ? 'Вы' : name));
+      if (id !== selfId && bot) wrap.appendChild(el('span', 'br-bot', 'БОТ'));
       return wrap;
     };
     const killer = dusk
-      ? el('span', 'br-dusk-name', 'The Dusk')
+      ? el('span', 'br-dusk-name', 'Сумрак')
       : who(k.killerId, this.host.killerName(k), k.kb ?? this.host.botOf(k.killerId));
     line.append(
       killer,

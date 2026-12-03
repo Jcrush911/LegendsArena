@@ -36,609 +36,428 @@ export interface NewsEntry {
 export const NEWS: readonly NewsEntry[] = [
   {
     day: '2026-12-01',
-    title: 'Five champions take up new weapons',
+    title: 'Пять героев получили новое оружие',
     body: [
-      'Ysmer, Ostrand, Fenn, Ashvyn and Nisk have put down the plain shapes they used to carry. ' +
-        "Ysmer's pole now ends in an iron crook with a caged lantern hung from a chain, its " +
-        'panes lit amber. Ostrand holds a broad longsword with a swept guard, Fenn a pair of ' +
-        'daggers, Ashvyn a strung recurve bow, and Nisk a jointed reed blowgun with a ' +
-        'dart tucked in its binding.',
-      "Every skin still colors its champion's weapon: the fuller of the sword, the bow's limbs, " +
-        "the dagger guards and the lantern's cap all take the skin's own color.",
+      "Исмер, Остранд, Фенн, Эшвин и Ниск получили новое оружие вместо прежних упрощённых моделей. У Исмера теперь железный посох с изогнутым навершием и фонарём на цепи. Оружие героев стало детальнее и светится янтарным светом: Остранд держит широкий длинный меч, Фенн — два кинжала, Эшвин — натянутый рекурсивный лук, а Ниск — составную духовую трубку с дротиком.",
+      "Цвет оружия по-прежнему зависит от выбранного облика героя: окрашиваются дол меча, плечи лука, гарды кинжалов и навершие фонаря.",
     ],
     image: 'armory.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-11-28',
-    title: 'The opening shop steps aside after your first item',
+    title: 'Магазин закрывается после первой покупки',
     body: [
-      'A 5v5 match opens with the shop over your base, so the first item is never ' +
-        'forgotten. It used to stay there until you found its Close button. Now, once you ' +
-        'buy an item and the gold left buys nothing but a drink, the shop closes by itself ' +
-        'and the match is in front of you. Press P, or tap Shop on a phone, to open it again.',
+      "В начале матча 5 на 5 магазин открывается поверх вашей базы, чтобы вы сразу могли купить первый предмет. Раньше он оставался открытым, пока вы не нажимали кнопку закрытия. Теперь после покупки первого предмета магазин автоматически закрывается, если оставшегося золота хватает только на расходник, и больше не мешает обзору.",
+      "Чтобы снова открыть магазин, нажмите P или коснитесь кнопки «Магазин» на телефоне.",
     ],
-    link: { label: 'Play the classic 5v5', to: 'play' },
+    link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
   {
     day: '2026-11-28',
-    title: 'Mauldrum, a new Thornfray bout',
+    title: 'Маулдрам — новая схватка в Терновнике',
     body: [
-      'A fourth kind of bout joins the Thornfray. Mauldrum is fought in the Cliffs, where the ' +
-        'Voidmaul rises twelve seconds after the landing, and the bout is a race on it: every ' +
-        'blow you land on the Voidmaul counts its damage, and the blow that fells it counts ' +
-        '400 more.',
-      "Everyone else is racing you to it. A takedown takes a fifth of the fallen champion's " +
-        'count, and a fall costs five seconds and the walk back, so the fight around the ' +
-        'creature matters as much as the blows on it. Watch its slam. The most struck when ' +
-        'the clock runs out at 1:40 wins the bout.',
-      'The house bots come for the Voidmaul like everyone else.',
+      "В Терновнике появился четвёртый тип схватки — Маулдрам. Бой проходит на Утёсах: через двенадцать секунд после высадки появляется Чернокрушитель, и начинается гонка за нанесённый ему урон. Каждый ваш удар засчитывается, а игрок, нанёсший последний удар, получает ещё 400 очков.",
+      "Соперники тоже стремятся добраться до чудовища. Устранение противника приносит пятую часть его набранного счёта. После гибели вы теряете пять секунд и время на возвращение, поэтому схватка вокруг чудовища не менее важна, чем атаки по нему. Следите за его ударом по земле: побеждает тот, кто нанёс больше всего урона к окончанию раунда на отметке 1:40.",
+      "Боты также сражаются за Чернокрушителя.",
     ],
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-11-27',
-    title: 'The classic 5v5 starts by itself',
+    title: 'Классический режим 5 на 5 запускается автоматически',
     body: [
-      'Pressing Classic 5v5 used to leave you on a queue card that read 1 / 10, waiting ' +
-        'until you found Start now with bots. Now the queue starts on its own eight seconds ' +
-        'after you join it, filled with bots, and the card counts the seconds down. Anyone ' +
-        'who queues in those seconds plays in the same match, and Start still skips the wait.',
+      "Раньше после выбора классического режима 5 на 5 вы попадали в очередь и ждали, пока соберутся игроки, либо вручную запускали матч с ботами. Теперь матч автоматически начинается через восемь секунд после входа в очередь: свободные места занимают боты, а на карточке отображается обратный отсчёт.",
+      "Все игроки, которые присоединятся в течение этих восьми секунд, попадут в один матч. Кнопка запуска по-прежнему позволяет не ждать и начать сразу.",
     ],
-    link: { label: 'Play the classic 5v5', to: 'play' },
+    link: { label: 'Играть в режиме 5 на 5', to: 'play' },
   },
   {
     day: '2026-11-27',
-    title: 'Ysmer, the Turnlamp',
+    title: 'Исмер — Фонарь перемен',
     body: [
-      'A thirteenth champion takes the field: Ysmer, the Turnlamp, a hooded lamplighter ' +
-        'whose lantern trades places. She and another champion stand, in one beat, each ' +
-        'where the other stood, with a thread of amber light between the two spots.',
-      'Wick Shot is a bolt of lamplight that slows. Hung Lantern hangs a lantern just ahead ' +
-        'of her that mends allies and shows enemies under it; press it again and she is back ' +
-        'where she stood when she hung it. Changeling Spark trades her with the first enemy champion it ' +
-        'strikes, so their marksman suddenly stands among her team. And In My Stead reaches ' +
-        'the champion nearest her aim, friend or foe: an ally in trouble is taken out under ' +
-        'a shield while she takes their place, an enemy is pulled in and held. Allies near ' +
-        'her move faster while badly hurt.',
-      'She plays bot lane as a Support, in 5v5 and on the Wanderseed alike, and the house ' +
-        'bots play her too. She costs 500 laurels and comes with four looks: Default, ' +
-        'Ashlantern, Mirelamp and Gloamglass.',
+      "На поле выходит тринадцатый герой — Исмер, Фонарь перемен. Её фонарь позволяет меняться местами с другими героями: за одно мгновение она и выбранная цель оказываются на местах друг друга, а между точками остаётся янтарный след.",
+      "«Искра фитиля» выпускает замедляющий луч света. «Подвешенный фонарь» размещает впереди фонарь, который лечит союзников и раскрывает врагов; повторное применение возвращает Исмер на исходное место. «Искра подмены» меняет её местами с первым вражеским героем, которого заденет. «Вместо меня» находит ближайшего к прицелу героя — союзника или врага: союзника Исмер укрывает щитом и занимает его место, а врага притягивает и удерживает. Раненые союзники рядом с ней передвигаются быстрее.",
+      "Исмер играет на нижней линии в роли поддержки в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать её. Герой стоит 500 лавров и доступен в четырёх обликах: стандартном, «Пепельный фонарь», «Болотный свет» и «Сумрачное стекло».",
     ],
     image: 'ysmer.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-11-26',
-    title: 'Smoother battle royales and Thornfrays online',
+    title: 'Королевская битва и Терновник работают плавнее',
     body: [
-      'The 5v5 has played its updates out at the pace the match runs for a few days. The ' +
-        'battle royale, the Thornfray and watching a live match now do the same: over a long ' +
-        'connection, champions, bots and spells on the planet move smoothly instead of ' +
-        'jumping and pausing.',
-      'Your own champion still answers your click at once.',
+      "Режим 5 на 5 уже несколько дней обрабатывает обновления с той же скоростью, с какой идёт матч. Теперь так же работают королевская битва, Терновник и просмотр текущих матчей.",
+      "Даже при нестабильном или медленном соединении герои, боты и умения на планете движутся плавно, без рывков и остановок. Ваш герой по-прежнему мгновенно реагирует на ваши нажатия.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-26',
-    title: 'The way back to your lane',
+    title: 'Как вернуться на свою линию',
     body: [
-      'In a 5v5, a champion who falls comes back at the fountain, far from where the fight was. ' +
-        'The lane card now comes back with it: one click, or one tap on a phone, walks you back ' +
-        'to your lane, or to your camps in the forest, and the gold arrow beside your champion ' +
-        'and the lane on the minimap point the way until you are there.',
-      'It waits until you close the shop, and if you close the card with its button it stays ' +
-        'away for the rest of the match.',
+      "После возвращения на линию рядом с вами снова появляется карточка маршрута. Нажмите на неё или коснитесь экрана телефона, чтобы герой пошёл обратно на свою линию или к лагерям в лесу. Золотая стрелка рядом с героем и отметка на мини-карте показывают путь.",
+      "Подсказка появляется после закрытия магазина. Если закрыть её собственной кнопкой, она больше не появится до конца матча.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-25',
-    title: 'Smooth from the first seconds on a slower machine',
+    title: 'Плавная игра даже на слабых устройствах',
     body: [
-      'On a computer or phone that draws a match only a few frames a second, the game used to ' +
-        'wait twenty seconds or more, the drop over the planet included, before drawing more ' +
-        'lightly.',
-      'It now sees that within the first few seconds, even while the planet turns under the ' +
-        'drop, and draws lighter at once, so the landing and the first fight are smooth. A ' +
-        'machine that only stalled while the match loaded gets its full picture back as soon as ' +
-        'it shows it can.',
-      'And it remembers: after two such matches, even short ones, the next starts lighter from ' +
-        'its very first frame.',
+      "На компьютерах и телефонах, которые отображают матч всего в несколько кадров в секунду, раньше приходилось ждать двадцать секунд и дольше, прежде чем игра начинала нормально отрисовываться. Это касалось даже высадки на планету.",
+      "Теперь игра определяет возможности устройства уже в первые секунды — в том числе во время вращения планеты перед высадкой — и сразу снижает нагрузку на отрисовку. Поэтому высадка и первый бой проходят плавнее. Если устройство тормозило только во время загрузки матча, полная детализация возвращается сразу после проверки его возможностей.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
-    title: 'Smoother 5v5 matches online',
+    title: 'Более плавные сетевые матчи 5 на 5',
     body: [
-      'Over a long connection the updates of a 5v5 match can arrive unevenly, two at once and ' +
-        'then none for a moment, and everything on screen jumped and paused with them.',
-      'The game now plays them out at the pace the match runs, holding one back a few ' +
-        'hundredths of a second when it must, so champions, minions and spells move smoothly. ' +
-        'Your own champion still answers your click at once.',
+      "При нестабильном соединении обновления матча 5 на 5 могут приходить неравномерно: несколько сразу, а затем короткая пауза. Из-за этого изображение раньше дёргалось и замирало.",
+      "Теперь игра применяет обновления в темпе самого матча и при необходимости задерживает их всего на несколько сотых секунды. Герои, миньоны и умения движутся плавно, а ваш герой по-прежнему мгновенно реагирует на нажатия.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
-    title: 'Shop while you wait',
+    title: 'Покупайте предметы во время возрождения',
     body: [
-      'A fall in a 5v5 is shopping time: a fallen champion buys from anywhere on the map. ' +
-        'When your gold reaches the item the shop suggests, the screen over your fall now says ' +
-        'so, with the key or the button that opens the shop.',
-      'It also says when you stand at your fountain again, and the pause menu opened over a ' +
-        'fall counts the same seconds.',
+      "Когда золота хватает на предмет, который рекомендует магазин, подсказка появляется прямо на экране возрождения. Она сообщает, что магазин можно открыть клавишей или специальной кнопкой.",
+      "Подсказка также появляется, когда вы снова оказываетесь у фонтана. Если меню паузы открыто во время гибели, таймер продолжает учитывать время ожидания.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-23',
-    title: 'Emberstray, a new Thornfray bout',
+    title: 'Эмберстрей — новая схватка в Терновнике',
     body: [
-      'A third kind of bout joins the Thornfray. In Emberstray a ring of light, the Glow, ' +
-        'stands at the heart of the Thornyard. It rests for twelve seconds, then drifts at a ' +
-        'walk to its next stop, rests, and drifts again.',
-      'Every second you stand inside it counts. Anyone inside counts too, so the way to count ' +
-        'alone is to clear it, and to keep it while it moves. A fall costs five seconds and the ' +
-        'walk back: pick the side it is drifting to. The most seconds held when the clock runs ' +
-        'out at 1:40 wins the bout.',
-      'The ring is gold while you are the one nearest its heart, red while someone else is, ' +
-        'and the house bots come for it like everyone else.',
+      "В Терновнике появился третий тип схватки — Эмберстрей. В центре Тернового сада находится кольцо света. Оно неподвижно первые двенадцать секунд, затем медленно перемещается к следующей точке, останавливается и снова движется.",
+      "Каждая секунда внутри кольца засчитывается вам. Секунды соперников тоже идут в счёт, поэтому нужно вытеснить их и удерживать зону, пока она перемещается. После гибели вы теряете пять секунд и время на возвращение — выбирайте сторону, в которую движется кольцо. Побеждает тот, кто удерживал свет дольше остальных к окончанию раунда на отметке 1:40.",
+      "Кольцо становится золотым, когда ближе всех к его центру находитесь вы, и красным, когда внутри находится соперник. Боты тоже борются за контроль над ним.",
     ],
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-11-22',
-    title: 'Tempest Core opens the fight: Firstbolt',
+    title: 'Ядро бури открывает бой: Первый разряд',
     body: [
-      "The mages' finished item now has a signature of its own. Firstbolt: your abilities deal 12% more damage to a target above 70% of its health. Deathmark finishes a fight; Firstbolt starts one, so the spell you open with hits hardest.",
-      'Tempest Core gives 160 ability power instead of 175 to make room for it. The house bots that build it get Firstbolt too, in the lanes and on the Wanderseed.',
+      "Завершённый предмет для магов получил собственный пассивный эффект — «Первый разряд». Умения наносят на 12% больше урона цели, у которой осталось более 70% здоровья. «Метка смерти» помогает завершить бой, а «Первый разряд» — начать его: первое заклинание попадает особенно больно.",
+      "«Ядро бури» теперь даёт 160 единиц силы умений вместо 175, чтобы компенсировать новый эффект. Боты, которые собирают этот предмет, тоже получают «Первый разряд» — на линиях и на Вандерсиде.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-19',
-    title: 'Back from a fall, beside a cache',
+    title: 'Возвращение после гибели рядом с тайником',
     body: [
-      'In Respawn, a champion who falls and picks no point on the globe now comes back a step from a cache, at least ten meters from every enemy, instead of at the edge of the light. Stand still for a second and a half and your next piece is on its way while you get your bearings.',
-      'The house bots come back the same way. Tap the globe during the wait and you return exactly where you chose, as before; with no cache standing in the light, you return at its edge.',
+      "Если вы погибли во время королевской битвы, теперь можно выбрать точку возвращения рядом с тайником. Пока идёт отсчёт, коснитесь глобуса и укажите место — после возрождения вы появитесь именно там.",
+      "Боты возвращаются по тому же правилу. Если рядом с выбранной точкой нет тайника, вы появитесь у края зоны его света.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-17',
-    title: 'No landing point? You come down beside a cache',
+    title: 'Не выбрали место высадки? Вы появитесь рядом с тайником',
     body: [
-      'On the Wanderseed, a champion who picks no landing point during the drop now comes down a step from a cache instead of in an empty field. Take one step, stand still for a second and a half, and the first piece of your build is yours.',
-      'Your company lands close by as always, so you may have to win that cache first. Pick a point on the globe and you land exactly where you chose, as before.',
+      "Если не выбрать точку на глобусе перед высадкой, игра автоматически отправит вас к ближайшему тайнику. Как и прежде, союзники приземляются неподалёку, поэтому иногда сначала придётся отбить тайник у противников.",
+      "Если вы выберете точку на глобусе, герой приземлится точно в указанном месте.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-15',
-    title: 'Play with friends, no account needed',
+    title: 'Играйте с друзьями без регистрации',
     body: [
-      'A private lobby no longer needs an account. Press Play with friends on the front page, or the Private lobby tile on your home, and share the invite link or its six-letter code.',
-      'A friend who opens the link sees whose lobby it is and how many are already in. They pick the name they will play under, which is also their name on the ladder, and press Join the lobby. If they would rather sign in or make an account first, the invitation waits for them. A code typed under the ways to play on the front page works too.',
-      'The lobby also stays open after its match. On the end screen, Back to the lobby takes you back to the same lobby with the same code, on the side you played, and the host starts the next one. The link keeps working: a friend who opens it during a match waits in the lobby and plays the next one. A party you queue from the lobby comes back to it after its match too.',
-      'As host, you can remove someone from your lobby. As before, a lobby match is never rated and scores no points on the ladder.',
+      "Теперь для создания приватного лобби не нужен аккаунт. Нажмите «Играть с друзьями» на главной странице или выберите карточку «Своя комната» и поделитесь ссылкой-приглашением либо шестизначным кодом.",
+      "Друг, открывший ссылку, увидит, кому принадлежит комната и сколько игроков уже внутри. Он сможет выбрать имя, под которым будет играть и которое появится в рейтинге, а затем нажать «Войти в комнату». Если он сначала захочет войти в аккаунт или создать его, приглашение будет ждать. Можно также ввести код в разделе режимов на главной странице.",
+      "Комната остаётся открытой и после завершения матча. На экране результатов кнопка «Назад в комнату» возвращает всех в то же лобби с прежним кодом и на ту же сторону. Хозяин комнаты запускает следующий матч. Ссылка продолжает работать: если друг откроет её во время матча, он попадёт в лобби и сможет сыграть следующую игру. Группа, созданная в комнате, тоже возвращается туда после матча.",
+      "Хозяин комнаты может исключить участника. Как и прежде, матчи в лобби не влияют на рейтинг и не приносят очков.",
     ],
-    link: { label: 'Play with friends', to: 'play' },
+    link: { label: 'Играть с друзьями', to: 'play' },
   },
   {
     day: '2026-11-15',
-    title: 'Gloamglass: a fourth look for every champion',
+    title: 'Сумрачное стекло: четвёртый облик каждого героя',
     body: [
-      'All twelve champions now have a fourth skin, Gloamglass: a body of dark glass lit from within, each champion in their own glow. It is the same line across the whole roster, so a crew can match.',
-      'Pick it under the champion card before a match, in the battle royale, in Thornfray and in a 5v5, or for your own bot in the Academy. In the battle royale, the house bots wear it too.',
+      "Теперь у всех двенадцати героев появился четвёртый облик — «Сумрачное стекло». Это тела из тёмного стекла с внутренним свечением; у каждого героя свой оттенок. Единая стилистика позволяет всей команде подобрать сочетающиеся облики.",
+      "Выберите облик под карточкой героя перед матчем: он доступен в королевской битве, Терновнике и режиме 5 на 5, а также для вашего бота в Академии. В королевской битве этот облик могут использовать и штатные боты.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-10',
-    title: 'The Pyrefang and the Voidmaul wake early in Respawn',
+    title: 'Пламенный клык и Чернокрушитель раньше пробуждаются в режиме «Возрождение»',
     body: [
-      'In Respawn, the two big creatures of the Wanderseed now rise at 1:40 instead of 3:00. They are called at 1:10, just after the first Seedfall lands, and their markers count down at the edge of your screen.',
-      'The last hit pays two pieces of your build, all your health and mana, and a Heartwood Graft, and everyone sees who took it. Coming back is cheap in Respawn, so go for the steal. Once one falls, it rises again two and a half minutes later. One life keeps its 3:00.',
+      "В режиме «Возрождение» два крупных чудовища Вандерсида теперь появляются на отметке 1:40 вместо 3:00. Предупреждение о них появляется на 1:10 — сразу после первой высадки семян, а таймеры видны у края экрана.",
+      "Последний удар приносит два предмета из вашей сборки, полностью восстанавливает здоровье и ману и даёт прививку Сердцевины. Все игроки видят, кто победил чудовище. В режиме «Возрождение» возвращение недорого обходится, поэтому не упускайте возможность перехватить добычу. После гибели чудовище появляется снова через две с половиной минуты. В режиме «Одна жизнь» время появления остаётся прежним — 3:00.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-09',
-    title: 'A warning before a bot takes your champion',
+    title: 'Предупреждение перед передачей героя боту',
     body: [
-      'In a 5v5 with other people in it, a champion left without orders for two minutes goes to a bot, so the match stays fair for everyone else. Until now that happened without a word.',
-      'Now, after a minute and a half of silence, the game tells you so, and the tab title says "Still there?" if you are on another tab. Any order in the next 30 seconds keeps your champion yours.',
+      "В матче 5 на 5 с другими игроками герой, который не получает приказов в течение двух минут, передаётся под управление бота, чтобы матч оставался честным для остальных. Раньше это происходило без предупреждения.",
+      "Теперь после полутора минут бездействия игра предупреждает вас об этом. Если вы открыли другую вкладку, в заголовке появится сообщение «Вы ещё здесь?». Любой приказ в следующие 30 секунд оставит героя под вашим управлением.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-06',
-    title: 'Your spells light up in your first fight',
+    title: 'Умения подсвечиваются в первом бою',
     body: [
-      'On the Wanderseed, a champion that only swings loses most duels. Now, when you take a hit and have not cast a spell yet this match, every spell you could cast right then glows gold on your bar.',
-      'Press it, or tap it on a phone, and the glow is gone for the rest of the match.',
+      "На Вандерсиде герой, который сражается только обычными атаками, часто проигрывает дуэли. Теперь после первого полученного удара, если вы ещё не применяли умения в этом матче, все доступные для применения умения подсвечиваются золотым цветом на панели.",
+      "Нажмите на подсвеченное умение или коснитесь его на телефоне — подсветка исчезнет до конца матча.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-05',
-    title: 'Walk with the arrow keys',
+    title: 'Передвигайтесь клавишами со стрелками',
     body: [
-      'Clicking the ground is still how most of us walk, but now the arrow keys walk too. Hold one and your champion keeps going that way on the screen; hold two for a diagonal, and let go to stop.',
-      'It works in 5v5, on the Wanderseed and in Thornfray. Q W E R, A, S and the sigils keep their keys.',
+      "Большинство игроков по-прежнему перемещаются нажатием на землю, но теперь можно использовать и клавиши со стрелками. Удерживайте клавишу, чтобы герой продолжал идти в выбранном направлении. Две клавиши одновременно задают движение по диагонали, а после отпускания герой остановится.",
+      "Управление работает в режиме 5 на 5, на Вандерсиде и в Терновнике. Клавиши Q, W, E, R, A, S и знаки сохраняют свои функции.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-03',
-    title: 'The Star Orchard loads faster on a slow connection',
+    title: 'Звёздный сад быстрее загружается при медленном соединении',
     body: [
-      'The Star Orchard is a big download, and on a slow connection the loading card could stay up for minutes while your match went on without you.',
-      'Now the game watches how fast the map is coming in. When the full map would take too long, it fetches the lighter one phones already use, the same orchard with smaller textures, so you reach your lane in a fraction of the time.',
+      "Звёздный сад — большая карта, и при медленном соединении экран загрузки раньше мог оставаться открытым несколько минут, пока матч уже шёл без вас.",
+      "Теперь игра оценивает скорость загрузки карты. Если полная версия будет загружаться слишком долго, она автоматически выбирает облегчённую карту, которую уже используют телефоны: тот же Звёздный сад, но с текстурами меньшего размера. Благодаря этому вы гораздо быстрее попадаете на свою линию.",
     ],
   },
   {
     day: '2026-11-02',
-    title: 'Every champion on the battle royale pick',
+    title: 'Все герои на экране выбора королевской битвы',
     body: [
-      'The battle royale pick now lays all twelve champions in two rows. On a phone held sideways, Nisk and Ostrand had slipped below the card and could not be chosen; now they sit beside the rest.',
-      'On a short desktop window the rows no longer overlap, and Random and Back stay on the card.',
+      "На экране выбора героя для королевской битвы теперь все двенадцать героев расположены в два ряда. На телефоне в горизонтальной ориентации Ниск и Остранд раньше оказывались за пределами карточки и были недоступны для выбора. Теперь они стоят рядом с остальными.",
+      "На невысоких окнах компьютера ряды больше не перекрывают друг друга, а кнопки «Случайный герой» и «Назад» остаются на карточке.",
     ],
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-11-01',
-    title: 'Ostrand, the Pledgeblade',
+    title: 'Остранд — Клятвенный клинок',
     body: [
-      'A twelfth champion takes the field: Ostrand, the Pledgeblade, a knight who picks one ' +
-        'enemy and will not let go. The first enemy champion he strikes becomes his Sworn, ' +
-        'marked by a red pennant both teams can see. Near his Sworn he runs faster and hits ' +
-        'harder, and taking it down heals him and readies his Lance Drive again.',
-      'Lance Drive thrusts down a line and slows, hardest on the Sworn. Standard plants a ' +
-        'banner that hardens his allies and reveals enemies around it. Gauntlet Throw names ' +
-        'whoever it strikes as the Sworn; cast it again to charge straight at them. And the ' +
-        'Oathfield raises a ring of stone around him and his Sworn: nobody walks ' +
-        'or dashes in or out for a few seconds, arrows still fly over, and inside it he takes ' +
-        'less from champions outside.',
-      'He plays top as a Fighter, in 5v5 and on the Wanderseed alike, and the house bots ' +
-        'play him too. He costs 500 laurels and comes with three looks: Default, Ashlar and ' +
-        'Winterpledge.',
+      "На поле выходит двенадцатый герой — Остранд, Клятвенный клинок. Это рыцарь, который выбирает одну цель и не отпускает её. Первый вражеский герой, по которому он попадает, становится его Клятвенным и отмечается красным знаменем, видимым обеим командам. Рядом с Клятвенным Остранд быстрее передвигается и сильнее бьёт. Устранение этой цели лечит его и снова подготавливает «Рывок копья».",
+      "«Рывок копья» наносит удар по линии и замедляет врагов, особенно Клятвенного. «Знамя» укрепляет союзников и раскрывает врагов поблизости. «Бросок перчатки» назначает Клятвенным того, кого заденет; повторное применение позволяет стремительно броситься к цели. «Поле клятвы» возводит каменное кольцо вокруг Остра́нда и его Клятвенного: несколько секунд никто не может войти или выйти пешком либо рывком, хотя снаряды свободно пролетают. Внутри кольца Остранд получает меньше урона от героев снаружи.",
+      "Остранд играет на верхней линии в роли бойца в режиме 5 на 5 и на Вандерсиде. Боты тоже умеют выбирать его. Герой стоит 500 лавров и доступен в трёх обликах: стандартном, «Алебастр» и «Зимняя клятва».",
     ],
     image: 'ostrand.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-10-28',
-    title: 'More time to look around when you join',
+    title: 'Больше времени на осмотр после подключения',
     body: [
-      'When you join a Respawn match already under way, your champion now stays Untouchable ' +
-        'for up to 15 seconds until your first order, up from 6. Take your time with the guide ' +
-        'and the screen before the fight beside you begins. Your first move, attack or spell ' +
-        'ends it as before.',
+      "Если вы подключаетесь к уже начавшемуся матчу «Возрождение», ваш герой теперь остаётся неуязвимым до 15 секунд или до первого приказа — раньше было только 6 секунд. Вы успеете осмотреться и прочитать подсказки, пока рядом продолжается бой.",
+      "Как и прежде, первое перемещение, атака или применение умения завершает защиту.",
     ],
   },
   {
     day: '2026-10-24',
-    title: 'Click a cache to open it',
+    title: 'Нажмите на тайник, чтобы открыть его',
     body: [
-      'A click or a tap on a glowing cache, or on the ground just beside it, now walks your ' +
-        'champion right up to it, close enough to open it. Before, a click on the chest itself ' +
-        'could stop you a step short, where standing opened nothing. Stand still there and the ' +
-        'cache opens.',
+      "Теперь нажатие на светящийся тайник или на землю рядом с ним направляет героя прямо к сундуку, на расстояние, с которого его можно открыть. Раньше нажатие на сам сундук иногда останавливало героя в шаге от него, и открыть тайник не получалось.",
+      "Подойдите вплотную и остановитесь — тайник откроется.",
     ],
   },
   {
     day: '2026-10-21',
-    title: 'A cache opening keeps through a passing enemy',
+    title: 'Открытие тайника не прерывается из-за проходящего врага',
     body: [
-      'Standing by a cache to open it, your champion no longer swings by itself at an enemy ' +
-        'who walks into reach, a swing that used to break the opening. The champion holds its ' +
-        'fire until the cache opens, unless something strikes it: then it fights back as before. ' +
-        'The same rule holds for every champion, the house bots included.',
+      "Пока герой открывает тайник, он больше не начинает автоматически атаковать противника, который случайно подошёл на расстояние удара. Раньше такая атака прерывала открытие.",
+      "Теперь герой удерживает атаку, пока тайник не откроется. Если противник сам нанесёт удар, герой, как и прежде, начнёт защищаться. Правило действует для всех героев, включая ботов.",
     ],
   },
   {
     day: '2026-10-20',
-    title: 'Thornfray: eight champions, six bouts',
+    title: 'Терновник: восемь героев и шесть схваток',
     body: [
-      'A new way to play on the Wanderseed. Eight champions land on a Thornyard, a small part ' +
-        "of the planet around one region's heart, and play a bout of a minute and a half or so " +
-        'to a rule of its own. Each bout pays bushels by place, five to the first down to none ' +
-        'for the last three. Five bouts, then the Final, where every place pays double, and the ' +
-        'most bushels wins the Thornfray.',
-      'Two kinds of bout to start with. In Lastwick you have one life, the light closes fast, ' +
-        'and the last one standing wins. In Starglean a fall costs five seconds: open caches for ' +
-        'one each, a golden one for two and a Seedfall cache for three, take one from whoever ' +
-        'you bring down, and the most gleaned when the clock runs out wins.',
-      'You keep your champion for the whole match, and every bout lands you a level higher with ' +
-        "more of your build. Between two bouts, ten seconds over the globe show everyone's " +
-        'bushels and the next rule while you pick where to land, and the last winner picks a ' +
-        'Graft for the next bout. House bots take every seat nobody does.',
-      'Takedowns, assists and caches score on the ladder as in the battle royale, and the end ' +
-        'pays the top three. Press Thornfray under the gold button on the front page, or its ' +
-        'tile on your home.',
+      "Новый режим на Вандерсиде. Восемь героев высаживаются в Терновом саду — небольшом участке планеты вокруг сердца одного из регионов — и сражаются около полутора минут по особым правилам. За место начисляются корзины урожая: пять за первое место и ни одной за три последних. После пяти схваток начинается Финал, где награда за каждое место удваивается. Побеждает тот, кто соберёт больше всего урожая.",
+      "Для начала доступны два типа схваток. В «Последнем фитиле» у вас одна жизнь, свет быстро сужается, а победителем становится последний выживший. В «Сборе звёзд» гибель отнимает пять секунд: открывайте тайники, получая по одному очку за обычный, два за золотой и три за тайник высадки семян. Очко также можно забрать у поверженного противника. Побеждает тот, кто соберёт больше всего к окончанию таймера.",
+      "Вы играете одним и тем же героем весь матч, а после каждой схватки получаете уровень и дополнительные предметы сборки. Между схватками есть десять секунд на глобусе: можно посмотреть урожай всех игроков, узнать следующее правило и выбрать место высадки. Победитель предыдущей схватки выбирает прививку для следующей. Все свободные места занимают штатные боты.",
+      "Устранения, помощь и открытые тайники приносят очки рейтинга так же, как в королевской битве; в конце награждаются три лучших игрока. Чтобы начать, выберите «Терновник» под золотой кнопкой на главной странице или соответствующую карточку в меню.",
     ],
     image: 'thornfray.webp',
-    link: { label: 'Play a Thornfray', to: 'play' },
+    link: { label: 'Играть в Терновник', to: 'play' },
   },
   {
     day: '2026-10-18',
-    title: 'The Opening Seedfall',
+    title: 'Первая высадка семян',
     body: [
-      'Respawn on the Wanderseed no longer waits two minutes for its first Seedfall. Thirty ' +
-        'seconds after landing, two seeds are called; a minute in, they hit the ground.',
-      'Each leaves a Seedfall cache: a piece of your build, a full heal and the pick of a Heartwood ' +
-        'Graft for whoever opens it first. The five Seedfalls that follow keep their times, and One ' +
-        'life keeps its calm.',
+      "В режиме «Возрождение» на Вандерсиде первая высадка семян больше не ждёт две минуты. Через 30 секунд после приземления объявляется о появлении двух семян, а ещё через минуту они падают на землю.",
+      "Каждое семя оставляет тайник с частью вашей сборки, полным восстановлением здоровья и выбором прививки Сердцевины для первого, кто откроет его. Следующие пять высадок семян сохраняют прежнее расписание, а в режиме «Одна жизнь» всё остаётся без изменений.",
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-18',
-    title: 'A pointer to your first cache',
+    title: 'Указатель на ближайший тайник',
     body: [
-      'Caches hold the pieces of your build on the Wanderseed. Until you open your first one ' +
-        'in a match, a pale blue pointer at the edge of the screen shows the way to the nearest ' +
-        'cache in the light, with how far it is.',
-      'Walk up to it and stand still beside it: the ring fills, and the piece is yours.',
+      "На Вандерсиде в тайниках лежат части вашей сборки. Пока вы не открыли первый тайник в матче, у края экрана появляется голубой указатель на ближайший тайник в освещённой зоне и показывает расстояние до него.",
+      "Подойдите к тайнику и остановитесь рядом: шкала заполнится, и предмет станет вашим.",
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-15',
-    title: 'Crews on the Wanderseed',
+    title: 'Команды на Вандерсиде',
     body: [
-      'The battle royale plays in crews now, as well as alone. On the card where you pick your ' +
-        'champion, choose Solo, Trios or Fives: sixteen crews of three, or ten crews of five, in ' +
-        'Respawn and in One life.',
-      'A crew shares its sight and cannot hurt itself. It lands together, and a fall in Respawn ' +
-        'brings you back beside a crewmate who is clear of a fight. Your crewmates wear the blue ' +
-        'of an ally, and the bots in your crew keep close to you.',
-      'Respawn counts every takedown your crew lands, and the crew with the most when the last ' +
-        'light goes out wins. In One life a fall is still final: you watch your crew fight on, ' +
-        'and the last crew standing wins.',
+      "Теперь в королевской битве можно играть не только в одиночку, но и командами. На экране выбора героя выберите одиночный режим, тройки или пятёрки: шестнадцать команд по три игрока или десять команд по пять игроков в режимах «Возрождение» и «Одна жизнь».",
+      "Команда делится обзором и не может наносить урон своим участникам. Все приземляются вместе, а в режиме «Возрождение» после гибели вы возвращаетесь рядом с союзником, который сейчас не участвует в бою. Союзники отмечены синим цветом, а боты вашей команды держатся рядом.",
+      "В режиме «Возрождение» учитываются все устранения, совершённые командой. Побеждает команда с наибольшим счётом, когда гаснет последний свет. В режиме «Одна жизнь» гибель окончательна: вы наблюдаете за оставшимися союзниками, а победу получает последняя выжившая команда.",
     ],
     image: 'crews.webp',
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-15',
-    title: 'The Range: try a champion on the Strikeposts',
+    title: 'Тренировочная зона: испытайте героя на боевых столбах',
     body: [
-      'Practice has a third choice under Enemy bots: None (Range). Your champion starts alone ' +
-        'in its base, with no minions, no camps and no bots, and two Strikeposts standing just ' +
-        'past the Sanctum.',
-      'The Bare Strikepost has no armor and no magic resist, the Plated one has plenty of both, ' +
-        'so you can see how a spell lands on a carry and on a tank. Neither ever falls: leave ' +
-        'one alone for four seconds and it fills up again.',
+      "В тренировке под пунктом «Вражеские боты» появился третий вариант — «Без ботов (Полигон)». Ваш герой начинает один на своей базе: миньонов, лагерей и ботов нет. За Святилищем стоят два боевых столба.",
+      "У простого столба нет брони и сопротивления магии, а бронированный обладает высокими показателями обеих характеристик. Так вы сможете сравнить действие умений против хрупкого стрелка и крепкого танка. Столбы не разрушаются: если оставить их без атак на четыре секунды, они полностью восстановятся.",
     ],
-    link: { label: 'Open Practice', to: 'play' },
+    link: { label: 'Открыть тренировку', to: 'play' },
   },
   {
     day: '2026-10-11',
-    title: 'The Voidmaul rises in its own body',
+    title: 'Чернокрушитель получил собственную модель',
     body: [
-      'The creature of the top ring has its own body at last: some fourteen metres of stone ' +
-        'and void that climbs out of a rift in the ground when it rises, at six and a half ' +
-        'minutes into a match.',
-      'It strikes slowly and hard, and it alternates two blows: a slam of one forepaw, then the ' +
-        'Crush, where it rears and brings both paws down. Whoever stands in the disk under the ' +
-        'paw takes the hit; step out while the paw is still rising and it lands on nothing.',
-      'Each blow also throws a rain of stones across the ring. Every stone lands on its own ' +
-        'mark a couple of seconds later and hurts whoever is under it, so a fight with the ' +
-        'Voidmaul is a fight with the ground too.',
+      "У чудовища верхнего кольца наконец появилась собственная модель: каменный исполин высотой около четырнадцати метров, который выходит из разлома в земле через шесть с половиной минут после начала матча.",
+      "Он атакует медленно, но очень сильно, чередуя два удара: взмах одной передней лапой и сокрушительный удар обеими лапами после подъёма на задние. Герой, оставшийся в круге под лапой, получает урон. Если выйти из круга, пока лапа ещё поднимается, удар пройдёт мимо.",
+      "Каждый удар также вызывает каменный дождь по всему кольцу. Через пару секунд каждый камень падает в отмеченную точку и ранит тех, кто не успел отойти. Поэтому бой с Чернокрушителем — это ещё и борьба с самой землёй.",
     ],
     image: 'voidmaul.webp',
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-06',
-    title: 'The Sapdraught: a drink for a rough lane',
+    title: 'Сок живицы: напиток для тяжёлой линии',
     body: [
-      'The shop sells its first drink. A Sapdraught costs 50 gold and gives back 150 health ' +
-        'over ten seconds, wherever you are. A hit does not stop it, so a lost trade is no ' +
-        'longer a walk home. One works at a time, and you can carry two.',
-      'Click it in your bag or press its number to drink it; on a phone, a Drink button joins ' +
-        'the touch bar while you carry one. The house bots drink by the same rule: they leave ' +
-        'the fountain with one and reach for it when a fight goes badly.',
+      "В магазине появился первый напиток. Сок живицы стоит 50 золота и восстанавливает 150 здоровья за десять секунд в любом месте карты. Полученный урон не прерывает восстановление, поэтому после неудачного размена не обязательно сразу возвращаться на базу. Одновременно действует только один напиток, но носить с собой можно два.",
+      "Нажмите на напиток в сумке или используйте соответствующую цифровую клавишу. На телефоне, пока у вас есть напиток, на панели управления появляется кнопка «Выпить». Боты используют его по тем же правилам: выходят с базы с одним напитком и применяют его, когда бой складывается неудачно.",
     ],
-    link: { label: 'Play a match', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-10-03',
-    title: 'The Wanderseed: a battle royale for fifty champions',
+    title: 'Вандерсид: королевская битва на пятьдесят героев',
     body: [
-      'A new way to play: fifty champions on the Wanderseed, a small planet you can walk all ' +
-        'the way round. Pick where you land, open the glowing caches for the next piece of your ' +
-        'build, take the launch pads across the world, and stay in the light: the Dusk closes in ' +
-        'five phases and burns whoever it catches outside.',
-      'Two rule sets. In Respawn a death costs five seconds, and the most takedowns when the ' +
-        'last light goes out wins. In One life you get one, and the last one standing wins.',
-      'House bots fill every seat nobody takes, each with a name of its own and a bot mark ' +
-        'beside it, so you always know who is a person. Play now on the front page lands you in ' +
-        'Respawn, and the classic 5v5 is one click away.',
+      "Новый режим игры: пятьдесят героев на Вандерсиде — небольшой планете, которую можно обойти целиком. Выберите место высадки, открывайте светящиеся тайники и собирайте предметы, используйте стартовые площадки для перемещения по миру и оставайтесь на свету. Сумрак наступает в пять этапов и сжигает тех, кто остаётся за его пределами.",
+      "Доступны два правила. В режиме «Возрождение» гибель отнимает пять секунд, а победу получает игрок с наибольшим числом устранений, когда гаснет последний свет. В режиме «Одна жизнь» у вас только одна попытка, и побеждает последний выживший.",
+      "Свободные места занимают боты со своими именами и специальной отметкой — вы всегда видите, кто из участников настоящий игрок. Кнопка «Играть» на главной странице запускает режим «Возрождение», а классический матч 5 на 5 по-прежнему доступен в один переход.",
     ],
     image: 'wanderseed.webp',
-    link: { label: 'Play the battle royale', to: 'play' },
+    link: { label: 'Играть в королевскую битву', to: 'play' },
   },
   {
     day: '2026-09-30',
-    title: 'Every match puts you on the ladder',
+    title: 'Каждый матч приносит очки рейтинга',
     body: [
-      'The ladder now counts everyone who plays, accounts and Guests on one list. Every public ' +
-        'match scores points for what you do in it: a last hit, a kill, an assist, a tower your ' +
-        'team takes, a creature, the win. Points are banked the moment they land, so a match you ' +
-        'leave early keeps what it gave you.',
-      'None of it needs an account. Press Play on the front page, and your first last hit puts ' +
-        'your name on the ladder. At the end of the match, or in the pause menu, pick the name you ' +
-        'want beside your points.',
-      'Points count double when a person plays against you, and half again when one plays beside ' +
-        'you; against the gentle bots a first match meets, they count half. An account keeps your ' +
-        'points on every device, and making one in the same browser brings them along.',
+      "Теперь в общем рейтинге учитываются все игроки — и с аккаунтами, и без них. За каждый публичный матч начисляются очки за ваши действия: добивания, убийства, помощь союзникам, уничтожение башен, победу над чудовищами и итоговую победу. Очки сохраняются сразу после начисления, поэтому даже если вы покинете матч раньше, уже заработанное останется у вас.",
+      "Аккаунт для этого не нужен. Нажмите «Играть» на главной странице, и уже первое добивание добавит ваше имя в рейтинг. В конце матча или в меню паузы можно выбрать имя, которое будет отображаться рядом с очками.",
+      "Если против вас играет человек, очки удваиваются; если человек играет вместе с вами, начисляется дополнительный бонус. За матчи против простых ботов, с которыми проходит первая игра, начисляется половина очков. Аккаунт сохраняет рейтинг на всех устройствах, а регистрация в том же браузере перенесёт уже заработанные очки.",
     ],
-    link: { label: 'See the ladder', to: 'ladder' },
+    link: { label: 'Рейтинг', to: 'ladder' },
   },
   {
     day: '2026-09-30',
-    title: 'The Pyrefang rises out of its fire',
+    title: 'Пламенный клык выходит из огня',
     body: [
-      'The Pyrefang, the creature of the bot ring, has a body of its own. The stand-in shape ' +
-        'is retired; in its place prowls a rigged beast with lava in the cracks of its hide, ' +
-        'flames flickering along its back and embers rising off it. It walks like a big cat, ' +
-        'watches while it waits, and turns to face whoever comes for it.',
-      'It no longer simply appears. A column of fire bursts from the ring, crowned where the ' +
-        'platform ends, and the Pyrefang uncurls inside it, gets to its feet and roars. Its ' +
-        'bite is timed so the jaws close when the hit lands, and when it falls it plays its ' +
-        'death before the body fades. The Ascendant rises through the same fire.',
-      'Nothing in the numbers moved: its size on the ground, its reach, its health and its ' +
-        'rewards are the ones you fought yesterday.',
+      "Пламенный клык, чудовище кольца ботов, получил собственную модель. Вместо временной заготовки теперь в логове бродит анимированный зверь с лавой в трещинах шкуры, пламенем вдоль спины и поднимающимися угольками. Он движется как большая кошка, осматривается в ожидании и поворачивается к тем, кто приближается.",
+      "Теперь он не просто появляется на арене. Из кольца вырывается столб огня, а из пламени выходит Пламенный клык: расправляется, поднимается на лапы и рычит. Его укус синхронизирован с моментом попадания, а после гибели он проигрывает анимацию смерти, прежде чем исчезнуть. Вознесённая версия появляется из того же огня.",
+      "Характеристики не менялись: размер, дальность атак, здоровье и награды остались прежними.",
     ],
     image: 'pyrefang.webp',
-    link: { label: 'Play now', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-30',
-    title: 'Pick your lane before the match',
+    title: 'Выберите линию до начала матча',
     body: [
-      'Champion select now asks where you are going: top lane, mid lane, bot lane or the ' +
-        "forest. Your champion's own lane is picked for you until you pick another, and your " +
-        'teammates see your choice as you make it. A lane that is full is greyed out for the ' +
-        'rest of your team: first come, first served. Any champion may take the forest; one ' +
-        'that is not built for it is told the camps will be slow.',
-      'The bots now line up around what the people on their team chose. Take the forest and ' +
-        'there is no house Jungler beside you; take mid and the house brings a top laner ' +
-        'instead. Bot teams also stopped leaving mid empty now and then.',
-      'Once the match starts, a card names your lane and a tap on it walks you there, the lane ' +
-        'is drawn on the minimap, and an arrow beside your champion points the way until you ' +
-        "arrive. Joining a match in progress in place of a bot tells you that bot's lane the " +
-        'same way.',
+      "Теперь на экране выбора героя можно указать свою позицию: верхняя линия, центральная, нижняя или лес. Изначально предлагается линия, подходящая выбранному герою, но вы можете выбрать другую. Союзники видят ваш выбор сразу. Если линия уже занята, она становится недоступной для остальных: действует правило «кто первый выбрал». Любой герой может отправиться в лес, но если он не предназначен для этой роли, игра предупредит, что зачистка лагерей будет медленной.",
+      "Боты теперь подстраиваются под выбор игроков в команде. Если вы идёте в лес, штатный лесник не появится рядом с вами; если вы выбираете центр, бот займёт верхнюю линию. Команды ботов также перестали иногда оставлять центральную линию пустой.",
+      "После начала матча карточка показывает вашу линию. Нажмите на неё, чтобы герой направился туда; линия отображается на мини-карте, а стрелка рядом с героем указывает путь до прибытия. Если вы подключаетесь к уже начавшемуся матчу вместо бота, игра таким же образом покажет его линию.",
     ],
-    link: { label: 'Play now', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-18',
-    title: 'Elowen, in a body of her own',
+    title: 'Эловен получила собственную модель',
     body: [
-      'Elowen, Mistward, has a body of her own, the fourth of the roster after Korrath, Vesk ' +
-        'and Sylra. The ghost she borrowed from a shared pack is retired; in her place hovers ' +
-        'the spirit of the splash art, halo above her head, her sleeves, skirt and hair on ' +
-        'chains of their own that swing with every gesture. Eight movements were made for her: ' +
-        'the levitation she idles in, the glide she moves by, the open hand of a basic attack, ' +
-        'one gesture per spell, and the death, in which she folds and dissipates upward.',
-      'Her mist is modelled beside her rather than drawn on the fly. The auto leaves her ' +
-        'hand as a wisp and bursts where it lands, the Mist Lance flies from her palm and ' +
-        'unfurls on what it hits, the Veil is laid down as a curtain over the ground, the ' +
-        'Drifting Step flashes at both ends of the blink with a streak between them, and the ' +
-        'Whiteout comes down as a storm that fills her circle.',
-      'Nothing in the numbers moved: her ranges, damage and durations are the ones you ' +
-        'played last week. Six champions still wear the shared bodies; they will get theirs ' +
-        'one at a time.',
+      "Эловен, Страж тумана, получила собственную модель — четвёртую в ростере после Кората, Веска и Сильры. Прежний призрачный персонаж из общего набора удалён. Теперь в воздухе парит дух с иллюстрации: нимб над головой, рукава, юбка и волосы движутся на отдельных цепочках при каждом жесте. Для неё создали восемь анимаций: парение в покое, скольжение при движении, обычную атаку раскрытой ладонью, отдельный жест для каждого умения и анимацию гибели, в которой она складывается и растворяется вверх.",
+      "Её туман теперь создан как отдельные эффекты рядом с моделью. Обычная атака выпускает из руки сгусток, который взрывается при попадании. «Туманный клинок» вылетает из ладони и раскрывается при столкновении. «Завеса» ложится на землю занавесом, «Скользящий шаг» вспыхивает в начальной и конечной точках перемещения, соединённых световым следом, а «Белая мгла» опускается бурей и заполняет отмеченную область.",
+      "Характеристики не менялись: дальность, урон и длительность умений остались прежними. Шесть героев всё ещё используют общие модели — собственные появятся у них постепенно.",
     ],
     image: 'elowen.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-09-16',
-    title: 'Sylra, in her own body',
+    title: 'Сильра получила собственную модель',
     body: [
-      'Sylra, Thornweaver, has a body of her own, after Korrath and Vesk. The hooded mage ' +
-        'she borrowed from a shared pack is retired; in her place stands the witch of the ' +
-        'splash art, thorn-wrapped, with her staff in hand and eight movements authored for ' +
-        'her: the idle, the cane walk, the swing of a basic attack, one gesture per spell, ' +
-        'and the fall, which drops the staff.',
-      'Her spells wear effects drawn beside the model. The thorn bolt leaves the tip of the ' +
-        'staff and bursts on what it hits, the bramble field grows out of the ground where ' +
-        'she plants it, the verdant shell rides whoever she gives it to and bursts when it ' +
-        'goes, and the overgrowth erupts into roots where she calls it.',
-      'Nothing in the numbers moved: her ranges, damage and durations are the ones you ' +
-        'played last week. Seven champions still wear the shared bodies; they will get ' +
-        'theirs one at a time.',
+      "Сильра, Плетущая тернии, получила собственную модель после Кората и Веска. Прежний персонаж в капюшоне из общего набора удалён. Теперь на поле стоит ведьма с иллюстрации, оплетённая шипами и держащая посох. Для неё создали восемь анимаций: ожидание, ходьбу с посохом, обычную атаку, отдельный жест для каждого умения и падение, во время которого она выпускает посох.",
+      "Умения получили эффекты, созданные специально для модели. Терновый снаряд вылетает с кончика посоха и взрывается при попадании. Поле колючек вырастает из земли в выбранной точке. Зелёный панцирь окутывает союзника и взрывается, когда заканчивается. Заросли вырываются из земли корнями в указанном месте.",
+      "Характеристики не менялись: дальность, урон и длительность умений остались прежними. Семь героев всё ещё используют общие модели — собственные появятся у них постепенно.",
     ],
     image: 'sylra.webp',
-    link: { label: 'See the champions', to: 'champions' },
+    link: { label: 'Герои', to: 'champions' },
   },
   {
     day: '2026-09-11',
-    title: 'The forest round',
+    title: 'Сражения в лесу',
     body: [
-      'The two forests of the Star Orchard are no longer empty ground between the lanes. ' +
-        'Three kinds of camp stand in them: the Spinecrest, a lone prowler; the Brackenlings, ' +
-        'a pack of three; and the Barkmaw, the brute whose death lends its killer a burst of ' +
-        'attack speed for a minute and a half.',
-      'Every house team fields a Jungler now, a seat that holds no lane and clears the forest ' +
-        'on a round of its own, from the first camps at 0:30 to the fights it joins once it ' +
-        'has the levels for them.',
-      'The Warden rises at the plaza first, then at a pit drawn among the rooms of the ' +
-        'forests, told to nobody until it rises. And the fog covers the two rings and their ' +
-        'creatures: a clock is public, a body is seen only with sight on the ring.',
+      "Два леса Звёздного сада больше не пустуют между линиями. В них появились три вида лагерей: одинокий хищник Шипогрив, стая из трёх Терновников и Короед — крупное чудовище, после победы над которым убийца на полторы минуты получает повышенную скорость атаки.",
+      "Теперь в каждой команде есть штатный лесник — бот, который не занимает линию и зачищает лес по собственному маршруту. Первые лагеря появляются на отметке 0:30, а после набора уровней лесник присоединяется к командным боям.",
+      "Страж сначала появляется на площади, а затем переносится в логово среди лесных комнат. До его пробуждения место скрыто. Туман войны также закрывает два кольца и их чудовищ: таймер появления виден всем, но само чудовище можно увидеть только при наличии обзора.",
     ],
     image: 'forest.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-11',
-    title: 'Two rings and the last creature',
+    title: 'Два логова и последнее чудовище',
     body: [
-      'The two raised stone circles at the elbows of the side lanes have creatures on them. ' +
-        'The Pyrefang rises on the bottom ring at 4:00, the Voidmaul on the top one at 6:30, ' +
-        'each back three minutes after its death, and each is sized for a duo: a lone champion ' +
-        'takes a minute and leaves bleeding.',
-      'Whoever slays one takes its favor for the whole team, permanent, surviving death: ' +
-        'Might, Tide and Tempo from the Pyrefang, Bulwark, Swiftness and Resolve from the ' +
-        'Voidmaul, each once a match. The Warden keeps the Boon, bigger and temporary, and ' +
-        'moves to 12:00.',
-      'Late in the match each creature returns as its Ascendant, a body for a full team, ' +
-        'whose death hands the Wrath: for 150 seconds the team finishes any champion it brings ' +
-        'under a fifth of its health, and every hit burns.',
+      "В двух каменных кольцах у боковых линий теперь обитают чудовища. Пламенный клык появляется в нижнем логове на отметке 4:00, а Чернокрушитель — в верхнем на 6:30. После гибели каждый возвращается через три минуты. Оба рассчитаны на бой вдвоём: одиночному герою потребуется около минуты, и он выйдет из схватки с тяжёлыми ранениями.",
+      "Победивший чудовище получает постоянное благословение для всей команды, которое сохраняется даже после гибели. Пламенный клык даёт Мощь, Прилив и Темп, а Чернокрушитель — Оплот, Стремительность и Решимость. Каждое благословение можно получить один раз за матч. Страж сохраняет более сильное, но временное Благословение и теперь появляется на отметке 12:00.",
+      "Позже в матче каждое чудовище возвращается в Вознесённой форме — это уже бой для всей команды. Победа над ним даёт Гнев: в течение 150 секунд команда может добить любого героя, чьё здоровье опустилось ниже 20%, а каждое попадание дополнительно обжигает цель.",
     ],
     image: 'rings.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
   {
     day: '2026-09-03',
-    title: 'Bots: the Academy and the Arena',
+    title: 'Боты: Академия и Арена',
     body: [
-      'An account can field a bot in its seat instead of playing by hand. A bot is a playbook, ' +
-        'ordered plays that one deterministic Policy reads inside the sim: never code, and never ' +
-        'a model call during a match.',
-      'The Academy is where it is written, by talking to the coach or by editing the plays, ' +
-        'then sparred against the house bots in seconds. Queue with it, coach it live with a ' +
-        'right-click, or deposit it in the Arena and read the Briefing in the morning.',
-      'Three ladders rank the three ways to play: by hand, your bot, and a forged champion.',
+      "Владелец аккаунта может выставить своего бота вместо себя. Бот работает по тактическому плану — последовательности команд, которые детерминированная система выполняет внутри симуляции. Это не программный код и не вызов модели во время матча.",
+      "Тактику можно создать в Академии: поговорить с тренером или отредактировать последовательность действий вручную. Затем бота можно за несколько секунд проверить против штатных ботов. Вы можете встать с ним в очередь, руководить им во время матча правой кнопкой мыши или отправить его на Арену и прочитать утренний отчёт.",
+      "Для трёх способов игры предусмотрены отдельные рейтинги: личный, вашего бота и героя, созданного в Кузнице.",
     ],
     image: 'bots.webp',
-    link: { label: 'Open the Academy', to: 'academy' },
+    link: { label: 'Открыть Академию', to: 'academy' },
   },
   {
     day: '2026-09-01',
-    title: 'The Forge: build the eleventh champion',
+    title: 'Кузница: создайте одиннадцатого героя',
     body: [
-      'The Forge builds a champion of your own: a name, a look, stats, four abilities and a ' +
-        'passive, described in words and compiled onto the same primitives the ten champions ' +
-        'run on. Nothing you write runs as code; the validator and its power budget are the ' +
-        'only balance authority.',
-      'A forged champion gets a generated model on a turntable, a test drive against bots, ' +
-        'and once sealed a place in the gallery where anyone can play it. Everything paid is ' +
-        'priced in embers, on one ledger, with every failure refunded.',
+      "Кузница позволяет создать собственного героя: придумать имя и внешний вид, настроить характеристики, четыре умения и пассивный эффект. Описание записывается словами и преобразуется в те же игровые механики, на которых работают десять стандартных героев. Пользовательский текст не исполняется как код: баланс контролируют проверка и установленный бюджет силы.",
+      "Созданный герой получает сгенерированную 3D-модель на вращающейся подставке и возможность пройти тестовый матч против ботов. После сохранения он попадает в галерею, где его смогут опробовать другие игроки. Все действия оплачиваются искрами из единого счёта; при любой неудаче средства возвращаются.",
     ],
     image: 'forge.webp',
-    link: { label: 'Open the Forge', to: 'forge' },
+    link: { label: 'Открыть Кузницу', to: 'forge' },
   },
   {
     day: '2026-08-30',
-    title: 'v0.1.0: Legends Arena is open',
+    title: 'v0.1.0: Legends Arena открывает двери',
     body: [
-      'A 5v5 MOBA in a browser tab: three lanes, ten champions with full kits, fog of war, ' +
-        'items, sigils and skins, an authoritative server for online play, and a practice match ' +
-        'against bots that needs no account.',
-      'The whole game was vibe coded with Claude in a 48 hour sprint, then polished in the ' +
-        'open. The source is on GitHub under the MIT license, with the commit history kept as ' +
-        'the build log.',
+      "MOBA 5 на 5 прямо в браузере: три линии, десять героев с полными наборами умений, туман войны, предметы, знаки и облики. Для сетевой игры используется сервер, а тренировочный матч против ботов запускается без аккаунта.",
+      "Вся игра была создана с помощью Claude за 48-часовой спринт, а затем доработана в открытом доступе. Исходный код опубликован на GitHub под лицензией MIT, а история коммитов сохранена как журнал разработки.",
     ],
     image: 'open.webp',
-    link: { label: 'Play', to: 'play' },
+    link: { label: 'Играть', to: 'play' },
   },
 ];

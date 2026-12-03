@@ -204,14 +204,14 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
 
   const head = el('div', 'gal-head');
   const search = el('input', 'gal-search') as HTMLInputElement;
-  search.placeholder = 'Search name or creator';
-  const recentBtn = el('button', 'gal-btn on', 'Recent');
-  const popularBtn = el('button', 'gal-btn', 'Popular');
-  const back = el('button', 'gal-btn gal-back', 'Back');
+  search.placeholder = 'Поиск по имени или автору';
+  const recentBtn = el('button', 'gal-btn on', 'Новые');
+  const popularBtn = el('button', 'gal-btn', 'Популярные');
+  const back = el('button', 'gal-btn gal-back', 'Назад');
   back.addEventListener('click', close);
   head.append(
-    el('h1', 'gal-title', 'The gallery'),
-    el('span', 'gal-sub', 'Every finalized champion, from every creator'),
+    el('h1', 'gal-title', 'Галерея'),
+    el('span', 'gal-sub', 'Все опубликованные герои сообщества'),
     search,
     recentBtn,
     popularBtn,
@@ -228,10 +228,10 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     detail.textContent = '';
     const def = entry.def;
     detail.appendChild(el('h2', 'gal-detail-name', `${def.name}, ${def.title}`));
-    const role = el('div', 'gal-detail-role', def.role);
+    const role = el('div', 'gal-detail-role', t(def.role));
     role.style.color = ROLE_COLORS[def.role as ChampionRole] ?? '#c9d8ae';
     detail.appendChild(role);
-    detail.appendChild(el('p', 'gal-detail-creator', `Forged by ${entry.creator}`));
+    detail.appendChild(el('p', 'gal-detail-creator', `Создатель: ${entry.creator}`));
     detail.appendChild(el('p', 'gal-detail-blurb', def.tagline));
 
     const note = el('div', 'gal-note', '');
@@ -239,7 +239,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     const like = el(
       'button',
       `gal-btn${entry.likedByMe ? ' on' : ''}`,
-      `${entry.likedByMe ? 'Liked' : 'Like'} (${entry.likes})`,
+      `${entry.likedByMe ? 'Убрать отметку' : 'Нравится'} (${entry.likes})`,
     );
     like.addEventListener('click', () => {
       void api('/api/gallery/like', { id: entry.id, on: !entry.likedByMe }).then((r) => {
@@ -250,7 +250,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
         renderGrid();
       });
     });
-    const test = el('button', 'gal-btn', 'Test drive vs bots') as HTMLButtonElement;
+    const test = el('button', 'gal-btn', 'Проверить против ботов') as HTMLButtonElement;
     test.addEventListener('click', () => {
       // The home screen owns the flow: it resolves into an offline
       // practice match with this definition (the Forge editor's path).
@@ -262,20 +262,20 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       // champion predates a rule tightening and plays nowhere until
       // reforged.
       test.disabled = true;
-      test.title = 'This champion no longer fits the Forge rules';
+      test.title = 'Этот герой больше не соответствует правилам Кузницы';
       const warn = el(
         'p',
         'gal-detail-blurb',
-        'Needs a reforge: the Forge rules tightened since this champion was sealed, so it ' +
-          'cannot enter a match. Unseal it in the Forge, retune it inside the envelopes and ' +
-          'under the burst caps, then seal it again to bring it back.',
+        'Требуется доработка: после создания героя правила Кузницы изменились, поэтому он ' +
+          'не может участвовать в матче. Откройте его в Кузнице, настройте параметры в допустимых пределах и ' +
+          'ограничениях взрывного урона, затем сохраните снова.',
       );
       warn.style.color = '#e0a898';
       detail.appendChild(warn);
     }
     actions.append(like, test);
     if (entry.model) {
-      const workshop = el('button', 'gal-btn', 'Workshop view');
+      const workshop = el('button', 'gal-btn', 'Просмотр в мастерской');
       workshop.addEventListener('click', () => {
         openWorkshop(container, {
           id: entry.id,
@@ -299,7 +299,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       actions.append(workshop);
     }
     if (entry.mine) {
-      const listedBtn = el('button', 'gal-btn', entry.listed ? 'Listed' : 'Unlisted');
+      const listedBtn = el('button', 'gal-btn', entry.listed ? 'Опубликован' : 'Скрыт');
       listedBtn.addEventListener('click', () => {
         void api('/api/gallery/visibility', { id: entry.id, listed: !entry.listed }).then((r) => {
           if (!r?.ok) return;
@@ -307,7 +307,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
           renderDetail(entry);
         });
       });
-      const sharedBtn = el('button', 'gal-btn', entry.shared ? 'Others may play it' : 'Only you');
+      const sharedBtn = el('button', 'gal-btn', entry.shared ? 'Доступен другим игрокам' : 'Только вам');
       sharedBtn.addEventListener('click', () => {
         void api('/api/gallery/visibility', { id: entry.id, shared: !entry.shared }).then((r) => {
           if (!r?.ok) return;
@@ -322,15 +322,15 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     if (!entry.mine) {
       const row = el('div', 'gal-report-row');
       const reason = el('input', 'gal-search') as HTMLInputElement;
-      reason.placeholder = 'Report: say what is wrong';
-      const send = el('button', 'gal-btn', 'Report');
+      reason.placeholder = 'Опишите, что нарушено';
+      const send = el('button', 'gal-btn', 'Пожаловаться');
       send.addEventListener('click', () => {
         void api('/api/gallery/report', { id: entry.id, reason: reason.value }).then((r) => {
           note.textContent = r?.ok
             ? r.takenDown === true
-              ? 'Reported; this champion is now down pending review.'
+              ? 'Жалоба отправлена. Герой скрыт до проверки.'
               : t('Reported. Thank you.')
-            : String(r?.error ?? 'Could not send the report.');
+            : String(r?.error ?? 'Не удалось отправить жалобу.');
           if (r?.ok) reason.value = '';
         });
       });
@@ -361,7 +361,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     cards.clear();
     if (entries.length === 0) {
       grid.appendChild(
-        el('div', 'gal-empty', 'Nothing here yet: finalized champions land in the gallery.'),
+        el('div', 'gal-empty', 'Пока здесь пусто. Опубликованные герои появятся в галерее.'),
       );
       return;
     }
@@ -379,7 +379,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       card.appendChild(el('div', 'gal-likes', `${entry.likes}`));
       const body = el('div', 'gal-card-body');
       body.appendChild(el('div', 'gal-card-name', entry.def.name));
-      body.appendChild(el('div', 'gal-card-meta', `${entry.def.role}, forged by ${entry.creator}`));
+      body.appendChild(el('div', 'gal-card-meta', `${entry.def.role}, автор: ${entry.creator}`));
       card.appendChild(body);
       card.addEventListener('click', () => renderDetail(entry));
       cards.set(entry.id, card);

@@ -219,7 +219,7 @@ function errorText(err: unknown): string {
 // champions this match brought, waited on beside the roster's.
 async function loadOrchard(forgedIds: readonly string[] = []): Promise<LoadedOrchard | null> {
   const { root, card } = screen(container);
-  const line = el('p', 'menu-sub', 'Loading the terrain');
+  const line = el('p', 'menu-sub', 'Загрузка карты');
   // The terrain is most of the wait, the champions the rest.
   const bar = el('div', 'menu-progress');
   const fill = el('i', '');
@@ -227,7 +227,7 @@ async function loadOrchard(forgedIds: readonly string[] = []): Promise<LoadedOrc
   const showDone = (fraction: number): void => {
     fill.style.width = `${Math.round(Math.max(0, Math.min(1, fraction)) * 100)}%`;
   };
-  card.append(el('h1', 'menu-title', 'Star Orchard'), line, bar);
+  card.append(el('h1', 'menu-title', 'Звёздный сад'), line, bar);
   // A phone held upright is asked to turn while it waits, not once the
   // match has opened behind the wall (ui/turn_ask.ts).
   const stopTurnAsk = attachTurnAsk(card);
@@ -236,8 +236,8 @@ async function loadOrchard(forgedIds: readonly string[] = []): Promise<LoadedOrc
     const terrain = await loadStarOrchardTerrain(orchard, (fraction) => {
       line.textContent =
         fraction >= 1
-          ? 'Preparing the scenery'
-          : `Loading the terrain: ${Math.round(fraction * 100)}%`;
+          ? 'Подготовка карты'
+          : `Загрузка карты: ${Math.round(fraction * 100)}%`;
       showDone(fraction * 0.75);
     });
     await whenChampionModelsReady(forgedIds, (loaded, total) => {
@@ -251,8 +251,8 @@ async function loadOrchard(forgedIds: readonly string[] = []): Promise<LoadedOrc
     root.remove();
     await showNotice(
       container,
-      'Star Orchard unavailable',
-      `The map could not be loaded: ${errorText(err)}`,
+      'Карта недоступна',
+      `Не удалось загрузить карту: ${errorText(err)}`,
     );
     return null;
   } finally {
@@ -270,8 +270,8 @@ async function loadOrchardRecords(): Promise<StarOrchard | null> {
   } catch (err) {
     await showNotice(
       container,
-      'Star Orchard unavailable',
-      `The map could not be loaded: ${errorText(err)}`,
+      'Карта недоступна',
+      `Не удалось загрузить карту: ${errorText(err)}`,
     );
     return null;
   }
@@ -661,10 +661,10 @@ async function runReplay(source: number, at?: number, follow?: number): Promise<
       drifted = true;
       void showNotice(
         container,
-        'This replay stopped matching',
-        'The game has changed since this match was played, so replaying it no longer plays ' +
-          'out what happened. It stops here rather than showing you a different match; the ' +
-          'result on the Record is what took place.',
+        'Этот повтор больше не соответствует матчу',
+        'Игра изменилась с момента проведения матча, поэтому повтор больше не воспроизводит ' +
+          'то, что произошло. Он остановлен здесь, чтобы не показывать вам другой матч; ' +
+          'результат в истории матчей отражает фактический исход.',
       ).then(() => finish('menu'));
     };
 
@@ -757,7 +757,7 @@ async function runReplay(source: number, at?: number, follow?: number): Promise<
       onSeek: seekTo,
       onStep: stepBy,
       onExit: () => finish('menu'),
-      nameOf: (id) => seatNames.get(id) ?? sim.units.get(id)?.kind ?? `unit ${id}`,
+      nameOf: (id) => seatNames.get(id) ?? sim.units.get(id)?.kind ?? `юнит ${id}`,
     });
     // On the match's stage, so it turns with the match on a phone held
     // upright (src/game/match_stage.ts).
@@ -1104,9 +1104,9 @@ async function runOnline(choice: HomeChoice, guest = false, returning = false): 
       // champion was not picked and the clock is not at zero.
       if (droppedIn) {
         opened.pushChat(
-          'System',
+          'Система',
           world.selfTeam,
-          'You joined a match in progress, in place of a bot. Good luck.',
+          'Вы подключились к уже идущему матчу вместо бота. Удачи!',
         );
       }
     };
@@ -1761,9 +1761,9 @@ async function runRoyale(
       }
       if (droppedIn) {
         opening.pushChat(
-          'System',
+          'Система',
           world.selfTeam,
-          'You joined a match in progress, in place of a bot. Good luck.',
+          'Вы подключились к уже идущему матчу вместо бота. Удачи!',
         );
       }
     };

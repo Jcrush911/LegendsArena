@@ -12,6 +12,7 @@
 import type { SnapGraftOffer, SnapRoyale } from '../net/royale_wire';
 import { GRAFTS } from '../sim/content/grafts';
 import { setHidden } from './dom_write';
+import { t } from './i18n';
 import { cardsRoomCss } from './royale_cards_room';
 import {
   CARD_GAP_PX,
@@ -150,9 +151,9 @@ export class RoyaleHudGrafts {
     const title = el('div', 'ttl', GRAFT_TITLE);
     title.appendChild(el('small', '', host.subtitle ?? GRAFT_SUBTITLE));
     this.row = el('div', 'row');
-    const later = el('button', 'later', 'Later');
+    const later = el('button', 'later', 'Позже');
     later.type = 'button';
-    later.title = 'Fold the cards: they wait for you';
+    later.title = 'Свернуть карточки: они будут ждать вас';
     later.addEventListener('click', () => {
       if (!this.offer) return;
       this.putOff = offerKey(this.offer);
@@ -260,7 +261,7 @@ export class RoyaleHudGrafts {
     }
     if (gr.length > this.held.length) {
       for (const id of gr.slice(this.held.length)) {
-        this.host.notice(`Graft: ${GRAFTS[id]?.name ?? id}`);
+        this.host.notice(`Прививка: ${t(GRAFTS[id]?.name ?? id)}`);
       }
     }
     this.held = gr;

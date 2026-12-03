@@ -14,21 +14,24 @@
 import type { LandingLadder, LandingLadderMe, LandingPage } from '../net/landing';
 import { el } from './menu';
 
-export const LADDER_HEADING = 'The ladder';
+export const LADDER_HEADING = 'Рейтинг';
 // What an empty ladder shows: its first places, open.
 export const GHOST_ROWS = 6;
-export const GHOST_NAME = 'Open: your name here';
-export const JOIN_CALL = 'Take your place';
+export const GHOST_NAME = 'Здесь может быть ваше имя';
+export const JOIN_CALL = 'Занять место';
 
 export function pointsText(points: number): string {
-  return points === 1 ? '1 point' : `${points.toLocaleString('en-US')} points`;
+  const last = points % 10;
+  const lastTwo = points % 100;
+  const word = lastTwo >= 11 && lastTwo <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
+  return `${points.toLocaleString('ru-RU')} ${word}`;
 }
 
 // A row's number. The lead over the rows says they are points, so each row
 // says the number alone: "points" twenty times down a list is the word,
 // not the ranking, that the eye reads.
 export function rowPoints(points: number): string {
-  return points.toLocaleString('en-US');
+  return points.toLocaleString('ru-RU');
 }
 
 // What stands behind the rows. A fresh server says so plainly rather than
@@ -37,16 +40,19 @@ export function rowPoints(points: number): string {
 // ladder says it no second time, and neither does it tell Guests from
 // accounts, which a visitor reading names has no use for.
 export function ladderLead(ladder: Pick<LandingLadder, 'total'>): string {
-  if (ladder.total === 0) return 'Nobody is on it yet. The first name here could be yours.';
-  const who = ladder.total === 1 ? '1 player' : `${ladder.total} players`;
-  return `${who}, ranked by the points their matches earned.`;
+  if (ladder.total === 0) return 'Пока в рейтинге никого нет. Возможно, первым будете вы.';
+  const last = ladder.total % 10;
+  const lastTwo = ladder.total % 100;
+  const word = lastTwo >= 11 && lastTwo <= 14 ? 'игроков' : last === 1 ? 'игрок' : last >= 2 && last <= 4 ? 'игрока' : 'игроков';
+  const who = `${ladder.total} ${word}`;
+  return `${who} в рейтинге по очкам, заработанным в матчах.`;
 }
 
 // The button under the rows, which starts the match the gold button starts:
 // a line not on the ladder yet takes its place there, a line on it climbs.
 // The reader's own place is the own panel's to say (ui/own_panel.ts), at the
 // top of the Play now card.
-export const CLIMB_CALL = 'Play to climb';
+export const CLIMB_CALL = 'Играть, чтобы подняться';
 export function joinCall(me: LandingLadderMe | null): string {
   return me === null || me.rank === null ? JOIN_CALL : CLIMB_CALL;
 }

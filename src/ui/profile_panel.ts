@@ -7,6 +7,8 @@ import { tierOf } from '../net/tiers';
 import { CHAMPIONS } from '../sim/content/champions';
 import { BALANCE_CSS, balanceTag } from './balances';
 import { kdaPerMatch } from './kda_text';
+import { championDisplayName } from './champion_localization';
+import { t } from './i18n';
 
 const CSS = `${BALANCE_CSS}
 .prof-panel { margin: 8px 0; font-size: 12px; color: #c9d8ae; text-align: left; }
@@ -85,7 +87,7 @@ export interface ApiProfile {
 }
 
 function champName(id: string): string {
-  return (CHAMPIONS[id]?.name ?? id).split(',')[0] ?? id;
+  return CHAMPIONS[id] ? championDisplayName(id, CHAMPIONS[id].name) : id;
 }
 
 function el(tag: string, cls: string, text?: string): HTMLElement {
@@ -95,7 +97,7 @@ function el(tag: string, cls: string, text?: string): HTMLElement {
   return e;
 }
 
-const NO_CAREER = 'Play an online match to start your career.';
+const NO_CAREER = 'Сыграйте онлайн-матч, чтобы начать карьеру.';
 
 // Shared by the own-career panel and the ladder's public profiles.
 export function renderProfile(box: HTMLElement, data: ApiProfile): void {
@@ -103,8 +105,8 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
   box.append(el('div', 'prof-name', data.name));
   const rated =
     data.ratedGames > 0
-      ? `${tierOf(data.rating).name}, rating ${data.rating} over ${data.ratedGames} rated match${data.ratedGames > 1 ? 'es' : ''}.`
-      : 'Unrated: a match is rated with a human on each side.';
+      ? `${t(tierOf(data.rating).name)}, рейтинг ${data.rating}, рейтинговых матчей: ${data.ratedGames}.`
+      : 'Без рейтинга: для рейтингового матча нужен хотя бы один живой игрок в каждой команде.';
   box.append(el('div', 'prof-sub', rated));
   // The balance lives here, on the account, because the Forge and the
   // Academy both spend it and it belongs to neither (ADR 0017).
@@ -115,7 +117,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
     if (weekly > 0) {
       line.append(document.createTextNode(', '));
       line.appendChild(balanceTag('embers', weekly, 13));
-      line.append(document.createTextNode(' more every week; unspent ones roll over.'));
+      line.append(document.createTextNode(' дополнительно каждую неделю; остаток переносится.'));
     } else {
       line.append(document.createTextNode('.'));
     }
@@ -130,14 +132,14 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
     line.appendChild(balanceTag('laurels', data.laurels, 13));
     line.append(
       document.createTextNode(
-        held > 0 ? `, ${held} champion${held > 1 ? 's' : ''} in your collection.` : '.',
+        held > 0 ? `, героев в коллекции: ${held}.` : '.',
       ),
     );
     box.append(line);
   }
   const p = data.profile;
   if (p.games === 0) {
-    box.append(el('div', 'prof-sub', 'No online matches recorded yet.'));
+    box.append(el('div', 'prof-sub', 'Онлайн-матчей пока нет.'));
     return;
   }
   const winPct = Math.round((100 * p.wins) / p.games);
@@ -145,35 +147,35 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
     el(
       'div',
       'prof-sub',
-      `${p.games} match${p.games > 1 ? 'es' : ''}, ${winPct}% wins, ` +
-        `${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)} K/D/A per match`,
+      `Матчей: ${p.games}, побед: ${winPct}%, ` +
+        `${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)} У/С/П за матч`,
     ),
   );
-  box.append(el('div', 'prof-section', 'Champions'));
+  box.append(el('div', 'prof-section', 'Герои'));
   for (const c of p.perChampion.slice(0, 5)) {
     const line = el('div', 'prof-line');
     const left = el('span', '');
     left.append(document.createTextNode(`${champName(c.championId)} (${c.games})`));
     if (c.mastery > 0) {
       left.append(document.createTextNode(' '));
-      left.append(el('span', 'prof-mastery', c.masteryTitle));
+      left.append(el('span', 'prof-mastery', t(c.masteryTitle)));
     }
     line.append(
       left,
       el(
         'span',
         '',
-        `${Math.round((100 * c.wins) / c.games)}% wins, ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)}`,
+        `${Math.round((100 * c.wins) / c.games)}% побед, ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)} У/С/П`,
       ),
     );
     box.appendChild(line);
   }
-  box.append(el('div', 'prof-section', 'Recent matches'));
+  box.append(el('div', 'prof-section', 'Последние матчи'));
   for (const m of p.recent) {
     const line = el('div', 'prof-line');
     const left = el('span', '');
     left.append(
-      el('span', m.win ? 'prof-win' : 'prof-loss', m.win ? 'WIN ' : 'LOSS '),
+      el('span', m.win ? 'prof-win' : 'prof-loss', m.win ? 'ПОБЕДА ' : 'ПОРАЖЕНИЕ '),
       document.createTextNode(champName(m.championId)),
     );
     if (m.ratingDelta !== undefined) {
@@ -190,7 +192,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       const replayId = m.replayId;
       const watch = document.createElement('button');
       watch.className = 'prof-watch';
-      watch.textContent = 'Watch';
+      watch.textContent = 'Повтор';
       // The home screen listens and routes into the replay viewer.
       watch.addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('loc:replay', { detail: replayId }));
@@ -204,7 +206,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       el(
         'span',
         '',
-        `${m.kills}/${m.deaths}/${m.assists}, ${m.cs} CS, ${mins}:${secs}, ` +
+        `${m.kills}/${m.deaths}/${m.assists}, фарм: ${m.cs}, ${mins}:${secs}, ` +
           new Date(m.at).toLocaleDateString(),
       ),
     );
@@ -214,7 +216,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
 
 export function buildProfilePanel(): HTMLElement {
   ensureCss();
-  const box = el('div', 'prof-panel', 'Loading career...');
+  const box = el('div', 'prof-panel', 'Загрузка карьеры...');
   // The session cookie is the identity and rides the request on its own;
   // it used to be a token in the query string, where it landed in the
   // proxy's access log and the browser's history (ADR 0006).
@@ -225,7 +227,7 @@ export function buildProfilePanel(): HTMLElement {
       else box.textContent = NO_CAREER;
     })
     .catch(() => {
-      box.textContent = 'Career unavailable: the game server is not reachable.';
+      box.textContent = 'Карьера недоступна: нет связи с игровым сервером.';
     });
   return box;
 }
@@ -233,15 +235,15 @@ export function buildProfilePanel(): HTMLElement {
 // A public player card by id, used by the ladder rows.
 export function buildPublicProfilePanel(accountId: number): HTMLElement {
   ensureCss();
-  const box = el('div', 'prof-panel', 'Loading player...');
+  const box = el('div', 'prof-panel', 'Загрузка игрока...');
   fetch(`/api/account/${accountId}`)
     .then((r) => (r.ok ? (r.json() as Promise<ApiProfile>) : null))
     .then((data) => {
       if (data) renderProfile(box, data);
-      else box.textContent = 'Unknown player.';
+      else box.textContent = 'Неизвестный игрок.';
     })
     .catch(() => {
-      box.textContent = 'Player unavailable: the game server is not reachable.';
+      box.textContent = 'Профиль игрока недоступен: нет связи с игровым сервером.';
     });
   return box;
 }

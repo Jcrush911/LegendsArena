@@ -172,7 +172,7 @@ const run = async () => {
     rail: document.querySelector('.ac-bot.picked small')?.textContent ?? '',
   }));
   if (line.kind !== 'Sparring') throw new Error(`kind: ${line.kind}`);
-  if (!/^(Won|Lost|No winner) after /.test(line.verdict))
+  if (!/^(Победа|Поражение|Ничья) · /.test(line.verdict))
     throw new Error(`verdict: ${line.verdict}`);
   if (!/^\d+ \/ \d+ \/ \d+$/.test(line.kda)) throw new Error(`kda: ${line.kda}`);
   if (!/^\d+ cs$/.test(line.cs)) throw new Error(`cs: ${line.cs}`);
@@ -220,9 +220,9 @@ const run = async () => {
   // The head counts rated play per kind (ui/record_view.ts), rated first:
   // after a fresh bot's one unrated spar the rated tally is empty and says
   // so rather than showing a zero.
-  if (!/^(no rated match yet|\d+ won, \d+ lost, rated)$/.test(rec.tally))
+  if (!/^(Пока нет матчей \(рейтинговые\)|Побед: \d+, поражений: \d+ · рейтинговые)$/.test(rec.tally))
     throw new Error(`tally: ${rec.tally}`);
-  if (!/^(Won|Lost|No winner) after /.test(rec.sheetRes)) throw new Error(`sheet: ${rec.sheetRes}`);
+  if (!/^(Победа|Поражение|Ничья) · /.test(rec.sheetRes)) throw new Error(`sheet: ${rec.sheetRes}`);
   if (rec.scoreRows !== 1) throw new Error(`the bot's row is not marked once: ${rec.scoreRows}`);
   if (rec.sections.join() !== 'Scoreboard,Plays,Deaths')
     throw new Error(`sections: ${rec.sections}`);

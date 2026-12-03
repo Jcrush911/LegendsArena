@@ -24,29 +24,29 @@ describe('status chips', () => {
   it('say what the playtest could not read', () => {
     const boost: Status = { kind: 'buff', until: T + 5.4, msPct: 0, asPct: 0.2, armor: 0, mr: 0 };
     expect(statusChip(boost, T)).toEqual({
-      glyph: 'Boost',
-      sub: '6s',
-      tip: 'Boosted, 6 s left',
+      glyph: 'Усиление',
+      sub: '6с',
+      tip: 'Усилен, осталось 6 с',
     });
     const mark: Status = { kind: 'mark', until: T + 3, stacks: 1, sourceId: 7 };
-    expect(statusChip(mark, T)).toEqual({ glyph: 'Mark', sub: '', tip: 'Marked, 3 s left' });
+    expect(statusChip(mark, T)).toEqual({ glyph: 'Метка', sub: '', tip: 'Помечен, осталось 3 с' });
     const lift: Status = { kind: 'airborne', until: T + 0.1 };
     expect(statusChip(lift, T)).toEqual({
-      glyph: 'Airborne',
-      sub: '1s',
-      tip: 'Knocked airborne, 1 s left',
+      glyph: 'Подброс',
+      sub: '1с',
+      tip: 'Подброшен, осталось 1 с',
     });
   });
 
   it('never show a decimal, and count a mark past one', () => {
     const stun: Status = { kind: 'stun', until: T + 1.2 };
-    expect(statusChip(stun, T).sub).toBe('2s');
+    expect(statusChip(stun, T).sub).toBe('2с');
     const marks: Status = { kind: 'mark', until: T + 3, stacks: 3, sourceId: 7 };
-    expect(statusChip(marks, T)).toMatchObject({ sub: 'x3', tip: 'Marked 3 times, 3 s left' });
+    expect(statusChip(marks, T)).toMatchObject({ sub: 'x3', tip: 'Помечен: 3 раза, осталось 3 с' });
     const slow: Status = { kind: 'slow', until: T + 2, pct: 0.35 };
-    expect(statusChip(slow, T)).toEqual({ glyph: 'Slow', sub: '35%', tip: 'Slowed 35%, 2 s left' });
+    expect(statusChip(slow, T)).toEqual({ glyph: 'Замедление', sub: '35%', tip: 'Замедлен: 35%, осталось 2 с' });
     const shield: Status = { kind: 'shield', until: T + 2, remaining: 119.6 };
-    expect(statusChip(shield, T)).toMatchObject({ glyph: 'Shield', sub: '120' });
+    expect(statusChip(shield, T)).toMatchObject({ glyph: 'Щит', sub: '120' });
     for (const s of [stun, marks, slow, shield, lift()]) {
       expect(statusChip(s, T).sub).not.toMatch(/\./);
     }
@@ -72,7 +72,7 @@ describe('status chips', () => {
     ];
     for (const kind of kinds) {
       const word = statusWord(kind);
-      expect(word, kind).toMatch(/^[A-Z][a-z]{2,}$/);
+      expect(word, kind).toMatch(/^[А-ЯЁ][А-ЯЁа-яё. ]{2,}$/u);
       expect(word.length, kind).toBeLessThanOrEqual(11);
     }
   });
@@ -84,27 +84,27 @@ function lift(): Status {
 
 describe('team chips', () => {
   it('name the Boon, the Wrath and the favors', () => {
-    expect(aspectGlyph('might')).toBe('Might');
-    expect(aspectGlyph('swiftness')).toBe('Swiftness');
+    expect(aspectGlyph('might')).toBe('Мощь');
+    expect(aspectGlyph('swiftness')).toBe('Стремительность');
     expect(boonChipFace(8, 41.2, false)).toEqual({
-      glyph: 'Boon',
-      sub: '42s',
-      tip: 'BOON +8% damage, 42s left',
+      glyph: 'Дар',
+      sub: '42с',
+      tip: 'ДАР: +8% к урону, осталось 42 с',
     });
-    expect(boonChipFace(16, 3, true).tip).toBe('ENEMY BOON +16% damage, 3s left');
-    expect(wrathChipFace('WRATH execute under 20%', 10, true)).toEqual({
-      glyph: 'Wrath',
-      sub: '10s',
-      tip: 'ENEMY WRATH execute under 20%',
+    expect(boonChipFace(16, 3, true).tip).toBe('ВРАЖЕСКИЙ ДАР: +16% к урону, осталось 3 с');
+    expect(wrathChipFace('Казнь при здоровье ниже 20%', 10, true)).toEqual({
+      glyph: 'Гнев',
+      sub: '10с',
+      tip: 'ВРАЖЕСКИЙ Казнь при здоровье ниже 20%',
     });
-    expect(favorChipFace('tide', 1, 'TIDE 2% missing HP every 5s', false)).toEqual({
-      glyph: 'Tide',
+    expect(favorChipFace('tide', 1, 'ПРИЛИВ: 2% недостающего здоровья каждые 5 с', false)).toEqual({
+      glyph: 'Прилив',
       sub: '',
-      tip: 'TIDE 2% missing HP every 5s',
+      tip: 'ПРИЛИВ: 2% недостающего здоровья каждые 5 с',
     });
-    expect(favorChipFace('tide', 2, 'TIDE 4%', true)).toMatchObject({
+    expect(favorChipFace('tide', 2, 'ПРИЛИВ: 4%', true)).toMatchObject({
       sub: 'x2',
-      tip: 'ENEMY TIDE 4%',
+      tip: 'ВРАЖЕСКИЙ ПРИЛИВ: 4%',
     });
   });
 });
@@ -157,7 +157,7 @@ describe('a status an aura keeps renewing', () => {
       const { faces } = frames(torv, 0, 30, aura, lag);
       for (const face of faces) {
         expect(face).toHaveLength(1);
-        expect(face[0]).toEqual({ glyph: 'Boost', sub: '', tip: 'Boosted, while the aura holds' });
+        expect(face[0]).toEqual({ glyph: 'Усиление', sub: '', tip: 'Усилен, пока действует аура' });
       }
     }
   });
@@ -168,7 +168,7 @@ describe('a status an aura keeps renewing', () => {
       if (t === 0) refreshBuff(u as unknown as Unit, t, 3, { asPct: 0.2 });
     });
     const last = faces.at(-1)?.[0];
-    expect(last?.sub).toBe('1s');
+    expect(last?.sub).toBe('1с');
     expect(faces.every((f) => f[0]?.sub !== '')).toBe(true);
   });
 

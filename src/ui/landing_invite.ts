@@ -11,13 +11,13 @@ import type { LandingInvite, LandingOwn } from '../net/landing';
 import type { LandingDoor, LandingPlay } from './landing_modes';
 import { editValue, nameShapeError } from './own_panel';
 
-export const INVITE_TITLE = 'You are invited to a private lobby';
-export const INVITE_CALL = 'Join the lobby';
-export const INVITE_FIELD_LABEL = 'Your name (also your name on the ladder)';
-export const INVITE_SIGN_IN = 'Sign in';
-export const INVITE_REGISTER = 'Create an account';
-export const INVITE_NOT_NOW = 'Not now';
-export const INVITE_OPEN_OWN = 'Open a lobby';
+export const INVITE_TITLE = 'Вас пригласили в комнату';
+export const INVITE_CALL = 'Войти в комнату';
+export const INVITE_FIELD_LABEL = 'Ваше имя (также отображается в рейтинге)';
+export const INVITE_SIGN_IN = 'Войти';
+export const INVITE_REGISTER = 'Создать аккаунт';
+export const INVITE_NOT_NOW = 'Не сейчас';
+export const INVITE_OPEN_OWN = 'Создать свою комнату';
 
 // The band's state, by the answer: no answer yet (or none came), an open
 // lobby, a full one, a closed one (unknown, expired and closed read alike),
@@ -39,10 +39,10 @@ export function inviteState(invite: LandingInvite | null | undefined): InviteSta
 }
 
 function openLine(invite: Extract<LandingInvite, { open: true }>): string {
-  if (invite.phase === 'queue') return 'They are queued for a match. Join to play the next one.';
-  if (invite.phase) return 'They are in a match now. Join to play the next one.';
-  if (invite.players === 0) return 'Nobody in it yet: you will be the first.';
-  return `${invite.players} of ${invite.seats} in the lobby. A 5v5 among friends, never rated.`;
+  if (invite.phase === 'queue') return 'Они уже ждут матч. Присоединитесь, чтобы сыграть следующую игру.';
+  if (invite.phase) return 'Сейчас идёт матч. Присоединитесь, чтобы сыграть следующую игру.';
+  if (invite.players === 0) return 'Пока никого нет — вы будете первым.';
+  return `В комнате ${invite.players} из ${invite.seats} игроков. Матч 5 на 5 среди друзей, без рейтинга.`;
 }
 
 export function inviteWords(invite: LandingInvite | null | undefined): InviteWords {
@@ -50,7 +50,7 @@ export function inviteWords(invite: LandingInvite | null | undefined): InviteWor
   if (state === 'open' && invite?.open) {
     return {
       state,
-      title: `${invite.host} invited you to a private lobby`,
+      title: `${invite.host} приглашает вас в комнату`, 
       line: openLine(invite),
     };
   }
@@ -58,26 +58,26 @@ export function inviteWords(invite: LandingInvite | null | undefined): InviteWor
     case 'member':
       return {
         state,
-        title: 'Back to your private lobby',
-        line: 'Your place is kept. Join to go back in.',
+        title: 'Вернуться в свою комнату',
+        line: 'Ваше место сохранено. Войдите, чтобы вернуться.',
       };
     case 'full':
       return {
         state,
-        title: 'This lobby is full',
-        line: 'Ask your friend to make room, or open your own.',
+        title: 'В комнате нет свободных мест',
+        line: 'Попросите друга освободить место или создайте свою комнату.',
       };
     case 'closed':
       return {
         state,
-        title: 'This lobby has closed',
-        line: 'Ask your friend for a new link, or open your own.',
+        title: 'Эта комната закрыта',
+        line: 'Попросите друга прислать новую ссылку или создайте свою комнату.',
       };
     case 'limited':
       return {
         state,
         title: INVITE_TITLE,
-        line: 'Too many wrong lobby codes from this connection. Try again in a few minutes.',
+        line: 'Слишком много неверных кодов комнаты с этого подключения. Попробуйте через несколько минут.',
       };
     default:
       return { state, title: INVITE_TITLE, line: '' };
@@ -138,9 +138,9 @@ export function nameStep(typed: string, own: LandingOwn | null): NameStep {
 
 // The code line under the ways to play: a code typed by hand joins its
 // lobby as a Guest.
-export const CODE_PROMPT = 'Have a code?';
-export const CODE_JOIN = 'Join';
-export const CODE_WRONG = 'A lobby code is five or six letters.';
+export const CODE_PROMPT = 'Есть код?';
+export const CODE_JOIN = 'Войти';
+export const CODE_WRONG = 'Код комнаты состоит из пяти или шести букв.';
 
 export function codePlay(typed: string): LandingPlay | null {
   const code = normalizeJoinCode(typed);

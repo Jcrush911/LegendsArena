@@ -733,8 +733,7 @@ export function showLanding(
       el(
         'p',
         'pg-tag',
-        'A MOBA in a browser tab: a fifty-champion battle royale on a small planet, ' +
-          'and the classic 5v5. Nothing to install.',
+        'MOBA прямо в браузере: королевская битва на маленькой планете и классический режим 5 на 5. Ничего не нужно устанавливать.',
       ),
       el('p', 'pg-ranked', HERO_RANKED_LINE),
     );

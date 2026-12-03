@@ -9,7 +9,7 @@ import type { StepsInput } from './first_steps';
 
 // The wash's subtitle and the pause menu's title row over a fall.
 export function fiveBackLine(left: number): string {
-  return `Back at your fountain in ${Math.max(0, left).toFixed(1)} s`;
+  return `До возвращения на базу: ${Math.max(0, left).toFixed(1)} с`;
 }
 
 export interface FiveWaitView {
@@ -28,6 +28,6 @@ export interface FiveWaitView {
 export function fiveShopLine(v: FiveWaitView, input: StepsInput): string | null {
   if (!v.shops || !v.afford || v.shopOpen || v.guideOff) return null;
   return input === 'mouse'
-    ? 'Shop while you wait: press P, the glowing item suits your champion.'
-    : 'Shop while you wait: tap Shop, the glowing item suits your champion.';
+    ? 'Пока ждёте возрождения, нажмите P: подсвеченный предмет подходит вашему герою.'
+    : 'Пока ждёте возрождения, откройте магазин: подсвеченный предмет подходит вашему герою.';
 }

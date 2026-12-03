@@ -6,6 +6,7 @@
 import { nextTier, tierOf } from '../net/tiers';
 import { el } from './menu';
 import { emblem } from './tier_emblem';
+import { t } from './i18n';
 
 const CSS = `
 .lc { display: flex; flex-direction: column; gap: 10px; }
@@ -89,7 +90,7 @@ export function buildLadderCard(onOpen: () => void): HTMLElement {
         ),
       );
       text.append(
-        el('div', 'lc-tier', tier.name),
+        el('div', 'lc-tier', t(tier.name)),
         rating,
         el('div', 'lc-rank', placeLine(hand, 'hand')),
       );

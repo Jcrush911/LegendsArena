@@ -15,7 +15,7 @@ describe("a bout's rule set", () => {
     expect(boutRules('respawn', STARGLEAN)).toEqual({
       variant: 'respawn',
       returnGlobe: true,
-      wash: 'SLAIN',
+      wash: 'ПОГИБ',
       camera: 'beat',
       countWord: 'gleaned',
       countPlace: false,
@@ -26,7 +26,7 @@ describe("a bout's rule set", () => {
     expect(boutRules('one_life', LASTWICK)).toEqual({
       variant: 'one_life',
       returnGlobe: false,
-      wash: 'OUT',
+      wash: 'ВЫБЫЛ',
       camera: 'crew',
       countWord: 'left',
       countPlace: true,

@@ -270,7 +270,7 @@ const CSS = `${BALANCE_CSS}
 .fe-cand:hover { border-color: #a08030; }
 .fe-cand.chosen { border-color: #d8b45a; box-shadow: 0 0 8px rgba(216, 180, 90, 0.45); }
 .fe-cand.chosen::after {
-  content: 'PICKED'; position: absolute; left: 0; right: 0; bottom: 0;
+  content: 'ВЫБРАНО'; position: absolute; left: 0; right: 0; bottom: 0;
   background: rgba(216, 180, 90, 0.9); color: #241a08; font-size: 9px; font-weight: 800;
   text-align: center; padding: 2px 0; letter-spacing: 1px; line-height: 1.2;
 }
@@ -473,14 +473,14 @@ interface ArtCandidate {
 // with the level of detail that actually pays off (silhouette, materials,
 // mood, one accent color, a couple of memorable specifics).
 const EXAMPLE_LINES = [
-  'A moss-covered forest witch, ancient and calm, a crooked living-wood staff taller than ' +
-    'she is, robes of layered lichen and bark, deep green glowing runes, fireflies drifting ' +
-    'around her hood',
-  'A brass clockwork duelist with one oversized steam-driven gauntlet, proud fencing ' +
-    'stance, cracked porcelain mask, copper filigree armor with teal enamel inlays, gears ' +
-    'visible at every joint',
-  'A storm-called spear fighter wrapped in torn gray sails, lean and quick, braided rope ' +
-    'belt hung with fishing hooks, pale lightning-blue eyes, spear tip crackling with static',
+  'Древняя спокойная лесная ведьма, покрытая мхом, с кривым посохом из живого дерева выше неё; ' +
+    'одежда из слоёв лишайника и коры, светящиеся тёмно-зелёные руны, вокруг капюшона летают ' +
+    'светлячки',
+  'Латунный часовой дуэлянт с огромной перчаткой на паровом приводе, гордая фехтовальная ' +
+    'стойка, треснувшая фарфоровая маска, медные доспехи с бирюзовой эмалью и шестернями ' +
+    'на каждом сочленении',
+  'Быстрый и ловкий боец с копьём, призванный бурей, в обрывках серых парусов, с плетёным ' +
+    'поясом с рыболовными крючьями, бледно-голубыми глазами и искрящимся наконечником копья',
 ] as const;
 
 // What one line of intent sounds like: a fantasy and a way of playing,
@@ -489,7 +489,7 @@ const EXAMPLE_LINES = [
 // The prefix a build's error wears when the reference check is what
 // stopped it (server/reference_check.ts holds the same string; the
 // client cannot import server code, and a wire marker is the seam).
-const REFERENCE_REFUSAL = 'this reference will not build:';
+const REFERENCE_REFUSAL = 'по этому изображению нельзя создать модель:';
 
 const BRIEF_EXAMPLES = [
   'Инженер осады, который устанавливает турели и меняет позицию в каждом бою',
@@ -763,20 +763,20 @@ export function openForgeEditor(container: HTMLElement): () => void {
   // the first half only: animation is ALWAYS the last step, its own
   // click, never a side effect of the model build.
   const BUILD_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'reference', label: 'Sending your chosen reference' },
-    { key: 'classify', label: 'Checking the image' },
-    { key: 'model', label: 'Sculpting the 3D model' },
-    { key: 'rig', label: 'Rigging the skeleton' },
-    { key: 'weapon', label: 'Forging the weapon' },
-    { key: 'download', label: 'Bringing the model home' },
+    { key: 'reference', label: 'Отправка выбранного изображения' },
+    { key: 'classify', label: 'Проверка изображения' },
+    { key: 'model', label: 'Создание 3D-модели' },
+    { key: 'rig', label: 'Настройка скелета' },
+    { key: 'weapon', label: 'Создание оружия' },
+    { key: 'download', label: 'Загрузка модели' },
   ];
   const ANIM_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'rig', label: 'Rigging the skeleton' },
-    { key: 'animate', label: 'Applying your animations' },
-    { key: 'download', label: 'Bringing the clips home' },
+    { key: 'rig', label: 'Настройка скелета' },
+    { key: 'animate', label: 'Применение анимаций' },
+    { key: 'download', label: 'Загрузка анимаций' },
   ];
   const WEAPON_STAGES: readonly { key: string; label: string }[] = [
-    { key: 'weapon', label: 'Forging the weapon' },
+    { key: 'weapon', label: 'Создание оружия' },
     { key: 'download', label: 'Bringing the weapon home' },
   ];
   // Whichever chain is on screen owns the checklist.
@@ -1125,7 +1125,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     };
     window.addEventListener('keydown', onBoxKey, true);
     if (!sealed && !c.chosen) {
-      const use = el('button', 'fe-gen small', 'Use this one');
+      const use = el('button', 'fe-gen small', 'Использовать');
       use.addEventListener('click', () => {
         closeBox();
         pickArt(c.cid);
@@ -1144,7 +1144,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       });
       bar.append(iterate);
     }
-    const done = el('button', 'fe-btn', 'Close');
+    const done = el('button', 'fe-btn', 'Закрыть');
     done.style.width = 'auto';
     done.style.marginTop = '0';
     done.addEventListener('click', closeBox);
@@ -2396,7 +2396,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             renderMain();
           });
           rowEl.append(sel);
-          const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+          const play = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
           play.title = t('Play this pick on the mannequin');
           play.addEventListener('click', () => animPreview?.show(sel.value, role));
           rowEl.append(play);
@@ -2803,7 +2803,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       playSfx(attackSoundOf(current, false));
       refresh();
     });
-    const atkHear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const atkHear = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     atkHear.title = t('Hear the basic attack');
     atkHear.addEventListener('click', () => playSfx(attackSoundOf(current, false)));
     atkRow.append(atkSel, atkHear);
@@ -3129,7 +3129,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     }
     if (bakedPick !== undefined && choices.some((c) => c.id === bakedPick)) sel.value = bakedPick;
     rowEl.append(sel);
-    const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const play = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     play.title = t('Play this pick on the mannequin');
     play.addEventListener('click', () => {
       if (sel.value !== '') animPreview?.show(sel.value, 'cast');
@@ -3185,7 +3185,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       playCastSfx(castSoundOf(ability));
       refresh();
     });
-    const hear = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+    const hear = el('button', 'fe-mini', 'Играть') as HTMLButtonElement;
     hear.title = t('Hear this cast');
     hear.addEventListener('click', () => playCastSfx(castSoundOf(ability)));
     soundRow.append(soundSel, hear);

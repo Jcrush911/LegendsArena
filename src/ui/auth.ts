@@ -103,16 +103,16 @@ async function submit(
       body: JSON.stringify(mode === 'login' ? { name, password } : { name, password, email }),
     });
   } catch {
-    return { ok: false, error: 'Cannot reach the server. Check your connection.' };
+    return { ok: false, error: 'Не удалось связаться с сервером. Проверьте подключение.' };
   }
   let body: { error?: string } & Partial<AuthedAccount>;
   try {
     body = (await res.json()) as typeof body;
   } catch {
-    return { ok: false, error: 'The server answered with something unreadable.' };
+    return { ok: false, error: 'Сервер прислал некорректный ответ.' };
   }
   if (!res.ok || typeof body.name !== 'string') {
-    return { ok: false, error: body.error ?? 'That did not work.' };
+    return { ok: false, error: body.error ?? 'Не удалось выполнить действие.' };
   }
   return { ok: true, account: body as AuthedAccount };
 }
@@ -131,11 +131,11 @@ export async function requestReset(email: string): Promise<string | null> {
     });
     if (res.status === 429) {
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      return body?.error ?? 'Too many requests. Try again shortly.';
+      return body?.error ?? 'Слишком много запросов. Попробуйте позже.';
     }
     return null;
   } catch {
-    return 'Cannot reach the server. Check your connection.';
+    return 'Не удалось связаться с сервером. Проверьте подключение.';
   }
 }
 
@@ -180,31 +180,31 @@ export function buildAuthForm(
   let formCounted = false;
 
   const tabs = el('div', 'auth-tabs');
-  const loginTab = el('button', 'auth-tab on', 'Sign in');
-  const registerTab = el('button', 'auth-tab', 'Create account');
+  const loginTab = el('button', 'auth-tab on', 'Войти');
+  const registerTab = el('button', 'auth-tab', 'Создать аккаунт');
   tabs.append(loginTab, registerTab);
 
   const name = el('input', 'menu-input');
   name.maxLength = 16;
   name.autocomplete = 'username';
-  name.placeholder = 'Your name';
+  name.placeholder = 'Ваше имя';
 
   const email = el('input', 'menu-input');
   email.type = 'email';
   email.maxLength = 254;
   email.autocomplete = 'email';
-  email.placeholder = 'Email address';
+  email.placeholder = 'Адрес электронной почты';
 
   const password = el('input', 'menu-input');
   password.type = 'password';
   password.maxLength = 200;
   password.autocomplete = 'current-password';
-  password.placeholder = 'Password';
+  password.placeholder = 'Пароль';
 
   const error = el('p', 'auth-error');
-  const go = el('button', 'menu-btn primary', 'Sign in');
+  const go = el('button', 'menu-btn primary', 'Войти');
   const note = el('p', 'auth-note');
-  const alt = el('button', 'auth-alt', 'Forgot your password?');
+  const alt = el('button', 'auth-alt', 'Забыли пароль?');
 
   // The Discord door (ADR 0009). It hides itself on a server with no
   // Discord application, and the 'forgot' mode hides it here: a password
@@ -215,9 +215,9 @@ export function buildAuthForm(
   root.append(tabs, name, email, password, error, go, alt, note, discordBox);
 
   const LABELS: Record<Mode, { go: string; busy: string }> = {
-    login: { go: 'Sign in', busy: 'Signing in...' },
-    register: { go: 'Create account', busy: 'Creating...' },
-    forgot: { go: 'Send a reset link', busy: 'Sending...' },
+    login: { go: 'Войти', busy: 'Входим...' },
+    register: { go: 'Создать аккаунт', busy: 'Создаём...' },
+    forgot: { go: 'Отправить ссылку', busy: 'Отправляем...' },
   };
 
   const setMode = (next: Mode, focus = true): void => {
@@ -238,14 +238,14 @@ export function buildAuthForm(
     go.textContent = LABELS[next].go;
     password.autocomplete = next === 'login' ? 'current-password' : 'new-password';
     alt.hidden = next === 'register';
-    alt.textContent = next === 'forgot' ? 'Back to signing in' : 'Forgot your password?';
+    alt.textContent = next === 'forgot' ? 'Вернуться ко входу' : 'Забыли пароль?';
     note.textContent =
       next === 'register'
-        ? 'Letters, digits, _ and - , 3 to 16 characters. No email needed: you can add one ' +
-          'later, from your account, to be able to reset a forgotten password.'
+        ? 'Имя: 3–16 символов, латинские буквы, цифры, _ и -. Почта не обязательна — её можно добавить ' +
+          'позже в настройках аккаунта, чтобы восстановить забытый пароль.'
         : next === 'forgot'
-          ? 'A link goes to the address on the account, if there is one and it has been ' +
-            'confirmed. An unconfirmed address cannot receive one, because it might not be yours.'
+          ? 'Если к аккаунту привязана подтверждённая почта, на неё придёт ссылка для сброса пароля. ' +
+            'Неподтверждённый адрес не может получать такие ссылки.'
           : '';
     error.textContent = '';
     if (focus) (next === 'forgot' ? email : name).focus();
@@ -259,7 +259,7 @@ export function buildAuthForm(
 
     if (mode === 'forgot') {
       if (typedEmail.length === 0) {
-        error.textContent = 'Your email address, please.';
+        error.textContent = 'Укажите адрес электронной почты.';
         return;
       }
       busy = true;
@@ -274,15 +274,15 @@ export function buildAuthForm(
         }
         // Deliberately the same words whether or not anything was found.
         note.textContent =
-          'If that address is on a confirmed account, a reset link is on its way. ' +
-          'The link works once and expires in an hour.';
+          'Если этот адрес привязан к подтверждённому аккаунту, ссылка для сброса пароля уже отправлена. ' +
+          'Ссылка действует один раз и истекает через час.';
         go.disabled = true;
       });
       return;
     }
 
     if (typedName.length === 0 || typedPassword.length === 0) {
-      error.textContent = 'Both fields, please.';
+      error.textContent = 'Заполните оба поля.';
       return;
     }
     busy = true;

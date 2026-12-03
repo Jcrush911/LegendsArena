@@ -165,14 +165,14 @@ export function openRosterBrowser(container: HTMLElement): () => void {
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'rb-head');
-  const back = el('button', 'rb-back', 'Back');
+  const back = el('button', 'rb-back', 'Назад');
   back.addEventListener('click', close);
   // The balance belongs where the spending happens, and says nothing at
   // all until the account has answered (ADR 0018).
   const balance = el('span', 'rb-balance');
   head.append(
-    el('h1', 'rb-title', 'The champions'),
-    el('span', 'rb-sub', 'Pick a card to read the full kit'),
+    el('h1', 'rb-title', 'Герои'),
+    el('span', 'rb-sub', 'Выберите героя, чтобы посмотреть его умения'),
     balance,
     back,
   );
@@ -252,12 +252,12 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     const price = priceOf(state, c.id);
     if (price === null) return box;
     if (standing === 'rotation') {
-      box.appendChild(el('div', 'rb-note', 'Free this week for everyone. Recruit it to keep it.'));
+      box.appendChild(el('div', 'rb-note', 'Бесплатно на этой неделе. Наймите героя, чтобы оставить его навсегда.'));
     }
     // "Recruit for" and the mark: the noun is in the mark, and the button
     // is the one place on this screen where the number is the decision.
     const buyLabel = (): void => {
-      btn.replaceChildren(document.createTextNode('Recruit for '), balanceTag('laurels', price));
+      btn.replaceChildren(document.createTextNode('Нанять за '), balanceTag('laurels', price));
     };
     const btn = el('button', 'rb-buy', '') as HTMLButtonElement;
     buyLabel();
@@ -268,9 +268,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
       // Digits only here: the mark on the button above has already said
       // which unit this is, and a sentence with two marks in it reads as
       // a receipt.
-      note.textContent = `${format(state.laurels)} of ${format(price)}: about ${away} more won match${
-        away > 1 ? 'es' : ''
-      }.`;
+      note.textContent = `${format(state.laurels)} из ${format(price)} лавров: ещё примерно ${away} победных матчей`;
     }
     btn.addEventListener('click', () => {
       btn.disabled = true;

@@ -11,7 +11,7 @@ import { nameSuggestion } from './points_text';
 
 export type LobbyMsg = Extract<ServerMsg, { t: 'lobby' }>;
 
-export const LOBBY_HOST_TAG = 'host';
+export const LOBBY_HOST_TAG = 'создатель';
 export const LOBBY_YOU_TAG = '(вы)';
 export const LOBBY_PLAYING_TAG = 'в матче';
 export const LOBBY_BACK_TAG = 'возвращается';
@@ -29,16 +29,16 @@ export const LOBBY_BACK_TO = 'Назад в лобби';
 export const LOBBY_NOTICE_MS = 8000;
 // The server's answer for a code it cannot seat (server/matchmaker.ts),
 // which a join session turns into lobbyClosedWords.
-export const LOBBY_GONE_ERROR = 'Lobby not found or full.';
+export const LOBBY_GONE_ERROR = 'Лобби не найдено или заполнено.';
 // The server's verdicts that end the reader's place in a lobby that may
 // still stand (server/matchmaker.ts): the host removed them, or the lobby
 // expired. The tab forgets the code before the notice shows.
 export const LOBBY_REMOVED_ERROR = 'You were removed from the lobby.';
-export const LOBBY_EXPIRED_ERROR = 'Lobby expired.';
+export const LOBBY_EXPIRED_ERROR = 'Срок действия лобби истёк.';
 export const LOBBY_DISCONNECTED =
   'Disconnected from the lobby. Open your invite link again to come back.';
 // A Guest's way into a lobby when the server hands out no Guest.
-export const GUEST_NO_ANSWER = 'The server did not answer. Try again in a moment.';
+export const GUEST_NO_ANSWER = 'Сервер не ответил. Попробуйте ещё раз.';
 
 export interface LobbyRow {
   n: number;

@@ -70,7 +70,7 @@ const run = async () => {
     window.__tf = { lulls: [], cards: [], globe: false, back: 'none' };
     const pauseUp = () =>
       [...document.querySelectorAll('.hud-overlay.open')].some((o) =>
-        (o.textContent || '').includes('Leave match'),
+        (o.textContent || '').includes('Покинуть матч'),
       );
     const note = () => {
       const tf = window.__tf;
@@ -164,7 +164,7 @@ const run = async () => {
   await sleep(300);
   await page.evaluate(() =>
     [...document.querySelectorAll('button')]
-      .find((b) => (b.textContent || '').trim().startsWith('Leave match'))
+      .find((b) => (b.textContent || '').trim().startsWith('Покинуть матч'))
       ?.click(),
   );
   await waitFor(page, `!document.querySelector('.hud')`, 'the match left');

@@ -57,14 +57,14 @@ export function welcomeWords(result: 'created' | 'joined'): {
 } {
   return result === 'joined'
     ? {
-        lead: 'Your account is ready, and you are in the Discord.',
-        said: 'That is where players find each other for a game, and where the next build gets argued about.',
-        link: 'Open the server',
+        lead: 'Аккаунт готов, и вы уже на сервере Discord.',
+        said: 'Здесь игроки договариваются о матчах и обсуждают следующие обновления игры.',
+        link: 'Открыть сервер',
       }
     : {
-        lead: 'Your account is ready.',
-        said: 'You came in through Discord, so the server is one click away: it is where players find each other for a game.',
-        link: 'Join the Discord',
+        lead: 'Аккаунт готов.',
+        said: 'Вы пришли через Discord. На сервере игроки находят напарников для матчей и общаются.',
+        link: 'Перейти в Discord',
       };
 }
 

@@ -526,7 +526,7 @@ export function showLobby(container: HTMLElement, h: LobbyHandlers): LobbyContro
   copy.addEventListener('click', () => {
     if (!link) return;
     void navigator.clipboard?.writeText(link).then(() => {
-      copy.textContent = t('Link copied!');
+      copy.textContent = t('Ссылка скопирована!');
       window.setTimeout(() => {
         copy.textContent = t('Скопировать ссылку-приглашение');
       }, 1600);
@@ -1365,13 +1365,13 @@ export function showNotice(
 ): Promise<void> {
   return new Promise((resolve) => {
     const { root, card } = screen(container);
-    card.append(el('h1', 'menu-title', title), el('p', 'menu-sub', body));
+    card.append(el('h1', 'menu-title', t(title)), el('p', 'menu-sub', t(body)));
     const dismiss = (): void => {
       root.remove();
       frame.closed();
       resolve();
     };
-    const back = el('button', 'menu-btn primary', button);
+    const back = el('button', 'menu-btn primary', t(button));
     back.addEventListener('click', dismiss);
     card.appendChild(back);
     const frame = appNav().push('notice', dismiss);

@@ -50,19 +50,19 @@ export function tallyRow(label: string, t: Tally, rated = false): HTMLElement {
   const row = el('div', rated ? 'tv-row rated' : 'tv-row');
   row.append(el('span', 'tv-kind', label));
   if (t.games === 0) {
-    row.append(el('span', 'tv-none', 'no match yet'));
+    row.append(el('span', 'tv-none', 'матчей пока нет'));
     return row;
   }
   const score = el('span', 'tv-score');
   score.append(
     el('b', '', String(t.wins)),
-    document.createTextNode(' won, '),
+    document.createTextNode(' побед, '),
     el('b', '', String(t.losses)),
-    document.createTextNode(' lost'),
+    document.createTextNode(' поражений'),
   );
   row.append(
     score,
-    el('span', 'tv-kda', `${kdaPerMatch(t.kills, t.deaths, t.assists, t.games)} a match`),
+    el('span', 'tv-kda', `${kdaPerMatch(t.kills, t.deaths, t.assists, t.games)} за матч`),
   );
   return row;
 }
@@ -73,11 +73,11 @@ export function buildTallyView(t: RecordTallies): HTMLElement {
   ensureCss();
   const box = el('div', 'tv');
   box.append(
-    tallyRow('Rated', t.rated, true),
-    tallyRow('Arena', t.arena),
-    tallyRow('Live', t.live),
-    tallyRow('Sparring', t.sparring),
-    tallyRow('Series', t.series),
+    tallyRow('Рейтинг', t.rated, true),
+    tallyRow('Арена', t.arena),
+    tallyRow('Текущие матчи', t.live),
+    tallyRow('Тренировки', t.sparring),
+    tallyRow('Серии', t.series),
   );
   return box;
 }

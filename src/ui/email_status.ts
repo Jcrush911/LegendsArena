@@ -65,9 +65,9 @@ async function post(path: string, body?: unknown): Promise<string | null> {
     });
     if (res.ok) return null;
     const parsed = (await res.json().catch(() => null)) as { error?: string } | null;
-    return parsed?.error ?? 'That did not work.';
+    return parsed?.error ?? 'Не удалось выполнить действие.';
   } catch {
-    return 'Cannot reach the server. Check your connection.';
+    return 'Не удалось связаться с сервером. Проверьте подключение.';
   }
 }
 
@@ -99,7 +99,7 @@ export function buildEmailNotice(
       el(
         'span',
         '',
-        'That confirmation link did not work: used already, or expired. Send yourself a fresh one.',
+        'Ссылка подтверждения уже использована или истекла. Запросите новую.',
       ),
     );
   } else if (account.email === null) {
@@ -107,16 +107,16 @@ export function buildEmailNotice(
       el(
         'span',
         '',
-        'No email address on this account. Add one to be able to reset a forgotten password.',
+        'К аккаунту не привязана почта. Добавьте адрес, чтобы восстановить забытый пароль.',
       ),
     );
   } else {
     const line = el('span', '');
     line.append(
-      document.createTextNode('Confirm '),
+      document.createTextNode('Подтвердите '),
       el('b', '', account.email),
       document.createTextNode(
-        ' to be able to reset a forgotten password; it is held for you for a week.',
+        ' чтобы иметь возможность восстановить забытый пароль. Ссылка будет действовать неделю.',
       ),
     );
     note.appendChild(line);
@@ -129,15 +129,15 @@ export function buildEmailNotice(
     void work.then((failure) => {
       button.disabled = false;
       button.textContent = original;
-      said.textContent = failure ?? 'Sent. Check your inbox, and the spam folder.';
+      said.textContent = failure ?? 'Отправлено. Проверьте входящие и папку «Спам».';
     });
   };
 
   if (account.email !== null) {
-    const resend = el('button', 'mail-act', 'Send the link again');
+    const resend = el('button', 'mail-act', 'Отправить ссылку ещё раз');
     resend.type = 'button';
     resend.addEventListener('click', () => {
-      busy(resend, 'Sending...', post('/api/email/resend'));
+      busy(resend, 'Отправка...', post('/api/email/resend'));
     });
     note.appendChild(resend);
   }
@@ -149,16 +149,16 @@ export function buildEmailNotice(
   field.type = 'email';
   field.maxLength = 254;
   field.autocomplete = 'email';
-  field.placeholder = account.email === null ? 'Email address' : 'A different address';
-  const save = el('button', 'menu-btn', account.email === null ? 'Add it' : 'Change it');
+  field.placeholder = account.email === null ? 'Адрес электронной почты' : 'Другой адрес';
+  const save = el('button', 'menu-btn', account.email === null ? 'Добавить' : 'Изменить');
   save.type = 'button';
   save.addEventListener('click', () => {
     const typed = field.value.trim();
     if (typed.length === 0) {
-      said.textContent = 'An email address, please.';
+      said.textContent = 'Укажите адрес электронной почты.';
       return;
     }
-    busy(save, 'Saving...', post('/api/email', { email: typed }));
+    busy(save, 'Сохранение...', post('/api/email', { email: typed }));
   });
   field.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') save.click();
@@ -167,7 +167,7 @@ export function buildEmailNotice(
   if (account.email === null) {
     note.appendChild(row);
   } else {
-    const change = el('button', 'mail-act', 'Use a different address');
+    const change = el('button', 'mail-act', 'Использовать другой адрес');
     change.type = 'button';
     change.addEventListener('click', () => {
       change.replaceWith(row);

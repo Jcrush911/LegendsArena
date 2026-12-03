@@ -293,19 +293,19 @@ export function showHome(
         }),
       );
     const barSections: HomeSection[] = [
-      { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
-      { key: 'ladder', label: 'Ladder', open: () => showLadder() },
-      { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Forge', open: showForge },
-      { key: 'gallery', label: 'Gallery', open: () => showGallery() },
+      { key: 'news', label: 'Новости', mark: isFresh(allNews(), Date.now()), open: showNews },
+      { key: 'ladder', label: 'Рейтинг', open: () => showLadder() },
+      { key: 'academy', label: 'Академия', open: () => showAcademy() },
+      { key: 'forge', label: 'Кузница', open: showForge },
+      { key: 'gallery', label: 'Галерея', open: () => showGallery() },
       {
         key: 'champions',
-        label: 'Champions',
+        label: 'Герои',
         open: () => sections.open('champions', spending(openRosterBrowser)),
       },
       {
         key: 'shop',
-        label: 'Shop',
+        label: 'Магазин',
         open: () => sections.open('shop', spending(openCosmeticShop)),
       },
     ];

@@ -9,6 +9,7 @@ import type { Places } from './ladder_card';
 import { el } from './menu';
 import type { Bar } from './page';
 import { emblem } from './tier_emblem';
+import { t } from './i18n';
 
 const CSS = `${BALANCE_CSS}
 /* The two balances, between the sections and the account: what the
@@ -130,7 +131,7 @@ export function mountHomeBar(bar: Bar, o: HomeBarOptions): HomeBar {
       if (!places || !account.isConnected) return;
       const hand = places.hand;
       const tier = tierOf(hand.rating);
-      place.append(el('b', '', tier.name), el('span', '', String(hand.rating)));
+      place.append(el('b', '', t(tier.name)), el('span', '', String(hand.rating)));
       account.prepend(emblem(tier, 30));
     })
     .catch(() => {});

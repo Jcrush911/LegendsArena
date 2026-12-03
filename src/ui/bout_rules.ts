@@ -21,7 +21,7 @@ export interface BoutRules {
   // comes back (ui/royale_return.ts).
   returnGlobe: boolean;
   // The wash's title over a dead champion.
-  wash: 'SLAIN' | 'OUT';
+  wash: 'ПОГИБ' | 'ВЫБЫЛ';
   // The camera that runs while the champion is down: Respawn's Death beat
   // (game/death_beat.ts) or One life's watch (game/crew_watch.ts).
   camera: BoutCamera;
@@ -35,7 +35,7 @@ export function boutRules(variant: RoyaleVariant, kind: Pick<BoutKind, 'hud'>): 
   return {
     variant,
     returnGlobe: respawn,
-    wash: respawn ? 'SLAIN' : 'OUT',
+    wash: respawn ? 'ПОГИБ' : 'ВЫБЫЛ',
     camera: respawn ? 'beat' : 'crew',
     countWord: kind.hud.word,
     countPlace: kind.hud.place,
