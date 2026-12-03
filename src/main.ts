@@ -120,6 +120,7 @@ import { takeDiscordResult } from './ui/discord_entry';
 import { takeConfirmResult } from './ui/email_status';
 import { preloadBackdrop } from './ui/home_backdrop';
 import { HOME_SECTION_KEYS, type HomeChoice, showHome } from './ui/home_screen';
+import { setGameLanguage } from './ui/i18n';
 import { showLanding } from './ui/landing';
 import type { LandingPlay } from './ui/landing_modes';
 import {
@@ -2388,6 +2389,8 @@ async function boot(): Promise<void> {
 // A dev harness for the battle royale's screens (game/royale_demo.ts):
 // ?royale-ui-demo on the dev server feeds mock state to the HUD and the end
 // screens. import.meta.env.DEV is false in a build, which drops the import.
+setGameLanguage('ru');
+
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('royale-ui-demo')) {
   installVersionedLoading();
   void import('./game/royale_demo').then((demo) => demo.runRoyaleDemo(container));

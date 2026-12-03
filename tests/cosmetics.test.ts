@@ -1,0 +1,37 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { AccountRegistry, selfAccount } from '../server/accounts';
+import { COSMETIC_FRAMES } from '../server/cosmetics';
+
+const dirs:string[]=[];
+function file(){const dir=mkdtempSync(path.join(tmpdir(),'la-cosmetics-'));dirs.push(dir);return path.join(dir,'accounts.json');}
+afterEach(()=>{for(const dir of dirs.splice(0))rmSync(dir,{recursive:true,force:true});});
+function account(registry:AccountRegistry){const result=registry.register('FrameHero','a good password','',100);if(!result.ok)throw new Error(result.error);return result.value;}
+
+describe('cosmetic frames',()=>{
+ it('has unique, priced, cosmetic-only frame entries',()=>{
+  expect(new Set(COSMETIC_FRAMES.map(x=>x.id)).size).toBe(COSMETIC_FRAMES.length);
+  expect(COSMETIC_FRAMES.every(x=>x.price>0&&x.color.startsWith('#'))).toBe(true);
+ });
+ it('charges the server-owned price, persists ownership and equips only owned frames',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,1000,null);
+  const item=COSMETIC_FRAMES[0]!;const bought=registry.buyFrame(player.id,item.id);
+  expect(bought).toEqual({ok:true,value:1000-item.price});
+  expect(registry.equipFrame(player.id,item.id)).toBe(true);
+  expect(registry.equipFrame(player.id,'frame_not_owned')).toBe(false);
+  const reloaded=new AccountRegistry(pathToFile);const self=selfAccount(reloaded.findById(player.id)!);
+  expect(self.cosmetics).toContain(item.id);expect(self.equippedFrame).toBe(item.id);
+  expect(self.laurels).toBe(1000-item.price);
+ });
+ it('refuses repeat purchases and purchases above the balance',()=>{
+  const registry=new AccountRegistry(file());const player=account(registry);
+  const item=COSMETIC_FRAMES.at(-1)!;
+  expect(registry.buyFrame(player.id,item.id)).toEqual({ok:false,error:'not_enough_laurels'});
+  registry.seedLaurels(player.id,item.price,null);
+  expect(registry.buyFrame(player.id,item.id)).toEqual({ok:true,value:0});
+  expect(registry.buyFrame(player.id,item.id)).toEqual({ok:false,error:'already_owned'});
+ });
+});

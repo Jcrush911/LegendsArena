@@ -20,6 +20,7 @@ import { buildDiscordWelcome } from './discord_welcome';
 import { buildEmailNotice, type ConfirmResult } from './email_status';
 import { openForgeEditor } from './forge_editor';
 import { openGallery } from './gallery';
+import { openCosmeticShop } from './cosmetic_shop';
 import { startBackdrop } from './home_backdrop';
 import { type HomeSection, mountHomeBar } from './home_bar';
 import { buildHomePanels } from './home_panels';
@@ -52,6 +53,16 @@ const CSS = `
   margin-top: auto; padding-top: 26px; }
 .home-foot .pg-stats { margin: 0; }
 .home-foot .pg-stat b { font-size: 15px; }
+.home-shop-entry { display:flex; align-items:center; justify-content:space-between; gap:14px;
+  width:100%; margin:0 0 18px; padding:14px 18px; border:1px solid #9a7c3b;
+  border-radius:12px; color:#f5dda0; text-align:left; cursor:pointer;
+  background:linear-gradient(105deg,rgba(92,67,24,.55),rgba(20,32,56,.92));
+  box-shadow:0 8px 24px rgba(0,0,0,.22); }
+.home-shop-entry:hover { border-color:#f0d78e; filter:brightness(1.12); }
+.home-shop-entry strong { display:block; font-size:16px; letter-spacing:.4px; }
+.home-shop-entry small { display:block; margin-top:3px; color:#c4b17e; font-size:12px; }
+.home-shop-entry .home-shop-gem { font-size:27px; flex:none; }
+@media(max-width:560px){.home-shop-entry{margin-bottom:14px;padding:12px 14px}.home-shop-entry strong{font-size:15px}}
 `;
 
 let cssInstalled = false;
@@ -74,6 +85,7 @@ export const HOME_SECTION_KEYS = [
   'forge',
   'gallery',
   'champions',
+  'shop',
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
@@ -291,6 +303,11 @@ export function showHome(
         label: 'Champions',
         open: () => sections.open('champions', spending(openRosterBrowser)),
       },
+      {
+        key: 'shop',
+        label: 'Shop',
+        open: () => sections.open('shop', spending(openCosmeticShop)),
+      },
     ];
     const showAccount = (): void =>
       openDrawer(() =>
@@ -339,7 +356,14 @@ export function showHome(
     };
     const royaleTiles = buildRoyaleTiles(onRoyale);
     const main = el('section', 'home-main');
+    const shopEntry = el('button', 'home-shop-entry');
+    shopEntry.type = 'button';
+    shopEntry.innerHTML = '<span><strong>Магазин кристаллов</strong><small>Рамки профиля и украшения за Кристаллы Арены</small></span><span class="home-shop-gem" aria-hidden="true">💎</span>';
+    shopEntry.addEventListener('click', () =>
+      sections.open('shop', spending(openCosmeticShop)),
+    );
     main.append(
+      shopEntry,
       el('h2', 'home-kicker', ROYALE_LABEL),
       royaleTiles.root,
       el('h2', 'home-kicker', CLASSIC_TITLE),

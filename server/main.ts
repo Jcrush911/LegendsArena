@@ -30,6 +30,7 @@ import { validatePlaybook } from '../src/sim/playbook/validate';
 import { TWO_TEAMS } from '../src/sim/teams';
 import { DT } from '../src/sim/types';
 import { foldName, nameErrorMessage } from './account_name';
+import { COSMETIC_FRAMES } from './cosmetics';
 import {
   type Account,
   AccountRegistry,
@@ -2004,6 +2005,42 @@ const server = http.createServer(async (req, res) => {
           laurels: out.value,
           collection: registry.collection(me.id),
         });
+        return;
+      }
+      if (url === '/api/cosmetics') {
+        sendJson(res, 200, {
+          laurels: registry.laurels(me.id),
+          owned: registry.findById(me.id)?.cosmetics ?? [],
+          equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
+          items: COSMETIC_FRAMES,
+        });
+        return;
+      }
+      if (url === '/api/cosmetics/buy' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const frameId = typeof body?.frameId === 'string' ? body.frameId : '';
+        const out = registry.buyFrame(me.id, frameId);
+        if (!out.ok) {
+          const messages = {
+            unknown_account: 'Аккаунт не найден.',
+            not_for_sale: 'Этот предмет сейчас недоступен.',
+            already_owned: 'Этот предмет уже куплен.',
+            not_enough_laurels: 'Недостаточно кристаллов Арены.',
+          } as const;
+          sendJson(res, 400, { error: messages[out.error] });
+          return;
+        }
+        sendJson(res, 200, { laurels: out.value, owned: registry.findById(me.id)?.cosmetics ?? [] });
+        return;
+      }
+      if (url === '/api/cosmetics/equip' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const frameId = body?.frameId === null ? null : typeof body?.frameId === 'string' ? body.frameId : undefined;
+        if (frameId === undefined || !registry.equipFrame(me.id, frameId)) {
+          sendJson(res, 400, { error: 'Сначала купите эту рамку.' });
+          return;
+        }
+        sendJson(res, 200, { equippedFrame: frameId });
         return;
       }
       // --- bots on the account (ADR 0013): the Academy's store ---

@@ -422,6 +422,7 @@ describe('api methods', () => {
   const READ_ONLY = new Set([
     '/api/me',
     '/api/collection',
+    '/api/cosmetics',
     '/api/bots',
     '/api/public/stats',
     '/api/public/build',
