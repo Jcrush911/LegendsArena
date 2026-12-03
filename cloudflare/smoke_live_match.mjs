@@ -20,7 +20,7 @@ async function session(name) {
 
 function connect(cookie, label) {
   const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: cookie } });
-  const state = { socket, label, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
+  const state = { socket, label, selectStarted: false, pickSent: false, started: false, snapshot: false, ack: false, selfUnitId: null, messages: [] };
   socket.on('error', (error) => { state.error = error.message; });
   socket.on('unexpected-response', (_request, response) => { state.error = 'WebSocket HTTP ' + response.statusCode; response.resume(); });
   socket.on('open', () => {
@@ -32,6 +32,13 @@ function connect(cookie, label) {
     try { message = JSON.parse(String(raw)); } catch { return; }
     state.messages.push(message);
     if (message.t === 'error') state.error = message.message;
+    if (message.t === 'select_start') {
+      state.selectStarted = true;
+      if (!state.pickSent) {
+        state.pickSent = true;
+        socket.send(JSON.stringify({ t: 'pick', championId: 'fenn', sigils: ['riftstep', 'mend'], skin: 0, lane: 'mid' }));
+      }
+    }
     if (message.t === 'match_start') {
       state.started = true;
       state.selfUnitId = message.selfUnitId;
@@ -59,15 +66,16 @@ async function waitFor(predicate, players, description, timeoutMs = 20000) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error('Timed out waiting for ' + description + ': ' + JSON.stringify(players.map((p) => ({
-    label: p.label, started: p.started, snapshot: p.snapshot, ack: p.ack, error: p.error,
+    label: p.label, selectStarted: p.selectStarted, started: p.started, snapshot: p.snapshot, ack: p.ack, error: p.error,
   }))));
 }
 
 const first = connect(await session('la' + suffix + 'a'), 'player A');
-await waitFor(() => first.started && first.snapshot, [first], 'first player match start and snapshot');
+await waitFor(() => first.selectStarted, [first], 'first player champion select');
 
 const second = connect(await session('la' + suffix + 'b'), 'player B');
-await waitFor(() => second.started && second.snapshot, [first, second], 'second player drop-in');
+await waitFor(() => second.selectStarted, [first, second], 'second player champion select');
+await waitFor(() => first.started && first.snapshot && second.started && second.snapshot, [first, second], 'both players locked into the same match');
 await waitFor(() => first.ack && second.snapshot, [first, second], 'authoritative movement acknowledgement');
 
 console.log(JSON.stringify({
@@ -79,6 +87,7 @@ console.log(JSON.stringify({
   firstSelfUnitId: first.selfUnitId,
   secondSelfUnitId: second.selfUnitId,
   movementAck: first.ack,
+  championSelect: [first.pickSent, second.pickSent],
   authoritativeSnapshots: [first.snapshot, second.snapshot],
 }));
 first.socket.close();
