@@ -72,7 +72,7 @@ export default {
   async fetch(request: Request, env: ProbeEnv): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/') return multiRoomTestPage();
-    if (url.pathname === '/protocol-test') return protocolTestPage();\n    if (url.pathname === '/protocol-test') return protocolTestPage();
+    if (url.pathname === '/protocol-test') return protocolTestPage();
     if (url.pathname === '/tick-test') return tickTestPage();
     if (url.pathname === '/multi-room-test') {
       if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
