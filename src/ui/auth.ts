@@ -215,8 +215,8 @@ export function buildAuthForm(
   root.append(tabs, name, email, password, error, go, alt, note, discordBox);
 
   const LABELS: Record<Mode, { go: string; busy: string }> = {
-    login: { go: 'Войти', busy: 'Signing in...' },
-    register: { go: 'Создать аккаунт', busy: 'Creating...' },
+    login: { go: 'Войти', busy: 'Входим...' },
+    register: { go: 'Создать аккаунт', busy: 'Создаём...' },
     forgot: { go: 'Отправить ссылку', busy: 'Отправляем...' },
   };
 
@@ -242,7 +242,7 @@ export function buildAuthForm(
     note.textContent =
       next === 'register'
         ? 'Имя: 3–16 символов, латинские буквы, цифры, _ и -. Почта не обязательна — её можно добавить ' +
-          'later, from your account, to be able to reset a forgotten password.'
+          'позже в настройках аккаунта, чтобы восстановить забытый пароль.'
         : next === 'forgot'
           ? 'Если к аккаунту привязана подтверждённая почта, на неё придёт ссылка для сброса пароля. ' +
             'Неподтверждённый адрес не может получать такие ссылки.'
