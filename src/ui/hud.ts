@@ -2139,7 +2139,7 @@ export class Hud {
     const endAgain = el(
       'button',
       'hud-menu-btn primary',
-      again === 'lobby' ? 'Back to the lobby' : 'Play again',
+      again === 'lobby' ? 'Вернуться в комнату' : 'Играть ещё раз',
     );
     endAgain.addEventListener('click', () => {
       // The rematch may reuse the last pick and skip the lock-in click, so
@@ -2974,7 +2974,7 @@ export class Hud {
         } else if (this.lastRingAscendant.get(clock.ring)) {
           // An Ascendant fell: whose Wrath moved forward this frame holds it.
           if (mineWrath > this.lastWrathMineUntil) {
-            this.announce('Your team holds the Wrath', WRATH_COLOR.css);
+            this.announce('Ваша команда владеет Гневом', WRATH_COLOR.css);
             playSfx('levelup');
             announceVoice('wrath_ours', true);
           } else if (enemyWrath > this.lastWrathEnemyUntil) {
@@ -3224,7 +3224,7 @@ export class Hud {
 
     const into = ITEM_LIST.filter((i) => (i.buildsFrom ?? []).includes(def.id));
     if (into.length > 0) {
-      d.appendChild(mk('hud-build-label', 'Builds into'));
+      d.appendChild(mk('hud-build-label', 'Из компонентов собирается'));
       const row = mk('hud-build-row');
       for (const item of into) row.appendChild(buildIcon(item.id, false));
       d.appendChild(row);
@@ -3251,8 +3251,8 @@ export class Hud {
     buy.disabled = !shopOk || u.gold < eff || full;
     buy.addEventListener('click', () => this.tryBuy(def.id));
     d.appendChild(buy);
-    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Return to your fountain to buy.'));
-    else if (full) d.appendChild(mk('hud-buy-why', `You carry ${DRAUGHT_CARRY} already.`));
+    if (!shopOk) d.appendChild(mk('hud-buy-why', 'Вернитесь к своему фонтану, чтобы купить предмет.'));
+    else if (full) d.appendChild(mk('hud-buy-why', `Вы уже несёте максимальное количество напитков: ${DRAUGHT_CARRY}.`));
     else if (u.gold < eff)
       d.appendChild(mk('hud-buy-why', `You need ${Math.ceil(eff - u.gold)} more gold.`));
   }
