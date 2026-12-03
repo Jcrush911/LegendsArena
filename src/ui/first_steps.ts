@@ -280,37 +280,37 @@ export function hideSteps(s: StepsState): StepsState {
 // two thumbs (game/settings.ts touchScheme).
 export type StepsInput = 'mouse' | 'tap' | 'thumbs';
 
-export const STEPS_TITLE = 'First steps';
-export const STEPS_HIDE = 'Hide guide';
+export const STEPS_TITLE = 'Первые шаги';
+export const STEPS_HIDE = 'Скрыть обучение';
 
 const MOUSE: Readonly<Record<StepId, string>> = {
-  learn: 'Learn your first spell: click the + on Q, W or E.',
-  low_health: 'Low health: back off, or press B to recall home and heal.',
-  spell: 'An enemy champion: press Q, W or E to cast at your cursor.',
-  last_hit: 'Hit enemy minions as their health runs out: the last hit pays gold and points.',
-  recall: 'Press B to recall: stand still a few seconds and you are home, healed, at the shop.',
-  tower: 'Enemy towers hit hard: let your minions walk in first.',
-  level_up: 'New level: click the + on a spell to make it stronger.',
-  go_shop: 'Gold to spend: press B to recall home, then buy the glowing item in the shop.',
-  gold: 'Gold to spend: press P, the glowing item suits your champion.',
-  goal: 'The goal: take the towers down a lane with your minions, then the enemy Sanctum.',
+  learn: 'Изучите первое умение: нажмите + рядом с Q, W или E.',
+  low_health: 'Мало здоровья: отступите или нажмите B, чтобы вернуться на базу и восстановиться.',
+  spell: 'Рядом вражеский герой: нажмите Q, W или E, чтобы применить умение в направлении курсора.',
+  last_hit: 'Добивайте вражеских миньонов: последний удар приносит золото и очки.',
+  recall: 'Нажмите B для возвращения: постойте несколько секунд неподвижно — и окажетесь на базе, восстановите здоровье и сможете купить предметы.',
+  tower: 'Вражеские башни наносят большой урон: сначала отправьте под них своих миньонов.',
+  level_up: 'Новый уровень: нажмите + рядом с умением, чтобы усилить его.',
+  go_shop: 'Есть золото для покупки: нажмите B, вернитесь на базу и купите подсвеченный предмет.',
+  gold: 'Есть золото для покупки: нажмите P и купите подсвеченный предмет, подходящий вашему герою.',
+  goal: 'Цель: вместе с миньонами уничтожьте башни на линии, а затем вражеское Святилище.',
 };
 
 const TOUCH: Readonly<Partial<Record<StepId, string>>> = {
-  learn: 'Learn your first spell: tap the + on a spell.',
-  low_health: 'Low health: back off, or tap Recall to go home and heal.',
-  recall: 'Tap Recall: stand still a few seconds and you are home, healed, at the shop.',
-  level_up: 'New level: tap the + on a spell to make it stronger.',
-  go_shop: 'Gold to spend: tap Recall to go home, then buy the glowing item in the Shop.',
-  gold: 'Gold to spend: tap Shop, the glowing item suits your champion.',
+  learn: 'Изучите первое умение: нажмите + рядом с ним.',
+  low_health: 'Мало здоровья: отступите или нажмите «На базу», чтобы восстановиться.',
+  recall: 'Нажмите «На базу» и постойте неподвижно несколько секунд, чтобы вернуться и восстановиться.',
+  level_up: 'Новый уровень: нажмите + рядом с умением, чтобы усилить его.',
+  go_shop: 'Есть золото для покупки: вернитесь на базу и купите подсвеченный предмет в магазине.',
+  gold: 'Есть золото для покупки: откройте магазин и купите подсвеченный предмет.',
 };
 
 export function stepLine(id: StepId, input: StepsInput): string {
   if (input === 'mouse') return MOUSE[id];
   if (id === 'spell') {
     return input === 'thumbs'
-      ? 'An enemy champion: tap a spell to cast it, or slide it to aim.'
-      : 'An enemy champion: tap a spell, then tap where to cast it.';
+      ? 'Рядом вражеский герой: нажмите умение или проведите пальцем, чтобы прицелиться.'
+      : 'Рядом вражеский герой: нажмите умение, затем укажите место его применения.';
   }
   return TOUCH[id] ?? MOUSE[id];
 }
