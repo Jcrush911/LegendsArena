@@ -27,7 +27,7 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
     ],
   },
   one_life: {
-    title: 'Побеждает последний выживший',
+    title: 'Побеждает последний',
     lines: [
       'Одна жизнь: гибель завершает матч',
       'Открывайте тайники для предметов',
@@ -42,8 +42,8 @@ const CREW_CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
     title: 'Побеждает команда с большим счётом',
     lines: [
       'Команда делит обзор и счёт',
-      'Open caches for your build',
-      'Stay in the light: the Dusk burns',
+      'Открывайте тайники для предметов',
+      'Держитесь света: Сумрак жжёт',
     ],
   },
   one_life: {
