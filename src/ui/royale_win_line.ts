@@ -46,7 +46,7 @@ export function winLine(
     if (r.cw) return compact ? CREW_ONE_LIFE_WINS : `${CREW_ONE_LIFE_WINS} · ${r.cw.n} команд`;
     return `${ONE_LIFE_WINS} · ${r.alive} осталось`;
   }
-  const parts = [r.cw ? CREW_RESPAWN_WINS : RESPAWN_WINS, `осталось ${clockText(r.end - time)}`];
+  const parts = [r.cw ? CREW_RESPAWN_WINS : RESPAWN_WINS, clockText(r.end - time)];
   if (!compact && r.rk !== undefined && r.rk > 0) {
     parts.push(r.cw ? `команда №${r.rk}` : `№${r.rk}`);
   }
