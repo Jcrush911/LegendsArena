@@ -27,7 +27,7 @@ const CARDS: Readonly<Record<RoyaleVariant, WinCardWords>> = {
     ],
   },
   one_life: {
-    title: 'Побеждает последний',
+    title: 'Последний выживший',
     lines: [
       'Одна жизнь: гибель завершает матч',
       'Открывайте тайники для предметов',
