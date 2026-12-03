@@ -12,6 +12,7 @@ import { ITEM_PASSIVES } from '../sim/content/item_passives';
 import { ITEMS, type ItemDef, type ItemStats } from '../sim/content/items';
 import type { SigilDef } from '../sim/content/sigils';
 import type { AbilityKey } from '../sim/types';
+import { t } from './i18n';
 
 const pct = (v: number): string => `${Math.round(v * 100)}%`;
 const span = (cls: string, text: string): string => `<span class="${cls}">${text}</span>`;
@@ -316,7 +317,7 @@ function describeCast(spec: CastSpec, castRange: number): string[] {
 }
 
 export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
-  const lines = [`${escapeAuthored(def.name)} (${key})`];
+  const lines = [`${escapeAuthored(t(def.name))} (${key})`];
   // The flavor line first, the story; the mechanics follow in the game's
   // own words, derived, the same for every champion.
   if (def.flavor) lines.push(span('tt-flavor', escapeAuthored(def.flavor)));
@@ -347,7 +348,7 @@ export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
 
 export function describeSigil(def: SigilDef): string[] {
   return [
-    `${def.name} (знак)`,
+    `${t(def.name)} (знак)`,
     `Перезарядка: ${def.cooldown} с.`,
     ...describeCast(def.spec, def.castRange),
   ];
@@ -370,13 +371,13 @@ export function statLabel(s: ItemStats): string {
 }
 
 export function describeItem(def: ItemDef, statLine: string): string[] {
-  const lines = [`${def.name} (${def.cost} зол.)`];
+  const lines = [`${t(def.name)} (${def.cost} зол.)`];
   if (statLine) lines.push(statLine);
   if (def.drink) {
     lines.push(`Зелье: восстанавливает ${def.drink.heal} здоровья за ${def.drink.seconds} с. Можно использовать по одному.`);
   }
   const passive = ITEM_PASSIVES[def.id];
-  if (passive) lines.push(`Пассивный эффект, ${passive.name}: ${passive.description}`);
+  if (passive) lines.push(`Пассивный эффект, ${t(passive.name)}: ${t(passive.description)}`);
   if (def.buildsFrom) {
     const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
     lines.push(`Собирается из: ${names.join(' + ')}.`);
