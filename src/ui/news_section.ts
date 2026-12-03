@@ -101,7 +101,7 @@ export interface NewsOptions {
 
 // An event's time, as the reader's browser tells it.
 function eventTime(at: string): string {
-  return new Date(at).toLocaleString(undefined, {
+  return new Date(at).toLocaleString('ru-RU', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
