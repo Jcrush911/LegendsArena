@@ -615,6 +615,19 @@ const RU: Record<string, string> = {
   'A quick little prankster of the brush: unseen until it strikes, it leaves pods for careless feet.': 'Ловкий засадный стрелок: скрывается в кустах и оставляет ловушки для невнимательных врагов.',
   'A duelist who names one enemy and rings the two of them in stone.': 'Дуэлянт, выбирающий одного врага и заключающий обоих в каменный круг.',
   'A hooded lamplighter who trades places: a friend pulled out, a foe pulled in.': 'Таинственный хранитель фонаря: вытаскивает союзника из опасности и притягивает врага.',
+  'Shieldskin': 'Кожа щита',
+  'Heat': 'Жар',
+  'Barbed Marks': 'Колючие метки',
+  'Opportunist': 'Охотник за шансом',
+  'Mistborne': 'Рождённая туманом',
+  'Deadstill': 'Неподвижная цель',
+  'Twinshot': 'Двойной выстрел',
+  'Spring Tide': 'Весенний прилив',
+  'Bulwark Aura': 'Аура бастиона',
+  'Rend': 'Разрыв',
+  'Lie Low': 'Затаиться',
+  'Sworn': 'Клятва',
+  'Homeward Glow': 'Домашнее сияние',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
