@@ -30,7 +30,7 @@ export const WIN_ROW_GAP_PX = 6;
 export const WIN_LINE_EM_PER_CHAR = 0.6;
 
 export const RESPAWN_WINS = 'Устранения решают';
-export const ONE_LIFE_WINS = 'Побеждает последний';
+export const ONE_LIFE_WINS = 'Последний выживший';
 export const CREW_RESPAWN_WINS = 'Командные устранения';
 export const CREW_ONE_LIFE_WINS = 'Последняя команда побеждает';
 
