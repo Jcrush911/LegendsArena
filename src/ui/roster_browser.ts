@@ -268,9 +268,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
       // Digits only here: the mark on the button above has already said
       // which unit this is, and a sentence with two marks in it reads as
       // a receipt.
-      note.textContent = `${format(state.laurels)} of ${format(price)}: about ${away} more won match${
-        away > 1 ? 'es' : ''
-      }.`;
+      note.textContent = `${format(state.laurels)} из ${format(price)} лавров: ещё примерно ${away} победных матчей`;
     }
     btn.addEventListener('click', () => {
       btn.disabled = true;
