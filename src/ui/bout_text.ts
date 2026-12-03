@@ -28,7 +28,7 @@ const BOUT_RU: Readonly<Record<string, { name: string; rule: string; word: strin
     'Тайник — 1, золото — 2, семя — 3',
     'Победа отнимает добычу врага',
   ] },
-  emberstray: { name: 'Эмберстрей', rule: 'Дольше в Свете', word: 'в Свете', card: [
+  emberstray: { name: 'Эмберстрей', rule: 'Дольше в Свете', word: 'с в Свете', card: [
     'Дольше оставайтесь в Свете',
     'Следуйте за движущимся Светом',
     'Вытесняйте врагов из Света',
