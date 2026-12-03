@@ -641,6 +641,13 @@ const RU: Record<string, string> = {
   'After keeping still for 1.5 seconds, or keeping to one brush as long, Nisk is hidden from enemies until it acts, moves in the open or leaves the brush; taking damage restarts the count. Its first attack out of hiding swings 60 percent faster, for 2.5 seconds. Once Hightail is learned Nisk is always a little faster: 4 percent, one more per rank.': 'Если Ниск стоит неподвижно 1,5 секунды или остаётся в одних кустах столько же времени, он скрывается от врагов, пока не атакует, не выйдет на открытое место или не покинет кусты. Получение урона запускает отсчёт заново. Первая атака из скрытности на 2,5 секунды становится на 60% быстрее. После изучения «Быстрого отхода» скорость Ниска постоянно повышена на 4% и растёт с каждым рангом.',
   'The first enemy champion he damages becomes his Sworn for 8 seconds, renewed by every hit. He moves faster near his Sworn and deals it more damage; a takedown on it heals him and refreshes Lance Drive.': 'Первый вражеский герой, которому он наносит урон, становится его Клятвенным на 8 секунд. Каждое попадание обновляет эффект. Рядом с Клятвенным Острэнд быстрее передвигается и наносит ему больше урона. Устранение Клятвенного лечит Острэнда и перезаряжает «Рывок копья».',
   'Ysmer and allied champions within 6 of her move 20 percent faster while under 35 percent health.': 'Исмер и союзные герои в радиусе 6 единиц передвигаются на 20% быстрее, если их здоровье ниже 35%.',
+  'A new bot': 'Новый бот',
+  'Create': 'Создать',
+  'Skin': 'Облик',
+  'when ': 'если ',
+  ' then ': ' затем ',
+  ' do ': ' то ',
+  'name': 'название',
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
