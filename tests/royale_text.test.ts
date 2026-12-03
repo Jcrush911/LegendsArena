@@ -269,14 +269,14 @@ describe('the notices and the places', () => {
       text: '+ Железный клинок · +10 физический урон',
       completed: false,
     });
-    expect(lootNotice('swift_fang').text).toBe('+ Swift Fang · +12% скорость атаки');
-    expect(lootNotice('heart_gem').text).toBe('+ Heart Gem · +150 здоровье');
+    expect(lootNotice('swift_fang').text).toBe('+ Быстрый клык · +12% скорость атаки');
+    expect(lootNotice('heart_gem').text).toBe('+ Сердечный самоцвет · +150 здоровье');
   });
 
   it('says a finished item completed, with its passive, and never a component', () => {
     expect(completedText(ITEMS.iron_blade!)).toBeNull();
     expect(completedText(ITEMS.doombrand!)).toBe(
-      'Собрано: Doombrand · Deathmark, +12% урона по целям с уровнем здоровья ниже 30%',
+      'Собрано: Печать погибели · Метка смерти, +12% урона по целям с уровнем здоровья ниже 30%',
     );
     expect(lootNotice('doombrand').completed).toBe(true);
     // No passive: what it adds over its parts (two Iron Blades into 56).
@@ -287,12 +287,12 @@ describe('the notices and the places', () => {
   it("says only the item and its passive's name on a phone, where the long line wraps", () => {
     expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Печать погибели · Метка смерти');
     expect(lootNotice('doombrand', true)).toEqual({
-      text: 'Собрано: Doombrand · Deathmark',
+      text: 'Собрано: Печать погибели · Метка смерти',
       completed: true,
     });
     expect(completedText(ITEMS.warbrand!, true)).toBe('Собрано: Клеймо войны');
     // A component's line is short already.
-    expect(lootNotice('iron_blade', true).text).toBe('+ Iron Blade · +10 физический урон');
+    expect(lootNotice('iron_blade', true).text).toBe('+ Железный клинок · +10 физический урон');
   });
 
   it("keeps each passive's short line true to its description", () => {
@@ -451,8 +451,8 @@ describe('a Respawn death', () => {
   it('says what the life held, leaving a count of zero out', () => {
     expect(lifeLine(42.7, 1, 2)).toBe('Эта жизнь: 42 с · 1 устранение · 2 ассиста');
     expect(lifeLine(42, 0, 0)).toBe('Эта жизнь: 42 с');
-    expect(lifeLine(8.8, 0, 1)).toBe('This life: 8 с · 1 assist');
-    expect(lifeLine(125, 3, 0)).toBe('This life: 2:05 · 3 устранения');
+    expect(lifeLine(8.8, 0, 1)).toBe('Эта жизнь: 8 с · 1 ассист');
+    expect(lifeLine(125, 3, 0)).toBe('Эта жизнь: 2:05 · 3 устранения');
     expect(lifeLine(-1, 0, 0)).toBe('Эта жизнь: 0 с');
   });
 });
