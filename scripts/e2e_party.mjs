@@ -91,8 +91,8 @@ const run = async () => {
   const guest = await newContextPage(browser);
   guest.on('pageerror', (e) => errors.push(`guest: ${e}`));
   await guest.goto(`${URL}/?join=${code}&quality=low`, { waitUntil: 'load' });
-  await waitFor(guest, findBtn('Join the lobby'), 'the invitation card');
-  await clickButton(guest, 'Join the lobby');
+  await waitFor(guest, findBtn('Войти в комнату'), 'the invitation card');
+  await clickButton(guest, 'Войти в комнату');
   await waitFor(
     guest,
     `${LOBBY_UP} && document.body.textContent.includes('(you)')`,
@@ -120,8 +120,8 @@ const run = async () => {
     ['friend', friend],
     ['guest', guest],
   ]) {
-    await waitFor(page, findBtn('Start now with bots'), `${label} on the queue screen`);
-    if (!(await page.evaluate(findBtn('Back to the lobby')))) {
+    await waitFor(page, findBtn('Начать сейчас с ботами'), `${label} on the queue screen`);
+    if (!(await page.evaluate(findBtn('Вернуться в комнату')))) {
       throw new Error(`${label}: the party queue offers no Back to the lobby`);
     }
   }
@@ -132,7 +132,7 @@ const run = async () => {
   console.log('party of three queued together');
 
   // The FRIEND (not the host) opts into the bot fill: the whole party goes.
-  await clickButton(friend, 'Start now with bots');
+  await clickButton(friend, 'Начать сейчас с ботами');
   for (const [label, page] of [
     ['host', host],
     ['friend', friend],
@@ -165,7 +165,7 @@ const run = async () => {
   // host leaves and the match is reaped, the old link opens the lobby again.
   await host.keyboard.press('Escape');
   await sleep(300);
-  await clickButton(host, 'Leave match');
+  await clickButton(host, 'Покинуть матч');
   await sleep(65000);
   await host.goto(`${URL}/?join=${code}&quality=low`, { waitUntil: 'load' });
   await waitFor(
