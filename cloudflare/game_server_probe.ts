@@ -76,7 +76,7 @@ function abilityTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena all abilities test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — all abilities protocol test</h2><p id="status">Opening 10 clients; learning and casting Q/W/E/R…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
 const keys=['Q','W','E','R'],room='abilities-'+Date.now(),sockets=[];
-const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,foeId:null,ack:0}));
+const state=Array.from({length:10},()=>({opened:false,started:false,ticks:0,selfId:null,foeId:null,isTester:false,ack:0}));
 let finished=false;
 const tester=state[0],ranked={},castSeen={},learnSent={},castSentAt={},castAttempts={};let castCursor=0;
 function report(){
@@ -95,10 +95,10 @@ for(let i=0;i<10;i++){
  ws.onopen=()=>{state[i].opened=true;report()};
  ws.onmessage=e=>{
   let m;try{m=JSON.parse(e.data)}catch{return}
-  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;state[i].foeId=m.combatTargetId??null;}
+  if(m.t==='match_start'){state[i].started=true;state[i].selfId=m.selfUnitId;state[i].foeId=m.combatTargetId??null;state[i].isTester=m.combatTargetId!==undefined;}
   if(m.t==='snap'){
    state[i].ticks++;
-   if(i===0&&m.self){
+   if(state[i].isTester&&m.self){
     for(const k of keys) if((m.self.abilityRanks||{})[k]>=1) ranked[k]=true;
     const nextLearn=keys.find(k=>!ranked[k]&&!learnSent[k]);
     if(nextLearn){learnSent[nextLearn]=true;ws.send(JSON.stringify({t:'skill',key:nextLearn}));}
@@ -118,7 +118,7 @@ for(let i=0;i<10;i++){
      }
     }
    }
-   if(i===0&&Array.isArray(m.events)) for(const k of keys)
+   if(state[i].isTester&&Array.isArray(m.events)) for(const k of keys)
     if(m.events.some(v=>v.e==='cast'&&v.unitId===state[i].selfId&&v.k===k)) castSeen[k]=true;
   }
   report();
