@@ -39,6 +39,20 @@ fetch('/multi-room-test?rooms=5&players=10&durationMs=5000',{cache:'no-store'}).
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+
+function protocolTestPage(): Response {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena live protocol test</title><body style="font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px"><h2>Legends Arena — live game protocol test</h2><p id="status">Connecting 10 clients to one authoritative 5v5 room…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
+const status=document.querySelector('#status'),log=document.querySelector('#log');
+const total=10, states=Array.from({length:total},()=>({start:false,snap:false,ack:false,ws:null}));
+let finished=false;
+function render(){const ready=states.filter(s=>s.start&&s.snap&&s.ack).length;status.textContent=ready===total?'PASS: 10/10 protocol clients received match_start, snapshots and command acknowledgements':ready+'/'+total+' clients completed protocol handshake';}
+function finish(){if(finished)return;finished=true;const report={passed:states.every(s=>s.start&&s.snap&&s.ack),clients:total,matchStart:states.filter(s=>s.start).length,initialSnapshots:states.filter(s=>s.snap).length,commandsAcknowledged:states.filter(s=>s.ack).length,protocol:'ClientMsg JSON → authoritative Sim → team-scoped ServerMsg snap'};log.textContent=JSON.stringify(report,null,2);render();}
+states.forEach((s,i)=>{const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room=live-protocol-5v5&mode=protocol');s.ws=ws;let sent=false;ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.t==='match_start'){s.start=true;}if(m.t==='snap'){if(!s.snap){s.snap=true;if(!sent){sent=true;ws.send(JSON.stringify({t:'stop',n:1}));}}else if(m.self&&m.self.ack>=1){s.ack=true;}}render();if(states.every(x=>x.start&&x.snap&&x.ack))finish();};ws.onerror=()=>{log.textContent+='client '+(i+1)+': WebSocket error\n'};});
+setTimeout(()=>{if(!finished){finish();}},12000);
+</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 function tickTestPage(): Response {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legends Arena 20 Hz probe</title><body style="font:16px system-ui;max-width:720px;margin:32px auto;padding:0 16px"><h2>Legends Arena — real simulation tick test</h2><p id="status">Connecting…</p><pre id="log" style="white-space:pre-wrap;background:#eee;padding:12px;border-radius:8px"></pre><script>
 const status=document.querySelector('#status'),log=document.querySelector('#log');
@@ -58,6 +72,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/') return multiRoomTestPage();
     if (url.pathname === '/tick-test') return tickTestPage();
+    if (url.pathname === '/protocol-test') return protocolTestPage();
     if (url.pathname === '/multi-room-test') {
       if (request.method !== 'GET') return json({ error: 'GET required' }, 405);
       const rooms = Math.max(1, Math.min(5, Number(url.searchParams.get('rooms')) || 5));
@@ -104,6 +119,9 @@ export class MatchRoomProbe {
   private readonly env: ProbeEnv;
   private tickInterval: ReturnType<typeof setInterval> | null = null;
   private activeSimulation: Awaited<ReturnType<typeof createCloudflareSimulation>> | null = null;
+  private protocolSimulation: any = null;
+  private readonly protocolSessions = new Map<WebSocket, { clientId: number; team: 0 | 1; unitId: number; known: Set<number>; ack: number; ackAt: number }>();
+  private protocolInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(state: any, env: ProbeEnv) {
     this.state = state;
@@ -117,7 +135,11 @@ export class MatchRoomProbe {
       const client = pair[0];
       const server = pair[1];
       this.state.acceptWebSocket(server);
-      server.send(JSON.stringify({ type: 'ready', roomId: this.state.id?.toString?.() ?? 'durable-object-room' }));
+      if (url.searchParams.get('mode') === 'protocol') {
+        await this.joinProtocolSession(server);
+      } else {
+        server.send(JSON.stringify({ type: 'ready', roomId: this.state.id?.toString?.() ?? 'durable-object-room' }));
+      }
       return new Response(null, { status: 101, webSocket: client });
     }
     if (url.pathname === '/load-test' && request.method === 'POST') {
@@ -182,9 +204,89 @@ export class MatchRoomProbe {
     return json({ ok: true, reused: false, ...report });
   }
 
+  private async joinProtocolSession(socket: WebSocket): Promise<void> {
+    if (!this.protocolSimulation) {
+      const [manifestResponse, layoutResponse, navigationResponse] = await Promise.all([
+        this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/manifest.json')),
+        this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/gameplay.json')),
+        this.env.ASSETS.fetch(new Request('https://assets.invalid/map/star-orchard/navigation.bin')),
+      ]);
+      if (!manifestResponse.ok || !layoutResponse.ok || !navigationResponse.ok) {
+        socket.send(JSON.stringify({ t: 'error', message: 'Map assets unavailable' }));
+        socket.close(1011, 'Map assets unavailable');
+        return;
+      }
+      const { assembleStarOrchard } = await import('../src/sim/content/star_orchard');
+      const { buildMatchSim } = await import('../src/net/replay');
+      const manifest = await manifestResponse.json();
+      const layout = await layoutResponse.json();
+      const orchard = assembleStarOrchard(layout as any, manifest as any, await navigationResponse.arrayBuffer());
+      const picks = Array.from({ length: 10 }, (_, i) => ({
+        name: 'Protocol player ' + (i + 1),
+        team: (i < 5 ? 0 : 1) as 0 | 1,
+        championId: 'fenn',
+        sigils: ['riftstep', 'mend'] as [string, string],
+      }));
+      const built = buildMatchSim(orchard, 20261203, picks);
+      this.protocolSimulation = { sim: built.sim, unitIds: built.unitIds, mapRevision: orchard.revision };
+    }
+    const clientId = this.protocolSessions.size + 1;
+    if (clientId > 10) {
+      socket.send(JSON.stringify({ t: 'error', message: 'Protocol room is full (10 seats)' }));
+      socket.close(1013, 'Room full');
+      return;
+    }
+    const team = (clientId <= 5 ? 0 : 1) as 0 | 1;
+    const unitId = this.protocolSimulation.unitIds[clientId - 1];
+    const session = { clientId, team, unitId, known: new Set<number>(), ack: 0, ackAt: 0 };
+    this.protocolSessions.set(socket, session);
+    socket.send(JSON.stringify({ t: 'welcome', clientId, name: 'Protocol player ' + clientId }));
+    socket.send(JSON.stringify({ t: 'match_start', selfUnitId: unitId, team }));
+    this.sendProtocolSnapshot(socket, session, []);
+    if (!this.protocolInterval) {
+      this.protocolInterval = setInterval(() => {
+        try {
+          const events = this.protocolSimulation.sim.tick();
+          for (const [peer, peerSession] of this.protocolSessions) {
+            this.sendProtocolSnapshot(peer, peerSession, events);
+          }
+        } catch (error) {
+          for (const peer of this.protocolSessions.keys()) {
+            try { peer.send(JSON.stringify({ t: 'error', message: error instanceof Error ? error.message : String(error) })); } catch {}
+          }
+          if (this.protocolInterval) clearInterval(this.protocolInterval);
+          this.protocolInterval = null;
+        }
+      }, 50);
+    }
+  }
+
+  private async sendProtocolSnapshot(
+    socket: WebSocket,
+    session: { team: 0 | 1; unitId: number; known: Set<number>; ack: number; ackAt: number },
+    events: readonly any[],
+  ): Promise<void> {
+    if (!this.protocolSimulation) return;
+    const { buildSnapshot } = await import('../server/snapshot');
+    const snap = buildSnapshot(
+      this.protocolSimulation.sim,
+      session.team,
+      session.unitId,
+      session.known,
+      events,
+      { ack: session.ack, ackAt: session.ackAt },
+    );
+    try { socket.send(JSON.stringify(snap)); } catch { /* disconnected */ }
+  }
+
   webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): void {
     if (typeof message !== 'string') {
       socket.send(JSON.stringify({ type: 'error', message: 'Only JSON text messages are supported by this probe' }));
+      return;
+    }
+    const protocolSession = this.protocolSessions.get(socket);
+    if (protocolSession) {
+      void this.handleProtocolMessage(socket, protocolSession, message);
       return;
     }
     let data: any;
@@ -197,6 +299,37 @@ export class MatchRoomProbe {
       return;
     }
     void this.startTickTest(socket, data.durationMs);
+  }
+
+  private async handleProtocolMessage(
+    socket: WebSocket,
+    session: { team: 0 | 1; unitId: number; known: Set<number>; ack: number; ackAt: number },
+    raw: string,
+  ): Promise<void> {
+    try {
+      const { parseClientMsg } = await import('../src/net/protocol');
+      const { applySimCommand } = await import('../src/net/replay');
+      const msg = parseClientMsg(raw);
+      if (!msg) {
+        socket.send(JSON.stringify({ t: 'error', message: 'Invalid client message' }));
+        return;
+      }
+      if (msg.t === 'probe') {
+        socket.send(JSON.stringify({ t: 'probe', n: msg.n, fps: msg.fps ?? null, q: msg.q ?? null }));
+        return;
+      }
+      if (msg.t === 'loaded' || msg.t === 'step') return;
+      if (msg.t === 'move' || msg.t === 'attack' || msg.t === 'attack_move' ||
+          msg.t === 'stop' || msg.t === 'recall' || msg.t === 'cast') {
+        if ('n' in msg && typeof msg.n === 'number' && Number.isSafeInteger(msg.n) && msg.n > session.ack) {
+          session.ack = msg.n;
+          session.ackAt = this.protocolSimulation.sim.time;
+        }
+      }
+      applySimCommand(this.protocolSimulation.sim, session.team, session.unitId, msg);
+    } catch (error) {
+      try { socket.send(JSON.stringify({ t: 'error', message: error instanceof Error ? error.message : String(error) })); } catch {}
+    }
   }
 
   private async startTickTest(socket: WebSocket, requestedDuration: unknown): Promise<void> {
@@ -270,6 +403,11 @@ export class MatchRoomProbe {
   }
 
   webSocketClose(socket: WebSocket, code: number, reason: string, wasClean: boolean): void {
+    this.protocolSessions.delete(socket);
+    if (this.protocolSessions.size === 0 && this.protocolInterval) {
+      clearInterval(this.protocolInterval);
+      this.protocolInterval = null;
+    }
     try { socket.close(code, reason); } catch { /* already closed */ }
   }
 
