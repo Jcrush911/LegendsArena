@@ -2064,11 +2064,11 @@ export class Hud {
       hideArmed = press.armed;
       clearTimeout(hideLapse);
       if (press.hide) {
-        stepsHide.textContent = STEPS_HIDE;
+        stepsHide.textContent = t(STEPS_HIDE);
         this.hideFirstSteps();
         return;
       }
-      stepsHide.textContent = STEPS_HIDE_SURE;
+      stepsHide.textContent = t(STEPS_HIDE_SURE);
       hideLapse = setTimeout(() => {
         hideArmed = null;
         stepsHide.textContent = STEPS_HIDE;
@@ -2626,8 +2626,8 @@ export class Hud {
         arrived: this.guide.arrived,
         again: this.laneCard.again === true,
       });
-      if (this.laneTitleEl.textContent !== call.title) this.laneTitleEl.textContent = call.title;
-      if (this.laneLineEl.textContent !== call.line) this.laneLineEl.textContent = call.line;
+      if (this.laneTitleEl.textContent !== call.title) this.laneTitleEl.textContent = t(call.title);
+      if (this.laneLineEl.textContent !== call.line) this.laneLineEl.textContent = t(call.line);
       this.laneCardEl.classList.toggle('still', !this.laneCardWalks());
     }
     this.laneCardEl.classList.toggle('on', visible);
@@ -2704,7 +2704,7 @@ export class Hud {
     const visible = id !== null && !view.covered && !view.dead;
     if (id !== null && visible) {
       const line = stepLine(id, this.stepsInput);
-      if (this.stepsLineEl.textContent !== line) this.stepsLineEl.textContent = line;
+      if (this.stepsLineEl.textContent !== line) this.stepsLineEl.textContent = t(line);
       this.stepsEl.classList.toggle(
         'below',
         this.laneCardEl.classList.contains('on') || this.nudgeEl.classList.contains('on'),
@@ -3246,7 +3246,7 @@ export class Hud {
     const buy = document.createElement('button');
     buy.type = 'button';
     buy.className = 'hud-buy';
-    buy.textContent = `Buy (${eff}g)`;
+    buy.textContent = `Купить (${eff} зол.)`;
     const full = def.drink !== undefined && !mayCarryDraught(u.items);
     buy.disabled = !shopOk || u.gold < eff || full;
     buy.addEventListener('click', () => this.tryBuy(def.id));
@@ -3368,7 +3368,7 @@ export class Hud {
       killer.textContent = killerName;
       killer.style.color = killerColor ?? '#c9d8ae';
       const middle = document.createElement('span');
-      middle.textContent = ' killed ';
+      middle.textContent = ' уничтожил ';
       const victim = document.createElement('span');
       victim.textContent = who(victimRow);
       victim.style.color = TEAM_TEXT_COLORS[this.look(victimRow.team)] ?? '#c9d8ae';
@@ -3512,7 +3512,7 @@ export class Hud {
     // Opening countdown and match milestones.
     if (!this.sawBattleBegin) {
       if (this.world.time < 10) {
-        this.announceEl.textContent = `Minions spawn in ${Math.ceil(10 - this.world.time)}s`;
+        this.announceEl.textContent = `Миньоны появятся через ${Math.ceil(10 - this.world.time)} с`;
         this.announceEl.style.opacity = '1';
       } else {
         this.sawBattleBegin = true;
@@ -3801,7 +3801,7 @@ export class Hud {
               : 'The glowing item suits your champion: Buy, or double-click an item.'
             : 'Click an item to inspect it; Buy or double-click to purchase.'
           : 'Browse anywhere; buying needs your fountain.';
-      this.shopGoldText.textContent = `${Math.floor(u.gold)}g`;
+      this.shopGoldText.textContent = `${Math.floor(u.gold)} зол.`;
       for (const item of [...ITEM_LIST, ...CONSUMABLE_LIST]) {
         const btn = this.itemButtons.get(item.id);
         if (btn) {
@@ -3847,7 +3847,7 @@ export class Hud {
         if (target.kind === 'champion' && target.championId) {
           this.targetPortrait.src = championPortraitUrl(target.championId, target.skin, tint);
           const row = this.world.scoreboard().find((r) => r.unitId === target.id);
-          this.targetName.textContent = `${row?.name ?? target.championId} (Lv ${target.level})`;
+          this.targetName.textContent = `${row?.name ?? target.championId} (ур. ${target.level})`;
         } else {
           const label =
             target.kind === 'tower'
@@ -3995,11 +3995,11 @@ export class Hud {
       this.endPlayed = true;
       playSfx(winner === this.selfTeam ? 'victory' : 'defeat');
       announceVoice(winner === this.selfTeam ? 'victory' : 'defeat', true);
-      this.endTitle.textContent = winner === this.selfTeam ? 'VICTORY' : 'DEFEAT';
+      this.endTitle.textContent = winner === this.selfTeam ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ';
       this.endHead.classList.toggle('won', winner === this.selfTeam);
       this.endTitle.style.color = winner === this.selfTeam ? '#8fd06a' : '#d06a6a';
       const total = Math.max(0, Math.floor(this.world.time));
-      this.endSub.textContent = `Match time ${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+      this.endSub.textContent = `Время матча: ${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
       // The same scoreboard the match was played with: same columns, same
       // builds, same layout, so the summary is the table you already know
       // rather than a thinner second one.
@@ -4011,7 +4011,7 @@ export class Hud {
         const box = document.createElement('div');
         box.className = `hud-score-team ${t === 0 ? 'blue' : 'red'}`;
         const h = document.createElement('h4');
-        h.textContent = t === winner ? `Team ${t + 1} (winner)` : `Team ${t + 1}`;
+        h.textContent = t === winner ? `Команда ${t + 1} (победитель)` : `Команда ${t + 1}`;
         box.appendChild(h);
         const body = document.createElement('div');
         renderScoreboardTeam(body, rows, t, this.selfId);
