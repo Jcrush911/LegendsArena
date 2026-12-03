@@ -45,15 +45,15 @@ export function affordable(state: CollectionState | null, championId: string): b
 export function standingLine(state: CollectionState | null, championId: string): string {
   switch (standingOf(state, championId)) {
     case 'owned':
-      return 'Yours';
+      return 'В коллекции';
     case 'rotation':
-      return 'Free this week';
+      return 'Бесплатно на этой неделе';
     default: {
       // The price without its noun: the caller wears the mark
       // (ui/balances.ts), so the unit is drawn rather than spelled and
       // this line stays a number the way a price tag is.
       const price = priceOf(state, championId);
-      return price === null ? 'Locked' : format(price);
+      return price === null ? 'Недоступен' : format(price);
     }
   }
 }
@@ -125,6 +125,6 @@ export async function recruit(championId: string): Promise<RecruitResult> {
     const error = raw && typeof raw.error === 'string' ? raw.error : 'That did not go through.';
     return { ok: false, error };
   } catch {
-    return { ok: false, error: 'The server did not answer.' };
+    return { ok: false, error: 'Сервер не ответил.' };
   }
 }
