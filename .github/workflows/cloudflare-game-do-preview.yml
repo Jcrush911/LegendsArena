@@ -66,3 +66,5 @@ jobs:
           done
           echo "Production Match core preview smoke test failed"
           exit 1
+      - name: Smoke-test authenticated two-player live match
+        run: node cloudflare/smoke_live_match.mjs
