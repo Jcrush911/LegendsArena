@@ -9,6 +9,8 @@
 // (ui/royale_hud.ts).
 
 import type { SnapDusk, SnapRoyale } from '../net/royale_wire';
+import { t } from './i18n';
+import { championDisplayName } from './champion_localization';
 import { ITEM_PASSIVES } from '../sim/content/item_passives';
 import { ITEMS, type ItemDef, type ItemStats } from '../sim/content/items';
 import { LAST_LIGHT_FACTOR, lastLightOn } from '../sim/royale/last_light';
@@ -147,7 +149,8 @@ export function royaleRecap(
   killer: { champion: string; level: number; hpShare: number } | null,
 ): string {
   if (!killer) return `Победил: ${killerName}`;
-  const champion = killer.champion.split(',')[0]?.trim() || killer.champion;
+  const championId = killer.champion.split(',')[0]?.trim() || killer.champion;
+  const champion = championDisplayName(championId.toLowerCase(), t(championId));
   const pct = Math.min(100, Math.max(1, Math.round(killer.hpShare * 100)));
   const body = champion === killerName ? `герой ${killer.level} уровня` : `${champion}, герой ${killer.level} уровня`;
   return `Вас победил ${killerName}: ${body}, здоровье ${pct}%`;
@@ -252,7 +255,8 @@ export function markBadge(
 // A loot notice: the piece, and what it adds, "+ Iron Blade · +10 attack
 // damage".
 export function lootText(itemName: string, gain = ''): string {
-  return gain ? `+ ${itemName} · ${gain}` : `+ ${itemName}`;
+  const name = t(itemName);
+  return gain ? `+ ${name} · ${gain}` : `+ ${name}`;
 }
 
 const STAT_WORDS: readonly [keyof ItemStats, string, boolean][] = [
@@ -299,16 +303,16 @@ export function itemGain(def: ItemDef): ItemStats {
 // A finished item's signature, in a line a phone holds; the passive's own
 // description is the fallback (src/sim/content/item_passives.ts).
 const PASSIVE_SHORT: Readonly<Record<string, string>> = {
-  worldheart: '2% health a second after 5 s unhurt',
-  doombrand: '+12% damage to targets under 30%',
-  skyshear: '+12% move speed for 1.5 s on champion hits',
-  tempest_core: '+12% ability damage to targets above 70%',
+  worldheart: '2% здоровья в секунду после 5 с без урона',
+  doombrand: '+12% урона по целям с уровнем здоровья ниже 30%',
+  skyshear: '+12% скорости передвижения на 1,5 с при попадании по героям',
+  tempest_core: '+12% урона умениями по целям с уровнем здоровья выше 70%',
 };
 
 export function passiveLine(itemId: string): string | null {
   const p = ITEM_PASSIVES[itemId];
   if (!p) return null;
-  return `${p.name}, ${PASSIVE_SHORT[itemId] ?? p.description.replace(/\.$/, '')}`;
+  return `${t(p.name)}, ${PASSIVE_SHORT[itemId] ?? t(p.description).replace(/\.$/, '')}`;
 }
 
 // An item finished from its components: "Completed: Doombrand · Deathmark,
@@ -318,9 +322,10 @@ export function passiveLine(itemId: string): string | null {
 export function completedText(def: ItemDef, compact = false): string | null {
   if (!def.buildsFrom || def.buildsFrom.length === 0) return null;
   const tail = compact
-    ? (ITEM_PASSIVES[def.id]?.name ?? null)
+    ? (ITEM_PASSIVES[def.id] ? t(ITEM_PASSIVES[def.id]!.name) : null)
     : (passiveLine(def.id) ?? statText(itemGain(def)));
-  return tail ? `Собрано: ${def.name} · ${tail}` : `Собрано: ${def.name}`;
+  const name = t(def.name);
+  return tail ? `Собрано: ${name} · ${tail}` : `Собрано: ${name}`;
 }
 
 // The loot notice for a piece by id: the plain line for a component, the
