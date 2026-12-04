@@ -85,7 +85,7 @@ function lift(): Status {
 describe('team chips', () => {
   it('name the Boon, the Wrath and the favors', () => {
     expect(aspectGlyph('might')).toBe('Мощь');
-    expect(aspectGlyph('swiftness')).toBe('Стремительность');
+    expect(aspectGlyph('swiftness')).toBe('Стрем.');
     expect(boonChipFace(8, 41.2, false)).toEqual({
       glyph: 'Бонус',
       sub: '42s',
