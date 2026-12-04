@@ -12,7 +12,6 @@ import { FORGED_ID_PATTERN, validateForged } from '../src/sim/forge/validate';
 import {
   BAKE_BASE,
   BAKE_PER_CLIP,
-  CREATION_IN_EMBERS,
   LEGACY_CREATION_IN_EMBERS,
   EMBER_PRICES,
   EMBERS_PER_WEEK,
