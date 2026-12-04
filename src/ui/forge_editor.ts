@@ -2255,7 +2255,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         const rebuild = el('button', 'fe-gen', t('Rebuild the 3D model')) as HTMLButtonElement;
         const blocker = forgeBlocker();
         rebuild.disabled = blocker !== null;
-        rebuild.title = blocker ? t(blocker) : `Пересоздаёт модель по выбранному образцу и добавляет скелет. Стоимость: ${format(buildPrice())} искр.`;
+        rebuild.title = blocker ? t(blocker) : `Пересоздаёт модель по выбранному образцу и добавляет скелет. Стоимость: ${format(buildPrice())} Эмберов.`;
         rebuild.addEventListener('click', () => runForge());
         right.append(rebuild);
       }
@@ -2277,7 +2277,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           const claim = pricedBtn('fe-gen', 'Forge the 3D weapon', 'weapon');
           claim.disabled = busy || finalizing || animating || !chosenOf('weapon');
           claim.title = chosenOf('weapon')
-            ? `Создаёт 3D-оружие по выбранному изображению. Стоимость: ${format(priceOf('weapon'))} искр.`
+            ? `Создаёт 3D-оружие по выбранному изображению. Стоимость: ${format(priceOf('weapon'))} Эмберов.`
             : t('Generate and pick a weapon image first (Step 3)');
           claim.addEventListener('click', forgeWeaponNow);
           buildPanel.append(claim);
