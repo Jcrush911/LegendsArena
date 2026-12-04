@@ -19,11 +19,8 @@ export interface InputHandlers {
   // Left-click selects a unit (target frame) or clears the selection.
   onLeftClick(screenX: number, screenY: number): void;
   onHover(screenX: number, screenY: number): void;
-  // Aim-then-cast: keydown begins aiming (the range preview follows the
-  // cursor); keyup fires the cast at the cursor's CURRENT ground point. A
-  // quick tap therefore still casts almost instantly, and holding lets the
-  // player place the shape before committing. aim is null when the cursor
-  // has no ground under it at release.
+  // Keyboard casts commit immediately at the current cursor point on keydown.
+  // Touch and HUD slots retain their own two-step aiming gestures.
   onCast(key: AbilityKey, aim: Vec2): void;
   onAimEnd(key: AbilityKey, aim: Vec2 | null): void;
   onLevelAbility(key: AbilityKey): void;
@@ -160,7 +157,7 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     const aim = (): Vec2 | null => renderer.groundPointAt(mouseX, mouseY);
     const lower = e.key.toLowerCase();
     if (!e.altKey) handlers.onKey?.(lower);
-    // Shift (or the legacy Alt modifier) + ability key spends a skill point.
+    // Shift (or the legacy Alt modifier) + Q/E/R/T spends a skill point.
     if (e.shiftKey || e.altKey) {
       const levelKey = ABILITY_KEYS[lower];
       if (levelKey) {
