@@ -117,6 +117,7 @@ import { warmChampionArt } from './ui/champion_art';
 import { buildCoachBar, type CoachBar } from './ui/coach_bar';
 import { type CollectionState, loadCollection } from './ui/collection';
 import { takeDiscordResult } from './ui/discord_entry';
+import { takeYandexResult } from './ui/yandex_entry';
 import { takeConfirmResult } from './ui/email_status';
 import { preloadBackdrop } from './ui/home_backdrop';
 import { HOME_SECTION_KEYS, type HomeChoice, showHome } from './ui/home_screen';
@@ -2212,6 +2213,7 @@ async function boot(): Promise<void> {
   // A successful one arrives with a session already open, so only the
   // failures ever have a screen to land on: the entry page shows them.
   let discordResult = takeDiscordResult();
+  const yandexResult = takeYandexResult();
   // An invitation put down before the Discord round trip (ADR 0036) is
   // picked up on the way back, once: with a session it takes the account
   // into the lobby, without one the landing offers it again.
@@ -2223,7 +2225,7 @@ async function boot(): Promise<void> {
   let rememberedLobby = joinCode === null ? readLobby(tabStore()) : null;
   // An account made through Discord arrives as a flag on the address;
   // the form's own signup reports itself (src/ui/auth.ts).
-  if (discordResult === 'created' || discordResult === 'joined') trackStep('account');
+  if (discordResult === 'created' || discordResult === 'joined' || yandexResult === 'created') trackStep('account');
   let confirmed = takeConfirmResult();
   // The app loop: home, one match, back, forever on the same page. 'again'
   // replays the same offline pick, goes back into the match's private
@@ -2264,7 +2266,7 @@ async function boot(): Promise<void> {
       const invite = joinCode;
       joinCode = null;
       warmMap(readLineHints(navigator));
-      const entry = await showLanding(container, discordResult, invite);
+      const entry = await showLanding(container, discordResult, invite, yandexResult);
       if (entry.kind === 'account') {
         // Signing in starts the page over rather than swapping the home
         // screen in over the landing (game/reentry.ts): the session
