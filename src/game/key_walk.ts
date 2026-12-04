@@ -1,6 +1,6 @@
-// WASD and the arrow keys both move the champion. Held keys keep issuing
-// short move orders in the chosen screen direction; releasing the last key
-// ends that movement. Ability and action keys are mapped separately in input.ts.
+// Only the arrow keys move the champion. Held keys keep issuing short move
+// orders in the chosen screen direction; releasing the last key ends movement.
+// Letter keys are reserved for abilities and actions in input.ts.
 
 export interface ScreenDir {
   x: number;
@@ -9,10 +9,6 @@ export interface ScreenDir {
 
 // Screen directions, y down as the page's.
 const ARROW_DIRS: Readonly<Record<string, ScreenDir>> = {
-  w: { x: 0, y: -1 },
-  s: { x: 0, y: 1 },
-  a: { x: -1, y: 0 },
-  d: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },
   ArrowLeft: { x: -1, y: 0 },
