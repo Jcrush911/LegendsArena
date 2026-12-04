@@ -520,9 +520,25 @@ const CSS = `
 .hud-card img { border-radius: 5px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
 .hud-card-name { line-height: 1.25; font-weight: 600; color: #e4f0cc; }
 .hud-card-cost {
-  color: #ffd94a; font-weight: 800; font-size: 12.5px; letter-spacing: 0.5px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  color: #ffe27a; font-weight: 900; font-size: 12px; letter-spacing: 0.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid rgba(232, 200, 98, 0.34);
+  background: linear-gradient(180deg, rgba(110, 85, 24, 0.32), rgba(38, 31, 12, 0.62));
 }
+.hud-card { backdrop-filter: blur(3px); }
+.hud-card.tier1 { background: linear-gradient(155deg, rgba(49, 62, 39, 0.98), rgba(17, 27, 13, 0.98)); }
+.hud-card.tier2 { background: linear-gradient(155deg, rgba(36, 57, 65, 0.98), rgba(13, 23, 25, 0.98)); }
+.hud-card.tier3 { background: linear-gradient(155deg, rgba(78, 62, 23, 0.98), rgba(25, 24, 10, 0.98)); }
+.hud-card:hover img { filter: brightness(1.12); transform: translateY(-1px); }
+.hud-detail-cost {
+  padding: 12px; border-radius: 9px;
+  border: 1px solid rgba(184, 155, 62, 0.42);
+  background: linear-gradient(145deg, rgba(70, 58, 22, 0.34), rgba(14, 20, 9, 0.72));
+}
+.hud-detail-cost .pay { display: block; font-size: 17px; }
+.hud-detail-cost .full { display: block; margin-top: 4px; line-height: 1.45; }
+
 .hud-card-own {
   position: absolute; top: 4px; right: 4px; background: #2f6a2a; color: #e8f5c8;
   border: 1px solid #58d84e; border-radius: 4px; font-size: 9px; font-weight: 800; padding: 0 4px;
@@ -2018,7 +2034,7 @@ export class Hud {
         icon,
         el('div', 'hud-card-name', item.name),
         recipe,
-        el('div', 'hud-card-cost', `${item.cost}g`),
+        el('div', 'hud-card-cost', `${item.cost} зол.`),
       );
       attachTooltip(btn, () => describeItem(item, statLabel(item.stats)));
       btn.addEventListener('click', () => this.selectShopItem(item.id));
@@ -3273,11 +3289,11 @@ export class Hud {
     const costBox = mk('hud-detail-cost');
     if (eff < def.cost) {
       costBox.append(
-        mk('pay', `You pay ${eff}g`),
-        mk('full', `Combined cost ${def.cost}g; your components cover the rest.`),
+        mk('pay', `К оплате: ${eff} зол.`),
+        mk('full', `Полная стоимость: ${def.cost} зол. Купленные компоненты уже учтены.`),
       );
     } else {
-      costBox.appendChild(mk('pay', `Price ${def.cost}g`));
+      costBox.appendChild(mk('pay', `Цена: ${def.cost} зол.`));
     }
     d.appendChild(costBox);
 
@@ -3291,9 +3307,9 @@ export class Hud {
     buy.addEventListener('click', () => this.tryBuy(def.id));
     d.appendChild(buy);
     if (!shopOk) d.appendChild(mk('hud-buy-why', 'Вернитесь на базу, чтобы купить предмет.'));
-    else if (full) d.appendChild(mk('hud-buy-why', `You carry ${DRAUGHT_CARRY} already.`));
+    else if (full) d.appendChild(mk('hud-buy-why', `У вас уже есть максимум зелий: ${DRAUGHT_CARRY}.`));
     else if (u.gold < eff)
-      d.appendChild(mk('hud-buy-why', `You need ${Math.ceil(eff - u.gold)} more gold.`));
+      d.appendChild(mk('hud-buy-why', `Не хватает ${Math.ceil(eff - u.gold)} золота.`));
   }
 
   // One feed line per champion death, team-colored.
