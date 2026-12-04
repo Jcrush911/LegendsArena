@@ -23,30 +23,30 @@ export type PaidAct =
   | 'coachTurn';
 
 export const EMBER_PRICES: Readonly<Record<PaidAct, number>> = {
-  model: 30,
-  weapon: 30,
-  rig: 25,
+  model: 3242,
+  weapon: 3242,
+  rig: 2703,
   // Bought from OpenAI directly (server/generation/openai_images.ts):
   // 98 text tokens in and 1372 image tokens out for the splash the Forge
   // really asks for, at the published rates, is 4.2 cents. Tripo resells
   // the same model at a flat 10, which is what IMAGE_PRICE_RESOLD is for:
   // a deployment without an OpenAI key pays that and must charge it.
-  image: 4,
-  kitTurn: 2,
-  coachTurn: 1,
+  image: 432,
+  kitTurn: 216,
+  coachTurn: 108,
 };
 
 // What one image costs when Tripo's advanced image task makes it: a flat
 // 10 credits whatever the size, measured the same day as the rest of the
 // table. A server configured that way passes this as PipelineDeps.imagePrice.
-export const IMAGE_PRICE_RESOLD = 10;
+export const IMAGE_PRICE_RESOLD = 1081;
 
 // A clip bake is priced by how many clips it carries: measured at 30 for
 // five and 10 for one, which is five to open plus five each. House clips
 // are file copies that never touch the provider, so they are free and
 // never counted here (CONTEXT.md, Clip file).
-export const BAKE_BASE = 5;
-export const BAKE_PER_CLIP = 5;
+export const BAKE_BASE = 541;
+export const BAKE_PER_CLIP = 541;
 
 export function bakePrice(providerClips: number): number {
   if (providerClips <= 0) return 0;
@@ -57,7 +57,7 @@ export function bakePrice(providerClips: number): number {
 // maintainer chose from the measured cost of a week
 // (docs/design/generation-costs.md). Unspent embers roll over, so a
 // creator who saves two weeks can forge in one.
-export const EMBERS_PER_WEEK = 100;
+export const EMBERS_PER_WEEK = 10_811;
 
 // What one creation of the old economy entitled its holder to, used once
 // to carry standing balances across (ADR 0017): a model, its weapon, the
@@ -66,6 +66,10 @@ export const EMBERS_PER_WEEK = 100;
 // holder exactly as able to build as they were the day before.
 export const CREATION_IN_EMBERS =
   EMBER_PRICES.model + EMBER_PRICES.weapon + EMBER_PRICES.rig + bakePrice(5);
+
+// Historical unit used only to convert/refund pre-ember creation balances.
+// Never change this when the live Forge price table changes.
+export const LEGACY_CREATION_IN_EMBERS = 115;
 
 // What a whole champion costs at these prices, for the surfaces that want
 // to say so before a creator starts one.
@@ -87,7 +91,7 @@ export const FIRST_CHAMPION_MAX_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * IMAGE_PRICE
 // champion actually costs, which is what FIRST_CHAMPION_IN_EMBERS says
 // and what tests/embers.test.ts holds it to: if a price rises past this,
 // the test fails and the number moves.
-export const WELCOME_FLOOR = FIRST_CHAMPION_MAX_IN_EMBERS;
+export const WELCOME_FLOOR = 20_000;
 
 // The minimum a new account is put in reach of: enough to finish ONE
 // champion, once. The weekly grant alone leaves a creator a fortnight
