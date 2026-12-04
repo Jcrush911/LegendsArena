@@ -127,6 +127,17 @@ export const CSS = `
   text-transform: uppercase; margin: 0 0 6px; color: #e6d7a8; }
 .pg-card.plain h2 { color: #9fb4d2; }
 .pg-card p { font-size: 12.5px; line-height: 1.55; color: #93a8c4; margin: 0 0 14px; }
+@media (max-width: 600px) {
+  .pg-inner { padding-left: 12px; padding-right: 12px; padding-bottom: 22px; }
+  .pg-bar { gap: 6px 10px; min-height: 0; }
+  .pg-brand { font-size: 13px; letter-spacing: 1.5px; }
+  .pg-bar-right { gap: 8px; }
+  .pg-bar-links { gap: 15px; padding: 8px 0 6px; scroll-snap-type: x proximity; }
+  .pg-bar-links button { font-size: 10.5px; letter-spacing: 0.7px; }
+  .pg-bar-right .pg-account { gap: 6px; padding: 3px 5px; }
+  .pg-who { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+}
+
 `;
 
 let cssInstalled = false;
