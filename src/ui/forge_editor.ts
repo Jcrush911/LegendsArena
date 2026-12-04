@@ -843,7 +843,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     stageRows = new Map();
     for (const s of stages) {
       const rowEl = el('div', 'fe-bstage');
-      rowEl.append(el('span', 'dot'), el('span', '', s.label));
+      rowEl.append(el('span', 'dot'), el('span', '', t(s.label)));
       stageRows.set(s.key, rowEl);
       list.append(rowEl);
     }
@@ -1646,7 +1646,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     progressBox.textContent = '';
     for (const step of p.steps) {
       const line = el('div', `fe-prog${step.done ? ' done' : ''}`);
-      line.append(el('span', 'dot', step.done ? '+' : ''), el('span', '', step.label));
+      line.append(el('span', 'dot', step.done ? '+' : ''), el('span', '', t(step.label)));
       if (!step.done && step.cost > 0) line.append(balanceTag('embers', step.cost, 11));
       progressBox.append(line);
     }
