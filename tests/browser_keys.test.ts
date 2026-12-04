@@ -42,7 +42,7 @@ function press(type: 'keydown' | 'keyup', key: string, altKey = false): boolean 
 }
 
 function mount(typing = false): InputHandlers {
-  const canvas = { addEventListener: () => undefined, removeEventListener: () => undefined };
+  const canvas = { addEventListener: () => undefined, removeEventListener: () => undefined, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
   const renderer = { domElement: canvas, groundPointAt: () => null } as unknown as Renderer;
   const handlers = new Proxy({} as InputHandlers, {
     get: (_, name) =>
