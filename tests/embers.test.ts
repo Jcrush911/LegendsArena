@@ -42,6 +42,9 @@ describe('the Ember ledger', () => {
       expect(deps.store.creditBalance(1)).toBe(0);
       migrateCreations(deps, 1, 2);
       expect(deps.store.creditBalance(1)).toBe(0);
+      // Time passing beyond a weekly cycle must not issue any automatic grant.
+      migrateCreations(deps, 1, 8 * 24 * 60 * 60 * 1000);
+      expect(deps.store.creditBalance(1)).toBe(0);
     } finally {
       deps.store.close();
     }
