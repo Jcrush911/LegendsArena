@@ -132,6 +132,20 @@ const CSS = `
   .home-join .menu-btn { min-height: 40px; padding: 8px 16px; }
 }
 
+/* Keep the two easily clipped mode names on one line, centered inside
+   their own cards at every breakpoint. The title alone is adjusted. */
+.tile.t-ranked h3 {
+  display: block; width: 100%; text-align: center; white-space: nowrap;
+  font-size: clamp(20px, 2.6vw, 30px);
+  letter-spacing: clamp(0.5px, 0.18vw, 2px);
+}
+.tile.t-practice h3 {
+  display: block; width: 100%; text-align: center; white-space: nowrap;
+  font-size: clamp(13px, 1.4vw, 17px);
+  letter-spacing: clamp(0px, 0.1vw, 1px);
+}
+
+
 `;
 
 let cssInstalled = false;
