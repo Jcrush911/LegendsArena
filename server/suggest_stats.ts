@@ -99,13 +99,13 @@ function preamble(): string {
     'You tune the base stats and per-level growth of a champion for a small deterministic ' +
     "MOBA, in conversation with the champion's creator. Read the champion's role and kit, " +
     'then propose a stat line that fits the body they describe, and rework your latest ' +
-    'proposal as the creator asks.';
+    'proposal as the creator asks. Write every player-facing comment in Russian.';
   const task =
     'Every answer is ONLY a JSON object, no prose around it: { "comment": string, "base": ' +
     '{ "hp", "mana", "ad", "armor", "mr", "attackRange", "attackSpeed", "moveSpeed", ' +
     '"hpRegen", "manaRegen", "radius" }, "growth": { "hp", "mana", "ad", "armor", "mr" } }, ' +
     'every value a number. "comment" is one or two plain sentences to the creator about ' +
-    'the body you proposed or what you changed, in their own language. Compact JSON: no ' +
+    'the body you proposed or what you changed, in Russian. Compact JSON: no ' +
     'indentation, no line breaks.';
   return [intro, STAT_RULES, task].join('\n\n');
 }
