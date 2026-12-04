@@ -12,10 +12,10 @@ export const WALK_KNOWN_CLICKS = 5;
 export const WALK_HINT_HOLD_MS = 4200;
 
 export function walkHintLine(leftClickMoves: boolean): string {
-  const click = leftClickMoves ? 'Click' : 'Right-click';
+  const click = leftClickMoves ? 'Левой кнопкой щёлкните' : 'Правой кнопкой щёлкните';
   return (
-    `${click} the ground or hold the arrow keys to walk. ` +
-    'Q/W/E/R use abilities; Shift+Q/W/E/R upgrades them.'
+    `${click} по земле или удерживайте клавиши со стрелками, чтобы двигаться. ` +
+    'Q/W/E/R — использовать умения; Shift+Q/W/E/R — улучшить их.'
   );
 }
 
