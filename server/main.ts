@@ -105,6 +105,7 @@ import {
   finalizeStatus,
   forgeWeapon,
   listDrafts,
+  migrateCreations,
   refreshWeeklyGrant,
   saveDraft,
 } from './forge';
