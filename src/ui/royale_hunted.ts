@@ -212,15 +212,15 @@ export function risingCallText(kinds: readonly RisingKind[], seconds: number): s
       : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   const verb = kinds.length > 1 ? 'rise' : 'rises';
   const where = kinds.length === 1 && kinds[0] === 'warden' ? ' in the light' : '';
-  return `${capital(who)} ${verb}${where} in ${clock}`;
+  return `${capital(who)} ${verb}${where} · ${clock}`;
 }
 
 // The calls a Rising's rise makes: the Warden's in the recorded voice.
 export function risenCalls(kinds: readonly RisingKind[]): MomentCall[] {
   return kinds.map((k) =>
     k === 'warden'
-      ? { text: 'The Warden has awoken', color: RISING_COLORS.warden.css, voice: 'warden_awoken' }
-      : { text: `${capital(RISING_NAMES[k])} has risen`, color: RISING_COLORS[k].css, sfx: 'boom' },
+      ? { text: 'Страж пробудился', color: RISING_COLORS.warden.css, voice: 'warden_awoken' }
+      : { text: `${capital(RISING_NAMES[k])} появился`, color: RISING_COLORS[k].css, sfx: 'boom' },
   );
 }
 
@@ -256,21 +256,21 @@ export function huntedCalls(
         calls.push(
           self
             ? {
-                text: 'You are the Lodestar: every globe shows you',
+                text: 'Вы — Путеводная звезда: вас видно на каждой сфере',
                 color,
                 sfx: 'gong',
                 keep: true,
               }
-            : newsCall({ text: `${name} is the Lodestar`, color, sfx: 'chime' }, near(n.unitId)),
+            : newsCall({ text: `${name} — Путеводная звезда`, color, sfx: 'chime' }, near(n.unitId)),
         );
       } else if (n.mark === 'wrath') {
         calls.push(
           self
-            ? { text: 'You hold the Wrath', color, spotlight: true, holdMs: 2800, sfx: 'gong' }
-            : { text: `${name} holds the Wrath`, color, sfx: 'gong' },
+            ? { text: 'Вы владеете Гневом', color, spotlight: true, holdMs: 2800, sfx: 'gong' }
+            : { text: `${name} владеет Гневом`, color, sfx: 'gong' },
         );
       } else if (n.mark === 'ablaze' && !self) {
-        calls.push(newsCall({ text: `${name} is Ablaze`, color }, near(n.unitId)));
+        calls.push(newsCall({ text: `${name} охвачен пламенем`, color }, near(n.unitId)));
       } else if (n.mark === 'slayer') {
         calls.push(
           newsCall(
@@ -285,22 +285,22 @@ export function huntedCalls(
       }
     } else if (n.kind === 'wrath_passed') {
       const color = MARK_COLORS.wrath.css;
-      if (n.to === null) calls.push({ text: 'The Wrath is lost', color });
+      if (n.to === null) calls.push({ text: 'Гнев потерян', color });
       else if (n.to === selfId) {
         calls.push({
-          text: 'The Wrath is yours',
+          text: 'Гнев теперь у вас',
           color,
           spotlight: true,
           holdMs: 2800,
           sfx: 'gong',
         });
       } else
-        calls.push({ text: `The Wrath has passed to ${who(n.to, n.name)}`, color, sfx: 'gong' });
+        calls.push({ text: `Гнев перешёл к ${who(n.to, n.name)}`, color, sfx: 'gong' });
     } else if (n.kind === 'snuffed' && n.killerId !== selfId && n.unitId !== selfId) {
       calls.push(
         newsCall(
           {
-            text: `${who(n.killerId, n.killerName)} snuffed out ${who(n.unitId, n.name)}`,
+            text: `${who(n.killerId, n.killerName)} потушил ${who(n.unitId, n.name)}`,
             color: '#9fe8ff',
           },
           near(n.killerId) || near(n.unitId),
