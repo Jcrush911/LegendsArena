@@ -17,27 +17,27 @@ import {
 describe('the coach bar state line', () => {
   it('names the standing order and whether the bot is on it', () => {
     expect(describeCoachState(null, null)).toEqual({
-      text: 'No order. The playbook decides.',
+      text: 'Нет приказа. Бот действует по своей тактике.',
       on: false,
     });
     expect(describeCoachState(null, 'farm')).toEqual({
-      text: 'No order. Playbook: farm.',
+      text: 'Нет приказа. Тактика: farm.',
       on: false,
     });
     expect(describeCoachState({ kind: 'warden' }, 'coach')).toEqual({
-      text: 'Warden: on it.',
+      text: 'Страж: выполняется.',
       on: true,
     });
     expect(describeCoachState({ kind: 'creature' }, 'coach')).toEqual({
-      text: 'Ring: on it.',
+      text: 'Монстр: выполняется.',
       on: true,
     });
     expect(describeCoachState({ kind: 'goto', x: 1, z: 2 }, 'retreat')).toEqual({
-      text: 'Go there: waiting, retreat comes first.',
+      text: 'Идти туда: ожидает, сейчас важнее другое действие (retreat).',
       on: false,
     });
     expect(describeCoachState({ kind: 'focus', targetId: 3 }, null).text).toBe(
-      'Focus: waiting, something else comes first.',
+      'Атаковать цель: ожидает, сейчас важнее другое действие (другое).',
     );
   });
 });
@@ -56,12 +56,12 @@ describe('the coach bar on each pointer', () => {
   });
 
   it('names the click that gives the orders with a place', () => {
-    expect(coachHint('mouse', true)).toBe('Click the map: go there. Click an enemy: focus it.');
+    expect(coachHint('mouse', true)).toBe('Левой кнопкой щёлкните по карте — герой пойдёт туда. Левой кнопкой щёлкните по врагу — герой атакует его.');
     expect(coachHint('mouse', false)).toBe(
-      'Right-click the map: go there. Right-click an enemy: focus it.',
+      'Правой кнопкой щёлкните по карте — герой пойдёт туда. Правой кнопкой щёлкните по врагу — герой атакует его.',
     );
     for (const layout of ['thumbs', 'tap'] as const) {
-      expect(coachHint(layout, true)).toBe('Tap the map: go there. Tap an enemy: focus it.');
+      expect(coachHint(layout, true)).toBe('Коснитесь карты, чтобы отправить героя туда. Коснитесь врага, чтобы атаковать его.');
       expect(coachHint(layout, false)).toBe(coachHint(layout, true));
     }
   });
