@@ -257,6 +257,44 @@ const CSS = `${BALANCE_CSS}
 .ac-switch b { color: #e0ecf3; font-size: 13px; display: block; }
 .ac-switch span { color: #8fa6b6; font-size: 12px; line-height: 1.45; }
 .ac-rail .ac-btn.wide { display: block; width: 100%; margin: 0 0 6px; text-align: center; }
+/* Phone layout only: the desktop rail, editor and record stay side by side on desktop. */
+@media (max-width: 600px) {
+  .ac-head { flex-wrap: wrap; align-items: center; gap: 7px 10px; padding: 10px 12px 8px; }
+  .ac-title { font-size: 18px; }
+  .ac-sub { flex: 1 1 100%; font-size: 11px; }
+  .ac-back { margin-left: auto; padding: 7px 10px; font-size: 12px; }
+  .ac-body { display: flex; flex-direction: column; gap: 8px; padding: 9px 10px 18px; overflow-y: auto; overscroll-behavior: contain; }
+  .ac-rail, .ac-side { width: 100%; max-height: none; overflow: visible; }
+  .ac-main { width: 100%; flex: none; overflow: visible; padding-right: 0; }
+  .ac-record { min-height: 180px; }
+  .ac-panel { padding: 10px; margin-bottom: 8px; }
+  .ac-steps { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
+  .ac-step { flex: 0 0 145px; padding: 7px 8px; }
+  .ac-step-t b { font-size: 11px; }
+  .ac-step-t small { font-size: 10px; }
+  .ac-stephead { align-items: flex-start; gap: 7px; }
+  .ac-stephead .ac-lead { flex-basis: 100%; min-width: 0; }
+  .ac-stepnav { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: rgba(5, 9, 12, .96); }
+  .ac-champs, .ac-sigils { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-champ, .ac-sigil { padding: 7px; gap: 7px; }
+  .ac-champ img, .ac-sigil img { width: 34px; height: 34px; }
+  .ac-play-head { flex-wrap: wrap; }
+  .ac-play-id { min-width: 55px; }
+  .ac-play-tools { white-space: normal; display: flex; flex-wrap: wrap; gap: 4px; }
+  .ac-chatrow { align-items: stretch; flex-wrap: wrap; }
+  .ac-chatrow .ac-input { min-width: 0; width: 100%; }
+  .ac-table { font-size: 10px; }
+  .ac-table td, .ac-table th { padding: 4px 3px; }
+  .ac-input, .ac-select { max-width: 100%; }
+  .ac-field { max-width: 100%; }
+}
+@media (max-width: 360px) {
+  .ac-head { padding-left: 9px; padding-right: 9px; }
+  .ac-body { padding-left: 8px; padding-right: 8px; }
+  .ac-panel { padding: 8px; }
+  .ac-champs, .ac-sigils { grid-template-columns: minmax(0, 1fr); }
+  .ac-step { flex-basis: 132px; }
+}
 `;
 
 let cssInstalled = false;
