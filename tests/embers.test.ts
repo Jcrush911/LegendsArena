@@ -34,9 +34,8 @@ function rig(now: () => number): ForgeDeps {
 
 describe('the ember prices', () => {
   it('are the measured table: a bake by its clips, and free with none', () => {
-    // docs/design/generation-costs.md, measured 2026-09-05: 30 credits for
-    // a five-clip retarget and 10 for a one-clip one, a credit being a
-    // cent and a cent being an ember.
+    // The measured five-clip and one-clip operations are now scaled with
+    // every other Forge action to preserve their relative weight.
     expect(bakePrice(5)).toBe(3246);
     expect(bakePrice(1)).toBe(1082);
     // Nothing to bake costs nothing: a bake of house clips alone never
@@ -96,7 +95,7 @@ describe('the ledger', () => {
       const no = spendEmbers(deps, 1, 300, 'forged_x');
       expect(no).toEqual({
         ok: false,
-        error: `this costs 300 embers and you have ${start - 30}; the grant refills weekly`,
+        error: `this costs 300 embers and you have ${start - EMBER_PRICES.model}; the grant refills weekly`,
       });
       // Refused means untouched: no partial debit, no overdraw.
       expect(deps.store.creditBalance(1)).toBe(start - EMBER_PRICES.model);
