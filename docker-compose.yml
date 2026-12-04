@@ -86,7 +86,6 @@ services:
       # in .env.example; the server treats an empty string as unset. Every
       # name here is read by server/main.ts, and tests/env_wiring.test.ts
       # fails the build if one of them stops being.
-      EMBERS_PER_WEEK: "${EMBERS_PER_WEEK:-}"
       FORGE_DRAFT_CAP: "${FORGE_DRAFT_CAP:-}"
       REPORT_TAKEDOWN_THRESHOLD: "${REPORT_TAKEDOWN_THRESHOLD:-}"
       SERVER_GENERATIONS_PER_DAY: "${SERVER_GENERATIONS_PER_DAY:-}"
