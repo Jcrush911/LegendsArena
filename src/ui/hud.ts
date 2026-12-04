@@ -370,7 +370,8 @@ const CSS = `
 .hud-slot-pip.on { background: #e8c862; border-color: #b89b3e; }
 .hud-slot-up {
   position: absolute; left: 50%; top: -20px; transform: translateX(-50%);
-  width: 18px; height: 18px; border-radius: 4px; cursor: pointer;
+  width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+  pointer-events: auto; touch-action: none; z-index: 8;
   background: #b89b3e; color: #14200c; border: 1px solid #e8c862;
   font-size: 14px; font-weight: 800; line-height: 16px; text-align: center;
   animation: hud-up-pulse 1s ease-in-out infinite alternate;
@@ -1688,9 +1689,41 @@ export class Hud {
       slot.appendChild(charges);
       const up = el('div', 'hud-slot-up', '+');
       up.style.display = 'none';
-      up.addEventListener('click', (e) => {
+      // The upgrade badge sits partly outside its spell slot. On phones,
+      // a second finger may be moving the joystick at the same time; rely
+      // on the badge's own pointer sequence rather than the synthetic click
+      // that mobile browsers can suppress during multi-touch movement.
+      up.style.pointerEvents = 'auto';
+      up.style.touchAction = 'none';
+      up.style.zIndex = '8';
+      let upgradePointer: number | null = null;
+      up.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         e.stopPropagation();
-        this.world.levelAbility(this.selfId, key);
+        if (e.pointerType === 'touch') {
+          upgradePointer = e.pointerId;
+          up.setPointerCapture(e.pointerId);
+        }
+      });
+      up.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType === 'touch') {
+          if (upgradePointer !== e.pointerId) return;
+          upgradePointer = null;
+          this.world.levelAbility(this.selfId, key);
+        }
+      });
+      up.addEventListener('pointercancel', (e) => {
+        e.stopPropagation();
+        if (upgradePointer === e.pointerId) upgradePointer = null;
+      });
+      up.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.detail === 0 || (e as MouseEvent).pointerType === undefined) {
+          this.world.levelAbility(this.selfId, key);
+        }
       });
       slot.appendChild(up);
       slot.dataset.key = key;
