@@ -1307,6 +1307,9 @@ const RU: Record<string, string> = {
   "onLand": "При приземлении",
   "onTrigger": "При срабатывании",
   "when": "Условие",
+  "Writing": "Создаём",
+  "Thinking": "Обработка",
+  "Kit envelope": "Лимит набора умений",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
