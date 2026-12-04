@@ -39,13 +39,13 @@ export const ASPECTS: Record<AspectId, AspectDef> = {
     id: 'swiftness',
     name: 'Стремительность',
     perStack: 0.05,
-    says: '{pct} speed out of combat, {pct} slow resist',
+    says: '{pct} к скорости вне боя и {pct} к сопротивлению замедлению',
   },
   resolve: {
     id: 'resolve',
     name: 'Стойкость',
     perStack: 0.06,
-    says: '{pct} tenacity, {pct} heal and shield power',
+    says: '{pct} к сопротивлению эффектам, лечению и силе щитов',
   },
 };
 
