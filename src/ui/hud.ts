@@ -1623,7 +1623,7 @@ export class Hud {
         : [`Уровень ${me.level}`, `Опыт: ${Math.floor(me.xp)} / ${xpForNext(me.level)} до следующего уровня.`];
     });
     const goldBox = el('div', 'hud-gold');
-    this.goldText = el('span', '', '0g');
+    this.goldText = el('span', '', '0 з.');
     goldBox.append(el('span', 'hud-coin'), this.goldText);
     attachTooltip(goldBox, () => [
       'Золото',
@@ -3614,7 +3614,7 @@ export class Hud {
     const enemyFavors = this.world.teamFavors(otherTeam(this.selfTeam));
     this.announceRings(rings, mineFavors, enemyFavors);
     setText(this.levelBadge, String(u.level));
-    setText(this.goldText, `${Math.floor(u.gold)}g`);
+    setText(this.goldText, `${Math.floor(u.gold)} з.`);
     if (this.lastLevel !== -1 && u.level > this.lastLevel) {
       playSfx('levelup');
       this.levelBadge.classList.remove('pop');
