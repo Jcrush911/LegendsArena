@@ -1593,6 +1593,16 @@ const RU: Record<string, string> = {
   "Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.": "Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.",
 
 
+  // Названия звуковых школ по умолчанию.
+  arcane: 'Магия',
+  steel: 'Сталь',
+  fire: 'Огонь',
+  life: 'Жизнь',
+  control: 'Контроль',
+  wind: 'Ветер',
+  frost: 'Лёд',
+  shadow: 'Тьма',
+  thunder: 'Гром',
   // Вкладка «Умения»: обзор, ИИ-диалоги, параметры и подсказки.
   'Reads your chosen splash. Say what you want ("an ice theme", "more mobility on the E", "a darker line of story for the Q"); each answer proposes a full kit below, fitted to the kit envelope line, with a line of story per spell above the derived text. Nothing touches your spells until you apply it.': 'ИИ анализирует выбранный концепт-арт. Расскажите, чего хотите добиться: «ледяная тематика», «больше мобильности у E», «более мрачная история для Q». Каждый ответ предлагает полный набор умений с учётом лимита силы. Над описанием механики каждого умения будет отдельная строка истории. Ваши умения не изменятся, пока вы не примените предложение.',
   'What should this kit be?': 'Каким должен быть набор умений?',
