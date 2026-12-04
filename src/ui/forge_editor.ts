@@ -2066,8 +2066,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
       // Iterating keeps the character: the input then asks for the change
       // only, and the server appends it to the source image's prompt.
       line.placeholder = refineFrom.splash
-        ? 'What should change? The character stays the same...'
-        : 'Silhouette, materials, mood, one accent color, memorable details...';
+        ? t('What should change? The character stays the same...')
+        : t('Silhouette, materials, mood, one accent color, memorable details...');
       line.maxLength = 400;
       line.value = artLines.splash ?? '';
       line.addEventListener('input', () => {
@@ -2137,8 +2137,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const heroRow = el('div', 'fe-hero');
       const notes = el('input', 'fe-hero-input') as HTMLInputElement;
       notes.placeholder = refineFrom.sheet
-        ? 'What should change? The character stays the same...'
-        : 'Optional notes: fix the pose, the colors, the outfit...';
+        ? t('What should change? The character stays the same...')
+        : t('Optional notes: fix the pose, the colors, the outfit...');
       notes.maxLength = 400;
       notes.value = artLines.sheet ?? '';
       notes.addEventListener('input', () => {
@@ -2192,8 +2192,8 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const weaponRow = el('div', 'fe-hero');
       const wNotes = el('input', 'fe-hero-input') as HTMLInputElement;
       wNotes.placeholder = refineFrom.weapon
-        ? 'What should change? The weapon stays the same...'
-        : 'Optional notes: which weapon, what to fix...';
+        ? t('What should change? The weapon stays the same...')
+        : t('Optional notes: which weapon, what to fix...');
       wNotes.maxLength = 400;
       wNotes.value = artLines.weapon ?? '';
       wNotes.addEventListener('input', () => {
