@@ -449,7 +449,7 @@ function appendSoundGroups(
 ): void {
   for (const g of groups) {
     const og = document.createElement('optgroup');
-    og.label = g.group;
+    og.label = t(g.group);
     for (const s of g.sounds) {
       const opt = document.createElement('option');
       opt.value = s.id;
@@ -2419,7 +2419,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         for (const { role, label } of ROLE_LABELS) {
           const choices = animCatalog.roles[role] ?? [];
           const rowEl = el('div', 'fe-artrow');
-          rowEl.append(el('span', 'fe-field-label', `${label}:`));
+          rowEl.append(el('span', 'fe-field-label', `${t(label)}:`));
           const sel = el('select', 'fe-select') as HTMLSelectElement;
           for (const c of choices) {
             const opt = document.createElement('option');
@@ -2436,7 +2436,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
             renderMain();
           });
           rowEl.append(sel);
-          const play = el('button', 'fe-mini', 'Play') as HTMLButtonElement;
+          const play = el('button', 'fe-mini', t('Play')) as HTMLButtonElement;
           play.title = t('Play this pick on the mannequin');
           play.addEventListener('click', () => animPreview?.show(sel.value, role));
           rowEl.append(play);
@@ -2963,7 +2963,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     for (const t of PASSIVE_TEMPLATE_LIST) {
       const opt = document.createElement('option');
       opt.value = t.id;
-      opt.textContent = `${t.id}: ${t.summary}`;
+      opt.textContent = `${t(t.id)}: ${t(t.summary)}`;
       tplSelect.append(opt);
     }
     tplSelect.value = current.passive.template;
