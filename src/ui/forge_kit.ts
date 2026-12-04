@@ -218,7 +218,7 @@ function effectRow(list: EffectSpec[], index: number, depth: number, hooks: KitH
     }),
   );
   const remove = el('button', 'fe-mini', 'x');
-  remove.title = 'Remove this effect';
+  remove.title = t('Remove this effect');
   remove.addEventListener('click', () => {
     list.splice(index, 1);
     hooks.rebuild();
