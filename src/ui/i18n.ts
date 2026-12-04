@@ -764,7 +764,6 @@ const RU: Record<string, string> = {
   "Top bots": "Лучшие боты",
   "Latest from the Forge": "Новые герои из Кузницы",
   "Your place": "Ваше место",
-  "By hand": "Вручную",
   "Open": "Открыть",
   "Nobody has placed yet. 3 rated matches place you.": "Пока никто не занял место в рейтинге. Сыграйте 3 рейтинговых матча, чтобы попасть в таблицу.",
   "Nobody has placed yet. ": "Пока никто не попал в рейтинг. ",
