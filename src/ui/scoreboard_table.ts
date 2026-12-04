@@ -11,6 +11,7 @@ import type { ScoreRow, TeamId } from '../sim/types';
 import { describeItem, statLabel } from './describe';
 import { itemIconUrl } from './icons';
 import { attachTooltip } from './tooltips';
+import { t } from './i18n';
 
 const COLUMNS: readonly (readonly [string, string])[] = [
   ['hud-score-player', 'Player'],
@@ -23,7 +24,7 @@ const COLUMNS: readonly (readonly [string, string])[] = [
 function span(className: string, text?: string): HTMLSpanElement {
   const s = document.createElement('span');
   s.className = className;
-  if (text !== undefined) s.textContent = text;
+  if (text !== undefined) s.textContent = t(text);
   return s;
 }
 
@@ -58,7 +59,7 @@ export function buildIcons(items: readonly string[] | undefined, size = 30): HTM
 export function scoreboardHead(): HTMLElement {
   const head = document.createElement('div');
   head.className = 'hud-score-row head';
-  for (const [cls, label] of COLUMNS) head.appendChild(span(cls, label));
+  for (const [cls, label] of COLUMNS) head.appendChild(span(cls, t(label)));
   return head;
 }
 
@@ -76,7 +77,7 @@ export function renderScoreboardTeam(
     row.className = r.unitId === selfId ? 'hud-score-row self' : 'hud-score-row';
     // Player and champion are two different facts and get two columns:
     // offline nobody is named, so the seat says what it is.
-    const player = span('hud-score-player', r.player ?? (r.unitId === selfId ? 'You' : 'Bot'));
+    const player = span('hud-score-player', r.player ?? t(r.unitId === selfId ? 'You' : 'Bot'));
     const champ = span('hud-score-champ');
     champ.append(document.createTextNode(r.name), span('lv', ` Lv ${r.level}`));
     const kda = span('hud-score-kda', `${r.kills} / ${r.deaths} / ${r.assists ?? 0}`);
