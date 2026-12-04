@@ -11,16 +11,16 @@ const VIEW: FiveWaitView = { shops: true, afford: true, shopOpen: false, guideOf
 
 describe('a 5v5 fall', () => {
   it('says when the champion is back at its fountain, never below zero', () => {
-    expect(fiveBackLine(8.26)).toBe('Back at your fountain in 8.3 s');
-    expect(fiveBackLine(-0.2)).toBe('Back at your fountain in 0.0 s');
+    expect(fiveBackLine(8.26)).toBe('Вы вернётесь на базу через 8.3 с');
+    expect(fiveBackLine(-0.2)).toBe('Вы вернётесь на базу через 0.0 с');
   });
 
   it('says to shop while waiting, in the words of the input', () => {
     expect(fiveShopLine(VIEW, 'mouse')).toBe(
-      'Shop while you wait: press P, the glowing item suits your champion.',
+      'Пока ждёте, откройте магазин клавишей P: подсвеченный предмет подходит вашему герою.',
     );
     expect(fiveShopLine(VIEW, 'tap')).toBe(
-      'Shop while you wait: tap Shop, the glowing item suits your champion.',
+      'Пока ждёте, откройте магазин: подсвеченный предмет подходит вашему герою.',
     );
     expect(fiveShopLine(VIEW, 'thumbs')).toBe(fiveShopLine(VIEW, 'tap'));
   });
