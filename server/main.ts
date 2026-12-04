@@ -115,6 +115,7 @@ import { canPlayForged, listGallery, reportForged, setVisibility, toggleLike } f
 import { catalogRoles } from './generation/house_clips';
 import { MockProvider } from './generation/mock';
 import { DEFAULT_IMAGE_MODEL, OpenAIImages } from './generation/openai_images';
+import { CloudflareImages } from './generation/cloudflare_images';
 import { downloadToFile, type PipelineDeps, recoverStaleJobs } from './generation/pipeline';
 import { placeholderFor } from './generation/placeholder';
 import { type GenerationProvider, WEAPON_FAMILIES } from './generation/provider';
@@ -473,10 +474,17 @@ function generationFromEnv(): PipelineDeps | null {
       ...(process.env.TRIPO_IMAGE_MODEL ? { imageModel: process.env.TRIPO_IMAGE_MODEL } : {}),
     });
     provider = tripo;
-    // The 2D bought where it is made: OpenAI sells the model Tripo
-    // resells, at less than half (server/generation/openai_images.ts).
-    // The 3D stays with Tripo, which is the only one that makes any.
-    if (process.env.OPENAI_API_KEY) {
+    // Prefer Cloudflare Workers AI for 2D art when configured. Tripo
+    // remains responsible for 3D reconstruction, rigging and animation.
+    if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+      provider = new SplitProvider(
+        new CloudflareImages(process.env.CLOUDFLARE_ACCOUNT_ID, process.env.CLOUDFLARE_API_TOKEN),
+        tripo,
+        { stageDir: path.join(DATA_DIR, 'staged') },
+      );
+      imagePrice = EMBER_PRICES.image;
+      console.log('generation: 2D on Cloudflare Workers AI; 3D on Tripo');
+    } else if (process.env.OPENAI_API_KEY) {
       const art = new OpenAIImages(process.env.OPENAI_API_KEY, {
         ...(process.env.OPENAI_IMAGE_MODEL ? { model: process.env.OPENAI_IMAGE_MODEL } : {}),
         ...(process.env.OPENAI_IMAGE_SIZE ? { size: process.env.OPENAI_IMAGE_SIZE } : {}),
@@ -489,14 +497,16 @@ function generationFromEnv(): PipelineDeps | null {
           `3D on Tripo; an image costs ${imagePrice} embers instead of ${IMAGE_PRICE_RESOLD}`,
       );
     }
-    // Fire and forget: the balance names the key live (or not) at boot
-    // without holding the server's start on a third party.
     void tripo.balance().then((credits) => {
       console.log(
         `generation: tripo (TRIPO_API_KEY set), real generations from here on; ` +
           `credit balance ${credits < 0 ? 'unavailable' : credits}`,
       );
     });
+  } else if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+    provider = new CloudflareImages(process.env.CLOUDFLARE_ACCOUNT_ID, process.env.CLOUDFLARE_API_TOKEN);
+    imagePrice = EMBER_PRICES.image;
+    console.log('generation: 2D on Cloudflare Workers AI; 3D unavailable without TRIPO_API_KEY');
   } else if (process.env.GENERATION_PROVIDER === 'mock') {
     console.log('generation: mock provider (GENERATION_PROVIDER=mock), placeholder assets');
     provider = new MockProvider();

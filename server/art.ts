@@ -263,9 +263,8 @@ export async function generateArt(
   } else {
     prompt = artPrompt(req.kind, row, line);
   }
-  if (sourcePath !== null && !deps.generation.provider.uploadImage) {
-    return { ok: false, error: 'this provider cannot start from an image' };
-  }
+  // Text-to-image providers can still derive a sheet or weapon from the
+  // written appearance carried in the prompt when image upload is absent.
   const quota = checkQuota(deps.quota, 'gen2d');
   if (!quota.ok) return quota;
 
@@ -303,7 +302,8 @@ export async function generateArt(
   // Provider URLs expire: download NOW, own forever (same rule as the
   // finalize pipeline). Relative paths are stored with forward slashes so
   // they double as URL tails on every platform.
-  const rel = `forged/${row.id}/art/${req.kind}_${asset.taskId}.png`;
+  const extension = asset.provenance.provider === 'cloudflare-workers-ai' ? 'jpg' : 'png';
+  const rel = `forged/${row.id}/art/${req.kind}_${asset.taskId}.${extension}`;
   try {
     await deps.generation.download(asset.url, path.join(deps.generation.assetsDir, rel));
   } catch {
