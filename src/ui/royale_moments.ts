@@ -260,7 +260,7 @@ export class RoyaleMoments {
     }
     if (landed > 0) {
       calls.push({
-        text: landed === 1 ? 'A Seedfall has landed' : `${countWord(landed)} Seedfalls have landed`,
+        text: landed === 1 ? 'Осколок упал на поле' : `Осколки упали на поле: ${landed}`,
         color: '#ffe7a0',
       });
     }
@@ -289,13 +289,13 @@ export const LAST_LIGHT_CALLS: readonly MomentCall[] = [
 ];
 
 function countWord(n: number): string {
-  return n === 2 ? 'Two' : n === 3 ? 'Three' : String(n);
+  return n === 2 ? 'Два' : n === 3 ? 'Три' : String(n);
 }
 
 // The call of a Seedfall: how many and how long until they land.
 export function seedfallCallText(count: number, seconds: number): string {
   return count === 1
-    ? `A Seedfall in ${seconds} s`
+    ? `Осколок через ${seconds} с`
     : `${countWord(count)} Seedfalls in ${seconds} s`;
 }
 
