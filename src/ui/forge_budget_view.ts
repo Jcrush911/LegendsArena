@@ -12,6 +12,7 @@ import { ENVELOPE_KEYS, ENVELOPES, type EnvelopeKey, envelopeSpend } from '../si
 import type { ForgedChampionDef } from '../sim/forge/forged_def';
 import type { DialStop } from '../sim/forge/spell_power';
 import type { AbilityKey } from '../sim/types';
+import { t } from './i18n';
 
 export const BUDGET_VIEW_CSS = `
 .fe-env { margin: 2px 0 6px; }
@@ -76,7 +77,7 @@ export const BUDGET_VIEW_CSS = `
 function h(tag: string, cls: string, text?: string): HTMLElement {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
@@ -87,9 +88,9 @@ export interface LiveView<T> {
 }
 
 const ENVELOPE_NAMES: Record<EnvelopeKey, string> = {
-  stats: 'Stats',
-  growth: 'Growth',
-  kit: 'Kit',
+  stats: 'Характеристики',
+  growth: 'Рост характеристик',
+  kit: 'Умения',
 };
 
 // Where a spend stands against its line: full within half a point
