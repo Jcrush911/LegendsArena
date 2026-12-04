@@ -135,8 +135,8 @@ export function buildPlayTiles(
     img.src = tileArtUrl(t.art);
     art.appendChild(img);
     const body = el('div', 'tile-body');
-    body.append(el('h3', '', t(t.title)), el('p', '', t(t.line)));
-    if (t.cta) body.appendChild(el('span', 'tile-cta', t(t.cta)));
+    body.append(el('h3', '', tr(t.title)), el('p', '', tr(t.line)));
+    if (t.cta) body.appendChild(el('span', 'tile-cta', tr(t.cta)));
     tile.append(art, body);
     tile.addEventListener('click', () => onPick(t));
     row.appendChild(tile);
@@ -152,7 +152,7 @@ export function buildJoinLine(
 ): HTMLElement {
   ensureCss();
   const line = el('div', 'home-join');
-  const label = el('label', '', t('Have a code?'));
+  const label = el('label', '', tr('Have a code?'));
   const code = el('input', 'menu-input');
   code.id = 'home-join-code';
   label.htmlFor = code.id;
@@ -161,7 +161,7 @@ export function buildJoinLine(
   code.autocomplete = 'off';
   code.spellcheck = false;
   code.setAttribute('autocapitalize', 'characters');
-  const join = el('button', 'menu-btn', t('Join'));
+  const join = el('button', 'menu-btn', tr('Join'));
   join.type = 'button';
   const submit = (): void => {
     const normalized = normalizeJoinCode(code.value);
