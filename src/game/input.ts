@@ -175,7 +175,7 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
       handlers.onRecall();
       return;
     }
-    if (lower === 'a') {
+    if (lower === 'f') {
       const p = aim();
       if (p) handlers.onAttackMove(p);
       return;
@@ -185,7 +185,7 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
       if (p) handlers.onPing(p);
       return;
     }
-    if (lower === 's') {
+    if (lower === 'c') {
       handlers.onStop();
       return;
     }
