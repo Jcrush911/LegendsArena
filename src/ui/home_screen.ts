@@ -344,19 +344,21 @@ export function showHome(
         }),
       );
     const barSections: HomeSection[] = [
-      { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
-      { key: 'ladder', label: 'Ladder', open: () => showLadder() },
-      { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Кузня', open: showForge },
-      { key: 'gallery', label: 'Gallery', open: () => showGallery() },
+      { key: 'news', label: 'News', description: 'Свежие новости игры, обновления и важные объявления.', mark: isFresh(allNews(), Date.now()), open: showNews },
+      { key: 'ladder', label: 'Ladder', description: 'Твой рейтинг, место в таблице лидеров и результаты других игроков.', open: () => showLadder() },
+      { key: 'academy', label: 'Academy', description: 'Создавай и настраивай тренировочных ботов, проверяй их и готовь к боям.', open: () => showAcademy() },
+      { key: 'forge', label: 'Кузня', description: 'Создавай собственных героев. Доступ открывается при накоплении 20 000 Эмберов.', open: showForge },
+      { key: 'gallery', label: 'Gallery', description: 'Просматривай героев, созданных игроками и добавленных в общую галерею.', open: () => showGallery() },
       {
         key: 'champions',
         label: 'Champions',
+        description: 'Смотри список игровых героев, их роли и умения; открывай новых героев.',
         open: () => sections.open('champions', spending(openRosterBrowser)),
       },
       {
         key: 'shop',
         label: 'Shop',
+        description: 'Покупай доступные украшения и косметические предметы за игровую валюту.',
         open: () => sections.open('shop', spending(openCosmeticShop)),
       },
     ];
