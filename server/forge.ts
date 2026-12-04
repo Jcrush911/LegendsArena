@@ -14,8 +14,6 @@ import {
   BAKE_PER_CLIP,
   CREATION_IN_EMBERS,
   EMBER_PRICES,
-  EMBERS_PER_WEEK,
-  welcomeTopUp,
 } from './embers';
 import type { ForgedRow, ForgeStore } from './forge_store';
 import { catalogRoles } from './generation/house_clips';
@@ -41,15 +39,12 @@ export const DRAFT_CAP = 50;
 // Bounds the stored JSON; a def inside the validator's structural limits
 // sits far under this.
 export const DRAFT_JSON_MAX = 32_000;
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface ForgeDeps {
   store: ForgeStore;
   // The generation pipeline, when a provider is configured; null keeps
   // the finalize surface answering honestly instead of pretending.
   generation?: PipelineDeps | null;
-  // The weekly ember grant; EMBERS_PER_WEEK when absent.
-  emberGrant?: number;
   // The per-account draft ceiling; DRAFT_CAP when absent (phase 8: every
   // number in the plan is server-configurable).
   draftCap?: number;
@@ -57,38 +52,6 @@ export interface ForgeDeps {
 }
 
 export type ForgeOutcome<T = unknown> = ({ ok: true } & T) | { ok: false; error: string };
-
-// The weekly allocation refresh: one grant per rolling week since the
-// last, applied lazily wherever the Forge surfaces, so no timer has to
-// survive restarts. Unspent embers roll over: the ledger only appends.
-export function refreshWeeklyGrant(deps: ForgeDeps, accountId: number): void {
-  const at = (deps.now ?? Date.now)();
-  migrateCreations(deps, accountId, at);
-  const last = deps.store.lastCreditEntryAt(accountId, 'weekly_grant');
-  if (last !== null && at - last < WEEK_MS) return;
-  deps.store.addCreditEntry({
-    accountId,
-    delta: deps.emberGrant ?? EMBERS_PER_WEEK,
-    reason: 'weekly_grant',
-    at,
-  });
-  grantFirstChampion(deps, accountId, at);
-}
-
-// The one-time welcome: a first champion has to be POSSIBLE. A week's
-// grant does not cover one on its own, so a creator who has just arrived
-// meets a wall before they have made anything, which is the worst place
-// in the whole Forge to meet one. This tops the account up to exactly
-// what one champion takes, art included, once and never again; the weekly
-// grant carries on unchanged, and an account that already holds enough
-// gets nothing, because the minimum is the point.
-export function grantFirstChampion(deps: ForgeDeps, accountId: number, at: number): void {
-  if (deps.store.lastCreditEntryAt(accountId, 'welcome_grant') !== null) return;
-  const top = welcomeTopUp(deps.store.creditBalance(accountId));
-  // The row is written even when it is worth nothing: its presence is
-  // the record that the welcome has happened, so it happens once.
-  deps.store.addCreditEntry({ accountId, delta: top, reason: 'welcome_grant', at });
-}
 
 // Standing balances cross over once, on the account's next visit to any
 // Forge surface (ADR 0017). The ledger is append-only, so nothing already
@@ -124,7 +87,7 @@ export function spendEmbers(
   if (held < embers) {
     return {
       ok: false,
-      error: `this costs ${embers} embers and you have ${held}; the grant refills weekly`,
+      error: `this costs ${embers} embers and you have ${held}; through rewarded ads or donations`,
     };
   }
   deps.store.addCreditEntry({ accountId, delta: -embers, reason: 'spend', ref, at });
@@ -155,7 +118,7 @@ export function listDrafts(
   embers: number;
   prices: typeof EMBER_PRICES & { bakeBase: number; bakePerClip: number };
 }> {
-  refreshWeeklyGrant(deps, accountId);
+  migrateCreations(deps, accountId, (deps.now ?? Date.now)());
   return {
     ok: true,
     drafts: deps.store.listForgedByAccount(accountId),
