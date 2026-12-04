@@ -1,0 +1,59 @@
+// Yandex ID sign-in door. Tokens never enter the browser; the server
+// owns the complete OAuth exchange and returns here with a short result.
+import { el, ensureMenuCss } from './menu';
+
+const CSS = `
+.ydx-row { margin: 8px 0 0; }
+.ydx-btn { display:flex; align-items:center; justify-content:center; gap:8px;
+  background:#fff; border-color:#d9d9d9; color:#222; }
+.ydx-btn:hover:not(:disabled) { background:#f1f1f1; border-color:#bbb; }
+.ydx-said { margin:8px 0 0; font-size:11.5px; color:#8fa2bf; line-height:1.5; }
+.ydx-said:empty { display:none; }
+`;
+let installed = false;
+function ensureCss(): void {
+  if (installed) return;
+  installed = true;
+  ensureMenuCss();
+  const style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+}
+export type YandexResult = 'created' | 'signedin' | 'failed' | 'off';
+const RESULTS = new Set<string>(['created','signedin','failed','off']);
+export function takeYandexResult(loc: Location = window.location): YandexResult | null {
+  const params = new URLSearchParams(loc.search);
+  const raw = params.get('yandex');
+  if (raw === null) return null;
+  params.delete('yandex');
+  const rest = params.toString();
+  window.history.replaceState(null, '', rest ? `${loc.pathname}?${rest}` : loc.pathname);
+  return RESULTS.has(raw) ? raw as YandexResult : 'failed';
+}
+async function configured(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/yandex/status', { credentials:'same-origin' });
+    if (!res.ok) return false;
+    const body = await res.json() as { configured?: unknown };
+    return body.configured === true;
+  } catch { return false; }
+}
+export function buildYandexEntry(result: YandexResult | null, onDeparture?: () => void): HTMLElement {
+  ensureCss();
+  const row = el('div','ydx-row');
+  row.hidden = true;
+  const go = el('button','menu-btn ydx-btn','Войти через Яндекс');
+  const said = el('p','ydx-said');
+  said.textContent = result === 'failed'
+    ? 'Не удалось войти через Яндекс. Попробуйте ещё раз.'
+    : '';
+  row.append(go,said);
+  go.addEventListener('click',()=>{
+    go.disabled = true;
+    go.textContent = 'Переход в Яндекс...';
+    onDeparture?.();
+    window.location.assign('/api/yandex/start');
+  });
+  void configured().then(value => { row.hidden = !value; });
+  return row;
+}
