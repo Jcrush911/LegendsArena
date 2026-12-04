@@ -31,19 +31,19 @@ export interface AspectDef {
 }
 
 export const ASPECTS: Record<AspectId, AspectDef> = {
-  might: { id: 'might', name: 'Might', perStack: 0.03, says: '{pct} AD and AP' },
-  tide: { id: 'tide', name: 'Tide', perStack: 0.02, says: '{pct} missing HP every 5s' },
-  tempo: { id: 'tempo', name: 'Tempo', perStack: 0.05, says: '{pct} attack speed' },
-  bulwark: { id: 'bulwark', name: 'Bulwark', perStack: 0.05, says: '{pct} armor and MR' },
+  might: { id: 'might', name: 'Мощь', perStack: 0.03, says: '{pct} к физическому урону и силе умений' },
+  tide: { id: 'tide', name: 'Прилив', perStack: 0.02, says: '{pct} недостающего здоровья каждые 5 с' },
+  tempo: { id: 'tempo', name: 'Темп', perStack: 0.05, says: '{pct} к скорости атаки' },
+  bulwark: { id: 'bulwark', name: 'Оплот', perStack: 0.05, says: '{pct} к броне и сопротивлению магии' },
   swiftness: {
     id: 'swiftness',
-    name: 'Swiftness',
+    name: 'Стремительность',
     perStack: 0.05,
     says: '{pct} speed out of combat, {pct} slow resist',
   },
   resolve: {
     id: 'resolve',
-    name: 'Resolve',
+    name: 'Стойкость',
     perStack: 0.06,
     says: '{pct} tenacity, {pct} heal and shield power',
   },
