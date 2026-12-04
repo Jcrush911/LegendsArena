@@ -185,8 +185,8 @@ export function buildReplayBar(opts: {
   row.className = 'replay-row';
   const badge = document.createElement('span');
   badge.className = 'replay-badge';
-  badge.textContent = 'REPLAY';
-  badge.title = 'Drag to move the bar; double-click to put it back. H hides it.';
+  badge.textContent = 'ПОВТОР';
+  badge.title = 'Перетащите панель, чтобы переместить её. Двойной щелчок вернёт её на место. H — скрыть панель.';
   row.appendChild(badge);
 
   let current = 0;
@@ -221,23 +221,23 @@ export function buildReplayBar(opts: {
     if (tell) opts.onSpeed(mult);
   };
 
-  btn(`-${SEEK_STEP_S}s`, 'Five seconds back (left arrow; shift for thirty)', () =>
+  btn(`-${SEEK_STEP_S}s`, 'Назад на 5 секунд (стрелка влево; Shift — на 30 секунд)', () =>
     opts.onSeek(current - SEEK_STEP_S * TICKS_PER_S),
   );
   sep();
-  speed('4x', -4, 'Play backward at four times (J)');
-  speed('2x', -2, 'Play backward at twice (J)');
-  speed('1x', -1, 'Play backward (J)');
+  speed('4x', -4, 'Воспроизведение назад ×4 (J)');
+  speed('2x', -2, 'Воспроизведение назад ×2 (J)');
+  speed('1x', -1, 'Воспроизведение назад (J)');
   speedBtns.get(-4)!.textContent = '◀ 4x';
   speedBtns.get(-2)!.textContent = '◀ 2x';
   speedBtns.get(-1)!.textContent = '◀ 1x';
-  speed('‖', 0, 'Pause (K or space)');
-  speed('1x', 1, 'Play (L)');
-  speed('2x', 2, 'Play at twice (L)');
-  speed('4x', 4, 'Play at four times (L)');
-  speed('10x', 10, 'Play at ten times (L)');
+  speed('‖', 0, 'Пауза (K или пробел)');
+  speed('1x', 1, 'Воспроизведение (L)');
+  speed('2x', 2, 'Воспроизведение ×2 (L)');
+  speed('4x', 4, 'Воспроизведение ×4 (L)');
+  speed('10x', 10, 'Воспроизведение ×10 (L)');
   sep();
-  btn(`+${SEEK_STEP_S}s`, 'Five seconds forward (right arrow; shift for thirty)', () =>
+  btn(`+${SEEK_STEP_S}s`, 'Вперёд на 5 секунд (стрелка вправо; Shift — на 30 секунд)', () =>
     opts.onSeek(current + SEEK_STEP_S * TICKS_PER_S),
   );
   setSpeed(1, false);
@@ -248,8 +248,8 @@ export function buildReplayBar(opts: {
 
   const goto = document.createElement('input');
   goto.className = 'replay-goto replay-hideable';
-  goto.placeholder = 'm:ss';
-  goto.title = 'Jump to a time (m:ss), Enter to go';
+  goto.placeholder = 'м:сс';
+  goto.title = 'Перейти к указанному времени (м:сс), Enter — перейти';
   goto.maxLength = 7;
   goto.addEventListener('keydown', (e) => {
     // The HUD's keybinds must not fire while a time is being typed.
@@ -265,21 +265,19 @@ export function buildReplayBar(opts: {
   row.appendChild(goto);
   const keys = document.createElement('span');
   keys.className = 'replay-keys replay-hideable';
-  keys.textContent = 'J K L, arrows, comma and period, H hides';
+  keys.textContent = 'J K L, стрелки, запятая и точка; H — скрыть';
   keys.title =
-    'J plays backward, K pauses, L plays forward (again for faster); arrows step five ' +
-    'seconds (shift: thirty); comma and period step one tick while paused; space pauses; ' +
-    'H hides the bar down to its handle';
+    'J — назад, K — пауза, L — вперёд (повторное нажатие ускоряет); стрелки перематывают на 5 секунд (с Shift — на 30); запятая и точка переключают на один такт на паузе; пробел — пауза; H — свернуть панель.';
   row.appendChild(keys);
 
-  const exit = btn('Exit replay', 'Leave the replay', opts.onExit);
+  const exit = btn('Выйти', 'Закрыть повтор', opts.onExit);
   exit.classList.add('replay-exit');
   // The way out stays whatever is folded away: nobody should have to
   // unfold the bar to leave the replay.
   exit.classList.remove('replay-hideable');
   // The one control that stays whatever else is folded away: a hidden
   // bar must be able to come back.
-  const fold = btn('', 'Hide the controls (H)', () => setCollapsed(!collapsed));
+  const fold = btn('', 'Скрыть панель (H)', () => setCollapsed(!collapsed));
   fold.classList.remove('replay-hideable');
   bar.appendChild(row);
 
@@ -327,17 +325,17 @@ export function buildReplayBar(opts: {
     const by = opts.nameOf(m.killerId);
     switch (m.kind) {
       case 'kill':
-        return `${by} killed ${who}`;
+        return `${by} уничтожил героя ${who}`;
       case 'tower':
-        return `a tower fell to ${by}`;
+        return `Башня уничтожена игроком ${by}`;
       case 'sanctum':
-        return `the Sanctum fell to ${by}`;
+        return `Святилище уничтожено игроком ${by}`;
       case 'warden':
-        return `${by} slew the Warden`;
+        return `${by} победил Стража`;
       case 'creature':
-        return `${by} slew the ${m.creature ? creatureName(m.creature, m.ascendant === true) : 'ring creature'}`;
+        return `${by} победил существо: ${m.creature ? creatureName(m.creature, m.ascendant === true) : 'лесного монстра'}`;
       case 'wrath':
-        return `${m.team === 0 ? 'Blue' : 'Red'} holds the Wrath${m.creature ? ` (${creatureName(m.creature, true)})` : ''}`;
+        return `${m.team === 0 ? 'Синяя команда' : 'Красная команда'} получила Гнев${m.creature ? ` (${creatureName(m.creature, true)})` : ''}`;
     }
   };
   const drawMarks = (marks: readonly ReplayMark[], ownUnitId: number | null): void => {
@@ -377,7 +375,7 @@ export function buildReplayBar(opts: {
         tip = document.createElement('div');
         tip.className = 'replay-tip';
         const lines = list.slice(0, 8).map((m) => `${fmtClock(m.tick)} ${describe(m)}`);
-        if (list.length > 8) lines.push(`and ${list.length - 8} more`);
+        if (list.length > 8) lines.push(`и ещё ${list.length - 8}`);
         tip.innerHTML = '';
         for (const line of lines) {
           const div = document.createElement('div');
@@ -447,8 +445,8 @@ export function buildReplayBar(opts: {
   const setCollapsed = (on: boolean): void => {
     collapsed = on;
     bar.classList.toggle('collapsed', on);
-    fold.textContent = on ? 'Show' : 'Hide';
-    fold.title = on ? 'Show the controls (H)' : 'Hide the controls (H)';
+    fold.textContent = on ? 'Показать' : 'Скрыть';
+    fold.title = on ? 'Показать панель (H)' : 'Скрыть панель (H)';
     // Folding changes the bar's height, so a docked bar re-measures and a
     // moved one is brought back inside the window.
     applyMoved();
@@ -550,7 +548,7 @@ export function buildReplayBar(opts: {
       time.textContent = `${fmtClock(tick)} / ${fmtClock(opts.ticks)}`;
     }
     time.classList.toggle('seeking', seeking);
-    time.title = seeking ? 'Stepping the match to that time' : '';
+    time.title = seeking ? 'Перемотка матча к выбранному времени' : '';
   };
   setTime(0, false);
   // The bar is measured once it is in the document: the caller appends it
