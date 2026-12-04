@@ -83,7 +83,7 @@ function selectField(
   onChange: (v: string) => void,
 ): HTMLElement {
   const wrap = el('label', 'fe-field');
-  wrap.append(el('span', 'fe-field-label', label));
+  wrap.append(el('span', 'fe-field-label', t(label)));
   const select = el('select', 'fe-select') as HTMLSelectElement;
   for (const o of options) {
     const opt = document.createElement('option');
@@ -460,7 +460,7 @@ export function buildCastEditor(holder: { spec: CastSpec }, hooks: KitHooks): HT
       }
       hooks.rebuild();
     });
-    toggle.append(input, el('span', 'fe-field-label', 'detonates after a fuse'));
+    toggle.append(input, el('span', 'fe-field-label', t('detonates after a fuse')));
     fields.append(toggle);
     if (hasDetonate) {
       const bound = CAST_BOUNDS.zone?.detonateDelay;
@@ -477,7 +477,7 @@ export function buildCastEditor(holder: { spec: CastSpec }, hooks: KitHooks): HT
       else spec.speed = 16;
       hooks.rebuild();
     });
-    toggle.append(input, el('span', 'fe-field-label', 'instant blink (no travel)'));
+    toggle.append(input, el('span', 'fe-field-label', t('instant blink (no travel)')));
     fields.append(toggle);
   }
   box.append(fields);
