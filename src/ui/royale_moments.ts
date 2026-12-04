@@ -296,7 +296,7 @@ function countWord(n: number): string {
 export function seedfallCallText(count: number, seconds: number): string {
   return count === 1
     ? `Осколок через ${seconds} с`
-    : `${countWord(count)} Seedfalls in ${seconds} s`;
+    : `${countWord(count)} осколка через ${seconds} с`;
 }
 
 // A seed's rush through the sky leads into its landing: the whoosh rises
