@@ -42,9 +42,9 @@ const rings: RingClock[] = [
 describe('the objective line', () => {
   it('says the bot ring, the top ring, then the Warden, each with its aspect or LIVE', () => {
     expect(objectiveLine(rings, 720, 318)).toBe(
-      'Pyrefang LIVE Might · Voidmaul 1:12 Bulwark · Warden 6:42',
+      'Pyrefang · АКТИВЕН Мощь · Voidmaul 1:12 Оплот · Страж 6:42',
     );
-    expect(objectiveLine(rings, null, 318)).toMatch(/Warden LIVE$/);
+    expect(objectiveLine(rings, null, 318)).toMatch(/Страж · АКТИВЕН$/);
   });
 
   it('names the Ascendant on its rise, with no aspect after it', () => {
@@ -73,14 +73,14 @@ describe('the objective line', () => {
       },
     ];
     expect(objectiveLine(late, 1000, 960)).toBe(
-      'Pyrefang Ascendant 2:10 · Voidmaul Ascendant LIVE · Warden 0:40',
+      'Pyrefang Ascendant 2:10 · Voidmaul Ascendant · АКТИВЕН · Страж 0:40',
     );
     expect(creatureName('pyrefang', false)).toBe('Pyrefang');
     expect(creatureName('voidmaul', true)).toBe('Voidmaul Ascendant');
   });
 
   it('says only the Warden on a map without rings', () => {
-    expect(objectiveLine([], 600, 0)).toBe('Warden 10:00');
+    expect(objectiveLine([], 600, 0)).toBe('Страж 10:00');
   });
 
   it('formats a clock and never shows a negative one', () => {
@@ -95,16 +95,16 @@ describe('the favor chips', () => {
     expect(favorChips(NO_FAVORS)).toEqual([]);
     const chips = favorChips({ ...NO_FAVORS, might: 2, bulwark: 1, resolve: 1 });
     expect(chips.map((c) => c.aspect)).toEqual(['might', 'bulwark', 'resolve']);
-    expect(chips[0]).toMatchObject({ stacks: 2, text: 'MIGHT +6% AD and AP' });
-    expect(chips[1]?.text).toBe('BULWARK +5% armor and MR');
-    expect(chips[2]?.text).toBe('RESOLVE +6% tenacity, +6% heal and shield power');
+    expect(chips[0]).toMatchObject({ stacks: 2, text: 'МОЩЬ +6% к физическому урону и силе умений' });
+    expect(chips[1]?.text).toBe('ОПЛОТ +5% к броне и сопротивлению магии');
+    expect(chips[2]?.text).toBe('СТОЙКОСТЬ +6% к сопротивлению эффектам, лечению и силе щитов');
   });
 
   it('names the creature and the aspect in a claim', () => {
-    expect(favorClaimText('pyrefang', 'tide')).toBe("Pyrefang's favor: Tide");
+    expect(favorClaimText('pyrefang', 'tide')).toBe('Усиление Pyrefang: Прилив');
   });
 
   it('says what the Wrath does and how long it lasts', () => {
-    expect(wrathChipText(1150, 1000)).toBe('WRATH execute under 20%, hits burn 3% 2:30');
+    expect(wrathChipText(1150, 1000)).toBe('ГНЕВ: добивание при здоровье ниже 20%, попадания сжигают 3% · 2:30');
   });
 });
