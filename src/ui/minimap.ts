@@ -45,7 +45,7 @@ export class Minimap {
     private readonly background: HTMLCanvasElement,
     // Which corner: the bottom right, or the top right when the right thumb
     // owns the bottom (the thumb controls' cluster).
-    opts: { corner?: 'bottom-right' | 'top-right' } = {},
+    opts: { corner?: 'bottom-right' | 'top-right' | 'top-left' } = {},
   ) {
     this.world = world;
     this.viewerTeam = viewerTeam;
@@ -71,10 +71,15 @@ export class Minimap {
     const edge =
       opts.corner === 'top-right'
         ? 'top:calc(58px + var(--safe-top, env(safe-area-inset-top, 0px)))'
-        : 'bottom:calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))';
+        : opts.corner === 'top-left'
+          ? 'top:calc(58px + var(--safe-top, env(safe-area-inset-top, 0px)))'
+          : 'bottom:calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))';
+    const horizontal = opts.corner === 'top-left'
+      ? 'left:calc(12px + var(--safe-left, env(safe-area-inset-left, 0px)));'
+      : 'right:calc(12px + var(--safe-right, env(safe-area-inset-right, 0px)));';
     this.canvas.style.cssText =
       `width:${displayPx}px;height:${displayPx}px;position:absolute;` +
-      `right:calc(12px + var(--safe-right, env(safe-area-inset-right, 0px)));${edge};` +
+      `${horizontal}${edge};` +
       'border:1px solid #466030;border-radius:6px;pointer-events:auto;z-index:5;opacity:0.88;';
     container.appendChild(this.canvas);
     this.stopScale = followUiScale(
