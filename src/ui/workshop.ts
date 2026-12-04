@@ -1001,12 +1001,12 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
     // ('Left hand'), the rig's raw spelling stays the stored value.
     const prettyBone = (raw: string): string => {
       let s = raw;
-      if (/^l[_.-]/i.test(s)) s = `Left ${s.slice(2)}`;
-      else if (/^r[_.-]/i.test(s)) s = `Right ${s.slice(2)}`;
-      else if (/^left/i.test(s)) s = `Left ${s.slice(4)}`;
-      else if (/^right/i.test(s)) s = `Right ${s.slice(5)}`;
-      else if (/[_.-]l$/i.test(s)) s = `Left ${s.slice(0, -2)}`;
-      else if (/[_.-]r$/i.test(s)) s = `Right ${s.slice(0, -2)}`;
+      if (/^l[_.-]/i.test(s)) s = `${t('Left')} ${s.slice(2)}`;
+      else if (/^r[_.-]/i.test(s)) s = `${t('Right')} ${s.slice(2)}`;
+      else if (/^left/i.test(s)) s = `${t('Left')} ${s.slice(4)}`;
+      else if (/^right/i.test(s)) s = `${t('Right')} ${s.slice(5)}`;
+      else if (/[_.-]l$/i.test(s)) s = `${t('Left')} ${s.slice(0, -2)}`;
+      else if (/[_.-]r$/i.test(s)) s = `${t('Right')} ${s.slice(0, -2)}`;
       s = s
         .replace(/[_.-]+/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -1274,8 +1274,8 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
 
   const viewPanel = el('div', 'ws-panel');
   viewPanel.append(el('h3', '', 'View'));
-  const podiumBtn = el('button', 'ws-btn picked', 'Podium');
-  const matchBtn = el('button', 'ws-btn', 'Match view (in-game scale)');
+  const podiumBtn = el('button', 'ws-btn picked', t('Podium'));
+  const matchBtn = el('button', 'ws-btn', t('Match view (in-game scale)'));
   const setView = (match: boolean): void => {
     matchView = match;
     grid.visible = match;
@@ -1289,7 +1289,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   };
   podiumBtn.addEventListener('click', () => setView(false));
   matchBtn.addEventListener('click', () => setView(true));
-  const rigBtn = el('button', 'ws-btn', 'Show the rig');
+  const rigBtn = el('button', 'ws-btn', t('Show the rig'));
   rigBtn.addEventListener('click', () => {
     setRigVisible(!rigVisible);
     rigBtn.classList.toggle('picked', rigVisible);
