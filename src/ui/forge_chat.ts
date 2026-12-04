@@ -7,6 +7,8 @@
 // belong to the caller: the panel owns the thread, the wait, and the
 // wire. Nothing here touches the form.
 
+import { t } from './i18n';
+
 export interface ChatTurnView {
   role: 'user' | 'assistant';
   // The wire text: the creator's words, or the model's raw answer,
@@ -137,7 +139,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
@@ -183,9 +185,9 @@ export function chatPanel<T>(state: ChatState, opts: ChatPanelOpts<T>): HTMLElem
       const secs = Math.round((Date.now() - state.startedAt) / 1000);
       const comment = commentSoFar(state.streamed);
       const parts = partsSoFar(state.streamed, opts.parts);
-      const writing = parts.length > 0 ? ` Writing: ${parts.join(', ')}.` : '';
+      const writing = parts.length > 0 ? ` ${t('Writing')}: ${parts.map(t).join(', ')}.` : '';
       bubble.textContent =
-        comment !== '' ? `${comment}${writing}` : `${state.stage || 'Thinking'}... ${secs} s`;
+        comment !== '' ? `${comment}${writing}` : `${t(state.stage || 'Thinking')}... ${secs} с`;
     };
     tick();
     state.tick = tick;
