@@ -1090,8 +1090,8 @@ ${compactTapsCss()}
    or under a coach seat's bar when that reaches lower. */
 .hud.thumbs .hud-feed {
   left: calc(84px + var(--safe-left, env(safe-area-inset-left, 0px)));
-  /* Move the whole kill/event feed up, including while the touch hint is visible. */
-  top: max(calc(var(--hints-feed-top, var(--coach-feed-top, 12px)) - 80px), calc(4px + var(--safe-top, env(safe-area-inset-top, 0px))));
+  /* Align the whole kill/event feed with the personal K/D/A counter. */
+  top: calc(12px + var(--safe-top, env(safe-area-inset-top, 0px)));
 }
 /* On phones, the selected-target panel keeps only the enemy name and HP. */
 .hud.thumbs .hud-target {
