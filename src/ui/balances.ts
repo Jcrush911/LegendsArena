@@ -41,17 +41,17 @@ export type BalanceKind = 'laurels' | 'embers';
 // an icon nobody can name is a worse label than the word it replaced.
 export const BALANCE_WORD: Readonly<Record<BalanceKind, string>> = {
   laurels: 'Laurels, earned by playing',
-  embers: 'Embers, the weekly grant the Forge and the Academy spend',
+  embers: 'Эмбер-кристаллы, получаемые за рекламу и пожертвования',
 };
 
 export const BALANCE_COLOR: Readonly<Record<BalanceKind, string>> = {
   laurels: '#e6d7a8',
-  embers: '#ff9d4a',
+  embers: '#c78bff',
 };
 
 // The ember's hotter centre on the dark page. A surface with another
 // ground restates it, and BALANCE_COLOR.embers with it, as one pair.
-export const BALANCE_HOT = '#ffe0a2';
+export const BALANCE_HOT = '#f5d7ff';
 
 // One leaf of the wreath, as an ellipse laid on the arc and turned to sit
 // along it. Kept exported so a test can check the shape without a DOM.
@@ -180,22 +180,16 @@ function emberSvg(size: number): SVGSVGElement {
     fill: 'none',
     'aria-hidden': 'true',
   });
-  // The flame, and the hotter core inside it. Two tones and no gradient:
-  // a gradient needs an id, and an id in a page that mounts this mark a
-  // dozen times is a dozen collisions.
+  // The Ember is a violet crystal, not a flame: its visual language is
+  // deliberately separate from the gold laurel earned in matches.
   svg.appendChild(
-    svgEl('path', {
-      class: 'bal-body',
-      d: 'M12 2.4c3.4 3.6 5.9 6.6 5.9 10.2a5.9 5.9 0 0 1-11.8 0c0-1.9.8-3.6 2-5 .3 1.4 1 2.3 2 2.7C9.6 8.5 10.3 5.4 12 2.4Z',
-    }),
-  );
-  svg.appendChild(
-    svgEl('path', {
-      // The hotter centre. It has to be a colour and not white over the
-      // flame: laid over a dark flame it reads as a hole punched through
-      // it, which is what made the mark come out half drawn on gold.
-      class: 'bal-hot',
-      d: 'M12 12.1c1.6 1.7 2.5 3 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.4.9-2.7 2.5-4.4Z',
+    svgEl('image', {
+      href: '/ember-crystal.jpg',
+      x: '0',
+      y: '0',
+      width: '24',
+      height: '24',
+      preserveAspectRatio: 'xMidYMid slice',
     }),
   );
   return svg;
