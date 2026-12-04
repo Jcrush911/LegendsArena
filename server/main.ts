@@ -95,7 +95,7 @@ import { chooseDropIn, type DropInCandidate, presenceOf } from './drop_in';
 import { clientAddress, edgeConfig, originAllowed } from './edge';
 import { emailErrorMessage } from './email_address';
 import { CLAIM_TTL_MS } from './email_claim';
-import { EMBER_PRICES, EMBERS_PER_WEEK, IMAGE_PRICE_RESOLD } from './embers';
+import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from './embers';
 import { FeedbackStore, parseFeedback } from './feedback';
 import {
   animateChampion,
@@ -105,10 +105,11 @@ import {
   finalizeStatus,
   forgeWeapon,
   listDrafts,
-  refreshWeeklyGrant,
+  migrateCreations,
   saveDraft,
 } from './forge';
 import { briefChampion } from './forge_brief';
+import { FORGE_UNLOCK_EMBERS, forgeUnlocked } from './forge_access';
 import { CHAT_JSON_MAX, chatsOf, saveChat } from './forge_chats';
 import { ForgeStore } from './forge_store';
 import { canPlayForged, listGallery, reportForged, setVisibility, toggleLike } from './gallery';
@@ -584,7 +585,6 @@ const coachDeps: CoachDeps = {
 const forgeDeps = {
   store: forgeStore,
   generation,
-  emberGrant: envNumber('EMBERS_PER_WEEK', EMBERS_PER_WEEK),
   draftCap: envNumber('FORGE_DRAFT_CAP', 50),
 };
 // The gallery (plan-forge phase 7) shares the store; the takedown
@@ -858,16 +858,12 @@ function wayParam(rawUrl: string | undefined): Way | null {
 // they registered with and whether it is confirmed, which nobody else may
 // see. /api/account/:id stays on describeAccount for exactly that reason.
 function describeSelf(a: Account): unknown {
-  // The ember balance rides the account's own sheet (ADR 0017): it is
-  // spent in the Forge and in the Academy both, so it belongs to neither
-  // of them and to the account instead. Asking refreshes the weekly
-  // grant, like every other Forge surface does.
-  refreshWeeklyGrant(forgeDeps, a.id);
+  // The ember balance rides the account's own sheet; viewing it never
+  // grants currency. Embers are added only by verified paid/reward sources.
   return {
     ...selfAccount(a),
     profile: buildProfile(matchLog, a.id),
     embers: forgeStore.creditBalance(a.id),
-    embersPerWeek: envNumber('EMBERS_PER_WEEK', EMBERS_PER_WEEK),
   };
 }
 
@@ -1987,6 +1983,19 @@ const server = http.createServer(async (req, res) => {
       if (!me) {
         sendJson(res, 401, { error: 'This needs an account.' });
         return;
+      }
+      if (url.startsWith('/api/forge/') && !url.startsWith('/api/forge/asset/')) {
+        migrateCreations(forgeDeps, me.id, Date.now());
+        const embers = forgeStore.creditBalance(me.id);
+        if (!forgeUnlocked(embers)) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Кузня открывается при балансе 20 000 Эмберов.',
+            embers,
+            required: FORGE_UNLOCK_EMBERS,
+          });
+          return;
+        }
       }
       if (url === '/api/me') {
         sendJson(res, 200, describeSelf(me));

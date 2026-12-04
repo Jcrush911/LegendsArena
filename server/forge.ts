@@ -155,7 +155,6 @@ export function listDrafts(
   embers: number;
   prices: typeof EMBER_PRICES & { bakeBase: number; bakePerClip: number };
 }> {
-  refreshWeeklyGrant(deps, accountId);
   return {
     ok: true,
     drafts: deps.store.listForgedByAccount(accountId),
@@ -294,7 +293,6 @@ export function buildModel(
       error: 'generate and pick a model reference: the 3D builds from that exact image',
     };
   }
-  refreshWeeklyGrant(deps, accountId);
   // `force` is the creator's own override of the reference check, and
   // nothing else: every other gate above still stands.
   return startModelBuild(deps.generation, { def: row.def, accountId, force });
