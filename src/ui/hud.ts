@@ -213,6 +213,8 @@ const KEY_TINTS: Readonly<Record<string, [string, string]>> = {
 };
 
 const KEYS: readonly AbilityKey[] = ['Q', 'W', 'E', 'R'];
+// PC hotkeys use Q/E/R/T so WASD movement keeps its W key.
+const KEY_LABELS: Readonly<Record<AbilityKey, string>> = { Q: 'Q', W: 'E', E: 'R', R: 'T' };
 // The recall key's mark: a plain house, drawn here.
 function recallMark(): SVGSVGElement {
   const NS = 'http://www.w3.org/2000/svg';
@@ -1674,9 +1676,9 @@ export class Hud {
         // moves to a corner badge so the art stays readable.
         slot.style.backgroundImage = `url(${abilityIconUrl(key, def.abilities[key], def.id)})`;
         slot.style.backgroundSize = 'cover';
-        slot.appendChild(el('span', 'hud-slot-key', key));
+        slot.appendChild(el('span', 'hud-slot-key', KEY_LABELS[key]));
       } else {
-        slot.textContent = key;
+        slot.textContent = KEY_LABELS[key];
         tintSlot(slot, key);
       }
       const cd = el('div', 'hud-slot-cd');
