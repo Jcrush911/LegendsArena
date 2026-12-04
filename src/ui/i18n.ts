@@ -1561,5 +1561,51 @@ export function getGameLanguage(): GameLanguage {
 }
 
 export function t(value: string): string {
-  return language === 'ru' ? (RU[value] ?? value) : value;
+  if (language !== 'ru') return value;
+  const exact = RU[value];
+  if (exact !== undefined) return exact;
+
+  const cost = value.match(/^this costs (\\d+) embers(?: a turn)? and you have (\\d+)$/);
+  if (cost) return `Стоимость: ${cost[1]} Эмберов. Ваш баланс: ${cost[2]} Эмберов.`;
+
+  const budget = value.match(/^power budget: (stat envelope|growth envelope|kit envelope) ([\\d.]+) points of ([\\d.]+)$/);
+  if (budget) return `Лимит силы: превышен лимит «${RU[budget[1]] ?? budget[1]}» — ${budget[2]} из ${budget[3]} очков.`;
+
+  const burst = value.match(/^burst cap: ([QWER]) deals ([\\d.]+) to one target at rank 1, (an ultimate|a basic spell) may deal ([\\d.]+) \\((\\d+) percent of ([\\d.]+) health\\)$/);
+  if (burst) return `Предел разового урона: умение ${burst[1]} наносит ${burst[2]} одной цели на 1-м уровне, допустимо ${burst[4]} (${burst[5]}% от ${burst[6]} здоровья).`;
+
+  const validation = value.match(/^(.*?): (must be a finite number|must be an integer|must be a boolean when present|must be a predicate object|must be an effect list|must be an effect object|must be a cast spec object|must be an ability object|must be a string of at most \\d+ characters)$/);
+  if (validation) {
+    const labels: Record<string, string> = {
+      'must be a finite number': 'должно быть конечным числом',
+      'must be an integer': 'должно быть целым числом',
+      'must be a boolean when present': 'должно иметь логическое значение',
+      'must be a predicate object': 'должно быть условием',
+      'must be an effect list': 'должно быть списком эффектов',
+      'must be an effect object': 'должно быть эффектом',
+      'must be a cast spec object': 'должно описывать способ применения умения',
+      'must be an ability object': 'должно описывать умение',
+    };
+    return `${validation[1].replace(/[A-Za-z][A-Za-z0-9]*/g, (part) => RU[part] ?? part)}: ${labels[validation[2]] ?? 'некорректное значение'}`;
+  }
+
+  const range = value.match(/^(.*?): ([\\d.-]+) is outside \\[([\\d.-]+), ([\\d.-]+)\\]$/);
+  if (range) return `${range[1]}: значение ${range[2]} вне допустимого диапазона от ${range[3]} до ${range[4]}.`;
+
+  const nested = value.match(/^(.*?): effects nest deeper than (\\d+)$/);
+  if (nested) return `${nested[1]}: вложенность эффектов превышает допустимый уровень (${nested[2]}).`;
+
+  const listSize = value.match(/^(.*?): (\\d+) effects in one list \\(max (\\d+)\\)$/);
+  if (listSize) return `${listSize[1]}: слишком много эффектов в одном списке (${listSize[2]} из ${listSize[3]}).`;
+
+  const failed = value.match(/^the (brief|suggestion) call failed: (.*)$/);
+  if (failed) return `${failed[1] === 'brief' ? 'Не удалось создать героя' : 'Не удалось получить предложение'}: ${failed[2]}`;
+
+  const invalid = value.match(/^the (brief|suggestion) did not clear validation: (.*)$/);
+  if (invalid) return `${invalid[1] === 'brief' ? 'Герой не прошёл проверку' : 'Предложение не прошло проверку'}: ${invalid[2]}`;
+
+  const foreign = value.match(/^invalid player-facing text: (.*)$/);
+  if (foreign) return `В тексте обнаружены недопустимые символы: ${foreign[1]}.`;
+
+  return value;
 }
