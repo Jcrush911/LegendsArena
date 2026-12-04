@@ -687,6 +687,44 @@ export function showLanding(
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
     });
     bar.links.appendChild(toPlay);
+
+    // Keep the full site navigation visible on the front door too. Public
+    // sections open for a visitor; account sections lead to the sign-in
+    // form, then the signed-in home exposes their full screens.
+    const openLandingNews = (): void => {
+      if (root.querySelector('.pg-news-host')) return;
+      const host = el('div', 'pg-news-host');
+      root.appendChild(host);
+      root.classList.add('pg-news-open');
+      let frame: ReturnType<ReturnType<typeof appNav>['push']>;
+      const close = (): void => {
+        host.remove();
+        root.classList.remove('pg-news-open');
+        frame?.closed();
+      };
+      openNews(host, { onLink: close, onClosed: close });
+      frame = appNav().push('news', () => {
+        host.remove();
+        root.classList.remove('pg-news-open');
+      });
+    };
+    const navItem = (label: string, action: () => void): void => {
+      const b = el('button', '', label);
+      b.type = 'button';
+      b.addEventListener('click', action);
+      bar.links.appendChild(b);
+    };
+    navItem('Новости', openLandingNews);
+    navItem('Рейтинг', () => ladder.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    const requireAccount = (): void => {
+      online.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      authControl.signIn();
+    };
+    navItem('Академия', requireAccount);
+    navItem('Кузница', requireAccount);
+    navItem('Галерея', requireAccount);
+    navItem('Герои', requireAccount);
+    navItem('Магазин', requireAccount);
     bar.right.appendChild(navLink('Аккаунты', '/accounts.html'));
     bar.right.appendChild(navLink('Discord', DISCORD));
     bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
