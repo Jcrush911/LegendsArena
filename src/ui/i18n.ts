@@ -1532,6 +1532,22 @@ const RU: Record<string, string> = {
   "the suggestion call failed: {why}": "Не удалось получить подсказку по характеристикам: {why}",
   "the suggestion did not clear validation: {errors}": "Предложенные характеристики не прошли проверку: {errors}",
 
+  // Дополнительные сообщения этапов и проверок Кузницы.
+  "Pistol: a sharp crack": "Пистолет: резкий сухой выстрел",
+  "Fitting the budget and checking the rules": "Проверяем лимит силы и игровые правила",
+  "The answer was not a kit, asking again": "Ответ не соответствовал набору умений. Повторяем запрос.",
+  "The answer was not a champion, asking again": "Ответ не соответствовал герою. Повторяем запрос.",
+  "The names were not readable, asking again": "Имена и описания оказались нечитаемыми. Повторяем запрос.",
+  "malformed conversation": "Некорректная переписка.",
+  "this conversation is too long: apply what you like and start a fresh one": "Переписка слишком длинная. Примените подходящий вариант и начните новый диалог.",
+  "a message in this conversation is too long": "Одно из сообщений слишком длинное.",
+  "make and pick the splash art first: the kit derives from it": "Сначала создайте и выберите иллюстрацию героя. По ней формируется набор умений.",
+  "the chosen splash file is missing on this server": "Выбранная иллюстрация не найдена на сервере.",
+  "this costs {price} embers a turn and you have {held}": "Каждое сообщение стоит {price} Эмберов. У вас {held} Эмберов.",
+  "the kit is sealed; suggestions rework drafts only": "Набор умений утверждён. Подсказки доступны только для черновиков.",
+  "the answer was not the requested JSON object": "Ответ получен в неверном формате. Попробуйте ещё раз.",
+  "invalid player-facing text: {foreign}": "В тексте обнаружены недопустимые символы: {foreign}.",
+
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
