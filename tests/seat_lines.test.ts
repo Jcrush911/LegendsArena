@@ -31,13 +31,13 @@ describe('the line a seat change makes', () => {
     expect(seatLine({ t: 'player_joined', name: 'Wanderer 3433', team: 4 })).toEqual({
       kind: 'joined',
       name: 'Wanderer 3433',
-      words: 'joined the match',
+      words: 'вошёл в матч',
       team: 4,
     });
     const back = seatLine({ t: 'player_back', name: 'Thornwick', team: 1 })!;
-    expect(seatLineText(back)).toBe('Thornwick is back in the match');
+    expect(seatLineText(back)).toBe('Thornwick вернулся в матч');
     const left = seatLine({ t: 'player_left', name: 'Thornwick', team: 1 })!;
-    expect(seatLineText(left)).toBe('Thornwick left, a bot plays on');
+    expect(seatLineText(left)).toBe('Thornwick вышел из матча, вместо него играет бот');
     const coach = seatLine({ t: 'player_left', name: 'Thornwick', team: 1, own: 1 })!;
     expect(seatLineText(coach)).toBe('Thornwick left, their bot plays on');
   });
