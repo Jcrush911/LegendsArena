@@ -139,7 +139,10 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     }
     if (isWalkKey(e.key)) {
       e.preventDefault();
-      if (!e.repeat) handlers.onWalkKey?.(e.key, true);
+      if (!e.repeat) {
+        handlers.onKey?.(e.key.toLowerCase());
+        handlers.onWalkKey?.(e.key, true);
+      }
       return;
     }
     if (e.repeat) return;
