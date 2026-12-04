@@ -1654,7 +1654,7 @@ export function t(value: string): string {
   const exact = RU[value];
   if (exact !== undefined) return exact;
 
-  const statBudget = value.match(/^(Base stats|Growth per level): ([\\d.]+) \/ ([\\d.]+) of the envelope$/);
+  const statBudget = value.match(/^(Base stats|Growth per level): ([\d.]+) \/ ([\\d.]+) of the envelope$/);
   if (statBudget?.[1]) return `${statBudget[1] === 'Base stats' ? 'Базовые характеристики' : 'Прирост за уровень'}: ${statBudget[2]} / ${statBudget[3]} от лимита`;
 
   const cost = value.match(/^this costs (\d+) embers(?: a turn)? and you have (\d+)$/);
