@@ -59,7 +59,7 @@ export function goalBar(model: GoalModel): HTMLElement {
   ensureCss();
   const root = el('div', `br-goal${model.reached !== null ? ' reached' : ''}`);
   const head = el('div', 'br-goal-head');
-  head.append(el('b', '', model.title), el('span', '', `Level ${model.next}`));
+  head.append(el('b', '', model.title), el('span', '', `Уровень ${model.next}`));
   const track = el('div', 'br-goal-track');
   track.setAttribute('role', 'progressbar');
   track.setAttribute('aria-valuemin', '0');
