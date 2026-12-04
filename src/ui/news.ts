@@ -44,35 +44,25 @@ export function isFresh(entries: readonly NewsEntry[], now: number): boolean {
 }
 
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
 ];
 
 // 'September 11, 2026', off the day string itself: no zone, no locale.
 export function dayText(day: string): string {
   const [y, m, d] = day.split('-').map(Number);
-  return `${MONTHS[(m ?? 1) - 1]} ${d}, ${y}`;
+  return `${d} ${MONTHS[(m ?? 1) - 1]} ${y}`;
 }
 
 // How far ahead an event is, in the coarsest unit that is not zero.
 export function countdownText(at: string, now: number): string {
   const left = Date.parse(at) - now;
-  if (left <= 0) return 'now';
+  if (left <= 0) return 'сейчас';
   const minutes = Math.round(left / 60_000);
-  if (minutes < 60) return `in ${Math.max(1, minutes)} min`;
+  if (minutes < 60) return `через ${Math.max(1, minutes)} мин.`;
   const hours = Math.round(left / 3_600_000);
-  if (hours < 48) return `in ${hours} h`;
-  return `in ${Math.round(left / DAY_MS)} days`;
+  if (hours < 48) return `через ${hours} ч.`;
+  return `через ${Math.round(left / DAY_MS)} дн.`;
 }
 
 // The table, as the page reads it.
