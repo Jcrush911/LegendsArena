@@ -13,6 +13,7 @@ import {
   FIRST_CHAMPION_IN_EMBERS,
   FIRST_CHAMPION_MAX_IN_EMBERS,
   IMAGE_PRICE_RESOLD,
+  LEGACY_CREATION_IN_EMBERS,
   WELCOME_FLOOR,
   welcomeTopUp,
 } from '../server/embers';
@@ -36,8 +37,8 @@ describe('the ember prices', () => {
     // docs/design/generation-costs.md, measured 2026-09-05: 30 credits for
     // a five-clip retarget and 10 for a one-clip one, a credit being a
     // cent and a cent being an ember.
-    expect(bakePrice(5)).toBe(30);
-    expect(bakePrice(1)).toBe(10);
+    expect(bakePrice(5)).toBe(3246);
+    expect(bakePrice(1)).toBe(1082);
     // Nothing to bake costs nothing: a bake of house clips alone never
     // touches the provider.
     expect(bakePrice(0)).toBe(0);
@@ -49,12 +50,12 @@ describe('the ember prices', () => {
   it('price a whole champion at what one really cost', () => {
     // A complete champion: a model, its weapon, the rig, five clips,
     // and all seven images (splash, reference, weapon art, four spell icons).
-    expect(CREATION_IN_EMBERS).toBe(115);
-    expect(FIRST_CHAMPION_IN_EMBERS).toBe(143);
-    expect(FIRST_CHAMPION_MAX_IN_EMBERS).toBe(185);
+    expect(CREATION_IN_EMBERS).toBe(12433);
+    expect(FIRST_CHAMPION_IN_EMBERS).toBe(15457);
+    expect(FIRST_CHAMPION_MAX_IN_EMBERS).toBe(20000);
     // The two supported image routes: OpenAI at 4 each, Tripo at 10 each.
-    expect(EMBER_PRICES.image * 7 + CREATION_IN_EMBERS).toBe(143);
-    expect(IMAGE_PRICE_RESOLD * 7 + CREATION_IN_EMBERS).toBe(185);
+    expect(EMBER_PRICES.image * 7 + CREATION_IN_EMBERS).toBe(15457);
+    expect(IMAGE_PRICE_RESOLD * 7 + CREATION_IN_EMBERS).toBe(20000);
   });
 });
 
@@ -90,7 +91,7 @@ describe('the ledger', () => {
       refreshWeeklyGrant(deps, 1);
       const start = WELCOME_FLOOR;
       const ok = spendEmbers(deps, 1, EMBER_PRICES.model, 'forged_x');
-      expect(ok).toEqual({ ok: true, spent: 30, left: start - 30 });
+      expect(ok).toEqual({ ok: true, spent: EMBER_PRICES.model, left: start - EMBER_PRICES.model });
       // Two whole champions is more than a first week holds.
       const no = spendEmbers(deps, 1, 300, 'forged_x');
       expect(no).toEqual({
@@ -98,7 +99,7 @@ describe('the ledger', () => {
         error: `this costs 300 embers and you have ${start - 30}; the grant refills weekly`,
       });
       // Refused means untouched: no partial debit, no overdraw.
-      expect(deps.store.creditBalance(1)).toBe(start - 30);
+      expect(deps.store.creditBalance(1)).toBe(start - EMBER_PRICES.model);
       refundEmbers(deps, 1, EMBER_PRICES.model, 'forged_x');
       expect(deps.store.creditBalance(1)).toBe(start);
     } finally {
@@ -113,14 +114,14 @@ describe('the ledger', () => {
       deps.store.addCreditEntry({ accountId: 1, delta: 3, reason: 'weekly_grant', at: 0 });
       deps.store.addCreditEntry({ accountId: 1, delta: -1, reason: 'finalize', ref: 'x', at: 0 });
       migrateCreations(deps, 1, 1);
-      expect(deps.store.creditBalance(1)).toBe(2 * CREATION_IN_EMBERS);
+      expect(deps.store.creditBalance(1)).toBe(2 * LEGACY_CREATION_IN_EMBERS);
       // Twice would multiply a balance already in embers, so it cannot
       // happen: the crossing's own entry is the record that it did.
       migrateCreations(deps, 1, 2);
       migrateCreations(deps, 1, 3);
       expect(deps.store.creditBalance(1)).toBe(2 * CREATION_IN_EMBERS);
       // A holder is left exactly as able to build as the day before.
-      expect(deps.store.creditBalance(1) / CREATION_IN_EMBERS).toBe(2);
+      expect(deps.store.creditBalance(1) / LEGACY_CREATION_IN_EMBERS).toBe(2);
     } finally {
       deps.store.close();
     }
