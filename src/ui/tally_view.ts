@@ -62,7 +62,7 @@ export function tallyRow(label: string, t: Tally, rated = false): HTMLElement {
   );
   row.append(
     score,
-    el('span', 'tv-kda', `${kdaPerMatch(t.kills, t.deaths, t.assists, t.games)} a match`),
+    el('span', 'tv-kda', `${kdaPerMatch(t.kills, t.deaths, t.assists, t.games)} за матч`),
   );
   return row;
 }
