@@ -254,17 +254,24 @@ const CSS = `
   box-shadow: 0 0 0 1px #e8c46c, 0 0 18px #d8b45a55;
 }
 .menu-skin-icon {
-  width: 42px; height: 42px; border-radius: 50%; position: relative; display: grid;
-  place-items: center; border: 2px solid #d7bd72; box-shadow: inset 0 0 0 3px #080d18, 0 3px 9px #0009;
+  width: 58px; height: 58px; border-radius: 12px; position: relative; display: block;
+  overflow: hidden; flex: none; border: 2px solid #d7bd72;
   background: radial-gradient(circle at 35% 28%,var(--skin-accent),var(--skin-body) 72%);
+  box-shadow: inset 0 0 0 2px #080d18, 0 4px 12px #000b, 0 0 12px color-mix(in srgb,var(--skin-accent) 35%,transparent);
+}
+.menu-skin-icon img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 50% 28%; filter: saturate(.72) contrast(1.08);
 }
 .menu-skin-icon:before {
-  content: ''; position: absolute; inset: 7px; border: 1px solid #fff9;
-  border-radius: 50%; transform: rotate(45deg); box-shadow: 0 0 8px var(--skin-accent);
+  content: ''; position: absolute; z-index: 1; inset: 3px; border: 1px solid #fff9;
+  border-radius: 9px; box-shadow: inset 0 0 12px var(--skin-accent), 0 0 8px var(--skin-accent);
+  pointer-events: none;
 }
 .menu-skin-icon:after {
-  content: '✦'; color: #fff; font-size: 18px; line-height: 1;
-  text-shadow: 0 1px 5px #000, 0 0 8px var(--skin-accent);
+  content: ''; position: absolute; z-index: 1; inset: 0;
+  background: linear-gradient(145deg,color-mix(in srgb,var(--skin-accent) 48%,transparent),transparent 52%,color-mix(in srgb,var(--skin-body) 62%,transparent));
+  mix-blend-mode: color; pointer-events: none;
 }
 .menu-skin-name {
   width: 100%; font-size: 9px; font-weight: 800; line-height: 1.15;
@@ -274,7 +281,7 @@ const CSS = `
 @media (max-width: 600px) {
   .menu-skins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .menu-skin { padding: 6px 2px 5px; border-radius: 8px; }
-  .menu-skin-icon { width: 36px; height: 36px; }
+  .menu-skin-icon { width: 46px; height: 46px; border-radius: 10px; }
   .menu-skin-name { font-size: 8px; }
 }
 .menu-teams { display: flex; gap: 14px; font-size: 12px; margin-bottom: 6px; }
@@ -1018,6 +1025,10 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       icon.style.setProperty('--skin-body', body);
       icon.style.setProperty('--skin-accent', accent);
       icon.setAttribute('aria-hidden', 'true');
+      const portrait = document.createElement('img');
+      portrait.alt = '';
+      if (championId) setPortrait(portrait, championId, team === 0 ? 0x4a7dd6 : 0xd65c5c);
+      icon.appendChild(portrait);
       const name = el('span', 'menu-skin-name', t(s.name));
       btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
       btn.setAttribute('title', t(s.name));
