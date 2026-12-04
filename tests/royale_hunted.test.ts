@@ -252,7 +252,7 @@ describe('the news from afar', () => {
     ]);
     const far = huntedCalls(notes, 1, 300, names, () => false);
     expect(far.map((c) => [c.text, c.feed === true, c.sfx ?? null])).toEqual([
-      ['Kestrel is the Lodestar', true, null],
+      ['Kestrel — Путеводная звезда', true, null],
       ['Wren is Ablaze', true, null],
       ['Moss took the Rising', true, null],
       // The Wrath is the Warden's news, said wherever it is.
@@ -264,7 +264,7 @@ describe('the news from afar', () => {
       'Wren is Ablaze',
       'Moss took the Rising',
     ]);
-    expect(near[0]).toMatchObject({ text: 'Kestrel is the Lodestar', sfx: 'chime' });
+    expect(near[0]).toMatchObject({ text: 'Kestrel — Путеводная звезда', sfx: 'chime' });
   });
 
   it('still calls what names the viewer in the middle, however far', () => {
@@ -275,9 +275,9 @@ describe('the news from afar', () => {
     ]);
     const calls = huntedCalls(notes, 1, 300, names, () => false);
     expect(calls.map((c) => c.text)).toEqual([
-      'You are the Lodestar: every globe shows you',
+      'Вы — Путеводная звезда: вас видно на каждой сфере',
       'You took the Rising: every globe shows you',
-      'The Wrath is yours',
+      'Гнев теперь у вас',
     ]);
     expect(calls.some((c) => c.feed)).toBe(false);
   });
