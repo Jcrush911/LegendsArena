@@ -87,7 +87,7 @@ export function spendEmbers(
   if (held < embers) {
     return {
       ok: false,
-      error: `this costs ${embers} embers and you have ${held}; through rewarded ads or donations`,
+      error: `this costs ${embers} embers and you have ${held}; earn Embers through rewarded ads or donations`,
     };
   }
   deps.store.addCreditEntry({ accountId, delta: -embers, reason: 'spend', ref, at });
