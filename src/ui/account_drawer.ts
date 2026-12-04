@@ -8,9 +8,7 @@
 
 import { signOut } from './auth';
 import { buildLadderCard } from './ladder_card';
-import { REPO } from './links';
 import { el } from './menu';
-import { navLink } from './page';
 import { buildProfilePanel } from './profile_panel';
 import { buildSettingsPanel } from './settings_panel';
 import { type Drawer, drawerSection, openDrawer } from './side_drawer';
@@ -42,6 +40,6 @@ export function openAccountDrawer(host: HTMLElement, opts: AccountDrawerOptions)
     // point already shows the landing page when no session answers.
     void signOut().then(() => location.reload());
   });
-  d.foot.append(navLink('Исходный код', REPO), out);
+  d.foot.appendChild(out);
   return d;
 }
