@@ -14,8 +14,6 @@ import {
   BAKE_PER_CLIP,
   LEGACY_CREATION_IN_EMBERS,
   EMBER_PRICES,
-  EMBERS_PER_WEEK,
-  welcomeTopUp,
 } from './embers';
 import type { ForgedRow, ForgeStore } from './forge_store';
 import { catalogRoles } from './generation/house_clips';
