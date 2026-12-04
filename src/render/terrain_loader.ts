@@ -77,11 +77,18 @@ function floatAttribute(attribute: Attribute, itemSize: number): THREE.Float32Bu
 // nests nothing the renderer needs to keep), and only the attributes the
 // materials read survive the merge: position, normal, the uv channel the
 // color map reads, and a vertex color (white where the export has none).
-function batchByMaterial(source: THREE.Group): THREE.Group {
+async function batchByMaterial(source: THREE.Group): Promise<THREE.Group> {
   const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
   source.updateMatrixWorld(true);
+  const meshes: THREE.Mesh[] = [];
   source.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
+    if (object instanceof THREE.Mesh) meshes.push(object);
+  });
+  // The authored map has hundreds of meshes and tens of millions of
+  // vertices. Yield between small batches so the browser can paint and
+  // process input instead of appearing frozen at Preparing the scenery.
+  for (let meshIndex = 0; meshIndex < meshes.length; meshIndex++) {
+    const object = meshes[meshIndex]!;
     if (Array.isArray(object.material)) throw new Error('multi-material terrain mesh');
     const material = object.material as THREE.MeshStandardMaterial;
     const src = object.geometry as THREE.BufferGeometry;
@@ -110,7 +117,10 @@ function batchByMaterial(source: THREE.Group): THREE.Group {
     const batch = batches.get(material) ?? [];
     batch.push(geometry);
     batches.set(material, batch);
-  });
+    if ((meshIndex + 1) % 6 === 0) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+  }
   const result = new THREE.Group();
   for (const [material, geometries] of batches) {
     const batched = material.clone();
@@ -183,7 +193,7 @@ export async function loadTerrain(
       }
     });
   }
-  const root = batchByMaterial(asset.scene);
+  const root = await batchByMaterial(asset.scene);
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const textures = new Set<THREE.Texture>();
