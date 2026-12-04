@@ -251,17 +251,17 @@ describe('the screen of a Grace that waits', () => {
     // Before the floor: the seconds to it, as a fixed Grace's are counted.
     expect(graceWaitChip(13, 10.2)).toEqual({
       glyph: 'Неуязвимость',
-      sub: '3s',
+      sub: '3с',
       tip: 'Неуязвимость: ещё 3 с, затем до движения',
     });
-    expect(graceWaitChip(13, 12.5).sub).toBe('1s');
+    expect(graceWaitChip(13, 12.5).sub).toBe('1с');
     // Past it, the status still runs to the cap, but a move ends it.
     expect(graceWaitChip(13, 13)).toEqual({
       glyph: 'Неуязвимость',
       sub: '',
       tip: 'Неуязвимость действует до первого движения',
     });
-    expect(statusChip({ kind: 'untargetable', until: 16 }, 13).sub).toBe('3s');
+    expect(statusChip({ kind: 'untargetable', until: 16 }, 13).sub).toBe('3с');
   });
 
   it('raises the dust only when it has just begun, its floor telling when', () => {
