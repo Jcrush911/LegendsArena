@@ -41,10 +41,9 @@ export const EMBER_PRICES: Readonly<Record<PaidAct, number>> = {
 // table. A server configured that way passes this as PipelineDeps.imagePrice.
 export const IMAGE_PRICE_RESOLD = 1081;
 
-// A clip bake is priced by how many clips it carries: measured at 30 for
-// five and 10 for one, which is five to open plus five each. House clips
-// are file copies that never touch the provider, so they are free and
-// never counted here (CONTEXT.md, Clip file).
+// A clip bake is priced by how many clips it carries, using the same
+// scaled base-plus-per-clip rule. House clips are file copies that never
+// touch the provider, so they are free and never counted here.
 export const BAKE_BASE = 541;
 export const BAKE_PER_CLIP = 541;
 
@@ -71,8 +70,7 @@ export const CREATION_IN_EMBERS =
 // Never change this when the live Forge price table changes.
 export const LEGACY_CREATION_IN_EMBERS = 115;
 
-// What a whole champion costs at these prices, for the surfaces that want
-// to say so before a creator starts one.
+// The non-image subtotal: 3D model, weapon, rig and five-clip bake.
 export const CHAMPION_IN_EMBERS = CREATION_IN_EMBERS;
 
 // What making one complete champion actually takes, art included: seven
@@ -82,8 +80,8 @@ export const CHAMPION_IN_EMBERS = CREATION_IN_EMBERS;
 // match without them.
 export const FIRST_CHAMPION_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * EMBER_PRICES.image;
 
-// The most expensive supported image route: Tripo's flat 10 embers each.
-// The welcome must cover this too, not only the cheaper OpenAI route.
+// The most expensive supported image route: Tripo resale. The welcome
+// must cover this too, not only the cheaper OpenAI direct route.
 export const FIRST_CHAMPION_MAX_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * IMAGE_PRICE_RESOLD;
 
 // What a new account is put in reach of: one whole champion, on a round
