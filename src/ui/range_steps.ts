@@ -76,19 +76,19 @@ export function rangeStepsFinished(s: RangeStepsState): boolean {
 }
 
 const MOUSE: Readonly<Record<RangeStepId, string>> = {
-  learn: 'Learn your first spell: click the + on Q, W or E.',
-  range_cast: 'Press Q, W or E with your cursor on a Strikepost: the numbers show what it deals.',
-  range_plated: 'The plated post takes less damage, like a tank: see how your kit fares on each.',
+  learn: 'Изучите первое умение: нажмите «+» рядом с Q, W или E.',
+  range_cast: 'Наведите курсор на тренировочный столб и нажмите Q, W или E: цифры покажут нанесённый урон.',
+  range_plated: 'Бронированный столб получает меньше урона, как танк. Проверьте на обоих, насколько эффективна ваша сборка.',
 };
 
 const TAP: Readonly<Partial<Record<RangeStepId, string>>> = {
-  learn: 'Learn your first spell: tap the + on a spell.',
-  range_cast: 'Tap a spell, then tap a Strikepost: the numbers show what it deals.',
+  learn: 'Изучите первое умение: коснитесь «+» рядом с ним.',
+  range_cast: 'Коснитесь умения, затем тренировочного столба: цифры покажут нанесённый урон.',
 };
 
 const THUMBS: Readonly<Partial<Record<RangeStepId, string>>> = {
   learn: 'Learn your first spell: tap the + on a spell.',
-  range_cast: 'Walk to a Strikepost and tap a spell: the numbers show its damage.',
+  range_cast: 'Подойдите к тренировочному столбу и примените умение: цифры покажут урон.',
 };
 
 export function rangeStepLine(id: RangeStepId, input: StepsInput): string {
