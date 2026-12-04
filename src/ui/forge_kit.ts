@@ -52,7 +52,7 @@ export function numField(
   hooks: KitHooks,
 ): HTMLElement {
   const wrap = el('label', 'fe-field');
-  wrap.append(el('span', 'fe-field-label', label));
+  wrap.append(el('span', 'fe-field-label', t(label)));
   const input = el('input', 'fe-num') as HTMLInputElement;
   input.type = 'number';
   input.min = String(bound.min);
@@ -87,7 +87,7 @@ function selectField(
   for (const o of options) {
     const opt = document.createElement('option');
     opt.value = o;
-    opt.textContent = o;
+    opt.textContent = t(o);
     select.append(opt);
   }
   select.value = value;
@@ -111,7 +111,7 @@ function boolField(
     else delete obj[key];
     hooks.refresh();
   });
-  wrap.append(input, el('span', 'fe-field-label', label));
+  wrap.append(input, el('span', 'fe-field-label', t(label)));
   return wrap;
 }
 
@@ -296,7 +296,7 @@ export function buildEffectListEditor(
 ): HTMLElement {
   const box = el('div', 'fe-list');
   const head = el('div', 'fe-list-head');
-  head.append(el('span', 'fe-list-label', label));
+  head.append(el('span', 'fe-list-label', t(label)));
   const add = el('button', 'fe-mini', '+ effect');
   add.addEventListener('click', () => {
     if (list.length >= EFFECT_LIST_MAX) return;
