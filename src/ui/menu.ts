@@ -254,24 +254,34 @@ const CSS = `
   box-shadow: 0 0 0 1px #e8c46c, 0 0 18px #d8b45a55;
 }
 .menu-skin-icon {
-  width: 58px; height: 58px; border-radius: 12px; position: relative; display: block;
-  overflow: hidden; flex: none; border: 2px solid #d7bd72;
-  background: radial-gradient(circle at 35% 28%,var(--skin-accent),var(--skin-body) 72%);
-  box-shadow: inset 0 0 0 2px #080d18, 0 4px 12px #000b, 0 0 12px color-mix(in srgb,var(--skin-accent) 35%,transparent);
+  width: 62px; height: 62px; border-radius: 12px; position: relative; display: block;
+  overflow: hidden; flex: none; border: 2px solid var(--skin-accent);
+  background:
+    radial-gradient(circle at 28% 18%, color-mix(in srgb,var(--skin-accent) 85%,white), transparent 38%),
+    linear-gradient(145deg,var(--skin-body),#080d18 78%);
+  box-shadow: inset 0 0 0 2px #080d18, 0 4px 12px #000b, 0 0 14px color-mix(in srgb,var(--skin-accent) 55%,transparent);
 }
 .menu-skin-icon img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  object-position: 50% 28%; filter: saturate(.72) contrast(1.08);
+  object-position: 50% 28%; filter: saturate(1.28) contrast(1.12);
 }
 .menu-skin-icon:before {
-  content: ''; position: absolute; z-index: 1; inset: 3px; border: 1px solid #fff9;
-  border-radius: 9px; box-shadow: inset 0 0 12px var(--skin-accent), 0 0 8px var(--skin-accent);
+  content: ''; position: absolute; z-index: 1; inset: 3px; border: 1px solid #ffffffb8;
+  border-radius: 9px; box-shadow: inset 0 0 16px var(--skin-accent), 0 0 8px var(--skin-accent);
   pointer-events: none;
 }
 .menu-skin-icon:after {
   content: ''; position: absolute; z-index: 1; inset: 0;
-  background: linear-gradient(145deg,color-mix(in srgb,var(--skin-accent) 48%,transparent),transparent 52%,color-mix(in srgb,var(--skin-body) 62%,transparent));
+  background: linear-gradient(145deg,color-mix(in srgb,var(--skin-accent) 58%,transparent),transparent 42%,color-mix(in srgb,var(--skin-body) 72%,transparent));
   mix-blend-mode: color; pointer-events: none;
+}
+.menu-skin-rune {
+  position: absolute; z-index: 2; right: 2px; bottom: 2px; width: 21px; height: 21px;
+  display: grid; place-items: center; border-radius: 7px 2px 7px 2px;
+  color: #fff8dc; font-size: 15px; line-height: 1; font-weight: 900;
+  background: linear-gradient(145deg,var(--skin-accent),var(--skin-body));
+  border: 1px solid #fff9; text-shadow: 0 1px 4px #000;
+  box-shadow: 0 1px 7px #000b, inset 0 0 5px #fff6;
 }
 .menu-skin-name {
   width: 100%; font-size: 9px; font-weight: 800; line-height: 1.15;
@@ -281,7 +291,8 @@ const CSS = `
 @media (max-width: 600px) {
   .menu-skins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .menu-skin { padding: 6px 2px 5px; border-radius: 8px; }
-  .menu-skin-icon { width: 46px; height: 46px; border-radius: 10px; }
+  .menu-skin-icon { width: 48px; height: 48px; border-radius: 10px; }
+  .menu-skin-rune { width: 18px; height: 18px; font-size: 12px; }
   .menu-skin-name { font-size: 8px; }
 }
 .menu-teams { display: flex; gap: 14px; font-size: 12px; margin-bottom: 6px; }
@@ -1029,6 +1040,13 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       portrait.alt = '';
       if (championId) setPortrait(portrait, championId, team === 0 ? 0x4a7dd6 : 0xd65c5c);
       icon.appendChild(portrait);
+      // Each cosmetic variant gets its own compact crest as well as its
+      // palette treatment, so the choices remain visually distinct at phone size.
+      const crests = ['✦', '◈', '☀', '✧'];
+      const crest = el('span', 'menu-skin-rune', crests[i % crests.length]);
+      crest.setAttribute('aria-hidden', 'true');
+      icon.appendChild(crest);
+      icon.dataset.skin = String(i);
       const name = el('span', 'menu-skin-name', t(s.name));
       btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
       btn.setAttribute('title', t(s.name));
