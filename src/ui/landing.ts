@@ -49,7 +49,7 @@ import { newsImageUrl } from './news_images';
 import { openNews } from './news_section';
 import { kept, weekLine } from './own_panel';
 import { mountOwnPanel, type OwnPanel } from './own_panel_view';
-import { buildPage, ensurePageCss, mountLiveStats, navLink } from './page';
+import { buildPage, ensurePageCss, navLink } from './page';
 import { planetEmblem } from './planet_emblem';
 import { ROYALE_LABEL, royaleArtUrl } from './royale_modes';
 import { t } from './i18n';
@@ -687,6 +687,7 @@ export function showLanding(
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
     });
     bar.links.appendChild(toPlay);
+    bar.right.appendChild(navLink('Аккаунты', '/accounts.html'));
     bar.right.appendChild(navLink('Discord', DISCORD));
     bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
