@@ -12,11 +12,11 @@
 import { pauseLayoutCss } from './pause_layout';
 import { backLine } from './royale_text';
 
-export const PAUSE_TITLE = 'Paused view';
-export const PAUSE_RESUME = 'Resume (Esc)';
-export const PAUSE_FULLSCREEN = 'Toggle fullscreen';
-export const PAUSE_LEAVE = 'Leave match';
-export const PAUSE_SETTINGS = 'Settings';
+export const PAUSE_TITLE = 'Пауза';
+export const PAUSE_RESUME = 'Продолжить (Esc)';
+export const PAUSE_FULLSCREEN = 'На весь экран';
+export const PAUSE_LEAVE = 'Покинуть матч';
+export const PAUSE_SETTINGS = 'Настройки';
 
 // The title row's line over a fall: in Respawn, while the own champion is
 // down and the match goes on, when it comes back and that it keeps its
