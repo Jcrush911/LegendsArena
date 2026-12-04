@@ -457,7 +457,7 @@ export class Renderer {
   private readonly targetSpinner: THREE.Mesh;
   private readonly hoverRing: THREE.Mesh;
   // Slightly zoomed in by default: characters read far better up close.
-  private zoom = 0.85;
+  private zoom = 0.51;
   private followId: number | null = null;
   // The unit the camera looks at in the followed one's stead (the Death
   // beat, game/death_beat.ts), while the world draws it; null for none.
