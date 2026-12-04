@@ -62,6 +62,12 @@ export interface DiscordLink {
   linkedAt: number;
 }
 
+export interface YandexLink {
+  id: string;
+  login: string;
+  linkedAt: number;
+}
+
 export interface Account {
   id: number;
   // As the owner typed it; this is what everyone sees.
@@ -81,6 +87,8 @@ export interface Account {
   // created through Discord (ADR 0009). Absent on a name-and-password
   // account, which plays, is rated and places on the ladder identically.
   discord?: DiscordLink;
+  // Verified Yandex identity used to sign this account in.
+  yandex?: YandexLink;
   createdAt: number;
   seenAt: number;
   // Elo (server/rating.ts); only rated matches move it.
