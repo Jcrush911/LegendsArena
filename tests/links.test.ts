@@ -14,7 +14,7 @@ describe('the outward links', () => {
     expect(REPO).toBe('https://github.com/Jcrush911/LegendsArena');
     // The page has to be reachable from the game, or the promise in it is
     // only made to people who read the source.
-    expect(PRIVACY).toBe(`${REPO}/blob/main/PRIVACY.md`);
+    expect(PRIVACY).toBe('/privacy.html');
   });
 
   // The invite is written in four places the client cannot see: the README

@@ -616,7 +616,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (embers >= 0) emberTag.appendChild(balanceTag('embers', embers, 13));
     emberTag.title =
       embers >= 0
-        ? 'Баланс аккаунта. Начисление обновляется каждую неделю, остаток переносится.'
+        ? 'Баланс аккаунта. Эмберы можно получить за просмотр рекламы или пожертвование.'
         : '';
   };
   head.append(
@@ -780,12 +780,12 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const stockLine = (): HTMLElement => {
     const div = el('div', 'fe-stock', '');
     if (embers < 0) {
-      div.textContent = t('The grant is weekly; unspent embers roll over.');
+      div.textContent = t('Embers are earned through rewarded ads or donations.');
       return div;
     }
     div.appendChild(balanceTag('embers', embers, 12));
     div.append(
-      document.createTextNode(t(' осталось. Пополнение каждую неделю; неиспользованные искры переносятся.')),
+      document.createTextNode(t(' осталось. Получайте Эмберы за рекламу или пожертвования.')),
     );
     return div;
   };

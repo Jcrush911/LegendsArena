@@ -45,7 +45,7 @@ describe('the walk hint', () => {
 
   it('clicks between hints end them once they are enough', () => {
     const hint = new WalkHint();
-    expect(hint.key('w', 0)).toBe(true);
+    expect(hint.key('ArrowUp', 0)).toBe(true);
     for (let i = 0; i < WALK_KNOWN_CLICKS; i++) hint.clickOrdered();
     expect(hint.key('ArrowUp', WALK_HINT_GAP_S * 2)).toBe(false);
   });

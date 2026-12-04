@@ -302,7 +302,7 @@ describe('generateArt', () => {
       await generateArt(poor.deps, ACCOUNT, { id: poor.def.id, kind: 'splash', line: 'x' }),
     ).toEqual({
       ok: false,
-      error: `this costs ${EMBER_PRICES.image} embers and you have 1; the grant refills weekly`,
+      error: `this costs ${EMBER_PRICES.image} embers and you have 1; earn Embers through rewarded ads or donations`,
     });
 
     const r2 = rig({ limit: 2 });

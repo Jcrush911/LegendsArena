@@ -95,7 +95,7 @@ import { chooseDropIn, type DropInCandidate, presenceOf } from './drop_in';
 import { clientAddress, edgeConfig, originAllowed } from './edge';
 import { emailErrorMessage } from './email_address';
 import { CLAIM_TTL_MS } from './email_claim';
-import { EMBER_PRICES, EMBERS_PER_WEEK, IMAGE_PRICE_RESOLD } from './embers';
+import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from './embers';
 import { FeedbackStore, parseFeedback } from './feedback';
 import {
   animateChampion,
@@ -105,7 +105,7 @@ import {
   finalizeStatus,
   forgeWeapon,
   listDrafts,
-  refreshWeeklyGrant,
+  migrateCreations,
   saveDraft,
 } from './forge';
 import { briefChampion } from './forge_brief';
@@ -584,7 +584,6 @@ const coachDeps: CoachDeps = {
 const forgeDeps = {
   store: forgeStore,
   generation,
-  emberGrant: envNumber('EMBERS_PER_WEEK', EMBERS_PER_WEEK),
   draftCap: envNumber('FORGE_DRAFT_CAP', 50),
 };
 // The gallery (plan-forge phase 7) shares the store; the takedown
@@ -858,16 +857,12 @@ function wayParam(rawUrl: string | undefined): Way | null {
 // they registered with and whether it is confirmed, which nobody else may
 // see. /api/account/:id stays on describeAccount for exactly that reason.
 function describeSelf(a: Account): unknown {
-  // The ember balance rides the account's own sheet (ADR 0017): it is
-  // spent in the Forge and in the Academy both, so it belongs to neither
-  // of them and to the account instead. Asking refreshes the weekly
-  // grant, like every other Forge surface does.
-  refreshWeeklyGrant(forgeDeps, a.id);
+  // Migrate legacy creation credits once; never issue automatic grants.
+  migrateCreations(forgeDeps, a.id, Date.now());
   return {
     ...selfAccount(a),
     profile: buildProfile(matchLog, a.id),
     embers: forgeStore.creditBalance(a.id),
-    embersPerWeek: envNumber('EMBERS_PER_WEEK', EMBERS_PER_WEEK),
   };
 }
 

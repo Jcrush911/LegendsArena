@@ -44,7 +44,6 @@ export interface ApiProfile {
   // The account's own embers (ADR 0017); absent on another player's card,
   // where a balance is nobody else's business.
   embers?: number;
-  embersPerWeek?: number;
   // The play currency and the collection it buys (ADR 0018); like the
   // embers, absent on another player's card.
   laurels?: number;
@@ -110,16 +109,9 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
   // The balance lives here, on the account, because the Forge and the
   // Academy both spend it and it belongs to neither (ADR 0017).
   if (typeof data.embers === 'number') {
-    const weekly = data.embersPerWeek ?? 0;
     const line = el('div', 'prof-embers');
     line.appendChild(balanceTag('embers', data.embers, 13));
-    if (weekly > 0) {
-      line.append(document.createTextNode(', '));
-      line.appendChild(balanceTag('embers', weekly, 13));
-      line.append(document.createTextNode(' начисляется каждую неделю; неиспользованные сохраняются.'));
-    } else {
-      line.append(document.createTextNode('.'));
-    }
+    line.append(document.createTextNode(' — получение за рекламу и пожертвования.'));
     box.append(line);
   }
   // The laurels sit beside the embers and never blend with them: one is

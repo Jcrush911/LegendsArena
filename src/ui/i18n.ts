@@ -578,7 +578,7 @@ const RU: Record<string, string> = {
   ' then ': ' затем ',
   ' do ': ' то ',
   'name': 'название',
-  'The grant is weekly; unspent embers roll over.': 'Искры начисляются раз в неделю; неиспользованные переносятся.',
+  'Embers are earned through rewarded ads or donations.': 'Эмберы можно получить за просмотр рекламы или пожертвование.',
   'Generating the image...': 'Создаём изображение...',
   'generation failed': 'Не удалось создать изображение',
   'pick failed': 'Не удалось выбрать изображение',
@@ -1308,7 +1308,6 @@ const RU: Record<string, string> = {
   "onTrigger": "При срабатывании",
   "when": "Условие",
   "Writing": "Создаём",
-  "Thinking": "Обработка",
   "Kit envelope": "Лимит набора умений",
 };
 

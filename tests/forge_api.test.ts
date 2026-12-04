@@ -4,12 +4,11 @@
 // the ledger.
 
 import { describe, expect, it } from 'vitest';
-import { EMBER_PRICES, IMAGE_PRICE_RESOLD, WELCOME_FLOOR } from '../server/embers';
+import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from '../server/embers';
 import {
   deleteDraft,
   type ForgeDeps,
   listDrafts,
-  refreshWeeklyGrant,
   saveDraft,
 } from '../server/forge';
 import { ForgeStore } from '../server/forge_store';
@@ -22,7 +21,7 @@ function draft(id = 'forged_test_draft'): ForgedChampionDef {
 }
 
 function rig(): ForgeDeps & { store: ForgeStore } {
-  return { store: new ForgeStore(':memory:'), emberGrant: 100, now: () => 1_000_000 };
+  return { store: new ForgeStore(':memory:'), now: () => 1_000_000 };
 }
 
 describe('forge drafts', () => {
@@ -31,10 +30,8 @@ describe('forge drafts', () => {
     expect(saveDraft(deps, 1, 'bob', draft())).toEqual({ ok: true });
     const listed = listDrafts(deps, 1);
     expect(listed.ok && listed.drafts.map((d) => d.id)).toEqual(['forged_test_draft']);
-    // Listing surfaces the ledger too, granted on first contact: a week
-    // of embers, and the one-time welcome that puts a first champion in
-    // reach (ADR 0017).
-    expect(listed.ok && listed.embers).toBe(WELCOME_FLOOR);
+    // A new account receives no automatic Ember balance.
+    expect(listed.ok && listed.embers).toBe(0);
 
     const renamed = { ...draft(), name: 'Bramble Twin' };
     expect(saveDraft(deps, 1, 'bob', renamed)).toEqual({ ok: true });
@@ -114,25 +111,12 @@ describe('forge drafts', () => {
     deps.store.close();
   });
 
-  it('grants the weekly allocation once per rolling week, rolling over', () => {
+  it('does not grant Embers automatically when Forge surfaces are opened', () => {
     const store = new ForgeStore(':memory:');
-    let clock = 0;
-    const deps: ForgeDeps = { store, emberGrant: 100, now: () => clock };
-    refreshWeeklyGrant(deps, 7);
-    // The first visit: the week's grant, topped up to what one champion
-    // takes, once (server/embers.ts, welcomeTopUp).
-    expect(store.creditBalance(7)).toBe(WELCOME_FLOOR);
-    // Six days on: nothing new, however often the account surfaces.
-    clock = 6 * 24 * 60 * 60 * 1000;
-    refreshWeeklyGrant(deps, 7);
-    refreshWeeklyGrant(deps, 7);
-    expect(store.creditBalance(7)).toBe(WELCOME_FLOOR);
-    // Day eight: the week rolled, one grant, and only one. Unspent embers
-    // roll over, and the welcome never comes twice.
-    clock = 8 * 24 * 60 * 60 * 1000;
-    listDrafts(deps, 7);
-    listDrafts(deps, 7);
-    expect(store.creditBalance(7)).toBe(WELCOME_FLOOR + 100);
+    const deps: ForgeDeps = { store, now: () => 0 };
+    expect(listDrafts(deps, 7)).toMatchObject({ ok: true, embers: 0 });
+    expect(listDrafts(deps, 7)).toMatchObject({ ok: true, embers: 0 });
+    expect(store.creditBalance(7)).toBe(0);
     store.close();
   });
 });
