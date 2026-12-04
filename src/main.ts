@@ -2213,11 +2213,11 @@ async function boot(): Promise<void> {
   // A successful one arrives with a session already open, so only the
   // failures ever have a screen to land on: the entry page shows them.
   let discordResult = takeDiscordResult();
-  const yandexResult = takeYandexResult();
+  let yandexResult = takeYandexResult();
   // An invitation put down before the Discord round trip (ADR 0036) is
   // picked up on the way back, once: with a session it takes the account
   // into the lobby, without one the landing offers it again.
-  if (discordResult !== null && joinCode === null) {
+  if ((discordResult !== null || yandexResult !== null) && joinCode === null) {
     joinCode = takePendingJoin(tabStore(), Date.now());
   }
   // With no code from a link or a sign-in, the lobby this tab was in (a
@@ -2277,6 +2277,7 @@ async function boot(): Promise<void> {
       }
       // Shown once: the next landing is the plain one.
       discordResult = null;
+      yandexResult = null;
       // A Guest's way in (ADR 0024), on the ladder from the first points
       // (ADR 0027): Play again plays again, a private lobby goes back to
       // its lobby (ADR 0036), anything else is back to the way in. No
