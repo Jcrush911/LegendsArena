@@ -1752,8 +1752,12 @@ export class Hud {
       // Names live in the tooltip only; labels under the bar collided with
       // the inventory row below. Under the thumb a held slot is an aim,
       // not a read: no tooltip there.
-      if (def && (!thumbs || !casts)) {
-        attachTooltip(slot, () => describeAbility(key, def.abilities[key]));
+      let longPressRead = false;
+      if (def) {
+        attachTooltip(slot, () => describeAbility(key, def.abilities[key]), () => {
+          longPressRead = true;
+          if (thumbs) this.castTouch?.abilityCancel(key);
+        });
       }
       // Touch has no keyboard: a QUICK tap on the slot arms the two-step
       // cast (game/touch.ts). A press held past LONG_PRESS_MS is a read,
@@ -1774,6 +1778,7 @@ export class Hud {
         if (e.target === up) return;
         e.preventDefault();
         downAt = performance.now();
+        longPressRead = false;
         if (thumbs) {
           slot.setPointerCapture(e.pointerId);
           const p = pointOnStage(slot, e.clientX, e.clientY);
@@ -1794,15 +1799,19 @@ export class Hud {
           return;
         }
         if (e.target === up) return;
+        if (longPressRead || performance.now() - downAt >= LONG_PRESS_MS) {
+          longPressRead = false;
+          return;
+        }
         if (thumbs) {
           const p = pointOnStage(slot, e.clientX, e.clientY);
           this.castTouch?.abilityUp(key, p.x, p.y);
           return;
         }
-        if (performance.now() - downAt >= LONG_PRESS_MS) return;
         this.castTaps?.ability(key);
       });
       slot.addEventListener('pointercancel', (e) => {
+        longPressRead = false;
         if (casts && thumbs && e.pointerType === 'touch') this.castTouch?.abilityCancel(key);
       });
       slots.appendChild(slot);
@@ -1825,18 +1834,21 @@ export class Hud {
       cd.style.display = 'none';
       slot.appendChild(cd);
       slot.dataset.key = keyLabel;
-      if (!thumbs || !casts) {
-        attachTooltip(slot, () => {
-          const u = this.world.units.get(this.selfId);
-          const sigil = u?.sigils[i] ? SIGILS[u.sigils[i]!] : undefined;
-          return sigil ? describeSigil(sigil) : [];
-        });
-      }
+      let sigilLongPressRead = false;
+      attachTooltip(slot, () => {
+        const u = this.world.units.get(this.selfId);
+        const sigil = u?.sigils[i] ? SIGILS[u.sigils[i]!] : undefined;
+        return sigil ? describeSigil(sigil) : [];
+      }, () => {
+        sigilLongPressRead = true;
+        if (thumbs) this.castTouch?.sigilCancel(i);
+      });
       let sigilDownAt = 0;
       slot.addEventListener('pointerdown', (e) => {
         if (!casts || e.pointerType !== 'touch') return;
         e.preventDefault();
         sigilDownAt = performance.now();
+        sigilLongPressRead = false;
         if (thumbs) {
           slot.setPointerCapture(e.pointerId);
           const p = pointOnStage(slot, e.clientX, e.clientY);
@@ -1851,15 +1863,19 @@ export class Hud {
       });
       slot.addEventListener('pointerup', (e) => {
         if (!casts || e.pointerType !== 'touch') return;
+        if (sigilLongPressRead || performance.now() - sigilDownAt >= LONG_PRESS_MS) {
+          sigilLongPressRead = false;
+          return;
+        }
         if (thumbs) {
           const p = pointOnStage(slot, e.clientX, e.clientY);
           this.castTouch?.sigilUp(i, p.x, p.y);
           return;
         }
-        if (performance.now() - sigilDownAt >= LONG_PRESS_MS) return;
         this.castTaps?.sigil(i);
       });
       slot.addEventListener('pointercancel', (e) => {
+        sigilLongPressRead = false;
         if (casts && thumbs && e.pointerType === 'touch') this.castTouch?.sigilCancel(i);
       });
       slots.appendChild(slot);
