@@ -110,8 +110,10 @@ Text: what players read about a spell is DERIVED from its mechanics by the
 game, in the game's own words, the same for every champion; that wording
 is not yours to change, so to change what a spell does, change its spec.
 What IS yours is "flavor": one short line of story per spell and for the
-passive (plain English, at most ${FLAVOR_MAX} characters), the image of the
+passive (in the creator's language, at most ${FLAVOR_MAX} characters), the image of the
 spell in the champion's world, no numbers; it shows above the derived text.
+When the creator writes in Russian, write every player-facing name and flavor line
+in Russian too; do not use English names for the passive or abilities.
 Give every spell and the passive one, and rewrite it when the creator asks
 for a different feel.
 `;
