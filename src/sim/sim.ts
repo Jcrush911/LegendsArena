@@ -1164,8 +1164,9 @@ export class Sim {
 
     for (const u of this.units.values()) {
       if (u.path.length === 0 || u.dead || this.dead.has(u.id)) continue;
-      // Winding up a cast plants the caster; a dash in flight owns the body.
-      if (u.pendingSpell || u.activeDash) continue;
+      // A windup no longer roots the caster: movement continues while the
+      // spell charges. Only a dash in flight owns the body.
+      if (u.activeDash) continue;
       const speed = effectiveMoveSpeed(u, this.time);
       if (speed > 0) {
         // Stale paths can cross a wall raised after they were computed;
