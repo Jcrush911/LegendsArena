@@ -41,7 +41,7 @@ export type BalanceKind = 'laurels' | 'embers';
 // an icon nobody can name is a worse label than the word it replaced.
 export const BALANCE_WORD: Readonly<Record<BalanceKind, string>> = {
   laurels: 'Laurels, earned by playing',
-  embers: 'Эмбер-кристаллы, получаемые за рекламу и пожертвования',
+  embers: 'Ember — эмбер-кристаллы, получаемые за рекламу и пожертвования',
 };
 
 export const BALANCE_COLOR: Readonly<Record<BalanceKind, string>> = {
