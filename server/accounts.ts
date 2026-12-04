@@ -222,7 +222,8 @@ export class AccountRegistry {
   private readonly emailOwner = new Map<string, number>();
   // Discord id -> account id. Never shrinks: the id was verified the day
   // it arrived, and it is the way back into the account it points at.
-  private readonly discordOwner = new Map<string, number>();\n  private readonly yandexOwner = new Map<string, number>();
+  private readonly discordOwner = new Map<string, number>();
+  private readonly yandexOwner = new Map<string, number>();
   private nextId = 1;
   // A name held outside the registry: a Guest's chosen ladder name (ADR
   // 0027, server/guests.ts). Taken for every account but the one created
@@ -245,7 +246,8 @@ export class AccountRegistry {
     for (const a of this.byId.values()) {
       if (!this.nameOwner.has(a.fold)) this.nameOwner.set(a.fold, a.id);
       if (a.email) this.emailOwner.set(a.email.fold, a.id);
-      if (a.discord) this.discordOwner.set(a.discord.id, a.id);\n      if (a.yandex) this.yandexOwner.set(a.yandex.id, a.id);
+      if (a.discord) this.discordOwner.set(a.discord.id, a.id);
+      if (a.yandex) this.yandexOwner.set(a.yandex.id, a.id);
     }
   }
 
