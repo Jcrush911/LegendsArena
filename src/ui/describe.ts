@@ -379,7 +379,7 @@ export function describeItem(def: ItemDef, statLine: string): string[] {
   const passive = ITEM_PASSIVES[def.id];
   if (passive) lines.push(`Пассивный эффект, ${t(passive.name)}: ${t(passive.description)}`);
   if (def.buildsFrom) {
-    const names = def.buildsFrom.map((id) => ITEMS[id]?.name ?? id);
+    const names = def.buildsFrom.map((id) => t(ITEMS[id]?.name ?? id));
     lines.push(`Собирается из: ${names.join(' + ')}.`);
   }
   return lines;
