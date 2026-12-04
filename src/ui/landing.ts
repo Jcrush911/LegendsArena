@@ -609,6 +609,7 @@ export function showLanding(
   container: HTMLElement,
   discordResult: DiscordResult | null = null,
   invite: string | null = null,
+  yandexResult: YandexResult | null = null,
 ): Promise<LandingResult> {
   ensureCss();
   // The landing's one request (src/net/landing.ts), asked once as the page
@@ -814,6 +815,7 @@ export function showLanding(
         'login',
         authControl,
         onDeparture,
+        yandexResult,
       ),
     );
     const openRow = el('div', 'pg-open-row');
