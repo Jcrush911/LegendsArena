@@ -8,6 +8,7 @@
 
 import type { CastSpec } from '../sim/combat/casting';
 import type { EffectPredicate, EffectSpec } from '../sim/combat/effects';
+import { t } from './i18n';
 import {
   type Bound,
   CAST_BOUNDS,
