@@ -198,8 +198,8 @@ export function returnAnnounceMaxCss(): string {
 // The wash's line under the recap while the globe shows: what to do with
 // it, a phone's tap or a desktop's click, and once picked, that it holds.
 export function returnHint(touch: boolean, picked: boolean): string {
-  if (picked) return touch ? 'You come back where you tapped' : 'You come back where you clicked';
+  if (picked) return touch ? 'Вы возродитесь в выбранном месте' : 'Вы возродитесь в выбранном месте';
   return touch
-    ? 'Tap the globe to choose where you come back'
-    : 'Click the globe to choose where you come back';
+    ? 'Коснитесь сферы, чтобы выбрать место возрождения'
+    : 'Нажмите на сферу, чтобы выбрать место возрождения';
 }
