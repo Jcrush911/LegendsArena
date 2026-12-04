@@ -773,7 +773,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       if (!labeled.has(clip.name)) labeled.set(clip.name, clip.name);
     }
     for (const [name, label] of labeled) {
-      const btn = el('button', 'ws-btn', label) as HTMLButtonElement;
+      const btn = el('button', 'ws-btn', t(label)) as HTMLButtonElement;
       btn.title = name;
       btn.addEventListener('click', () => playClip(name));
       clipButtons.set(name, btn);
@@ -880,7 +880,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       out.textContent = format(v);
       onInput(v);
     });
-    const name = el('label', '', label);
+    const name = el('label', '', t(label));
     row.append(name, input, out);
     return row;
   };
@@ -1110,7 +1110,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
         out.textContent = format(v);
         onInput(v);
       });
-      row.append(el('label', '', label), input, out);
+      row.append(el('label', '', t(label)), input, out);
       weaponSetters.set(key, (v) => {
         input.value = String(v);
         out.textContent = format(v);
