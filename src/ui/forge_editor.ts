@@ -3405,13 +3405,13 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const chip = (label: string, from: number, to: number): void => {
         if (Math.abs(to - from) < 0.005) return;
         const c = el('span', `fe-delta ${to > from ? 'up' : 'down'}`);
-        c.textContent = `${label} ${fmt(from)} to ${fmt(to)}`;
+        c.textContent = `${label}: ${fmt(from)} → ${fmt(to)}`;
         deltas.append(c);
       };
       for (const { key, label } of BASE_AXES) chip(label, current.base[key], p.base[key]);
-      chip('Reach', current.base.attackRange, p.base.attackRange);
+      chip(t('Reach'), current.base.attackRange, p.base.attackRange);
       for (const key of Object.keys(GROWTH_BOUNDS) as (keyof ChampionGrowth)[]) {
-        chip(`${GROWTH_LABELS[key] ?? key} per level`, current.growth[key], p.growth[key]);
+        chip(`${GROWTH_LABELS[key] ?? key} за уровень`, current.growth[key], p.growth[key]);
       }
       if (deltas.childElementCount === 0) {
         deltas.append(el('span', 'fe-step-text', t('Exactly what the polygons already show.')));
@@ -3507,7 +3507,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         'fe-step-text',
         ranged
           ? 'Ranged: basic attacks fire a bolt; the reach axis is on the polygon.'
-          : `Melee: strikes up close, reach pinned at ${MELEE_REACH}.`,
+          : `Ближний бой: атака вблизи, дальность фиксирована на ${MELEE_REACH}.`,
       ),
     );
     stats.append(reachRow);
@@ -3519,7 +3519,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const cap = el('div', 'fe-step-text', '');
       const sync = (): void => {
         const spend = envelopeSpend(budgetOf(current))[group];
-        cap.textContent = `${label}: ${Math.round(spend)} / ${ENVELOPES[group]} от лимита`;
+        cap.textContent = `${t(label)}: ${Math.round(spend)} / ${ENVELOPES[group]} от лимита`;
       };
       sync();
       cap.addEventListener('fe-sync', sync);
@@ -3582,9 +3582,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         el(
           'p',
           'fe-desc',
-          `${spend.stats > ENVELOPES.stats ? 'The stat envelope' : 'The growth envelope'} is ` +
-            'over its line (a draft from before a tightening): its axes can only come down ' +
-            'until it fits.',
+          `${spend.stats > ENVELOPES.stats ? 'Лимит характеристик' : 'Лимит прироста'} превышен (черновик создан до изменения лимита). Уменьшите значения осей, чтобы уложиться в него.`,
         ),
       );
     }
