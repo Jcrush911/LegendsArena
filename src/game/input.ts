@@ -217,14 +217,14 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
       if (p) handlers.onCastSigil(sigilSlot, p);
       return;
     }
-    const key = ABILITY_KEYS[lower];
-    if (!key) return;
+    const abilityKey = ABILITY_KEYS[lower];
+    if (!abilityKey) return;
     const p = aim();
     if (p) {
       // Keyboard casts commit on key-down at the current cursor point;
       // they do not depend on receiving a later key-up event.
-      handlers.onCast(key, p);
-      handlers.onAimEnd(key, p);
+      handlers.onCast(abilityKey, p);
+      handlers.onAimEnd(abilityKey, p);
     }
   };
   window.addEventListener('keydown', onKeyDown, true);
