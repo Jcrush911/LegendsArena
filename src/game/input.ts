@@ -75,9 +75,12 @@ const SIGIL_KEYS: Readonly<Record<string, number>> = { d: 0, f: 1 };
 // non-Latin keyboard layout, KeyQ still means the physical Q key while
 // event.key becomes a Cyrillic character and the game controls stop matching.
 function gameKey(e: KeyboardEvent): string {
-  if (e.code.startsWith('Key') && e.code.length === 4) return e.code.slice(3).toLowerCase();
-  if (e.code.startsWith('Digit') && e.code.length === 6) return e.code.slice(5);
-  switch (e.code) {
+  // Synthetic events and older embedded browsers may omit code. Prefer
+  // physical positions when available, but safely fall back to event.key.
+  const code = e.code ?? '';
+  if (code.startsWith('Key') && code.length === 4) return code.slice(3).toLowerCase();
+  if (code.startsWith('Digit') && code.length === 6) return code.slice(5);
+  switch (code) {
     case 'Space': return ' ';
     case 'Escape': return 'Escape';
     case 'Enter': return 'Enter';
