@@ -1090,8 +1090,16 @@ ${compactTapsCss()}
    or under a coach seat's bar when that reaches lower. */
 .hud.thumbs .hud-feed {
   left: calc(84px + var(--safe-left, env(safe-area-inset-left, 0px)));
-  top: max(var(--coach-feed-top, 12px), var(--hints-feed-top, 12px));
+  top: max(calc(var(--coach-feed-top, 12px) - 80px), calc(12px + var(--safe-top, env(safe-area-inset-top, 0px))));
 }
+/* On phones, the selected-target panel keeps only the enemy name and HP. */
+.hud.thumbs .hud-target {
+  min-width: 0; width: min(220px, calc(100vw - 24px));
+  gap: 0; padding: 5px 9px;
+}
+.hud.thumbs .hud-target img { display: none; }
+.hud.thumbs .hud-target-name { margin-bottom: 3px; font-size: 12px; }
+
 .hud.compact .hud-hints {
   font-size: 9px; max-width: 170px; line-height: 1.45;
   left: calc(12px + env(safe-area-inset-left, 0px));
@@ -3923,7 +3931,7 @@ export class Hud {
         if (target.kind === 'champion' && target.championId) {
           this.targetPortrait.src = championPortraitUrl(target.championId, target.skin, tint);
           const row = this.world.scoreboard().find((r) => r.unitId === target.id);
-          this.targetName.textContent = `${row?.name ?? target.championId} (ур. ${target.level})`;
+          this.targetName.textContent = this.coarsePointer ? (row?.name ?? target.championId) : `${row?.name ?? target.championId} (ур. ${target.level})`;
         } else {
           const label =
             target.kind === 'tower'
