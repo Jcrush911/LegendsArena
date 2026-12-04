@@ -201,7 +201,7 @@ export function deathCard(s: DeathScene, ownTeam: TeamId): HTMLElement {
 function teamTable(rows: readonly ScoreRow[], team: TeamId, selfId: number): HTMLElement {
   const table = el('table', 'rv-table');
   const head = el('tr', '');
-  for (const h of ['Seat', 'Champion', 'Lv', 'K / D / A', 'CS', 'Build']) {
+  for (const h of ['Игрок', 'Герой', 'Ур.', 'У / С / П', 'Фарм', 'Сборка']) {
     head.append(el('th', '', h));
   }
   table.append(head);
