@@ -276,7 +276,7 @@ describe('the notices and the places', () => {
   it('says a finished item completed, with its passive, and never a component', () => {
     expect(completedText(ITEMS.iron_blade!)).toBeNull();
     expect(completedText(ITEMS.doombrand!)).toBe(
-      'Собрано: Печать погибели · Метка смерти, +12% урона по целям с уровнем здоровья ниже 30%',
+      'Собрано: Клеймо погибели · Метка смерти, +12% урона по целям с уровнем здоровья ниже 30%',
     );
     expect(lootNotice('doombrand').completed).toBe(true);
     // No passive: what it adds over its parts (two Iron Blades into 56).
@@ -287,7 +287,7 @@ describe('the notices and the places', () => {
   it("says only the item and its passive's name on a phone, where the long line wraps", () => {
     expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Клеймо погибели · Метка смерти');
     expect(lootNotice('doombrand', true)).toEqual({
-      text: 'Собрано: Печать погибели · Метка смерти',
+      text: 'Собрано: Клеймо погибели · Метка смерти',
       completed: true,
     });
     expect(completedText(ITEMS.warbrand!, true)).toBe('Собрано: Клеймо войны');
