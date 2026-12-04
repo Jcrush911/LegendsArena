@@ -24,17 +24,17 @@ describe('status chips', () => {
   it('say what the playtest could not read', () => {
     const boost: Status = { kind: 'buff', until: T + 5.4, msPct: 0, asPct: 0.2, armor: 0, mr: 0 };
     expect(statusChip(boost, T)).toEqual({
-      glyph: 'Boost',
+      glyph: 'Усиление',
       sub: '6s',
-      tip: 'Boosted, 6 s left',
+      tip: 'Усилен, ещё 6 с',
     });
     const mark: Status = { kind: 'mark', until: T + 3, stacks: 1, sourceId: 7 };
-    expect(statusChip(mark, T)).toEqual({ glyph: 'Mark', sub: '', tip: 'Marked, 3 s left' });
+    expect(statusChip(mark, T)).toEqual({ glyph: 'Метка', sub: '', tip: 'Помечен, ещё 3 с' });
     const lift: Status = { kind: 'airborne', until: T + 0.1 };
     expect(statusChip(lift, T)).toEqual({
-      glyph: 'Airborne',
+      glyph: 'Подброс',
       sub: '1s',
-      tip: 'Knocked airborne, 1 s left',
+      tip: 'Подброшен в воздух, ещё 1 с',
     });
   });
 
@@ -42,11 +42,11 @@ describe('status chips', () => {
     const stun: Status = { kind: 'stun', until: T + 1.2 };
     expect(statusChip(stun, T).sub).toBe('2s');
     const marks: Status = { kind: 'mark', until: T + 3, stacks: 3, sourceId: 7 };
-    expect(statusChip(marks, T)).toMatchObject({ sub: 'x3', tip: 'Marked 3 times, 3 s left' });
+    expect(statusChip(marks, T)).toMatchObject({ sub: 'x3', tip: 'Помечен: 3 раза, ещё 3 с' });
     const slow: Status = { kind: 'slow', until: T + 2, pct: 0.35 };
-    expect(statusChip(slow, T)).toEqual({ glyph: 'Slow', sub: '35%', tip: 'Slowed 35%, 2 s left' });
+    expect(statusChip(slow, T)).toEqual({ glyph: 'Замедл.', sub: '35%', tip: 'Замедлен на 35%, ещё 2 с' });
     const shield: Status = { kind: 'shield', until: T + 2, remaining: 119.6 };
-    expect(statusChip(shield, T)).toMatchObject({ glyph: 'Shield', sub: '120' });
+    expect(statusChip(shield, T)).toMatchObject({ glyph: 'Щит', sub: '120' });
     for (const s of [stun, marks, slow, shield, lift()]) {
       expect(statusChip(s, T).sub).not.toMatch(/\./);
     }
@@ -72,7 +72,7 @@ describe('status chips', () => {
     ];
     for (const kind of kinds) {
       const word = statusWord(kind);
-      expect(word, kind).toMatch(/^[A-Z][a-z]{2,}$/);
+      expect(word, kind).toMatch(/^[А-ЯЁ][а-яё.]{2,}$/);
       expect(word.length, kind).toBeLessThanOrEqual(11);
     }
   });
@@ -84,27 +84,27 @@ function lift(): Status {
 
 describe('team chips', () => {
   it('name the Boon, the Wrath and the favors', () => {
-    expect(aspectGlyph('might')).toBe('Might');
-    expect(aspectGlyph('swiftness')).toBe('Swiftness');
+    expect(aspectGlyph('might')).toBe('Мощь');
+    expect(aspectGlyph('swiftness')).toBe('Стремительность');
     expect(boonChipFace(8, 41.2, false)).toEqual({
-      glyph: 'Boon',
+      glyph: 'Бонус',
       sub: '42s',
-      tip: 'BOON +8% damage, 42s left',
+      tip: 'БОНУС СОЮЗНИКА: +8% к урону, 42 с',
     });
-    expect(boonChipFace(16, 3, true).tip).toBe('ENEMY BOON +16% damage, 3s left');
-    expect(wrathChipFace('WRATH execute under 20%', 10, true)).toEqual({
-      glyph: 'Wrath',
+    expect(boonChipFace(16, 3, true).tip).toBe('БОНУС ВРАГА: +16% к урону, 3 с');
+    expect(wrathChipFace('добивание при здоровье ниже 20%', 10, true)).toEqual({
+      glyph: 'Гнев',
       sub: '10s',
-      tip: 'ENEMY WRATH execute under 20%',
+      tip: 'ГНЕВ ВРАГА: добивание при здоровье ниже 20%',
     });
-    expect(favorChipFace('tide', 1, 'TIDE 2% missing HP every 5s', false)).toEqual({
+    expect(favorChipFace('tide', 1, 'ПРИЛИВ 2% недостающего здоровья каждые 5 с', false)).toEqual({
       glyph: 'Tide',
       sub: '',
-      tip: 'TIDE 2% missing HP every 5s',
+      tip: 'УСИЛЕНИЕ СОЮЗНИКА: ПРИЛИВ 2% недостающего здоровья каждые 5 с',
     });
     expect(favorChipFace('tide', 2, 'TIDE 4%', true)).toMatchObject({
       sub: 'x2',
-      tip: 'ENEMY TIDE 4%',
+      tip: 'УСИЛЕНИЕ ВРАГА: ПРИЛИВ 4%',
     });
   });
 });
