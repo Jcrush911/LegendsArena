@@ -168,11 +168,11 @@ const RIM_COLOR = 0x7d8bb0;
 
 // Friendly names over the provider's clip spellings, in play order.
 const CLIP_LABELS: readonly { role: keyof ChampionClipNames; label: string }[] = [
-  { role: 'idle', label: 'Idle' },
-  { role: 'run', label: 'Run' },
-  { role: 'attack', label: 'Attack' },
-  { role: 'cast', label: 'Cast' },
-  { role: 'death', label: 'Death' },
+  { role: 'idle', label: t('Idle') },
+  { role: 'run', label: t('Run') },
+  { role: 'attack', label: t('Attack') },
+  { role: 'cast', label: t('Cast') },
+  { role: 'death', label: t('Death') },
 ];
 
 export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): void {
@@ -180,9 +180,9 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   const root = el('div', 'ws');
 
   const head = el('div', 'ws-head');
-  const back = el('button', 'ws-back', 'Back');
+  const back = el('button', 'ws-back', t('Back'));
   head.append(
-    el('h1', 'ws-title', 'Workshop'),
+    el('h1', 'ws-title', t('Workshop')),
     el('span', 'ws-sub', subject.title ? `${subject.name}, ${subject.title}` : subject.name),
     back,
   );
@@ -232,7 +232,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   grid.visible = false;
   scene.add(grid);
 
-  const loading = el('div', 'ws-loading', 'Loading the model...');
+  const loading = el('div', 'ws-loading', t('Loading the model...'));
   stage.appendChild(loading);
 
   // Turntable state: yaw is auto-advanced until the first drag.
@@ -546,14 +546,14 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
     return true;
   };
 
-  // --- 'Hold it here': click the weapon where the hand should hold it ---
+  // --- t('Hold it here'): click the weapon where the hand should hold it ---
 
   let aiming = false;
   let setAimButton: (on: boolean) => void = () => {};
   const setAiming = (on: boolean): void => {
     aiming = on;
     canvas.style.cursor = on ? 'crosshair' : '';
-    status.textContent = on ? 'Click the weapon where the hand should hold it.' : '';
+    status.textContent = on ? t('Click the weapon where the hand should hold it.') : '';
     setAimButton(on);
   };
   // Put `gripLocal` (a point in prop space) in the fist, blade along the
@@ -622,7 +622,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   let activeAction: THREE.AnimationAction | null = null;
   let idleClipName = '';
   const clipsPanel = el('div', 'ws-panel');
-  clipsPanel.append(el('h3', '', 'Animations'));
+  clipsPanel.append(el('h3', '', t('Animations')));
   const clipButtons = new Map<string, HTMLButtonElement>();
   const clipBox = el('div', '');
   clipsPanel.append(clipBox);
@@ -636,7 +636,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   // nobody hunts under Animations while placing a weapon).
   let frozen = false;
   let fadingAction: THREE.AnimationAction | null = null;
-  const freezeBtn = el('button', 'ws-btn', 'Freeze the pose') as HTMLButtonElement;
+  const freezeBtn = el('button', 'ws-btn', t('Freeze the pose')) as HTMLButtonElement;
   freezeBtn.title = 'Hold the model still on this frame while you fit the weapon (F)';
   const frameRow = el('div', 'ws-slider');
   const frameInput = document.createElement('input');
@@ -646,7 +646,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   frameInput.step = '0.01';
   frameInput.value = '0';
   const frameOut = el('output', '', '0.00 s');
-  frameRow.append(el('label', '', 'Frame'), frameInput, frameOut);
+  frameRow.append(el('label', '', t('Frame')), frameInput, frameOut);
   frameRow.hidden = true;
   const syncFrameRow = (): void => {
     if (!activeAction) return;
@@ -663,7 +663,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   const setFrozen = (on: boolean): void => {
     frozen = on;
     freezeBtn.classList.toggle('picked', on);
-    freezeBtn.textContent = on ? 'Release the pose' : 'Freeze the pose';
+    freezeBtn.textContent = t(on ? 'Release the pose' : 'Freeze the pose');
     frameRow.hidden = !on;
     if (!mixer) return;
     mixer.timeScale = on ? 0 : 1;
@@ -779,7 +779,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       clipBox.append(btn);
     }
     if (clips.length === 0) {
-      clipBox.append(el('div', 'ws-note', 'This model carries no animation clips.'));
+      clipBox.append(el('div', 'ws-note', t('This model carries no animation clips.')));
     } else if (borrowedClips) {
       clipBox.append(
         el(
@@ -849,7 +849,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
     },
     undefined,
     () => {
-      loading.textContent = 'The model could not be loaded.';
+      loading.textContent = t('The model could not be loaded.');
     },
   );
 
@@ -887,7 +887,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   const editable = subject.editable === true;
 
   const modelPanel = el('div', 'ws-panel');
-  modelPanel.append(el('h3', '', 'Model'));
+  modelPanel.append(el('h3', '', t('Model')));
   if (editable) {
     modelPanel.append(
       sliderRow(
@@ -935,18 +935,18 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       ),
     );
   } else {
-    modelPanel.append(el('div', 'ws-note', 'Only the creator can tune this champion.'));
+    modelPanel.append(el('div', 'ws-note', t('Only the creator can tune this champion.')));
   }
 
   const weaponPanel = el('div', 'ws-panel');
-  weaponPanel.append(el('h3', '', 'Weapon'));
+  weaponPanel.append(el('h3', '', t('Weapon')));
   const weaponControls = el('div', '');
   weaponPanel.append(weaponControls);
   const buildWeaponControls = (): void => {
     weaponControls.textContent = '';
     if (!editable) {
       weaponControls.append(
-        el('div', 'ws-note', 'The weapon rides a hand bone; the creator tunes the grip.'),
+        el('div', 'ws-note', t('The weapon rides a hand bone; the creator tunes the grip.')),
         freezeBox,
       );
       return;
@@ -1202,7 +1202,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
         ),
       );
     }
-    const resetBtn = el('button', 'ws-btn', 'Reset grip');
+    const resetBtn = el('button', 'ws-btn', t('Reset grip'));
     resetBtn.addEventListener('click', () => {
       prop.rot[0] = 0;
       prop.rot[1] = 0;
@@ -1231,10 +1231,10 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   buildWeaponControls();
 
   if (editable) {
-    const save = el('button', 'ws-save', 'Save the tuning') as HTMLButtonElement;
+    const save = el('button', 'ws-save', t('Save the tuning')) as HTMLButtonElement;
     save.addEventListener('click', () => {
       save.disabled = true;
-      status.textContent = 'Saving...';
+      status.textContent = t('Saving...');
       const display: ForgedDisplay = {
         height: tuning.height,
         yOffset: tuning.yOffset,
@@ -1257,7 +1257,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
         .then((r) => {
           save.disabled = false;
           if (r?.ok) {
-            status.textContent = 'Saved: matches now use this tuning.';
+            status.textContent = t('Saved: matches now use this tuning.');
             subject.onSaved?.(display);
           } else {
             status.textContent = r?.error ?? 'save failed';
