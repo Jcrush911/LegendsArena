@@ -269,7 +269,7 @@ describe('the notices and the places', () => {
       text: '+ Железный клинок · +10 физический урон',
       completed: false,
     });
-    expect(lootNotice('swift_fang').text).toBe('+ Быстрый клык · +12% скорость атаки');
+    expect(lootNotice('swift_fang').text).toBe('+ Клык стремительности · +12% скорости атаки');
     expect(lootNotice('heart_gem').text).toBe('+ Сердечный самоцвет · +150 здоровье');
   });
 
@@ -285,7 +285,7 @@ describe('the notices and the places', () => {
   });
 
   it("says only the item and its passive's name on a phone, where the long line wraps", () => {
-    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Печать погибели · Метка смерти');
+    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Клеймо погибели · Метка смерти');
     expect(lootNotice('doombrand', true)).toEqual({
       text: 'Собрано: Печать погибели · Метка смерти',
       completed: true,
