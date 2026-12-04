@@ -22,6 +22,7 @@ import { loadLanding, untilLanded } from '../net/landing';
 import { type AuthedAccount, type AuthFormControl, buildAuthForm } from './auth';
 import { setPortrait } from './champion_art';
 import type { DiscordResult } from './discord_entry';
+import type { YandexResult } from './yandex_entry';
 import { startBackdrop } from './home_backdrop';
 import { type InviteCard, mountInviteCard } from './invite_card';
 import { mountEmbers } from './landing_embers';
