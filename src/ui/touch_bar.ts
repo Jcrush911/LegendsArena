@@ -48,7 +48,7 @@ export interface TouchBarActions {
 
 export const TOUCH_BAR_CSS = `
 .touchbar {
-  /* Above the vertical middle: the minimap owns the bottom-right corner. */
+  /* Default desktop placement; touch controls move to the lower-left corner. */
   position: absolute;
   right: calc(${TOUCH_BAR_EDGE_PX}px + var(--safe-right, env(safe-area-inset-right, 0px)));
   top: 40%;
@@ -68,7 +68,8 @@ export const TOUCH_BAR_CSS = `
    width is set, so what keeps clear of it knows where it ends. */
 .touchbar.left {
   right: auto; left: calc(${TOUCH_BAR_EDGE_PX}px + var(--safe-left, env(safe-area-inset-left, 0px)));
-  top: ${TOUCH_BAR_LEFT_MID_PCT}%; width: ${TOUCH_BAR_LEFT_W_PX}px;
+  top: auto; bottom: calc(${TOUCH_BAR_EDGE_PX}px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: none; width: ${TOUCH_BAR_LEFT_W_PX}px;
 }
 /* On the right, Drink sits beside the bottom button so the column keeps its
    height between the score box and the minimap; on the left the column has
