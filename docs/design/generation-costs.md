@@ -68,8 +68,7 @@ What that does to the first forged champion, whose 195 credits are the table abo
 seven images fall from 70 to 28, so the same champion is **153 credits, 1 dollar 53**,
 against 1.95. The 3D is untouched, because nobody else makes any.
 
-The weekly grant is not moved by this. A whole champion is 143 embers of priced acts against
-a grant of 100 (`EMBERS_PER_WEEK`), so it still does not fit in one week; the image price was
+Ember credits are no longer granted automatically. They are intended to be earned only through verified rewarded ads or donations; legacy balances remain in the append-only ledger. the image price was
 the most visible obstacle and not the only one.
 
 ## The model calls, exact, per response
