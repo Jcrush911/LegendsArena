@@ -172,3 +172,38 @@ champion in the third.
 
 All three fill in on their own as the game is played; `scripts/spend_report.mjs` reads them
 back. None of them moves the order of magnitude of the table above.
+
+
+## In-game economy scale (2026-12-04)
+
+The measured provider costs above remain the historical cost basis. The live game prices
+were deliberately increased by one common factor, **20,000 / 185 = 108.1081**, while
+keeping the relative weight of every paid Forge action. This is an in-game economy scale,
+not a claim that the providers now charge these amounts.
+
+| Paid act | OpenAI image route / common price | Tripo image route |
+|---|---:|---:|
+| 3D model | 3,242 | 3,242 |
+| Weapon | 3,242 | 3,242 |
+| Rig | 2,703 | 2,703 |
+| Five-clip bake | 3,246 | 3,246 |
+| One image | 432 | 1,081 |
+| Kit assistant turn | 216 | 216 |
+| Coach assistant turn | 108 | 108 |
+
+A complete champion includes the model, weapon, rig, five-clip bake and seven images:
+
+- OpenAI direct images: **15,457 embers** (integer rounding).
+- Tripo resale images: **exactly 20,000 embers**.
+
+The integer ledger cannot store fractional embers, so individual prices are rounded to whole
+embers. The expensive-route total is balanced to exactly 20,000; the cheaper route is within
+three embers of the mathematically proportional value.
+
+The weekly grant is scaled from 100 to **10,811 embers**, preserving the original earning
+pace of about one expensive-route champion every two weeks. The one-time new-account welcome
+is **20,000 embers** so a new creator can complete a champion on either image route.
+
+The historical conversion value remains **115 embers per pre-ember creation**. It is kept
+separate from live prices and is used only for legacy balance conversion and refunds, so
+raising today's prices cannot inflate existing accounts.
