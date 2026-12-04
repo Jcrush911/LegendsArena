@@ -7,14 +7,15 @@ import {
   keyWalkAim,
 } from '../src/game/key_walk';
 
-describe('walking with the arrow keys', () => {
-  it('only the arrows walk; W A S D keep their own verbs', () => {
+describe('walking with WASD and the arrow keys', () => {
+  it('both keyboard layouts walk without overlapping the ability keys', () => {
     expect(isWalkKey('ArrowUp')).toBe(true);
     expect(isWalkKey('ArrowLeft')).toBe(true);
-    for (const k of ['w', 'a', 's', 'd', 'W', ' ']) expect(isWalkKey(k)).toBe(false);
+    for (const k of ['w', 'a', 's', 'd']) expect(isWalkKey(k)).toBe(true);
+    for (const k of ['q', 'e', 'r', 't', 'W', ' ']) expect(isWalkKey(k)).toBe(false);
   });
 
-  it('a press walks at once, again every repeat while held, and stops once let go', () => {
+  it('a press walks at once, repeats while held, and stops once let go', () => {
     const k = new KeyWalk();
     expect(k.step(0)).toBeNull();
     k.press('ArrowUp');
@@ -26,7 +27,7 @@ describe('walking with the arrow keys', () => {
     expect(k.step(3)).toBeNull();
   });
 
-  it('a second arrow turns the walk at once, on the diagonal', () => {
+  it('a second movement key turns the walk at once, on the diagonal', () => {
     const k = new KeyWalk();
     k.press('ArrowUp');
     k.step(1);
@@ -38,7 +39,7 @@ describe('walking with the arrow keys', () => {
     expect(s.dir.y).toBeCloseTo(-Math.SQRT1_2);
   });
 
-  it('opposite arrows cancel into a stop; a lost keyboard lets every arrow go', () => {
+  it('opposite movement keys cancel into a stop; a lost keyboard releases them all', () => {
     const k = new KeyWalk();
     k.press('ArrowLeft');
     k.step(0);
@@ -51,7 +52,7 @@ describe('walking with the arrow keys', () => {
     expect(k.dir()).toBeNull();
   });
 
-  it('aims ahead of the champion on screen, the way the arrows point', () => {
+  it('aims ahead of the champion on screen, the way the movement keys point', () => {
     expect(keyWalkAim({ x: 400, y: 300 }, { x: 1, y: 0 })).toEqual({
       x: 400 + KEY_WALK_LEAD_PX,
       y: 300,
