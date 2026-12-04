@@ -135,7 +135,7 @@ describe("the Warden's pits", () => {
     expect(client.wardenPit()).toBeNull();
     expect(
       objectiveLine([], sim.objectiveSpawnAt(), sim.time, client.wardenPit() ?? undefined),
-    ).toMatch(/^Warden \d:\d\d$/);
+    ).toMatch(/^Страж \d:\d\d$/);
     // It rises at the drawn pit, and now everyone reads it.
     const second = riseNow(sim);
     const next = sim.wardenPit()!;
