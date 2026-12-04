@@ -198,7 +198,7 @@ export function chatPanel<T>(state: ChatState, opts: ChatPanelOpts<T>): HTMLElem
   panel.append(log);
   const row = el('div', 'fe-chatrow');
   const input = el('input', 'fe-input') as HTMLInputElement;
-  input.placeholder = opts.placeholder;
+  input.placeholder = t(opts.placeholder);
   input.maxLength = 2000;
   input.value = state.draft;
   input.addEventListener('input', () => {
@@ -261,7 +261,7 @@ export function chatPanel<T>(state: ChatState, opts: ChatPanelOpts<T>): HTMLElem
   row.append(input, send);
   if (state.turns.length > 0 && !state.inflight) {
     const clear = el('button', 'fe-mini', 'Start over') as HTMLButtonElement;
-    clear.title = 'Forget this conversation (the proposal below stays)';
+    clear.title = t('Forget this conversation (the proposal below stays)');
     clear.addEventListener('click', () => {
       state.turns.length = 0;
       opts.changed?.();
