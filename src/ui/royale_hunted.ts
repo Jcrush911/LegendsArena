@@ -208,10 +208,10 @@ export function risingCallText(kinds: readonly RisingKind[], seconds: number): s
   const names = kinds.map((k) => RISING_NAMES[k]);
   const who =
     names.length <= 1
-      ? (names[0] ?? 'a Rising')
-      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  const verb = kinds.length > 1 ? 'rise' : 'rises';
-  const where = kinds.length === 1 && kinds[0] === 'warden' ? ' in the light' : '';
+      ? (names[0] ?? 'событие')
+      : `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}`;
+  const verb = kinds.length > 1 ? 'появятся' : 'появится';
+  const where = kinds.length === 1 && kinds[0] === 'warden' ? ' на свету' : '';
   return `${capital(who)} ${verb}${where} · ${clock}`;
 }
 
@@ -243,7 +243,7 @@ export function huntedCalls(
   const called: RisingKind[] = [];
   let risesAt = Number.POSITIVE_INFINITY;
   const who = (id: number, name?: string): string =>
-    id === selfId ? 'You' : name && name.length > 0 ? name : nameOf(id);
+    id === selfId ? 'Вы' : name && name.length > 0 ? name : nameOf(id);
   for (const n of notes) {
     if (n.kind === 'rising') {
       called.push(n.rising);
@@ -275,7 +275,7 @@ export function huntedCalls(
         calls.push(
           newsCall(
             {
-              text: self ? 'You took the Rising: every globe shows you' : `${name} took the Rising`,
+              text: self ? 'Вы получили знак: вас видно на каждой сфере' : `${name} получил знак`,
               color,
               sfx: 'chime',
             },
