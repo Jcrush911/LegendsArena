@@ -468,10 +468,10 @@ export class SelfPredictor {
       if (at > horizon) break;
       // A locally validated cast with a windup plants the drawn champion
       // on the next frame. Convert the client send time to match time using
-      // the newest snapshot's clock offset; the raw client clock is not the
-      // match clock.
+      // the newest snapshot's clock offset (which already accounts for the
+      // snapshot's one-way travel); the raw client clock is not the match clock.
       const effectAt = p.cast
-        ? Math.max(t, (p.sentAt + this.guessMs - RTT_GUESS_MS) / 1000)
+        ? Math.max(t, (p.sentAt + this.guessMs) / 1000)
         : at;
       this.walk(w, s, t, effectAt);
       t = effectAt;
