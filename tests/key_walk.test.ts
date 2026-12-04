@@ -7,13 +7,13 @@ import {
   keyWalkAim,
 } from '../src/game/key_walk';
 
-describe('walking with WASD and the arrow keys', () => {
-  it('both keyboard layouts walk without overlapping the ability keys', () => {
+describe('walking with the arrow keys', () => {
+  it('only arrow keys move; letter keys remain available for actions', () => {
     expect(isWalkKey('ArrowUp')).toBe(true);
     expect(isWalkKey('ArrowLeft')).toBe(true);
-    for (const k of ['w', 'a', 's', 'd']) expect(isWalkKey(k)).toBe(true);
+    for (const k of ['w', 'a', 's', 'd']) expect(isWalkKey(k)).toBe(false);
     for (const k of ['q', 'e', 'r', 't', ' ']) expect(isWalkKey(k)).toBe(false);
-    expect(isWalkKey('W')).toBe(true);
+    expect(isWalkKey('W')).toBe(false);
   });
 
   it('a press walks at once, repeats while held, and stops once let go', () => {
