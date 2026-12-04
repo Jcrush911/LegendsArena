@@ -10,6 +10,7 @@
 import type { AuthedAccount } from './auth';
 import { el, ensureMenuCss } from './menu';
 import { ensurePageCss } from './page';
+import { t } from './i18n';
 
 const CSS = `
 .mail-note {
@@ -113,10 +114,10 @@ export function buildEmailNotice(
   } else {
     const line = el('span', '');
     line.append(
-      document.createTextNode('Confirm '),
+      document.createTextNode(t('Confirm ')),
       el('b', '', account.email),
       document.createTextNode(
-        ' to be able to reset a forgotten password; it is held for you for a week.',
+        t(' to be able to reset a forgotten password; it is held for you for a week.'),
       ),
     );
     note.appendChild(line);
@@ -129,15 +130,15 @@ export function buildEmailNotice(
     void work.then((failure) => {
       button.disabled = false;
       button.textContent = original;
-      said.textContent = failure ?? 'Sent. Check your inbox, and the spam folder.';
+      said.textContent = t(failure ?? 'Sent. Check your inbox, and the spam folder.');
     });
   };
 
   if (account.email !== null) {
-    const resend = el('button', 'mail-act', 'Send the link again');
+    const resend = el('button', 'mail-act', t('Send the link again'));
     resend.type = 'button';
     resend.addEventListener('click', () => {
-      busy(resend, 'Sending...', post('/api/email/resend'));
+      busy(resend, t('Sending...'), post('/api/email/resend'));
     });
     note.appendChild(resend);
   }
@@ -149,16 +150,16 @@ export function buildEmailNotice(
   field.type = 'email';
   field.maxLength = 254;
   field.autocomplete = 'email';
-  field.placeholder = account.email === null ? 'Email address' : 'A different address';
-  const save = el('button', 'menu-btn', account.email === null ? 'Add it' : 'Change it');
+  field.placeholder = t(account.email === null ? 'Email address' : 'A different address');
+  const save = el('button', 'menu-btn', t(account.email === null ? 'Add it' : 'Change it'));
   save.type = 'button';
   save.addEventListener('click', () => {
     const typed = field.value.trim();
     if (typed.length === 0) {
-      said.textContent = 'An email address, please.';
+      said.textContent = t('An email address, please.');
       return;
     }
-    busy(save, 'Saving...', post('/api/email', { email: typed }));
+    busy(save, t('Saving...'), post('/api/email', { email: typed }));
   });
   field.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') save.click();
@@ -167,7 +168,7 @@ export function buildEmailNotice(
   if (account.email === null) {
     note.appendChild(row);
   } else {
-    const change = el('button', 'mail-act', 'Use a different address');
+    const change = el('button', 'mail-act', t('Use a different address'));
     change.type = 'button';
     change.addEventListener('click', () => {
       change.replaceWith(row);
