@@ -76,7 +76,7 @@ function takedowns(m: RoyaleMoments, n: number, from = 100, gap = 20): MomentCal
   return Array.from({ length: n }, (_, i) => m.onKill(kill(50 + i, SELF), from + i * gap));
 }
 
-describe('First blood', () => {
+describe('ПЕРВАЯ КРОВЬ', () => {
   it('is called once a match, on the first takedown, in the recorded voice', () => {
     const m = watching();
     const first = m.onKill(kill(A, B), 30);
@@ -127,8 +127,8 @@ describe('the run ladder', () => {
   it('shows Ablaze at 3 and Wildfire at 5 in One life, on the own streak', () => {
     const m = watching('one_life');
     const calls = takedowns(m, 6).map(texts);
-    expect(calls[2]).toEqual(['ABLAZE']);
-    expect(calls[4]).toEqual(['WILDFIRE']);
+    expect(calls[2]).toEqual(['ПЫЛАЕТ']);
+    expect(calls[4]).toEqual(['ПОЖАР']);
     expect(calls.flat().filter((t) => t === 'ABLAZE' || t === 'WILDFIRE')).toHaveLength(2);
   });
 
@@ -172,14 +172,14 @@ describe('Snuffed out and Payback', () => {
   it('calls Snuffed out when the viewer ends a shown run', () => {
     const m = watching();
     const calls = m.onNotes([{ kind: 'snuffed', unitId: A, killerId: SELF, streak: 4 }]);
-    expect(texts(calls)).toEqual(['SNUFFED OUT']);
+    expect(texts(calls)).toEqual(['ПОТУШЕН']);
     expect(m.onNotes([{ kind: 'snuffed', unitId: A, killerId: B, streak: 4 }])).toEqual([]);
   });
 
   it('calls Payback when the viewer takes down the seat that last took them down', () => {
     const m = watching('respawn');
     m.onKill(kill(SELF, A), 50);
-    expect(texts(m.onKill(kill(B, SELF), 80))).not.toContain('Payback');
+    expect(texts(m.onKill(kill(B, SELF), 80))).not.toContain('ОТМЩЕНИЕ');
     expect(texts(m.onKill(kill(A, SELF), 120))).toContain('Payback');
     // Once: the score is settled.
     m.onKill(kill(SELF + 40, A), 130);
@@ -197,7 +197,7 @@ describe('Snuffed out and Payback', () => {
 describe('the Last light', () => {
   it('calls it in Respawn with its sound, then what it changes, kept on its line', () => {
     const calls = watching('respawn').onNotes([{ kind: 'last_light', step: 'double' }]);
-    expect(texts(calls)).toEqual(['LAST LIGHT', 'Takedowns count double until the light goes out']);
+    expect(texts(calls)).toEqual(['ПОСЛЕДНИЙ СВЕТ', 'Устранения дают двойные очки, пока не погас свет']);
     expect(calls[0]).toMatchObject({ spotlight: true, sfx: 'lastlight' });
     expect(calls[1]).toMatchObject({ keep: true });
     expect(calls[1]?.sfx).toBeUndefined();
@@ -249,7 +249,7 @@ describe('the feed', () => {
   it('folds the rest into "+N elsewhere"', () => {
     expect(feedKeeps({ unitId: A, killerId: B }, ctx())).toBe(false);
     expect(feedKeeps({ unitId: A, killerId: 0 }, ctx())).toBe(false);
-    expect(elsewhereText(7)).toBe('+7 elsewhere');
+    expect(elsewhereText(7)).toBe('ещё 7 событий');
   });
 
   it('counts the folded deaths of its last moments, not of the whole fight', () => {
