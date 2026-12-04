@@ -119,7 +119,7 @@ describe('the battle royale first steps', () => {
     s = stepRoyaleSteps(s, at(CACHE_AFTER_S + 1, { overtaken: true }));
     expect(s.current).toBe('br_dusk');
     // Its line is unchanged.
-    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Stay in the light: the Dusk burns.');
+    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Оставайтесь на свету: Сумрак сжигает тех, кто находится в темноте.');
   });
 
   it('tell what a takedown gives when an enemy is near, done by the first one', () => {
@@ -187,10 +187,10 @@ describe('the battle royale first steps', () => {
 
   it('say each step in the words of the hands on the screen', () => {
     expect(royaleStepLine('br_cache', 'mouse')).toBe(
-      'Click a glowing cache to walk to it, and stand there to open it: it holds the next piece of your build.',
+      'Щёлкните по светящемуся тайнику, чтобы подойти к нему, и постойте рядом, чтобы открыть: внутри часть вашей сборки.',
     );
     expect(royaleStepLine('br_pad', 'mouse')).toBe('Step on a launch pad to fly 50 m.');
-    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Stay in the light: the Dusk burns.');
+    expect(royaleStepLine('br_dusk', 'mouse')).toBe('Оставайтесь на свету: Сумрак сжигает тех, кто находится в темноте.');
     expect(royaleStepLine('br_takedown', 'mouse')).toBe(
       'Takedowns heal you and give you the next piece.',
     );
