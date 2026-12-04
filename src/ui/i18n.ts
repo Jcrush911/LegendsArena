@@ -1129,6 +1129,7 @@ const RU: Record<string, string> = {
   "Forget this conversation (the proposal below stays)": "Очистить переписку (предложение ниже сохранится)",
   "Remove this effect": "Удалить этот эффект",
   "on trigger": "При срабатывании",
+  // biome-ignore lint/suspicious/noThenProperty: this is a literal translation key, not a Promise handler.
   "then": "Тогда",
   "otherwise": "Иначе",
   "attack bonus": "Дополнительный урон атаки",
