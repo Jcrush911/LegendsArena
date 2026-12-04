@@ -38,7 +38,7 @@ export interface SelfState {
   // Its speed once nothing holds it in place (SelfSnap ms).
   speed: number;
   // The match time until which it cannot walk: a root or a stun, or a
-  // cast's windup, which plants the caster.
+  // a cast with a windup: casts no longer interrupt a walk.
   stillUntil: number;
   // The unit it is set on attacking: it walks into range and stops there.
   chaseId: number | null;
@@ -51,11 +51,10 @@ export interface SelfState {
   // it applied it (SelfSnap ack, ackAt).
   ack: number;
   ackAt: number;
-  // Where the path is not told: when the windup the champion is held in
+  // Where the path is not told: when the champion is held in
   // resolves, and when the airborne it is thrown in ends (0 for none). A
   // new one is the sim dropping the walk: a cast planting the caster, a
   // knock-up, a blast.
-  windupEnds?: number;
   airborneEnds?: number;
 }
 
@@ -97,9 +96,7 @@ export type WalkEffect =
   | { kind: 'walk'; from: Vec2 | null; path: Vec2[]; attackMove?: Vec2 }
   | { kind: 'chase'; from: Vec2 | null; targetId: number; path: Vec2[] }
   | { kind: 'stop' }
-  // A cast whose windup plants the caster (src/sim/combat/casting.ts): its
-  // path is dropped and it stands until the windup resolves.
-  | { kind: 'windup'; seconds: number };
+  // A cast with a windup leaves the current walk alone.
 
 interface Pending {
   seq: number;
@@ -254,15 +251,10 @@ export class SelfPredictor {
     return this.note({ kind: 'stop' }, now);
   }
 
-  // A cast: `windup` when it will plant the caster, null when it changes
-  // nothing of the walk (it still carries a number, so the answer tells
-  // when orders land).
-  cast(windup: number | null, now: number): number {
-    return this.note(
-      windup !== null && windup > 0 ? { kind: 'windup', seconds: windup } : null,
-      now,
-      true,
-    );
+  // A cast does not interrupt a walk. It still carries an order number,
+  // so its acknowledgement keeps the latency estimate accurate.
+  cast(now: number): number {
+    return this.note(null, now, true);
   }
 
   private note(effect: WalkEffect | null, now: number, cast = false): number {
@@ -353,13 +345,11 @@ export class SelfPredictor {
     const live = prev !== null && !prev.off ? prev : null;
     const span = live ? next.time - live.time : 0;
     const moved = live ? dist(live.pos, next.pos) : 0;
-    // Put down farther than a walk could take it (a blink, a push), or
-    // planted by a windup: the sim drops the path at the cast that did
-    // it, the last one answered here, else at whatever did.
+    // Put down farther than a walk could take it (a blink, a push):
+    // the sim drops the path at the last answered cast, else at whatever did.
     const jumped = putDown(prev, next);
-    const planted = (next.windupEnds ?? 0) > (prev?.windupEnds ?? 0);
     let dropAt = -1;
-    if (jumped || planted) {
+    if (jumped) {
       for (let i = answered.length - 1; i >= 0 && dropAt < 0; i--) {
         if (answered[i]!.cast) dropAt = i;
       }
@@ -373,7 +363,7 @@ export class SelfPredictor {
       if (i === dropAt) m.clear();
       else if (took(p.effect)) remember(m, p.effect);
     });
-    if ((jumped || planted) && dropAt < 0) m.clear();
+    if (jumped && dropAt < 0) m.clear();
     // Thrown into the air (a knock-up, a blast): the sim drops the path.
     if ((next.airborneEnds ?? 0) > (prev?.airborneEnds ?? 0)) m.clear();
     if (!live) {
@@ -468,7 +458,7 @@ export class SelfPredictor {
       if (at > horizon) break;
       this.walk(w, s, t, at);
       t = at;
-      if (!w.thrown) applyEffect(w, p.effect, at);
+      if (!w.thrown) applyEffect(w, p.effect);
     }
     this.walk(w, s, t, horizon);
     return { pos: w.pos, heading: w.heading };
@@ -532,7 +522,7 @@ export class SelfPredictor {
   }
 }
 
-function applyEffect(w: Walker, effect: WalkEffect | null, at: number): void {
+function applyEffect(w: Walker, effect: WalkEffect | null): void {
   if (!effect) return;
   switch (effect.kind) {
     case 'walk':
@@ -547,15 +537,11 @@ function applyEffect(w: Walker, effect: WalkEffect | null, at: number): void {
       w.path = [];
       w.chaseId = null;
       return;
-    case 'windup':
-      w.path = [];
-      w.stillUntil = Math.max(w.stillUntil, at + effect.seconds);
-      return;
   }
 }
 
 // What an answered order does to the remembered walk. A cast leaves it
-// to the snapshot to say (a windup it shows, a jump), which the caller
+// to the snapshot to say whether the cast moved it (a jump), which the caller
 // reads.
 function remember(m: WalkMemory, effect: WalkEffect | null): void {
   if (!effect) return;
@@ -570,8 +556,6 @@ function remember(m: WalkMemory, effect: WalkEffect | null): void {
       return;
     case 'stop':
       m.clear();
-      return;
-    case 'windup':
       return;
   }
 }
