@@ -269,7 +269,7 @@ describe('the notices and the places', () => {
       text: '+ Железный клинок · +10 физический урон',
       completed: false,
     });
-    expect(lootNotice('swift_fang').text).toBe('+ Клык стремительности · +12% скорости атаки');
+    expect(lootNotice('swift_fang').text).toBe('+ Клык стремительности · +12% скорость атаки');
     expect(lootNotice('heart_gem').text).toBe('+ Сердечный самоцвет · +150 здоровье');
   });
 
