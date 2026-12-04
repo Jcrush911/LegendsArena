@@ -80,9 +80,9 @@ describe('ПЕРВАЯ КРОВЬ', () => {
   it('is called once a match, on the first takedown, in the recorded voice', () => {
     const m = watching();
     const first = m.onKill(kill(A, B), 30);
-    expect(first).toEqual([{ text: 'First blood', color: '#ff7a5a', voice: 'first_blood' }]);
-    expect(texts(m.onKill(kill(C, B), 60))).not.toContain('First blood');
-    expect(texts(m.onKill(kill(B, SELF), 90))).not.toContain('First blood');
+    expect(first).toEqual([{ text: 'ПЕРВАЯ КРОВЬ', color: '#ff7a5a', voice: 'first_blood' }]);
+    expect(texts(m.onKill(kill(C, B), 60))).not.toContain('ПЕРВАЯ КРОВЬ');
+    expect(texts(m.onKill(kill(B, SELF), 90))).not.toContain('ПЕРВАЯ КРОВЬ');
   });
 
   it('waits for a takedown: the Dusk and a camp are no blood', () => {
@@ -90,7 +90,7 @@ describe('ПЕРВАЯ КРОВЬ', () => {
     expect(m.onKill(kill(A, 0), 20)).toEqual([]);
     expect(m.onKill(kill(A, A), 21)).toEqual([]);
     expect(m.onKill(kill(70, SELF, false), 22)).toEqual([]);
-    expect(texts(m.onKill(kill(B, C), 23))).toEqual(['First blood']);
+    expect(texts(m.onKill(kill(B, C), 23))).toEqual(['ПЕРВАЯ КРОВЬ']);
   });
 
   it('stays silent for a viewer who came in after the drop', () => {
@@ -129,7 +129,7 @@ describe('the run ladder', () => {
     const calls = takedowns(m, 6).map(texts);
     expect(calls[2]).toEqual(['ПЫЛАЕТ']);
     expect(calls[4]).toEqual(['ПОЖАР']);
-    expect(calls.flat().filter((t) => t === 'ABLAZE' || t === 'WILDFIRE')).toHaveLength(2);
+    expect(calls.flat().filter((t) => t === 'ПЫЛАЕТ' || t === 'ПОЖАР')).toHaveLength(2);
   });
 
   it('shows Ablaze at 5 and Wildfire at 8 in Respawn', () => {
@@ -137,8 +137,8 @@ describe('the run ladder', () => {
     const m = watching('respawn');
     const calls = takedowns(m, 9).map(texts);
     expect(calls[2]).toEqual([]);
-    expect(calls[4]).toEqual(['ABLAZE']);
-    expect(calls[7]).toEqual(['WILDFIRE']);
+    expect(calls[4]).toEqual(['ПЫЛАЕТ']);
+    expect(calls[7]).toEqual(['ПОЖАР']);
   });
 
   it('dips the music, speaks no voice, and grows from Ablaze to Wildfire', () => {
@@ -164,11 +164,11 @@ describe('the run ladder', () => {
     m.onKill(kill(B, A), 210);
     expect(m.streak).toBe(0);
     const again = takedowns(m, 3, 300).map(texts);
-    expect(again[2]).toContain('ABLAZE');
+    expect(again[2]).toContain('ПЫЛАЕТ');
   });
 });
 
-describe('Snuffed out and Payback', () => {
+describe('Snuffed out and ОТМЩЕНИЕ', () => {
   it('calls Snuffed out when the viewer ends a shown run', () => {
     const m = watching();
     const calls = m.onNotes([{ kind: 'snuffed', unitId: A, killerId: SELF, streak: 4 }]);
@@ -176,21 +176,21 @@ describe('Snuffed out and Payback', () => {
     expect(m.onNotes([{ kind: 'snuffed', unitId: A, killerId: B, streak: 4 }])).toEqual([]);
   });
 
-  it('calls Payback when the viewer takes down the seat that last took them down', () => {
+  it('calls ОТМЩЕНИЕ when the viewer takes down the seat that last took them down', () => {
     const m = watching('respawn');
     m.onKill(kill(SELF, A), 50);
     expect(texts(m.onKill(kill(B, SELF), 80))).not.toContain('ОТМЩЕНИЕ');
-    expect(texts(m.onKill(kill(A, SELF), 120))).toContain('Payback');
+    expect(texts(m.onKill(kill(A, SELF), 120))).toContain('ОТМЩЕНИЕ');
     // Once: the score is settled.
     m.onKill(kill(SELF + 40, A), 130);
-    expect(texts(m.onKill(kill(A, SELF), 160))).not.toContain('Payback');
+    expect(texts(m.onKill(kill(A, SELF), 160))).not.toContain('ОТМЩЕНИЕ');
   });
 
   it('forgets the debt when the Dusk takes the viewer instead', () => {
     const m = watching('respawn');
     m.onKill(kill(SELF, A), 50);
     m.onKill(kill(SELF, 0), 90);
-    expect(texts(m.onKill(kill(A, SELF), 120))).not.toContain('Payback');
+    expect(texts(m.onKill(kill(A, SELF), 120))).not.toContain('ОТМЩЕНИЕ');
   });
 });
 
