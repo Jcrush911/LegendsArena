@@ -261,7 +261,7 @@ export function startPresentation(
       renderer.lookAtPoint(p.x, p.z, p.y);
     },
     planetMap?.background ?? options.terrain.minimap,
-    { corner: thumbControls ? 'top-right' : 'bottom-right' },
+    { corner: coarsePointer ? 'top-left' : 'bottom-right' },
   );
   // No edge panning while a modal is up or the cursor sits on the minimap
   // (its corner position would otherwise drag the camera while clicking it).
