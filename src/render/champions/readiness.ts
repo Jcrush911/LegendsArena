@@ -22,6 +22,31 @@ export function matchModelIds(forgedIds: readonly string[] = []): string[] {
 }
 
 export type ModelProgress = (loaded: number, total: number) => void;
+// A broken or stalled asset request must never hold a whole match at the
+// loading card forever. The renderer keeps its procedural figure when a
+// model misses this deadline, so the match can still begin.
+const ASSET_WAIT_LIMIT_MS = 15_000;
+
+async function settleAsset<T>(work: Promise<T>, label: string): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => {
+          console.warn(`Champion asset timed out after ${ASSET_WAIT_LIMIT_MS}ms: ${label}`);
+          resolve(undefined);
+        }, ASSET_WAIT_LIMIT_MS);
+      }),
+    ]);
+  } catch (err) {
+    console.warn(`Champion asset failed: ${label}`, err);
+    return undefined;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 
 export async function whenChampionModelsReady(
   forgedIds: readonly string[] = [],
@@ -35,17 +60,19 @@ export async function whenChampionModelsReady(
   let loaded = 0;
   onProgress?.(loaded, ids.length);
   const one = async (id: string): Promise<void> => {
-    try {
-      (await whenChampionTemplateReady(id)) ?? (await forgedChampionTemplate(id));
-    } catch {
-      // Fail-soft, like the renderer: the figure stands in for this one.
-    }
+    await settleAsset(
+      (async () => {
+        (await whenChampionTemplateReady(id)) ?? (await forgedChampionTemplate(id));
+      })(),
+      id,
+    );
+    // Fail-soft, like the renderer: the figure stands in for a missing model.
     loaded++;
     onProgress?.(loaded, ids.length);
   };
   await Promise.all([
     ...ids.map(one),
-    preloadSylraEffects().catch(() => undefined),
-    preloadElowenEffects().catch(() => undefined),
+    settleAsset(preloadSylraEffects(), 'Sylra spell effects'),
+    settleAsset(preloadElowenEffects(), 'Elowen spell effects'),
   ]);
 }
