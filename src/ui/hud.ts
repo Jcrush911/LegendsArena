@@ -2297,8 +2297,8 @@ export class Hud {
       this.endRating.style.fontSize = '12px';
       return;
     }
-    const label = way === 'bot' ? 'bot rating' : queue === 'forge' ? 'Forge rating' : 'rating';
-    this.endRating.textContent = `${delta >= 0 ? '+' : ''}${delta} ${label} (now ${rating})`;
+    const label = t(way === 'bot' ? 'bot rating' : queue === 'forge' ? 'Forge rating' : 'rating');
+    this.endRating.textContent = t('{delta} {label} (now {rating})').replace('{delta}', `${delta >= 0 ? '+' : ''}${delta}`).replace('{label}', label).replace('{rating}', String(rating));
     this.endRating.style.color = delta >= 0 ? '#8fd06a' : '#d06a6a';
   }
 
@@ -3019,7 +3019,7 @@ export class Hud {
   // carries `announcing` while a line shows: the battle royale's open
   // Graft cards give it their title's line (ui/royale_cards_room.ts).
   announce(text: string, color = '#f2ffd9', holdMs = 2600, keep = false): void {
-    const shown = this.announceLine.say({ text, color, holdMs }, keep, performance.now());
+    const shown = this.announceLine.say({ text: t(text), color, holdMs }, keep, performance.now());
     if (shown) this.drawAnnounce(shown.text, shown.color);
   }
 
@@ -3052,7 +3052,7 @@ export class Hud {
   }
 
   toast(text: string, holdMs = 1800): void {
-    this.toastEl.textContent = text;
+    this.toastEl.textContent = t(text);
     this.toastEl.style.opacity = '1';
     // A later toast keeps its own time, not an earlier one's.
     window.clearTimeout(this.toastTimer);
