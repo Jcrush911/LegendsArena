@@ -80,7 +80,7 @@ export function distanceLabel(m: number): string {
 // The arrow's line: the distance, and the seconds left while it counts; a
 // cache's says what it points at, since nothing else on the screen does.
 function arrowLabel(t: Pick<EdgeTarget, 'kind' | 'distance' | 'secondsLeft'>): string {
-  const d = t.kind === 'cache' ? `Cache ${distanceLabel(t.distance)}` : distanceLabel(t.distance);
+  const d = t.kind === 'cache' ? `Тайник · ${distanceLabel(t.distance)}` : distanceLabel(t.distance);
   if (t.secondsLeft === undefined) return d;
   const s = Math.max(0, Math.ceil(t.secondsLeft));
   return `${d} \u00b7 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
