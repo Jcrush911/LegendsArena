@@ -56,7 +56,9 @@ import { type ClientMsg, isFiniteVec } from './protocol';
 // 10: the Voidmaul's strike a ground slam over a disk, alternating with its
 // Crush, and the stones its slam throws hurting what they land on
 // (combat/voidmaul_slam.ts, combat/voidmaul_stones.ts).
-export const REPLAY_VERSION = 10;
+// 11: a cast with a windup no longer interrupts the caster's current walk
+// (combat/casting.ts).
+export const REPLAY_VERSION = 11;
 
 // The checksum a replay must show at `tick`, or null when the record
 // says nothing about that tick (an older record, or a tick that is not

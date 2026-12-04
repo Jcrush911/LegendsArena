@@ -25,8 +25,8 @@ describe('the keyboard under the pause menu', () => {
     const input = read('src/game/input.ts');
     const gate = input.indexOf('if (handlers.isMenuOpen()) {');
     expect(gate).toBeGreaterThan(-1);
-    expect(gate).toBeLessThan(input.indexOf("if (e.key === 'Tab') {"));
-    expect(input).toContain("if (menuKey(e.key) === 'close') handlers.onToggleMenu();");
+    expect(gate).toBeLessThan(input.indexOf("if (key === 'Tab') {"));
+    expect(input).toContain("if (menuKey(key) === 'close') handlers.onToggleMenu();");
     expect(read('src/game/boot.ts')).toContain(
       'isMenuOpen: () => hud.covers().pauseMenu || hud.endScreenUp(),',
     );

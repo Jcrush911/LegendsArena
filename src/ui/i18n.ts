@@ -284,7 +284,6 @@ const RU: Record<string, string> = {
   'Say how the bot should play ("safer under towers", "take every Warden", "farm until level six, then fight", "a tankier build, and max W first"). Each answer edits the plays, the kit and the lane as it streams; nothing is saved until you press Save. The conversation stays with the bot, session after session.': 'Опишите, как должен играть бот: например, осторожнее под башнями, забирать каждого Стража, фармить до шестого уровня и затем сражаться. Тренер предложит изменения тактики, умений и линии. Они не сохранятся, пока вы не нажмёте «Сохранить». История диалога останется у бота.',
   'Opening the conversation...': 'Открываем диалог...',
   'No messages yet.': 'Сообщений пока нет.',
-  'Thinking': 'Думаю',
   'Asking...': 'Отправляем запрос...',
   'Send': 'Отправить',
   'Done.': 'Готово.',
@@ -1130,6 +1129,7 @@ const RU: Record<string, string> = {
   "Forget this conversation (the proposal below stays)": "Очистить переписку (предложение ниже сохранится)",
   "Remove this effect": "Удалить этот эффект",
   "on trigger": "При срабатывании",
+  // biome-ignore lint/suspicious/noThenProperty: this is a literal translation key, not a Promise handler.
   "then": "Тогда",
   "otherwise": "Иначе",
   "attack bonus": "Дополнительный урон атаки",

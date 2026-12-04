@@ -16,7 +16,7 @@
 // ui/royale_win_view.ts draws it.
 
 import type { SnapRoyale } from '../net/royale_wire';
-import { clockText, ordinal, peopleText } from './royale_text';
+import { clockText, peopleText } from './royale_text';
 
 // Its size and padding, a desktop's and a phone's, and the gap to the
 // Dusk's pill beside it on a phone (ui/royale_win_view.ts).

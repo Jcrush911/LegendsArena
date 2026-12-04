@@ -62,6 +62,14 @@ const CSS = `
 .home-shop-entry strong { display:block; font-size:16px; letter-spacing:.4px; }
 .home-shop-entry small { display:block; margin-top:3px; color:#c4b17e; font-size:12px; }
 .home-shop-entry .home-shop-gem { font-size:27px; flex:none; }
+.forge-lock-panel { max-width:760px; margin:28px auto; padding:28px; border:1px solid #765d9b;
+  border-radius:16px; background:linear-gradient(135deg,rgba(42,30,66,.94),rgba(12,20,38,.97));
+  color:#eee5ff; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,.3); }
+.forge-lock-panel h2 { margin:0 0 12px; font-family:Cinzel,Georgia,serif; color:#e5caff; }
+.forge-lock-panel p { margin:8px 0; color:#c8bddb; line-height:1.55; }
+.forge-lock-panel .forge-lock-balance { margin-top:18px; color:#fff; font-weight:800; font-size:20px; }
+.forge-lock-panel .forge-lock-progress { height:9px; margin-top:12px; overflow:hidden; border-radius:99px; background:#493b5a; }
+.forge-lock-panel .forge-lock-progress > span { display:block; height:100%; border-radius:99px; background:#bd83f3; }
 @media(max-width:560px){.home-shop-entry{margin-bottom:14px;padding:12px 14px}.home-shop-entry strong{font-size:15px}}
 `;
 
@@ -275,7 +283,50 @@ export function showHome(
         homeBar.refreshBalances();
       };
     };
-    const showForge = (): void => sections.open('forge', spending(openForgeEditor));
+    const showForge = (): void => {
+      void fetch('/api/me', { credentials: 'same-origin' })
+        .then((r) => (r.ok ? (r.json() as Promise<{ embers?: number }>) : null))
+        .then((me) => {
+          if (!me || typeof me.embers !== 'number') {
+            sections.open('forge', (host) => {
+              const panel = el('section', 'forge-lock-panel');
+              panel.append(el('h2', '', 'Не удалось проверить доступ к кузне'),
+                el('p', '', 'Обнови страницу и попробуй ещё раз.'));
+              host.appendChild(panel);
+              return () => panel.remove();
+            });
+            return;
+          }
+          const embers = me.embers;
+          if (embers >= 20_000) {
+            sections.open('forge', spending(openForgeEditor));
+            return;
+          }
+          sections.open('forge', (host) => {
+            const panel = el('section', 'forge-lock-panel');
+            const title = el('h2', '', 'Кузня пока закрыта');
+            const description = el('p', '', 'Кузня откроется автоматически, когда на твоём аккаунте будет 20 000 Эмберов.');
+            const sources = el('p', '', 'Эмберы учитываются независимо от источника: реклама или пожертвования.');
+            const balance = el('p', 'forge-lock-balance', `${embers.toLocaleString('ru-RU')} / 20 000 Эмберов`);
+            const progress = el('div', 'forge-lock-progress');
+            const fill = el('span', '');
+            fill.style.width = `${Math.min(100, Math.max(0, embers / 20_000 * 100))}%`;
+            progress.appendChild(fill);
+            panel.append(title, description, sources, balance, progress);
+            host.appendChild(panel);
+            return () => panel.remove();
+          });
+        })
+        .catch(() => {
+          sections.open('forge', (host) => {
+            const panel = el('section', 'forge-lock-panel');
+            panel.append(el('h2', '', 'Не удалось проверить доступ к кузне'),
+              el('p', '', 'Проверь соединение и попробуй ещё раз.'));
+            host.appendChild(panel);
+            return () => panel.remove();
+          });
+        });
+    };
     // The news (CONTEXT.md: News): first in the bar, with a dot while the
     // newest entry is under a week old. A link in an entry goes where the
     // entry talks about, on this page.
@@ -293,19 +344,21 @@ export function showHome(
         }),
       );
     const barSections: HomeSection[] = [
-      { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
-      { key: 'ladder', label: 'Ladder', open: () => showLadder() },
-      { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Forge', open: showForge },
-      { key: 'gallery', label: 'Gallery', open: () => showGallery() },
+      { key: 'news', label: 'News', description: 'Свежие новости игры, обновления и важные объявления.', mark: isFresh(allNews(), Date.now()), open: showNews },
+      { key: 'ladder', label: 'Ladder', description: 'Твой рейтинг, место в таблице лидеров и результаты других игроков.', open: () => showLadder() },
+      { key: 'academy', label: 'Academy', description: 'Создавай и настраивай тренировочных ботов, проверяй их и готовь к боям.', open: () => showAcademy() },
+      { key: 'forge', label: 'Кузня', description: 'Создавай собственных героев. Доступ открывается при накоплении 20 000 Эмберов.', open: showForge },
+      { key: 'gallery', label: 'Gallery', description: 'Просматривай героев, созданных игроками и добавленных в общую галерею.', open: () => showGallery() },
       {
         key: 'champions',
         label: 'Champions',
+        description: 'Смотри список игровых героев, их роли и умения; открывай новых героев.',
         open: () => sections.open('champions', spending(openRosterBrowser)),
       },
       {
         key: 'shop',
         label: 'Shop',
+        description: 'Покупай доступные украшения и косметические предметы за игровую валюту.',
         open: () => sections.open('shop', spending(openCosmeticShop)),
       },
     ];

@@ -15,24 +15,24 @@ import {
 
 describe('the ladder on the landing', () => {
   it('writes points as a number people read, the word once over the rows', () => {
-    expect(pointsText(1)).toBe('1 point');
-    expect(pointsText(0)).toBe('0 points');
-    expect(pointsText(1240)).toBe('1,240 points');
+    expect(pointsText(1)).toBe('1 очко');
+    expect(pointsText(0)).toBe('0 очков');
+    expect(pointsText(1240)).toMatch(/^1.?240 очков$/);
     expect(rowPoints(1240)).toBe('1,240');
-    expect(ladderLead({ total: 37 })).toMatch(/points/);
+    expect(ladderLead({ total: 37 })).toMatch(/очкам/);
   });
 
   it('speaks to a fresh server rather than counting to zero', () => {
     expect(ladderLead({ total: 0 })).toBe(
-      'Nobody is on it yet. The first name here could be yours.',
+      'Пока здесь никого нет. Первым в рейтинге можете стать вы.',
     );
   });
 
   // The hero says that one match puts a name here, with no account; the
   // ladder says it no second time (the maintainer, 2026-10-02).
   it('counts everyone on it, and repeats nothing the hero says', () => {
-    expect(ladderLead({ total: 1 })).toBe('1 player, ranked by the points their matches earned.');
-    expect(ladderLead({ total: 37 })).toMatch(/^37 players, ranked/);
+    expect(ladderLead({ total: 1 })).toBe('1 игрок, по очкам, заработанным в матчах.');
+    expect(ladderLead({ total: 37 })).toMatch(/^37 игроков, по очкам/);
     expect(ladderLead({ total: 37 })).not.toMatch(/account|guest/i);
   });
 
@@ -41,8 +41,8 @@ describe('the ladder on the landing', () => {
   });
 
   it('asks a line not on it yet to take its place, and one on it to climb', () => {
-    expect(JOIN_CALL).toBe('Take your place');
-    expect(CLIMB_CALL).toBe('Play to climb');
+    expect(JOIN_CALL).toBe('Занять своё место');
+    expect(CLIMB_CALL).toBe('Играть и подняться в рейтинге');
     expect(joinCall(null)).toBe(JOIN_CALL);
     expect(
       joinCall({ rank: null, points: 0, name: 'Wanderer 0042', guest: true, named: false }),

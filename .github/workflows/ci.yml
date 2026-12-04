@@ -24,6 +24,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        id: install
       - run: pnpm check
       - run: pnpm test
       - run: pnpm lint
+        if: always() && steps.install.outcome == 'success'
+      - run: pnpm build
+        if: always() && steps.install.outcome == 'success'
+      - run: pnpm build:server
+        if: always() && steps.install.outcome == 'success'

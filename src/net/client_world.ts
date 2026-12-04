@@ -6,7 +6,6 @@
 
 import { normalizeJoinCode } from '../game/invite';
 import { ChampionRegistry } from '../sim/champion_registry';
-import { specForRank } from '../sim/combat/casting';
 import type { Status } from '../sim/combat/status';
 import type { ChampionDef } from '../sim/content/champions';
 import { ITEMS } from '../sim/content/items';
@@ -541,34 +540,13 @@ export class ClientWorld implements IWorld {
   castAbility(_unitId: number, key: AbilityKey, aim: Vec2): boolean {
     if (this.coach) return false;
     const now = this.clock();
-    const n = this.predicting ? this.predictor?.cast(this.windupOf(key, now), now) : undefined;
+    const n = this.predicting ? this.predictor?.cast(now) : undefined;
     const msg: ClientMsg =
       aim.y === undefined
         ? { t: 'cast', key, x: aim.x, z: aim.z }
         : { t: 'cast', key, x: aim.x, y: aim.y, z: aim.z };
     this.send(n === undefined ? msg : { ...msg, n });
     return true;
-  }
-
-  // The windup a cast sent now will plant the champion for, when the
-  // mirror can tell the sim will start it (src/sim/combat/casting.ts): the
-  // rank, the cooldown and the mana allow it, no stun stops it, and it
-  // needs no unit to aim at, which only the server's sight settles. Null
-  // when it will not plant the champion, or when that cannot be told.
-  private windupOf(key: AbilityKey, now: number): number | null {
-    const self = this.units.get(this.selfUnitId);
-    const def = self?.champion?.abilities[key];
-    if (!self || !def?.windup || def.windup <= 0 || !this.predictor) return null;
-    const rank = self.abilityRanks[key] ?? 0;
-    if (rank <= 0) return null;
-    const at = this.predictor.landsAt(now);
-    if ((self.cooldowns[key] ?? 0) > at || self.mana < def.manaCost) return null;
-    if (self.statuses.some((s) => (s.kind === 'stun' || s.kind === 'airborne') && s.until > at)) {
-      return null;
-    }
-    const kind = specForRank(def, rank).kind;
-    if (kind === 'enemy_target' || kind === 'dash') return null;
-    return def.windup;
   }
 
   castSigil(_unitId: number, slot: number, aim: Vec2): boolean {
@@ -930,7 +908,7 @@ export class ClientWorld implements IWorld {
         ack: snap.ack ?? 0,
         ackAt: snap.ackAt ?? 0,
         ...(planet
-          ? { windupEnds: self.pendingSpell?.resolveAt ?? 0, airborneEnds: airborne }
+          ? { airborneEnds: airborne }
           : {}),
       },
       now,

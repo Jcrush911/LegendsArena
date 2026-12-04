@@ -205,7 +205,6 @@ export function dropBanner(
   if (r.st !== 'drop') return null;
   const left = `${Math.max(0, Math.ceil(r.de - time))} с`;
   const picked = r.drop !== undefined;
-  const verb = touch ? 'Коснитесь' : 'Нажмите';
   return {
     text: picked
       ? `Место высадки выбрано. ${touch ? 'Коснитесь планеты' : 'Нажмите на планету'}, чтобы изменить его`
@@ -360,7 +359,6 @@ export function levelText(level: number): string {
 export function ordinal(n: number): string {
   const tens = n % 100;
   if (tens >= 11 && tens <= 13) return `${n}-е`;
-  const last = n % 10;
   return `${n}-е`;
 }
 

@@ -133,7 +133,9 @@ export const CLAMOR_S = 3;
 // (content/item_passives.ts), on the planet as in a match.
 // 27: Ysmer joins the pool the house seats are dealt from, with her planet
 // tuning and build.
-export const ROYALE_RULES_VERSION = 27;
+// 28: a cast with a windup no longer interrupts the caster's current walk
+// (combat/casting.ts).
+export const ROYALE_RULES_VERSION = 28;
 
 // One of the Dusk's caps: a circle on the sphere, its radius a chord.
 export interface DuskCap {

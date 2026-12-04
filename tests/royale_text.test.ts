@@ -269,28 +269,28 @@ describe('the notices and the places', () => {
       text: '+ Железный клинок · +10 физический урон',
       completed: false,
     });
-    expect(lootNotice('swift_fang').text).toBe('+ Быстрый клык · +12% скорость атаки');
-    expect(lootNotice('heart_gem').text).toBe('+ Сердечный самоцвет · +150 здоровье');
+    expect(lootNotice('swift_fang').text).toBe('+ Клык стремительности · +12% скорость атаки');
+    expect(lootNotice('heart_gem').text).toBe('+ Самоцвет жизни · +150 здоровье');
   });
 
   it('says a finished item completed, with its passive, and never a component', () => {
     expect(completedText(ITEMS.iron_blade!)).toBeNull();
     expect(completedText(ITEMS.doombrand!)).toBe(
-      'Собрано: Печать погибели · Метка смерти, +12% урона по целям с уровнем здоровья ниже 30%',
+      'Собрано: Клеймо погибели · Метка смерти, +12% урона по целям с уровнем здоровья ниже 30%',
     );
     expect(lootNotice('doombrand').completed).toBe(true);
     // No passive: what it adds over its parts (two Iron Blades into 56).
     expect(itemGain(ITEMS.warbrand!).ad).toBe(36);
-    expect(completedText(ITEMS.warbrand!)).toBe('Собрано: Клеймо войны · +36 физический урон');
+    expect(completedText(ITEMS.warbrand!)).toBe('Собрано: Боевой клеймор · +36 физический урон');
   });
 
   it("says only the item and its passive's name on a phone, where the long line wraps", () => {
-    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Печать погибели · Метка смерти');
+    expect(completedText(ITEMS.doombrand!, true)).toBe('Собрано: Клеймо погибели · Метка смерти');
     expect(lootNotice('doombrand', true)).toEqual({
-      text: 'Собрано: Печать погибели · Метка смерти',
+      text: 'Собрано: Клеймо погибели · Метка смерти',
       completed: true,
     });
-    expect(completedText(ITEMS.warbrand!, true)).toBe('Собрано: Клеймо войны');
+    expect(completedText(ITEMS.warbrand!, true)).toBe('Собрано: Боевой клеймор');
     // A component's line is short already.
     expect(lootNotice('iron_blade', true).text).toBe('+ Железный клинок · +10 физический урон');
   });
