@@ -71,6 +71,27 @@ const ABILITY_KEYS: Readonly<Record<string, AbilityKey>> = {
 
 const SIGIL_KEYS: Readonly<Record<string, number>> = { z: 0, x: 1 };
 
+// Use physical key positions, not KeyboardEvent.key: on a Russian or other
+// non-Latin keyboard layout, KeyQ still means the physical Q key while
+// event.key becomes a Cyrillic character and the game controls stop matching.
+function gameKey(e: KeyboardEvent): string {
+  if (e.code.startsWith('Key') && e.code.length === 4) return e.code.slice(3).toLowerCase();
+  if (e.code.startsWith('Digit') && e.code.length === 6) return e.code.slice(5);
+  switch (e.code) {
+    case 'Space': return ' ';
+    case 'Escape': return 'Escape';
+    case 'Enter': return 'Enter';
+    case 'Tab': return 'Tab';
+    case 'ArrowUp': return 'ArrowUp';
+    case 'ArrowDown': return 'ArrowDown';
+    case 'ArrowLeft': return 'ArrowLeft';
+    case 'ArrowRight': return 'ArrowRight';
+    case 'AltLeft':
+    case 'AltRight': return 'Alt';
+    default: return e.key;
+  }
+}
+
 // Returns a teardown that detaches every listener, so a match can end
 // without leaving dead handlers on the window (the menu comes back on the
 // same page now; there is no reload to sweep them away).
@@ -114,49 +135,50 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (handlers.isTyping()) return;
+    const key = gameKey(e);
     // Firefox's menu bar and Quick Find stay shut (browser_keys.ts).
-    if (heldFromBrowser(e.key)) e.preventDefault();
+    if (heldFromBrowser(key)) e.preventDefault();
     if (handlers.isMenuOpen()) {
-      if (menuKey(e.key) === 'close') handlers.onToggleMenu();
+      if (menuKey(key) === 'close') handlers.onToggleMenu();
       return;
     }
-    if (e.key === 'Tab') {
+    if (key === 'Tab') {
       e.preventDefault();
       if (!e.repeat) handlers.onToggleScoreboard();
       return;
     }
-    if (e.key === 'Escape') {
+    if (key === 'Escape') {
       handlers.onToggleMenu();
       return;
     }
-    if (e.key === 'Enter') {
+    if (key === 'Enter') {
       handlers.onOpenChat();
       return;
     }
-    if (e.key === ' ') {
+    if (key === ' ') {
       handlers.onRecenterCamera();
       return;
     }
-    if (isWalkKey(e.key)) {
+    if (isWalkKey(key)) {
       e.preventDefault();
       if (!e.repeat) {
-        handlers.onKey?.(e.key.toLowerCase());
-        handlers.onWalkKey?.(e.key, true);
+        handlers.onKey?.(key.toLowerCase());
+        handlers.onWalkKey?.(key, true);
       }
       return;
     }
     if (e.repeat) return;
-    const card = cardOfKey(e.key);
+    const card = cardOfKey(key);
     if (card !== null && handlers.onPickCard?.(card)) {
       e.preventDefault();
       return;
     }
-    if (!e.altKey && e.key >= '1' && e.key <= '6') {
-      handlers.onDrinkSlot?.(Number(e.key) - 1);
+    if (!e.altKey && key >= '1' && key <= '6') {
+      handlers.onDrinkSlot?.(Number(key) - 1);
       return;
     }
     const aim = (): Vec2 | null => renderer.groundPointAt(mouseX, mouseY);
-    const lower = e.key.toLowerCase();
+    const lower = key.toLowerCase();
     if (!e.altKey) handlers.onKey?.(lower);
     // Shift (or the legacy Alt modifier) + Q/E/R/T spends a skill point.
     if (e.shiftKey || e.altKey) {
@@ -205,15 +227,16 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
       handlers.onAimEnd(key, p);
     }
   };
-  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keydown', onKeyDown, true);
 
   const onKeyUp = (e: KeyboardEvent): void => {
+    const key = gameKey(e);
     // A movement key let go is let go, whatever opened meanwhile.
-    if (isWalkKey(e.key)) handlers.onWalkKey?.(e.key, false);
+    if (isWalkKey(key)) handlers.onWalkKey?.(key, false);
     if (handlers.isTyping()) return;
-    if (heldFromBrowser(e.key)) e.preventDefault();
+    if (heldFromBrowser(key)) e.preventDefault();
   };
-  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('keyup', onKeyUp, true);
   const onBlur = (): void => handlers.onWalkKey?.(null, false);
   window.addEventListener('blur', onBlur);
 
@@ -221,8 +244,8 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     el.removeEventListener('pointermove', onPointerMove);
     el.removeEventListener('contextmenu', onContextMenu);
     el.removeEventListener('pointerdown', onPointerDown);
-    window.removeEventListener('keydown', onKeyDown);
-    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('keyup', onKeyUp, true);
     window.removeEventListener('blur', onBlur);
   };
 }
