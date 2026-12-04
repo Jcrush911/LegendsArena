@@ -13,7 +13,7 @@
 import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ForgedChampionDef } from '../../src/sim/forge/forged_def';
-import { bakePrice, CREATION_IN_EMBERS, EMBER_PRICES } from '../embers';
+import { bakePrice, LEGACY_CREATION_IN_EMBERS, EMBER_PRICES } from '../embers';
 import type { ForgeStore } from '../forge_store';
 import type { SpendDetail } from '../spend';
 import { houseClipFile, isHouseClip } from './house_clips';
@@ -682,7 +682,7 @@ function refund(
   embers: number | null,
   at: number,
 ): void {
-  const back = embers ?? CREATION_IN_EMBERS;
+  const back = embers ?? LEGACY_CREATION_IN_EMBERS;
   if (back <= 0) return;
   storage.addCreditEntry({ accountId, delta: back, reason: 'refund', ref: forgedId, at });
 }
