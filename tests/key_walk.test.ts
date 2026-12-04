@@ -12,7 +12,8 @@ describe('walking with WASD and the arrow keys', () => {
     expect(isWalkKey('ArrowUp')).toBe(true);
     expect(isWalkKey('ArrowLeft')).toBe(true);
     for (const k of ['w', 'a', 's', 'd']) expect(isWalkKey(k)).toBe(true);
-    for (const k of ['q', 'e', 'r', 't', 'W', ' ']) expect(isWalkKey(k)).toBe(false);
+    for (const k of ['q', 'e', 'r', 't', ' ']) expect(isWalkKey(k)).toBe(false);
+    expect(isWalkKey('W')).toBe(true);
   });
 
   it('a press walks at once, repeats while held, and stops once let go', () => {
