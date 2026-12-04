@@ -294,7 +294,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
   } else {
     const table = el('table', 'rv-table');
     const hr = el('tr', '');
-    for (const h of ['Время', 'Play', 'Кто победил', 'Событие', '']) hr.append(el('th', '', h));
+    for (const h of ['Время', 'Тактика', 'Кто победил', 'Событие', '']) hr.append(el('th', '', h));
     table.append(hr);
     const nameOf = (unitId: number): string => {
       const r = entry.score.find((x) => x.unitId === unitId);
@@ -350,7 +350,7 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
     const t = filter === 'all' ? opts.tally.rated : opts.tally[filter];
     const label = filter === 'all' ? 'rated' : KIND_LABEL[filter].toLowerCase();
     tallyText.textContent =
-      t.games === 0 ? `no ${label} match yet` : `${t.wins} won, ${t.losses} lost, ${label}`;
+      t.games === 0 ? `Матчей в категории «${label}» пока нет` : `${t.wins} побед, ${t.losses} поражений, ${label}`;
   };
   drawTally();
 
@@ -422,7 +422,7 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
     }
     const table = el('table', 'rv-table');
     const hr = el('tr', '');
-    for (const h of ['Kind', 'Result', 'K / D / A', 'Build', 'Version', 'When']) {
+    for (const h of ['Режим', 'Результат', 'У / С / П', 'Сборка', 'Версия', 'Дата']) {
       hr.append(el('th', '', h));
     }
     table.append(hr);
