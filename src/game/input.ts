@@ -1,9 +1,8 @@
 // Local input, kept dumb: it reports ground points and key presses; the
-// entry point decides what they mean. Keys: right-click move/attack, A
-// attack-move, B recall, QWER abilities, DF sigils, P shop, Tab scoreboard,
-// Enter chat, G ping, Space center camera, Escape menu, 1 2 3 a battle
-// royale's Graft card, the arrows walk (key_walk.ts). While the menu is up only Escape is the game's
-// (menu_keys.ts).
+// entry point decides what they mean. PC: WASD or arrows move, Q/E/R/T cast
+// the four abilities, Shift+Q/E/R/T upgrades them, Z/X use sigils, F attack-move,
+// C stop, B recall, P shop, G ping, 1-6 use consumables, Tab scoreboard,
+// Enter chat, Space centers the camera, Escape opens the menu.
 
 import type { Renderer } from '../render/renderer';
 import type { AbilityKey, Vec2 } from '../sim/types';
@@ -56,11 +55,10 @@ export interface InputHandlers {
   isTyping(): boolean;
   // The pause menu is up: the keyboard is the menu's (menu_keys.ts).
   isMenuOpen(): boolean;
-  // Any game key without Alt, lowered, before it does its own thing
-  // (ui/walk_hint.ts listens for W A S D).
+  // Any non-movement game key without a modifier, lowered, before its action.
   onKey?(lower: string): void;
-  // An arrow key held or let go (game/key_walk.ts); null: the window lost
-  // the keyboard and every arrow is let go.
+  // A movement key held or released (game/key_walk.ts); null: the window
+  // lost the keyboard and every movement key is released.
   onWalkKey?(key: string | null, down: boolean): void;
 }
 
