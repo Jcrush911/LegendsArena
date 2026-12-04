@@ -2,7 +2,7 @@
 // cast gate, and a slot tap with no point to spend, ui/slot_tap.ts): why
 // nothing happened, and how to learn it with the hands the player has. A
 // phone has no Alt key and no pointer to click with, and its players were
-// told "Alt+Q or click the +" by the first spell they tapped. With no
+// told the upgrade shortcut by the first spell they tapped. With no
 // skill point left there is no + to press at all: the next level brings
 // one.
 
@@ -19,7 +19,8 @@ export function unlearnedLine(
   const ultLevel = ULT_RANK_LEVELS[0]!;
   if (key === 'R' && level < ultLevel) return `${name} unlocks at level ${ultLevel}.`;
   if (points <= 0) return `${name} needs a skill point. The next level brings one.`;
+  const keyboardKey: Record<AbilityKey, string> = { Q: 'Q', W: 'E', E: 'R', R: 'T' };
   return touch
     ? `${name} needs a skill point. Tap the gold + to learn it.`
-    : `${name} needs a skill point: Alt+${key} or click the +.`;
+    : `${name} needs a skill point: Shift+${keyboardKey[key]} or click the +.`;
 }
