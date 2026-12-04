@@ -315,11 +315,11 @@ function favoriteEl(fav: Favorite | null): HTMLElement {
 function climb(rating: number): { pct: number; text: string } {
   const tier = tierOf(rating);
   const next = nextTier(rating);
-  if (!next) return { pct: 1, text: 'The top tier.' };
+  if (!next) return { pct: 1, text: t('The top tier.') };
   const step = TIERS[2]!.min - TIERS[1]!.min;
   const floor = Number.isFinite(tier.min) ? tier.min : next.min - step;
   const pct = Math.max(0, Math.min(1, (rating - floor) / (next.min - floor)));
-  return { pct, text: `${next.min - rating} to ${next.name}` };
+  return { pct, text: `${next.min - rating} ${t('to')} ${next.name}` };
 }
 
 export function openLadderPage(
@@ -341,15 +341,14 @@ export function openLadderPage(
   window.addEventListener('keydown', onKey);
 
   const head = el('div', 'lp-head');
-  const back = el('button', 'lp-back', 'Back');
+  const back = el('button', 'lp-back', t('Back'));
   back.addEventListener('click', close);
   head.append(
-    el('h1', 'lp-title', 'The Ladder'),
+    el('h1', 'lp-title', t('The Ladder')),
     el(
       'span',
       'lp-sub',
-      'Points for every human first; then four ways to place by rating: by hand, your bot ' +
-        'live, your bot in the Arena, the Forge queue.',
+      t('Points for every human first; then four ways to place by rating: by hand, your bot live, your bot in the Arena, the Forge queue.'),
     ),
     back,
   );
@@ -381,47 +380,47 @@ export function openLadderPage(
   const buildCta = async (way: Way): Promise<HTMLElement> => {
     const box = el('div', 'lp-cta');
     if (way === 'hand') {
-      const btn = el('button', 'lp-btn primary', 'Play online');
+      const btn = el('button', 'lp-btn primary', t(t('Play online')));
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Only queued matches with a human on each side move this rating.'),
+        el('div', 'lp-hint', t('Only queued matches with a human on each side move this rating.')),
       );
       return box;
     }
     if (way === 'forge') {
-      const btn = el('button', 'lp-btn primary', 'Forge queue');
+      const btn = el('button', 'lp-btn primary', t('Forge queue'));
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('forge-queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'The public queue of forged champions, rated on its own.'),
+        el('div', 'lp-hint', t('The public queue of forged champions, rated on its own.')),
       );
       return box;
     }
     const bots = await myBotsOnce();
     if (way === 'bot') {
       if (bots.length === 0) {
-        const btn = el('button', 'lp-btn', 'Open the Academy');
+        const btn = el('button', 'lp-btn', t('Open the Academy'));
         btn.addEventListener('click', () => leaveFor(opts.openAcademy));
-        box.append(btn, el('div', 'lp-hint', 'Write a bot first; then queue with it.'));
+        box.append(btn, el('div', 'lp-hint', t('Write a bot first; then queue with it.')));
         return box;
       }
-      const btn = el('button', 'lp-btn primary', 'Play online with your bot');
+      const btn = el('button', 'lp-btn primary', t('Play online with your bot'));
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Pick your bot at champion select: it plays, you coach.'),
+        el('div', 'lp-hint', t('Pick your bot at champion select: it plays, you coach.')),
       );
       return box;
     }
     // The Arena: play now with a ranked bot, from the daily allowance.
     const ranked = bots.filter((b) => b.deposited);
     if (ranked.length === 0) {
-      const btn = el('button', 'lp-btn', 'Open the Academy');
+      const btn = el('button', 'lp-btn', t('Open the Academy'));
       btn.addEventListener('click', () => leaveFor(opts.openAcademy));
       box.append(
         btn,
-        el('div', 'lp-hint', 'Mark a bot Ranked in the Academy; the Arena plays it on the hour.'),
+        el('div', 'lp-hint', t('Mark a bot Ranked in the Academy; the Arena plays it on the hour.')),
       );
       return box;
     }
@@ -432,12 +431,12 @@ export function openLadderPage(
       o.textContent = `${b.name} (${champName(b.championId)})`;
       sel.append(o);
     }
-    const go = el('button', 'lp-btn primary', 'Play now, ranked');
+    const go = el('button', 'lp-btn primary', t('Play now, ranked'));
     const status = el('div', 'lp-status');
     go.addEventListener('click', () => {
       go.disabled = true;
       status.className = 'lp-status';
-      status.textContent = 'Playing in the Arena...';
+      status.textContent = t('Playing in the Arena...');
       void post<{
         winner: 0 | 1 | null;
         ticks: number;
@@ -453,13 +452,13 @@ export function openLadderPage(
         }
         const seat = r.seats.find((s) => s.botId === sel.value);
         status.textContent =
-          (r.winner === 0 ? 'Won' : r.winner === 1 ? 'Lost' : 'No winner') +
+          t(r.winner === 0 ? 'Won' : r.winner === 1 ? 'Lost' : 'No winner') +
           (r.rated && seat
             ? `, ${seat.delta >= 0 ? '+' : ''}${seat.delta} (now ${seat.rating}).`
-            : ', unrated.');
+            : ', без рейтинга.');
         if (r.replayId !== undefined) {
           const id = r.replayId;
-          const watch = el('button', 'lp-btn', 'Watch');
+          const watch = el('button', 'lp-btn', t('Watch'));
           watch.addEventListener('click', () => leaveFor(() => opts.onWatch(id)));
           status.append(document.createTextNode(' '), watch);
         }
@@ -471,7 +470,7 @@ export function openLadderPage(
       sel,
       go,
       status,
-      el('div', 'lp-hint', 'One rated match now, from the daily allowance.'),
+      el('div', 'lp-hint', t('One rated match now, from the daily allowance.')),
     );
     return box;
   };
@@ -511,11 +510,11 @@ export function openLadderPage(
     const record = el('div', 'lp-you-line');
     if (me.wins + me.losses > 0) {
       record.append(
-        el('b', '', `${me.wins} won, ${me.losses} lost`),
-        document.createTextNode(`, ${winPct(me.wins, me.losses)}. Form: `),
+        el('b', '', `${me.wins} ${t('won')}, ${me.losses} ${t('lost')}`),
+        document.createTextNode(`, ${winPct(me.wins, me.losses)}. ${t('Form')}: `),
         formEl(me.form),
       );
-    } else record.textContent = 'No rated match on this way yet.';
+    } else record.textContent = t('No rated match on this way yet.');
     mid.append(record);
     box.append(left, mid, cta);
     return box;
@@ -614,11 +613,11 @@ export function openLadderPage(
   const render = (page: Page, cta: HTMLElement, keep?: HTMLElement): void => {
     body.textContent = '';
     const meta = WAYS.find((w) => w.way === page.way)!;
-    body.append(el('p', 'lp-lead', meta.sub));
+    body.append(el('p', 'lp-lead', t(meta.sub)));
     if (keep) cta.append(keep);
     body.append(buildYou(page, cta));
     if (page.rows.length === 0) {
-      body.append(el('div', 'lp-empty', meta.empty));
+      body.append(el('div', 'lp-empty', t(meta.empty)));
     } else {
       const table = el('table', 'lp-table');
       const hr = el('tr', '');
@@ -628,11 +627,11 @@ export function openLadderPage(
       for (const [h, cls] of [
         ['#', ''],
         [subject, ''],
-        ['Rating', 'num'],
-        ['Rated', 'num'],
-        ['Wins', 'num'],
-        ['Form', ''],
-        ['Most played', ''],
+        [t('Rating'), 'num'],
+        [t('Rated'), 'num'],
+        [t('Wins'), 'num'],
+        [t('Form'), ''],
+        [t('Most played'), ''],
       ] as const) {
         hr.append(el('th', cls, h));
       }
@@ -649,11 +648,11 @@ export function openLadderPage(
         table.append(gap);
         for (const e of rowEl(page.me.pinned, page.way, true)) table.append(e);
       }
-      body.append(el('div', 'lp-section', 'The podium'), podium(page.rows, table));
-      body.append(el('div', 'lp-section', `The ladder, ${page.total} placed`), table);
+      body.append(el('div', 'lp-section', t('The podium')), podium(page.rows, table));
+      body.append(el('div', 'lp-section', `${t('The ladder')}: ${page.total} ${t('placed')}`), table);
     }
     if (page.placing.length > 0) {
-      body.append(el('div', 'lp-section', 'Placing'));
+      body.append(el('div', 'lp-section', t('Placing')));
       const list = el('div', 'lp-placing');
       for (const p of page.placing) {
         list.append(el('span', '', `${p.name}, ${p.ratedGames} of ${MIN_RATED_GAMES}`));
@@ -661,7 +660,7 @@ export function openLadderPage(
       body.append(list);
     }
     if (page.way === 'arena') {
-      body.append(el('div', 'lp-section', 'The pool'), buildPool(opts.onWatch));
+      body.append(el('div', 'lp-section', t('The pool')), buildPool(opts.onWatch));
     }
   };
 
@@ -672,24 +671,24 @@ export function openLadderPage(
     body.append(el('p', 'lp-lead', POINTS_LEAD));
     const you = el('div', 'lp-points-you');
     const cta = el('div', 'lp-cta');
-    const play = el('button', 'lp-btn primary', 'Play online');
+    const play = el('button', 'lp-btn primary', t(t('Play online')));
     play.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
     cta.append(
       play,
-      el('div', 'lp-hint', 'Public queue matches score; lobbies and the Forge queue do not.'),
+      el('div', 'lp-hint', t('Public queue matches score; lobbies and the Forge queue do not.')),
     );
     you.append(el('b', '', page.me ? placeText(page.me) : UNPLACED_LINE), cta);
     body.append(you);
     if (page.rows.length === 0) {
-      body.append(el('div', 'lp-empty', 'Nobody has scored yet. One public match puts you first.'));
+      body.append(el('div', 'lp-empty', t('Nobody has scored yet. One public match puts you first.')));
       return;
     }
     const table = el('table', 'lp-table');
     const hr = el('tr', '');
     for (const [h, cls] of [
       ['#', ''],
-      ['Player', ''],
-      ['Points', 'num'],
+      [t('Player'), ''],
+      [t('Points'), 'num'],
     ] as const) {
       hr.append(el('th', cls, h));
     }
@@ -697,11 +696,11 @@ export function openLadderPage(
     for (const r of page.rows) {
       const tr = el('tr', r.rank === page.me?.rank ? 'me' : '');
       const name = el('td', 'lp-name', r.name);
-      if (r.guest) name.append(el('span', 'lp-guest', 'Guest'));
+      if (r.guest) name.append(el('span', 'lp-guest', t('Guest')));
       tr.append(el('td', 'lp-rank', String(r.rank)), name, el('td', 'num', pointsCount(r.points)));
       table.append(tr);
     }
-    body.append(el('div', 'lp-section', `The ladder, ${page.total} on it`), table);
+    body.append(el('div', 'lp-section', `${t('The Ladder')}: ${page.total} ${t('on it')}`), table);
   };
 
   const loadPoints = async (): Promise<void> => {
