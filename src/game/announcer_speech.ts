@@ -29,16 +29,16 @@ function pickVoice(): void {
   const voices = speechSynthesis.getVoices();
   if (voices.length === 0) return;
   voiceLoaded = true;
-  const en = voices.filter((v) => v.lang.startsWith('en'));
+  const ru = voices.filter((v) => v.lang.toLowerCase().startsWith('ru'));
   voice = null;
   for (const re of PREFERRED) {
-    const hit = en.find((v) => re.test(v.name));
+    const hit = ru.find((v) => re.test(v.name));
     if (hit) {
       voice = hit;
       break;
     }
   }
-  if (!voice) voice = en[0] ?? null;
+  if (!voice) voice = ru[0] ?? null;
   console.info('[announcer] speech fallback voice:', voice?.name ?? 'browser default');
 }
 
