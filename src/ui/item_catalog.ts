@@ -9,6 +9,7 @@ import { ITEM_LIST, ITEMS, type ItemDef } from '../sim/content/items';
 import { describeItem, statLabel } from './describe';
 import { itemIconUrl } from './icons';
 import { el } from './menu';
+import { t } from './i18n';
 import { attachTooltip } from './tooltips';
 
 const CSS = `
@@ -166,7 +167,7 @@ export function buildRow(
       const mk = (label: string, title: string, fn: () => void, off: boolean): void => {
         const b = el('button', '', label) as HTMLButtonElement;
         b.type = 'button';
-        b.title = title;
+        b.title = t(title);
         b.disabled = off || opts.disabled === true;
         b.addEventListener('click', fn);
         tools.append(b);
