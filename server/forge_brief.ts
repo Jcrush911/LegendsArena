@@ -205,7 +205,7 @@ function authoredText(s: BriefSuggestion): string[] {
 // same check the kit conversation makes.
 function foreignNames(s: BriefSuggestion): string[] {
   return [s.name, s.title, s.passive?.name, ...KIT_KEYS.map((k) => s.abilities[k]?.name)].filter(
-    (n): n is string => typeof n === 'string' && n !== '' && !/^[\x20-\x7e]*$/.test(n),
+    (n): n is string => typeof n === 'string' && n !== '' && !/^[\p{L}\p{M}\p{N}\p{P}\p{Zs}]*$/u.test(n),
   );
 }
 
