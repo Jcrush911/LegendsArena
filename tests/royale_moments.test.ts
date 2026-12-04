@@ -519,7 +519,7 @@ describe('the Seedfall calls', () => {
       140 - SEEDFALL_WARN_S,
     );
     expect(rest).toEqual([]);
-    expect(call!.text).toBe('A Seedfall in 30 s');
+    expect(call!.text).toBe('Осколок через 30 с');
     expect(call!.keep).toBe(true);
     // Not the chime: that one is the edge arrows', panned toward the column.
     expect(call!.sfx).toBe('gong');
@@ -534,12 +534,12 @@ describe('the Seedfall calls', () => {
       ],
       140 - SEEDFALL_WARN_S,
     );
-    expect(texts(called)).toEqual(['Two Seedfalls in 30 s']);
+    expect(texts(called)).toEqual(['Два осколка через 30 с']);
     const landed = m.onNotes([
       { kind: 'seedfall_land', id: 1, at: [0, 80, 0] },
       { kind: 'seedfall_land', id: 2, at: [80, 0, 0] },
     ]);
-    expect(texts(landed)).toEqual(['Two Seedfalls have landed']);
+    expect(texts(landed)).toEqual(['Осколки упали на поле: 2']);
     // The impact's boom is played by distance, not by the line.
     expect(landed[0]!.sfx).toBeUndefined();
   });
