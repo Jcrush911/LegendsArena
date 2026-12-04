@@ -64,22 +64,22 @@ function ensureCss(): void {
 }
 
 const ORDERS: readonly { kind: CoachOrderKind; label: string; title: string }[] = [
-  { kind: 'warden', label: 'Warden', title: 'Go take the Warden, now' },
-  { kind: 'creature', label: 'Ring', title: "Go take the ring's creature, now" },
-  { kind: 'back', label: 'Back', title: 'Run home' },
-  { kind: 'group', label: 'Group', title: 'Stick to the nearest ally' },
-  { kind: 'hold', label: 'Hold', title: 'Hold where it stands' },
-  { kind: 'free', label: 'Free', title: 'Release the order; the playbook decides again' },
+  { kind: 'warden', label: 'Страж', title: 'Атаковать Стража' },
+  { kind: 'creature', label: 'Монстр', title: 'Атаковать монстра в лесу' },
+  { kind: 'back', label: 'База', title: 'Вернуться на базу' },
+  { kind: 'group', label: 'Вместе', title: 'Держаться рядом с ближайшим союзником' },
+  { kind: 'hold', label: 'Стой', title: 'Оставаться на месте' },
+  { kind: 'free', label: 'Авто', title: 'Снять приказ и следовать тактике бота' },
 ];
 
 const ORDER_NAMES: Record<CoachOrder['kind'], string> = {
-  goto: 'Go there',
-  warden: 'Warden',
-  creature: 'Ring',
-  focus: 'Focus',
-  back: 'Back',
-  group: 'Group',
-  hold: 'Hold',
+  goto: 'Идти туда',
+  warden: 'Страж',
+  creature: 'Монстр',
+  focus: 'Атаковать цель',
+  back: 'База',
+  group: 'Вместе',
+  hold: 'Стой',
 };
 
 // What the state line says: the standing order and whether the bot is on
@@ -92,13 +92,13 @@ export function describeCoachState(
 ): { text: string; on: boolean } {
   if (!order) {
     return {
-      text: play ? `No order. Playbook: ${play}.` : 'No order. The playbook decides.',
+      text: play ? `Нет приказа. Тактика: ${play}.` : 'Нет приказа. Бот действует по своей тактике.',
       on: false,
     };
   }
   const name = ORDER_NAMES[order.kind];
-  if (play === COACH_PLAY_ID) return { text: `${name}: on it.`, on: true };
-  return { text: `${name}: waiting, ${play ?? 'something else'} comes first.`, on: false };
+  if (play === COACH_PLAY_ID) return { text: `${name}: выполняется.`, on: true };
+  return { text: `${name}: ожидает, сейчас важнее другое действие (${play ?? 'другое'}).`, on: false };
 }
 
 // Where the bar stands: beside the mouse's HUD, or on a touchscreen out of
@@ -113,9 +113,9 @@ export function coachLayout(coarsePointer: boolean, scheme: TouchScheme): CoachL
 // said the way this player gives them (a tap, or the click the settings
 // make the order's: game/boot.ts clickOrder).
 export function coachHint(layout: CoachLayout, leftClickMoves: boolean): string {
-  if (layout !== 'mouse') return 'Tap the map: go there. Tap an enemy: focus it.';
-  const click = leftClickMoves ? 'Click' : 'Right-click';
-  return `${click} the map: go there. ${click} an enemy: focus it.`;
+  if (layout !== 'mouse') return 'Коснитесь карты, чтобы отправить героя туда. Коснитесь врага, чтобы атаковать его.';
+  const click = leftClickMoves ? 'Левой кнопкой' : 'Правой кнопкой';
+  return `${click} щёлкните по карте — герой пойдёт туда. ${click} щёлкните по врагу — герой атакует его.`;
 }
 
 // On a touchscreen the bar holds the top left, where the HUD's kill feed
@@ -155,7 +155,7 @@ export function buildCoachBar(
   bar.className = layout === 'mouse' ? 'coach-bar' : `coach-bar touch ${layout}`;
   const title = document.createElement('span');
   title.className = 'coach-title';
-  title.textContent = 'Coach';
+  title.textContent = 'Тренер';
   bar.appendChild(title);
   const buttons = new Map<CoachOrderKind, HTMLButtonElement>();
   for (const o of ORDERS) {
@@ -173,7 +173,7 @@ export function buildCoachBar(
   }
   const state = document.createElement('div');
   state.className = 'coach-state';
-  state.textContent = 'No order. The playbook decides.';
+  state.textContent = 'Нет приказа. Бот действует по своей тактике.';
   bar.appendChild(state);
   const hint = document.createElement('div');
   hint.className = 'coach-hint';
