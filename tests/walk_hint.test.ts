@@ -51,7 +51,7 @@ describe('the walk hint', () => {
   });
 
   it('names the click the player walks with', () => {
-    expect(walkHintLine(true)).toMatch(/^Click the ground or hold the arrow keys to walk\./);
-    expect(walkHintLine(false)).toMatch(/^Right-click the ground or hold the arrow keys to walk\./);
+    expect(walkHintLine(true)).toMatch(/^Левой кнопкой щёлкните по земле или удерживайте клавиши со стрелками/);
+    expect(walkHintLine(false)).toMatch(/^Правой кнопкой щёлкните по земле или удерживайте клавиши со стрелками/);
   });
 });
