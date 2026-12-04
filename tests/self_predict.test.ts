@@ -303,7 +303,9 @@ describe('the own champion, drawn where it is going', () => {
     // The server took the cast while its existing walk kept going.
     expect(h.champ.cooldowns.Q ?? 0).toBeGreaterThan(0);
     const end = lastFrame(h.frames);
-    expect(dist(end.drawn, end.server)).toBeLessThan(0.01);
+    const serverAtLead = h.serverAt(end.at + 120);
+    expect(serverAtLead).not.toBeNull();
+    expect(dist(end.drawn, serverAtLead!)).toBeLessThan(h.champ.moveSpeed * DT * 2 + 0.05);
   });
 
   it('draws what the server says while the champion is dead', () => {
