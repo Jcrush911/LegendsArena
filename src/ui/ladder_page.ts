@@ -380,7 +380,7 @@ export function openLadderPage(
   const buildCta = async (way: Way): Promise<HTMLElement> => {
     const box = el('div', 'lp-cta');
     if (way === 'hand') {
-      const btn = el('button', 'lp-btn primary', t(t('Play online')));
+      const btn = el('button', 'lp-btn primary', t('Play online'));
       btn.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
       box.append(
         btn,
@@ -671,7 +671,7 @@ export function openLadderPage(
     body.append(el('p', 'lp-lead', POINTS_LEAD));
     const you = el('div', 'lp-points-you');
     const cta = el('div', 'lp-cta');
-    const play = el('button', 'lp-btn primary', t(t('Play online')));
+    const play = el('button', 'lp-btn primary', t('Play online'));
     play.addEventListener('click', () => leaveFor(() => opts.onPlay('queue')));
     cta.append(
       play,
