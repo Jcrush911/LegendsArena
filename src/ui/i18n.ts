@@ -1548,6 +1548,12 @@ const RU: Record<string, string> = {
   "the answer was not the requested JSON object": "Ответ получен в неверном формате. Попробуйте ещё раз.",
   "invalid player-facing text: {foreign}": "В тексте обнаружены недопустимые символы: {foreign}.",
 
+  // Последние подписи и пояснения редактора и мастерской.
+  "Your reference was read first: {reference}": "Сначала был проанализирован ваш образец: {reference}",
+  "icon": "значок",
+  "Left": "Левая",
+  "Right": "Правая",
+
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
