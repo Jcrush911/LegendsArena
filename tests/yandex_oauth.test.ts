@@ -60,6 +60,7 @@ describe('Yandex ID OAuth', () => {
     expect(calls).toHaveLength(2);
     expect(calls[0]?.init?.method).toBe('POST');
     expect(String(calls[0]?.init?.body)).toContain('grant_type=authorization_code');
-    expect((calls[1]?.init?.headers as Record<string, string>).authorization).toBe('OAuth access-token');
+    const headers = calls[1]?.init?.headers as Record<string, string> | undefined;
+    expect(headers?.authorization).toBe('OAuth access-token');
   });
 });
