@@ -186,11 +186,11 @@ describe('the calls of the notes', () => {
     expect(huntedCalls(notes, 1, 300, names).map((c) => c.text)).toEqual([
       'Kestrel — Путеводная звезда',
       'seat4 владеет Гневом',
-      'Wren is Ablaze',
-      'Moss took the Rising',
+      'Wren охвачен пламенем',
+      'Moss получил знак',
       'Гнев перешёл к Ivo',
       'Гнев потерян',
-      'Ash snuffed out Wren',
+      'Ash потушил Wren',
     ]);
   });
 
@@ -253,16 +253,16 @@ describe('the news from afar', () => {
     const far = huntedCalls(notes, 1, 300, names, () => false);
     expect(far.map((c) => [c.text, c.feed === true, c.sfx ?? null])).toEqual([
       ['Kestrel — Путеводная звезда', true, null],
-      ['Wren is Ablaze', true, null],
-      ['Moss took the Rising', true, null],
+      ['Wren охвачен пламенем', true, null],
+      ['Moss получил знак', true, null],
       // The Wrath is the Warden's news, said wherever it is.
       ['Ivo владеет Гневом', false, 'gong'],
-      ['Ash snuffed out Wren', true, null],
+      ['Ash потушил Wren', true, null],
     ]);
     const near = huntedCalls(notes, 1, 300, names, (id) => id === 7 || id === 3);
     expect(near.filter((c) => c.feed).map((c) => c.text)).toEqual([
-      'Wren is Ablaze',
-      'Moss took the Rising',
+      'Wren охвачен пламенем',
+      'Moss получил знак',
     ]);
     expect(near[0]).toMatchObject({ text: 'Kestrel — Путеводная звезда', sfx: 'chime' });
   });
@@ -276,7 +276,7 @@ describe('the news from afar', () => {
     const calls = huntedCalls(notes, 1, 300, names, () => false);
     expect(calls.map((c) => c.text)).toEqual([
       'Вы — Путеводная звезда: вас видно на каждой сфере',
-      'You took the Rising: every globe shows you',
+      'Вы получили знак: вас видно на каждой сфере',
       'Гнев теперь у вас',
     ]);
     expect(calls.some((c) => c.feed)).toBe(false);
