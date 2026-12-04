@@ -17,7 +17,7 @@ import { attachTooltip } from './tooltips';
 
 // Where the bar stands, for what keeps clear of it (ui/royale_return.ts):
 // its distance in from the screen's edge (past the safe area), the gap
-// between its buttons, and on the left, where the thumb controls put it,
+// between its buttons, and on the left, where the bottom-left corner puts it,
 // its width and the height of its middle, in percent of the screen's. The
 // left bar's buttons stretch to its width, which holds the widest label
 // (Recall, Center) at 12 px bold with its padding, drawn 65 px wide.
@@ -25,7 +25,7 @@ export const TOUCH_BAR_EDGE_PX = 8;
 export const TOUCH_BAR_GAP_PX = 5;
 export const TOUCH_BAR_LEFT_W_PX = 240;
 export const TOUCH_BAR_LEFT_MID_PCT = 38;
-export const TOUCH_BAR_LEFT_INSET_PX = 92;
+export const TOUCH_BAR_LEFT_INSET_PX = TOUCH_BAR_EDGE_PX;
 
 // The left bar's box on a screen `height` tall with `buttons` buttons, the
 // safe area `safeLeft` wide: Menu and Center in a battle royale, Drink too
