@@ -106,11 +106,11 @@ describe('the multikill ladder', () => {
     m.onKill(kill(A, B), 1);
     expect(m.onKill(kill(10, SELF), 100)).toEqual([]);
     expect(m.onKill(kill(11, SELF), 105)[0]).toMatchObject({
-      text: 'DOUBLE KILL',
+      text: 'ДВОЙНОЕ УБИЙСТВО',
       voice: 'double_kill',
     });
     const third = m.onKill(kill(12, SELF), 110);
-    expect(third[0]).toMatchObject({ text: 'TRIPLE KILL', voice: 'triple_kill' });
+    expect(third[0]).toMatchObject({ text: 'ТРОЙНОЕ УБИЙСТВО', voice: 'triple_kill' });
     // Past the triple, the chain starts again.
     expect(texts(m.onKill(kill(13, SELF), 112))).not.toContain('QUADRAKILL');
   });
