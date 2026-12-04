@@ -405,7 +405,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
 
   const renderLadder = (page: HomePage): void => {
     const l = page.ladder;
-    ladder.sub.textContent = l.total > 0 ? `By hand, ${l.total} placed` : 'By hand';
+    ladder.sub.textContent = l.total > 0 ? `${tr('By hand')}, ${l.total} ${tr('placed')}` : tr('By hand');
     setMore(ladder, 'Open', () => o.openLadder('hand'));
     ladder.body.textContent = '';
     if (l.rows.length === 0) {
@@ -424,8 +424,8 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
 
   const renderBots = (page: HomePage): void => {
     const b = page.bots;
-    const where = b.way === 'arena' ? 'The Arena' : 'Live';
-    bots.sub.textContent = b.total > 0 ? `${where}, ${b.total} placed` : where;
+    const where = tr(b.way === 'arena' ? 'The Arena' : 'Live');
+    bots.sub.textContent = b.total > 0 ? `${where}, ${b.total} ${tr('placed')}` : where;
     bots.body.textContent = '';
     if (b.rows.length === 0) {
       setMore(bots, 'Academy', o.openAcademy);
@@ -433,7 +433,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
         el(
           'p',
           'hp-empty',
-          'No bot has placed in the Arena yet. Write one in the Academy, mark it Ranked, and the Arena plays it on the hour.',
+          tr('No bot has placed in the Arena yet. Write one in the Academy, mark it Ranked, and the Arena plays it on the hour.'),
         ),
       );
       return;
@@ -486,12 +486,12 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
         card.append(el('div', 'hp-mono', (f.name[0] ?? '?').toUpperCase()));
       }
       if (f.mine) card.append(el('span', 'hp-mine', tr('Yours')));
-      card.append(el('span', 'hp-likes', `${f.likes} ${f.likes === 1 ? 'like' : 'likes'}`));
+      card.append(el('span', 'hp-likes', `${f.likes} ${tr(f.likes === 1 ? 'like' : 'likes')}`));
       const body = el('div', 'hp-card-body');
       const meta = el('div', 'hp-card-meta');
       const role = el('b', '', f.role);
       role.style.color = ROLE_COLORS[f.role as ChampionRole] ?? '#c9d8ae';
-      meta.append(role, document.createTextNode(`, by ${f.creator}`));
+      meta.append(role, document.createTextNode(`${tr('by')} ${f.creator}`));
       body.append(el('div', 'hp-card-name', f.name), meta);
       card.append(body);
       card.addEventListener('click', () => o.openGallery(f.id));
