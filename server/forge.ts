@@ -13,6 +13,7 @@ import {
   BAKE_BASE,
   BAKE_PER_CLIP,
   CREATION_IN_EMBERS,
+  LEGACY_CREATION_IN_EMBERS,
   EMBER_PRICES,
   EMBERS_PER_WEEK,
   welcomeTopUp,
@@ -101,7 +102,7 @@ export function migrateCreations(deps: ForgeDeps, accountId: number, at: number)
   const held = deps.store.creditBalance(accountId);
   deps.store.addCreditEntry({
     accountId,
-    delta: held * CREATION_IN_EMBERS - held,
+    delta: held * LEGACY_CREATION_IN_EMBERS - held,
     reason: 'ember_migration',
     at,
   });
