@@ -149,7 +149,7 @@ describe("the Warden's pits", () => {
     client.applyServer(snap);
     expect(client.wardenPit()).toEqual(next);
     expect(objectiveLine([], null, sim.time, sim.wardenPit() ?? undefined)).toBe(
-      `Warden LIVE at the ${next.name}`,
+      `Страж · АКТИВЕН · место: ${next.name}`,
     );
     // Deterministic: the same seed draws the same pits.
     const again = orchardSim();
