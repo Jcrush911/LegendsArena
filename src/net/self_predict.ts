@@ -466,9 +466,17 @@ export class SelfPredictor {
     for (const p of this.pending) {
       const at = Math.max(t, (p.sentAt + land) / 1000);
       if (at > horizon) break;
-      this.walk(w, s, t, at);
-      t = at;
-      if (!w.thrown) applyEffect(w, p.effect, at);
+      // A locally validated cast with a windup plants the drawn champion
+      // on the next frame. Waiting for its round trip makes the caster keep
+      // walking through the start of the animation, then snap to a stop.
+      const effectAt = p.cast ? Math.max(t, p.sentAt / 1000) : at;
+      this.walk(w, s, t, effectAt);
+      t = effectAt;
+      if (!w.thrown) applyEffect(w, p.effect, effectAt);
+      if (at > t) {
+        this.walk(w, s, t, at);
+        t = at;
+      }
     }
     this.walk(w, s, t, horizon);
     return { pos: w.pos, heading: w.heading };
