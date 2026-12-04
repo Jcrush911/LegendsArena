@@ -11,8 +11,8 @@
 import { turnWallUp } from '../game/rotated_view';
 import { getSettings } from '../game/settings';
 
-export const TURN_ASK = 'Turn your phone sideways';
-export const TURN_LOCK_LINE = 'On iPhone, turn off Portrait Orientation Lock in Control Center.';
+export const TURN_ASK = 'Поверните телефон горизонтально';
+export const TURN_LOCK_LINE = 'На iPhone отключите блокировку книжной ориентации в Пункте управления.';
 
 // Whether the loading card asks: exactly when the wall would stand if the
 // match opened now with no rotated view to fall back on. Nothing has asked
