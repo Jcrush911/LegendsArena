@@ -1308,7 +1308,6 @@ const RU: Record<string, string> = {
   "onTrigger": "При срабатывании",
   "when": "Условие",
   "Writing": "Создаём",
-  "Thinking": "Обработка",
   "Kit envelope": "Лимит набора умений",
 };
 
