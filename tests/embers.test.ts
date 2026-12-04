@@ -65,6 +65,8 @@ describe('the Ember ledger', () => {
     const deps = rig(() => 5);
     try {
       deps.store.addCreditEntry({ accountId: 1, delta: 50, reason: 'ad_reward', at: 1 });
+      // This is already an Ember-denominated balance, not a legacy creation count.
+      deps.store.addCreditEntry({ accountId: 1, delta: 0, reason: 'ember_migration', at: 1 });
       const ok = spendEmbers(deps, 1, EMBER_PRICES.model, 'forged_x');
       expect(ok).toEqual({ ok: true, spent: 30, left: 20 });
       const no = spendEmbers(deps, 1, 300, 'forged_x');
