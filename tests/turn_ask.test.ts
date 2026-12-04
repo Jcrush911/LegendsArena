@@ -36,7 +36,7 @@ describe('the loading card asking for a turn', () => {
   });
 
   it('says it in the words the wall uses', () => {
-    expect(TURN_ASK).toBe('Turn your phone sideways');
-    expect(TURN_LOCK_LINE).toContain('Portrait Orientation Lock');
+    expect(TURN_ASK).toBe('Поверните телефон горизонтально');
+    expect(TURN_LOCK_LINE).toContain('блокировку книжной ориентации');
   });
 });
