@@ -26,8 +26,12 @@ export const KEY_WALK_REPEAT_S = 0.25;
 // two orders.
 export const KEY_WALK_LEAD_PX = 140;
 
+function normalizedKey(key: string): string {
+  return key.length === 1 ? key.toLowerCase() : key;
+}
+
 export function isWalkKey(key: string): boolean {
-  return key in ARROW_DIRS;
+  return normalizedKey(key) in ARROW_DIRS;
 }
 
 export type KeyWalkStep = { kind: 'walk'; dir: ScreenDir } | { kind: 'stop' } | null;
@@ -39,11 +43,12 @@ export class KeyWalk {
   private walking = false;
 
   press(key: string): void {
-    if (isWalkKey(key)) this.held.add(key);
+    const normalized = normalizedKey(key);
+    if (isWalkKey(normalized)) this.held.add(normalized);
   }
 
   release(key: string): void {
-    this.held.delete(key);
+    this.held.delete(normalizedKey(key));
   }
 
   // The window lost the keyboard: no keyup will come for what was held.
