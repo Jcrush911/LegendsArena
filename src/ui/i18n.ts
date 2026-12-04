@@ -1594,13 +1594,13 @@ export function t(value: string): string {
   if (cost) return `Стоимость: ${cost[1]} Эмберов. Ваш баланс: ${cost[2]} Эмберов.`;
 
   const budget = value.match(/^power budget: (stat envelope|growth envelope|kit envelope) ([\d.]+) points of ([\d.]+)$/);
-  if (budget) return `Лимит силы: превышен лимит «${RU[budget[1]] ?? budget[1]}» — ${budget[2]} из ${budget[3]} очков.`;
+  if (budget?.[1]) return `Лимит силы: превышен лимит «${RU[budget[1]] ?? budget[1]}» — ${budget[2]} из ${budget[3]} очков.`;
 
   const burst = value.match(/^burst cap: ([QWER]) deals ([\d.]+) to one target at rank 1, (an ultimate|a basic spell) may deal ([\d.]+) \((\d+) percent of ([\d.]+) health\)$/);
   if (burst) return `Предел разового урона: умение ${burst[1]} наносит ${burst[2]} одной цели на 1-м уровне, допустимо ${burst[4]} (${burst[5]}% от ${burst[6]} здоровья).`;
 
   const validation = value.match(/^(.*?): (must be a finite number|must be an integer|must be a boolean when present|must be a predicate object|must be an effect list|must be an effect object|must be a cast spec object|must be an ability object|must be a string of at most \d+ characters)$/);
-  if (validation) {
+  if (validation?.[1] && validation[2]) {
     const labels: Record<string, string> = {
       'must be a finite number': 'должно быть конечным числом',
       'must be an integer': 'должно быть целым числом',
