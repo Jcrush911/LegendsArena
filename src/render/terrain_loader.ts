@@ -183,16 +183,7 @@ export async function loadTerrain(
       }
     });
   }
-  // Merging every exported mesh is expensive on phones and low-memory
-  // devices. Keep the authored scene intact there; the renderer can draw it
-  // directly, avoiding a long synchronous preparation step after download.
-  const coarsePointer =
-    typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-  const lowMemory =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.deviceMemory === 'number' &&
-    navigator.deviceMemory < 4;
-  const root = coarsePointer || lowMemory ? asset.scene : batchByMaterial(asset.scene);
+  const root = batchByMaterial(asset.scene);
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const textures = new Set<THREE.Texture>();
