@@ -73,8 +73,8 @@ export function goalLineView(cls: string, lead: string | null = null): GoalLineV
       const key = `${line.text}|${line.share}`;
       if (key === shown) return;
       shown = key;
-      level.textContent = `Level ${line.level}`;
-      left.textContent = `${pointsText(line.left)} to Level ${line.next}`;
+      level.textContent = `Уровень ${line.level}`;
+      left.textContent = `${pointsText(line.left)} до уровня ${line.next}`;
       fill.style.width = `${(Math.max(0, Math.min(1, line.share)) * 100).toFixed(1)}%`;
       root.setAttribute('aria-label', lead !== null ? `${lead}. ${line.text}` : line.text);
     },
