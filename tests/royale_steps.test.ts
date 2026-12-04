@@ -189,32 +189,32 @@ describe('the battle royale first steps', () => {
     expect(royaleStepLine('br_cache', 'mouse')).toBe(
       'Щёлкните по светящемуся тайнику, чтобы подойти к нему, и постойте рядом, чтобы открыть: внутри часть вашей сборки.',
     );
-    expect(royaleStepLine('br_pad', 'mouse')).toBe('Step on a launch pad to fly 50 m.');
+    expect(royaleStepLine('br_pad', 'mouse')).toBe('Наступите на пусковую площадку, чтобы перелететь на 50 м.');
     expect(royaleStepLine('br_dusk', 'mouse')).toBe('Оставайтесь на свету: Сумрак сжигает тех, кто находится в темноте.');
     expect(royaleStepLine('br_takedown', 'mouse')).toBe(
-      'Takedowns heal you and give you the next piece.',
+      'Убийства героев восстанавливают здоровье и дают следующую часть сборки.',
     );
-    expect(royaleStepLine('br_ult', 'mouse')).toBe('Level 6: your ultimate is ready on R.');
-    expect(royaleStepLine('br_ult', 'tap')).toMatch(/tap R/);
-    expect(royaleStepLine('br_ult', 'thumbs')).toMatch(/slide it to aim/);
-    expect(royaleStepLine('br_pad', 'thumbs')).toMatch(/Steer/);
+    expect(royaleStepLine('br_ult', 'mouse')).toBe('6-й уровень: ультимативное умение доступно на R.');
+    expect(royaleStepLine('br_ult', 'tap')).toMatch(/Нажмите R/);
+    expect(royaleStepLine('br_ult', 'thumbs')).toMatch(/проведите пальцем для прицеливания/);
+    expect(royaleStepLine('br_pad', 'thumbs')).toMatch(/Направьтесь/);
     expect(royaleStepLine('br_dusk', 'tap')).toBe(royaleStepLine('br_dusk', 'mouse'));
     expect(royaleStepLine('br_fight', 'mouse')).toBe(
-      'Click an enemy champion to attack it, and press Q, W or E to cast at your cursor.',
+      'Щёлкните по вражескому герою, чтобы атаковать, и нажмите Q, W или E, чтобы применить умение по курсору.',
     );
     // The leftClickMoves setting off: the right button attacks, and the
     // card says so (it said "Click" whatever the setting).
     expect(royaleStepLine('br_fight', 'mouse', false)).toBe(
-      'Right-click an enemy champion to attack it, and press Q, W or E to cast at your cursor.',
+      'Щёлкните правой кнопкой по вражескому герою для атаки и нажмите Q, W или E, чтобы применить умение по курсору.',
     );
     expect(royaleStepLine('br_fight', 'mouse', true)).toBe(royaleStepLine('br_fight', 'mouse'));
     expect(royaleStepLine('br_cache', 'mouse', false)).toBe(royaleStepLine('br_cache', 'mouse'));
     expect(royaleStepLine('br_fight', 'tap', false)).toBe(royaleStepLine('br_fight', 'tap'));
     expect(royaleStepLine('br_fight', 'tap')).toBe(
-      'Tap an enemy champion to attack it, then tap a spell and where to cast it.',
+      'Коснитесь вражеского героя для атаки, затем нажмите на умение и укажите цель.',
     );
     expect(royaleStepLine('br_fight', 'thumbs')).toBe(
-      'Hold the stick toward an enemy and tap the attack button; tap a spell to cast it at them.',
+      'Направьте стик на врага и нажмите кнопку атаки. Чтобы применить умение, нажмите на его значок.',
     );
     for (const id of ROYALE_STEP_IDS) {
       for (const input of ['mouse', 'tap', 'thumbs'] as const) {
@@ -231,7 +231,7 @@ describe('the low-health step', () => {
     s = stepRoyaleSteps(s, at(1, { enemyNear: true, hpFrac: LOW_HEALTH - 0.05 }));
     expect(s.current).toBe('br_low');
     expect(royaleStepLine('br_low', 'mouse')).toBe(
-      `Low health: walk away from the fight. Out of it for ${OUT_OF_COMBAT_S} s, you run faster and heal.`,
+      `Мало здоровья: отойдите от боя. Через ${OUT_OF_COMBAT_S} с вне боя вы начнёте быстрее двигаться и восстанавливать здоровье.`,
     );
     s = stepRoyaleSteps(s, at(3, { hpFrac: RECOVERED + 0.05 }));
     expect(s.current).toBeNull();
