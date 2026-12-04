@@ -42,7 +42,7 @@ import {
   WAYS_LABEL,
 } from './landing_modes';
 import { mountPresence } from './landing_presence';
-import { DISCORD, PRIVACY } from './links';
+import { PRIVACY } from './links';
 import { el, ensureMenuCss } from './menu';
 import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
 import { newsImageUrl } from './news_images';
@@ -717,7 +717,6 @@ export function showLanding(
     navItem('Новости', openLandingNews);
     navItem('Рейтинг', () => ladder.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     bar.right.appendChild(navLink('Аккаунты', '/accounts.html'));
-    bar.right.appendChild(navLink('Discord', DISCORD));
     bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
     // --- hero: the lockup, and the copy beside it ---
