@@ -3000,7 +3000,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
 
     // The parameters, for this spell alone.
     const panel = el('div', 'fe-panel');
-    panel.append(el('h3', '', `Parameters (${key})`));
+    panel.append(el('h3', '', t(`Parameters (${key})`)));
     const headRow = el('div', 'fe-ability-head');
     headRow.append(keyTabs());
     const nameInput = el('input', 'fe-input') as HTMLInputElement;
