@@ -62,6 +62,12 @@ const CSS = `
 .home-shop-entry strong { display:block; font-size:16px; letter-spacing:.4px; }
 .home-shop-entry small { display:block; margin-top:3px; color:#c4b17e; font-size:12px; }
 .home-shop-entry .home-shop-gem { font-size:27px; flex:none; }
+.forge-lock-panel { max-width:760px; margin:28px auto; padding:28px; border:1px solid #765d9b;
+  border-radius:16px; background:linear-gradient(135deg,rgba(42,30,66,.94),rgba(12,20,38,.97));
+  color:#eee5ff; text-align:center; box-shadow:0 12px 36px rgba(0,0,0,.3); }
+.forge-lock-panel h2 { margin:0 0 12px; font-family:Cinzel,Georgia,serif; color:#e5caff; }
+.forge-lock-panel p { margin:8px 0; color:#c8bddb; line-height:1.55; }
+.forge-lock-panel .forge-lock-balance { margin-top:18px; color:#fff; font-weight:800; font-size:20px; }
 @media(max-width:560px){.home-shop-entry{margin-bottom:14px;padding:12px 14px}.home-shop-entry strong{font-size:15px}}
 `;
 
@@ -275,7 +281,51 @@ export function showHome(
         homeBar.refreshBalances();
       };
     };
-    const showForge = (): void => sections.open('forge', spending(openForgeEditor));
+    const showForge = (): void => {
+      void fetch('/api/me', { credentials: 'same-origin' })
+        .then((r) => (r.ok ? (r.json() as Promise<{ embers?: number }>) : null))
+        .then((me) => {
+          if (!me || typeof me.embers !== 'number') {
+            sections.open('forge', (host) => {
+              const panel = el('section', 'forge-lock-panel');
+              panel.append(
+                el('h2', '', 'Не удалось проверить доступ к кузне'),
+                el('p', '', 'Обнови страницу и попробуй ещё раз.'),
+              );
+              host.appendChild(panel);
+              return () => panel.remove();
+            });
+            return;
+          }
+          const embers = me.embers;
+          if (embers >= 20_000) {
+            sections.open('forge', spending(openForgeEditor));
+            return;
+          }
+          sections.open('forge', (host) => {
+            const panel = el('section', 'forge-lock-panel');
+            panel.append(
+              el('h2', '', 'Кузня пока закрыта'),
+              el('p', '', 'Кузня откроется автоматически, когда на твоём аккаунте будет 20 000 Эмберов.'),
+              el('p', '', 'Эмберы учитываются независимо от источника: реклама или пожертвования.'),
+              el('p', 'forge-lock-balance', `${embers.toLocaleString('ru-RU')} / 20 000 Эмберов`),
+            );
+            host.appendChild(panel);
+            return () => panel.remove();
+          });
+        })
+        .catch(() => {
+          sections.open('forge', (host) => {
+            const panel = el('section', 'forge-lock-panel');
+            panel.append(
+              el('h2', '', 'Не удалось проверить доступ к кузне'),
+              el('p', '', 'Проверь соединение и попробуй ещё раз.'),
+            );
+            host.appendChild(panel);
+            return () => panel.remove();
+          });
+        });
+    };
     // The news (CONTEXT.md: News): first in the bar, with a dot while the
     // newest entry is under a week old. A link in an entry goes where the
     // entry talks about, on this page.
@@ -296,7 +346,7 @@ export function showHome(
       { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
       { key: 'ladder', label: 'Ladder', open: () => showLadder() },
       { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Forge', open: showForge },
+      { key: 'forge', label: 'Кузня', open: showForge },
       { key: 'gallery', label: 'Gallery', open: () => showGallery() },
       {
         key: 'champions',
