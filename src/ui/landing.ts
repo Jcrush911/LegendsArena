@@ -756,14 +756,6 @@ export function showLanding(
       ),
       el('p', 'pg-ranked', HERO_RANKED_LINE),
     );
-    // Under the tagline: the count. The repository's star stood beside it
-    // and nobody pressed it (the maintainer, 2026-10-02); the one call on
-    // the page is the Play now card's, right under the hero.
-    const cta = el('div', 'pg-hero-cta');
-    const stats = el('div', 'pg-stats');
-    cta.append(stats);
-    copy.appendChild(cta);
-    mountLiveStats(stats);
     hero.append(title, copy);
 
     // --- the two ways in ---
