@@ -1150,7 +1150,7 @@ ${thumbClusterCss()}
 }
 /* Keep the hero's HP, MP and XP panel clear of the five utility
    buttons along the bottom-left edge (ui/touch_bar.ts). */
-.hud.thumbs .hud-main { transform: translateX(80px); }
+.hud.thumbs .hud-main { transform: translateX(180px); }
 .hud.thumbs .hud-meta {
   max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
