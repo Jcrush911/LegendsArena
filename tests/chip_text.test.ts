@@ -25,7 +25,7 @@ describe('status chips', () => {
     const boost: Status = { kind: 'buff', until: T + 5.4, msPct: 0, asPct: 0.2, armor: 0, mr: 0 };
     expect(statusChip(boost, T)).toEqual({
       glyph: 'Усиление',
-      sub: '6s',
+      sub: '6с',
       tip: 'Усилен, ещё 6 с',
     });
     const mark: Status = { kind: 'mark', until: T + 3, stacks: 1, sourceId: 7 };
@@ -33,14 +33,14 @@ describe('status chips', () => {
     const lift: Status = { kind: 'airborne', until: T + 0.1 };
     expect(statusChip(lift, T)).toEqual({
       glyph: 'Подброс',
-      sub: '1s',
+      sub: '1с',
       tip: 'Подброшен в воздух, ещё 1 с',
     });
   });
 
   it('never show a decimal, and count a mark past one', () => {
     const stun: Status = { kind: 'stun', until: T + 1.2 };
-    expect(statusChip(stun, T).sub).toBe('2s');
+    expect(statusChip(stun, T).sub).toBe('2с');
     const marks: Status = { kind: 'mark', until: T + 3, stacks: 3, sourceId: 7 };
     expect(statusChip(marks, T)).toMatchObject({ sub: 'x3', tip: 'Помечен: 3 раза, ещё 3 с' });
     const slow: Status = { kind: 'slow', until: T + 2, pct: 0.35 };
@@ -94,11 +94,11 @@ describe('team chips', () => {
     expect(boonChipFace(16, 3, true).tip).toBe('БОНУС ВРАГА: +16% к урону, 3 с');
     expect(wrathChipFace('добивание при здоровье ниже 20%', 10, true)).toEqual({
       glyph: 'Гнев',
-      sub: '10s',
+      sub: '10с',
       tip: 'ГНЕВ ВРАГА: добивание при здоровье ниже 20%',
     });
     expect(favorChipFace('tide', 1, 'ПРИЛИВ 2% недостающего здоровья каждые 5 с', false)).toEqual({
-      glyph: 'Tide',
+      glyph: 'Прилив',
       sub: '',
       tip: 'УСИЛЕНИЕ СОЮЗНИКА: ПРИЛИВ 2% недостающего здоровья каждые 5 с',
     });
