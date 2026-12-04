@@ -53,6 +53,27 @@ const CSS = `
 .br-pick-role { font-size: 11px; font-weight: 800; letter-spacing: 1px; margin-top: 2px; }
 .br-pick-blurb { font-size: 12px; line-height: 1.45; color: #a9b9cf; margin: 6px 0 2px; }
 .br-pick-side .menu-sigils { flex-wrap: wrap; }
+.br-pick-side .menu-skins { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.br-pick-side .menu-skin { display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 5px; min-width: 0; padding: 7px 3px 6px; border-radius: 10px; }
+.br-pick-side .menu-skin-icon { width: 54px; height: 54px; border-radius: 10px; position: relative;
+  display: block; overflow: hidden; flex: none; border: 2px solid var(--skin-accent);
+  background: radial-gradient(circle at 28% 18%,color-mix(in srgb,var(--skin-accent) 85%,white),transparent 38%),
+    linear-gradient(145deg,var(--skin-body),#080d18 78%);
+  box-shadow: inset 0 0 0 2px #080d18,0 4px 12px #000b,0 0 14px color-mix(in srgb,var(--skin-accent) 55%,transparent); }
+.br-pick-side .menu-skin-icon img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  object-position:50% 28%; filter:saturate(1.28) contrast(1.12); }
+.br-pick-side .menu-skin-icon:before { content:''; position:absolute; z-index:1; inset:3px;
+  border:1px solid #ffffffb8; border-radius:8px; box-shadow:inset 0 0 14px var(--skin-accent),0 0 8px var(--skin-accent); pointer-events:none; }
+.br-pick-side .menu-skin-icon:after { content:''; position:absolute; z-index:1; inset:0;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--skin-accent) 58%,transparent),transparent 42%,color-mix(in srgb,var(--skin-body) 72%,transparent));
+  mix-blend-mode:color; pointer-events:none; }
+.br-pick-side .menu-skin-rune { position:absolute; z-index:2; right:2px; bottom:2px; width:19px; height:19px;
+  display:grid; place-items:center; border-radius:7px 2px 7px 2px; color:#fff8dc; font-size:13px;
+  line-height:1; font-weight:900; background:linear-gradient(145deg,var(--skin-accent),var(--skin-body));
+  border:1px solid #fff9; text-shadow:0 1px 4px #000; box-shadow:0 1px 7px #000b,inset 0 0 5px #fff6; }
+.br-pick-side .menu-skin-name { display:block; width:100%; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; text-align:center; font-size:9px; }
 .br-pick-head { flex-wrap: wrap; }
 .br-pick-words { flex: 1 1 200px; min-width: 0; }
 .br-pick-crew { margin-left: auto; width: 290px; flex: none; }
@@ -102,7 +123,10 @@ const CSS = `
   .br-pick-blurb { display: none; }
   .br-pick-side .menu-label { margin: 4px 0 2px; }
   .br-pick-side .menu-skins, .br-pick-side .menu-sigils { margin: 2px 0 2px; gap: 4px; }
-  .br-pick-side .menu-skin { padding: 4px 7px 4px 22px; font-size: 10px; }
+  .br-pick-side .menu-skin { padding: 4px 2px; font-size: 10px; gap: 3px; }
+  .br-pick-side .menu-skin-icon { width: 42px; height: 42px; }
+  .br-pick-side .menu-skin-rune { width: 16px; height: 16px; font-size: 11px; }
+  .br-pick-side .menu-skin-name { font-size: 8px; }
   .br-pick-side .menu-sigil { padding: 5px 2px; font-size: 10px; min-height: 30px; }
   .br-pick-crew { width: 236px; }
   .br-pick-crew small, .br-pick-crew-line { display: none; }
@@ -259,14 +283,25 @@ export function showRoyalePick(
     blurb.textContent = def?.blurb ?? '';
     skinRow.textContent = '';
     for (const [i, s] of (SKINS[pick.championId] ?? []).entries()) {
-      const btn = el('button', 'menu-skin', s.name) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin') as HTMLButtonElement;
       btn.type = 'button';
       btn.classList.toggle('picked', i === pick.skin);
-      const swatch = el('span', 'menu-skin-swatch');
       const bodyColor = s.body === null ? '#b8963f' : `#${s.body.toString(16).padStart(6, '0')}`;
       const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
-      swatch.style.background = `linear-gradient(135deg, ${bodyColor} 55%, ${accent} 55%)`;
-      btn.appendChild(swatch);
+      const icon = el('span', 'menu-skin-icon');
+      icon.style.setProperty('--skin-body', bodyColor);
+      icon.style.setProperty('--skin-accent', accent);
+      icon.setAttribute('aria-hidden', 'true');
+      const portrait = document.createElement('img');
+      portrait.alt = '';
+      setPortrait(portrait, pick.championId, TINT);
+      icon.appendChild(portrait);
+      const crests = ['✦', '◈', '☀', '✧'];
+      icon.appendChild(el('span', 'menu-skin-rune', crests[i % crests.length]));
+      const label = el('span', 'menu-skin-name', s.name);
+      btn.setAttribute('aria-label', `Облик: ${s.name}`);
+      btn.setAttribute('title', s.name);
+      btn.append(icon, label);
       btn.addEventListener('click', () => {
         pick = { ...pick, skin: i };
         render();
