@@ -131,12 +131,21 @@ async function batchByMaterial(source: THREE.Group): Promise<THREE.Group> {
       texture.channel = 0;
       Object.assign(batched, { [key]: texture });
     }
-    const merged = mergeGeometries(geometries, false);
-    if (!merged) throw new Error('terrain batch could not be merged');
-    const mesh = new THREE.Mesh(merged, batched);
-    mesh.receiveShadow = true;
-    result.add(mesh);
-    for (const geometry of geometries) geometry.dispose();
+    // A single material can own a very large share of the map's vertices.
+    // Merge bounded groups instead of one enormous synchronous operation:
+    // the authored map stays complete, while the browser gets paint/input
+    // opportunities between geometry builds.
+    const mergeChunkSize = 12;
+    for (let start = 0; start < geometries.length; start += mergeChunkSize) {
+      const chunk = geometries.slice(start, start + mergeChunkSize);
+      const merged = mergeGeometries(chunk, false);
+      if (!merged) throw new Error('terrain batch could not be merged');
+      const mesh = new THREE.Mesh(merged, batched);
+      mesh.receiveShadow = true;
+      result.add(mesh);
+      for (const geometry of chunk) geometry.dispose();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
   }
   // The export is glTF Y-up with the sim's z negated.
   result.scale.z = -1;
