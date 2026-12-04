@@ -31,6 +31,7 @@
 import { foldName, nameWordsBlocked, validateName } from './account_name';
 import { deriveName } from './discord_name';
 import type { DiscordIdentity } from './discord_oauth';
+import type { YandexIdentity } from './yandex_oauth';
 import { foldEmail, validateEmail } from './email_address';
 import { claimHolds } from './email_claim';
 import { COSMETIC_FRAMES } from './cosmetics';
@@ -221,7 +222,7 @@ export class AccountRegistry {
   private readonly emailOwner = new Map<string, number>();
   // Discord id -> account id. Never shrinks: the id was verified the day
   // it arrived, and it is the way back into the account it points at.
-  private readonly discordOwner = new Map<string, number>();
+  private readonly discordOwner = new Map<string, number>();\n  private readonly yandexOwner = new Map<string, number>();
   private nextId = 1;
   // A name held outside the registry: a Guest's chosen ladder name (ADR
   // 0027, server/guests.ts). Taken for every account but the one created
@@ -244,7 +245,7 @@ export class AccountRegistry {
     for (const a of this.byId.values()) {
       if (!this.nameOwner.has(a.fold)) this.nameOwner.set(a.fold, a.id);
       if (a.email) this.emailOwner.set(a.email.fold, a.id);
-      if (a.discord) this.discordOwner.set(a.discord.id, a.id);
+      if (a.discord) this.discordOwner.set(a.discord.id, a.id);\n      if (a.yandex) this.yandexOwner.set(a.yandex.id, a.id);
     }
   }
 
@@ -395,6 +396,44 @@ export class AccountRegistry {
     this.discordOwner.set(identity.id, account.id);
     this.persist();
     return { ok: true, value: account };
+  }
+
+  // The Yandex identity is verified by the provider on every new flow.
+  // It is exclusive and immutable, just like a Discord identity.
+  registerWithYandex(
+    identity: YandexIdentity,
+    now: number,
+    claim?: GuestClaim,
+  ): Result<Account, 'yandex_taken'> {
+    if (this.findByYandexId(identity.id)) return { ok: false, error: 'yandex_taken' };
+    const name = deriveName(identity.login, (candidate) =>
+      this.nameFree(foldName(candidate), undefined, claim?.fold),
+    );
+    const fold = foldName(name);
+    const account: Account = {
+      id: this.nextId++,
+      name,
+      fold,
+      yandex: { id: identity.id, login: identity.login, linkedAt: now },
+      createdAt: now,
+      seenAt: now,
+      rating: BASE_RATING,
+      ratedGames: 0,
+    };
+    if (claim && claim.points > 0) account.points = claim.points;
+    if (claim && claim.best > 0) account.royaleBest = wholeBest(claim.best);
+    this.byId.set(account.id, account);
+    this.nameOwner.set(fold, account.id);
+    this.yandexOwner.set(identity.id, account.id);
+    this.persist();
+    return { ok: true, value: account };
+  }
+
+  findByYandexId(yandexId: string): Account | undefined {
+    const id = this.yandexOwner.get(yandexId);
+    if (id === undefined) return undefined;
+    const account = this.byId.get(id);
+    return account?.yandex?.id === yandexId ? account : undefined;
   }
 
   // The name is matched on its folded reading, so a player who typed
