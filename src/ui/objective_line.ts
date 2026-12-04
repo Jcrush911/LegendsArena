@@ -48,13 +48,13 @@ export function objectiveLine(
     const aspect = clock.aspect ? ` ${ASPECTS[clock.aspect].name}` : '';
     parts.push(
       clock.riseAt === null
-        ? `${name} LIVE${aspect}`
+        ? `${name} · АКТИВЕН${aspect}`
         : `${name} ${clockText(clock.riseAt - time)}${aspect}`,
     );
   }
-  const where = pit ? ` at the ${pit.name}` : '';
+  const where = pit ? ` · место: ${pit.name}` : '';
   parts.push(
-    wardenAt === null ? `Warden LIVE${where}` : `Warden ${clockText(wardenAt - time)}${where}`,
+    wardenAt === null ? `Страж · АКТИВЕН${where}` : `Страж ${clockText(wardenAt - time)}${where}`,
   );
   return parts.join(' · ');
 }
@@ -86,7 +86,7 @@ export function favorChips(stacks: FavorStacks): FavorChip[] {
 
 // What the announcement says when a favor is claimed.
 export function favorClaimText(creature: 'pyrefang' | 'voidmaul', aspect: AspectId): string {
-  return `${CREATURES[creature].name}'s favor: ${ASPECTS[aspect].name}`;
+  return `Усиление ${CREATURES[creature].name}: ${ASPECTS[aspect].name}`;
 }
 
 // What the Wrath's chip says while a team holds it: what it does and how
@@ -94,5 +94,5 @@ export function favorClaimText(creature: 'pyrefang' | 'voidmaul', aspect: Aspect
 export function wrathChipText(until: number, time: number): string {
   const line = Math.round(WRATH_EXECUTE_FRAC * 100);
   const burn = Math.round(WRATH_BURN_PCT * 100);
-  return `WRATH execute under ${line}%, hits burn ${burn}% ${clockText(until - time)}`;
+  return `ГНЕВ: добивание при здоровье ниже ${line}%, попадания сжигают ${burn}% · ${clockText(until - time)}`;
 }
