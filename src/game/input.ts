@@ -69,20 +69,22 @@ export interface InputHandlers {
 
 const ABILITY_KEYS: Readonly<Record<string, AbilityKey>> = {
   q: 'Q',
-  w: 'W',
-  e: 'E',
-  r: 'R',
+  e: 'W',
+  r: 'E',
+  t: 'R',
 };
 
-const SIGIL_KEYS: Readonly<Record<string, number>> = { d: 0, f: 1 };
+const SIGIL_KEYS: Readonly<Record<string, number>> = { z: 0, x: 1 };
 
 // Returns a teardown that detaches every listener, so a match can end
 // without leaving dead handlers on the window (the menu comes back on the
 // same page now; there is no reload to sweep them away).
 export function setupInput(renderer: Renderer, handlers: InputHandlers): () => void {
   const el = renderer.domElement;
-  let mouseX = 0;
-  let mouseY = 0;
+  const rect = el.getBoundingClientRect();
+  const center = pointOnStage(el, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  let mouseX = center.x;
+  let mouseY = center.y;
 
   // Touch pointers are not this module's: game/touch.ts gives them their
   // own tap and drag semantics, and a finger has no hover. The screen
@@ -158,8 +160,8 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     const aim = (): Vec2 | null => renderer.groundPointAt(mouseX, mouseY);
     const lower = e.key.toLowerCase();
     if (!e.altKey) handlers.onKey?.(lower);
-    // Alt + ability key spends a skill point (Ctrl is browser-reserved).
-    if (e.altKey) {
+    // Shift (or the legacy Alt modifier) + ability key spends a skill point.
+    if (e.shiftKey || e.altKey) {
       const levelKey = ABILITY_KEYS[lower];
       if (levelKey) {
         e.preventDefault();
@@ -198,17 +200,20 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     const key = ABILITY_KEYS[lower];
     if (!key) return;
     const p = aim();
-    if (p) handlers.onCast(key, p);
+    if (p) {
+      // Keyboard casts commit on key-down at the current cursor point;
+      // they do not depend on receiving a later key-up event.
+      handlers.onCast(key, p);
+      handlers.onAimEnd(key, p);
+    }
   };
   window.addEventListener('keydown', onKeyDown);
 
   const onKeyUp = (e: KeyboardEvent): void => {
-    // An arrow let go is let go, whatever opened meanwhile.
+    // A movement key let go is let go, whatever opened meanwhile.
     if (isWalkKey(e.key)) handlers.onWalkKey?.(e.key, false);
     if (handlers.isTyping()) return;
     if (heldFromBrowser(e.key)) e.preventDefault();
-    const key = ABILITY_KEYS[e.key.toLowerCase()];
-    if (key) handlers.onAimEnd(key, renderer.groundPointAt(mouseX, mouseY));
   };
   window.addEventListener('keyup', onKeyUp);
   const onBlur = (): void => handlers.onWalkKey?.(null, false);
