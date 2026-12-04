@@ -34,7 +34,7 @@ describe('the authored effects', () => {
 
   it('are waited for before a match is shown', () => {
     const readiness = src('champions/readiness.ts');
-    for (const name of preloads) expect(readiness).toContain(`${name}().catch(`);
+    for (const name of preloads) expect(readiness).toContain(`settleAsset(${name}(),`);
   });
 });
 
