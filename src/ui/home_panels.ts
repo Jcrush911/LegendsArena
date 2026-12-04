@@ -227,6 +227,32 @@ const CSS = `
   .home-panels { grid-template-columns: minmax(0, 1fr); }
   .hp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 600px) {
+  .home-panels { gap: 10px; margin-top: 16px; }
+  .hp { padding: 13px 12px 14px; gap: 9px; border-radius: 11px; }
+  .hp-head { flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+  .hp-head h3 { font-size: 12px; letter-spacing: 1.2px; white-space: normal; }
+  .hp-sub { flex: 1 1 100%; order: 3; white-space: normal; line-height: 1.35; }
+  .hp-more { font-size: 10px; letter-spacing: 0.7px; }
+  .hp-you-main { gap: 10px; }
+  .hp-you-tier { font-size: 16px; }
+  .hp-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .hp-cell { padding: 7px 8px; }
+  .hp-cell.wide { grid-column: 1 / -1; }
+  .hp-row { grid-template-columns: 20px 22px minmax(0, 1fr) auto; gap: 6px; padding: 7px 4px; }
+  .hp-row img { width: 22px; height: 22px; }
+  .hp-name b { font-size: 12px; }
+  .hp-num b { font-size: 12px; }
+  .hp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hp-card-name { font-size: 12px; }
+  .hp-card-body { padding: 24px 8px 8px; }
+}
+@media (max-width: 360px) {
+  .hp { padding-left: 10px; padding-right: 10px; }
+  .hp-you-main .planet-emblem { flex: none; }
+  .hp-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 `;
 
 let cssInstalled = false;
