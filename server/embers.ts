@@ -71,18 +71,23 @@ export const CREATION_IN_EMBERS =
 // to say so before a creator starts one.
 export const CHAMPION_IN_EMBERS = CREATION_IN_EMBERS;
 
-// What making one champion actually takes, art included: the two images
-// every champion needs (the splash and the model reference), the weapon's
-// own image, the model with its rig, the weapon, and a five-clip bake.
-// Spell icons are not in it: a champion plays without them.
-export const FIRST_CHAMPION_IN_EMBERS = CHAMPION_IN_EMBERS + 3 * EMBER_PRICES.image;
+// What making one complete champion actually takes, art included: seven
+// images (splash, model reference, weapon art and four spell icons), the
+// model with its rig, the weapon, and a five-clip bake. The icons are part
+// of the complete Forge deliverable even though the champion can enter a
+// match without them.
+export const FIRST_CHAMPION_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * EMBER_PRICES.image;
+
+// The most expensive supported image route: Tripo's flat 10 embers each.
+// The welcome must cover this too, not only the cheaper OpenAI route.
+export const FIRST_CHAMPION_MAX_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * IMAGE_PRICE_RESOLD;
 
 // What a new account is put in reach of: one whole champion, on a round
 // number (the maintainer's call). It must never fall under what a
 // champion actually costs, which is what FIRST_CHAMPION_IN_EMBERS says
 // and what tests/embers.test.ts holds it to: if a price rises past this,
 // the test fails and the number moves.
-export const WELCOME_FLOOR = 130;
+export const WELCOME_FLOOR = FIRST_CHAMPION_MAX_IN_EMBERS;
 
 // The minimum a new account is put in reach of: enough to finish ONE
 // champion, once. The weekly grant alone leaves a creator a fortnight
