@@ -36,9 +36,9 @@ export const MARK_COLORS: Readonly<Record<MarkKind, { hex: number; css: string }
 };
 
 export const RISING_NAMES: Readonly<Record<RisingKind, string>> = {
-  pyrefang: 'the Pyrefang',
-  voidmaul: 'the Voidmaul',
-  warden: 'the Warden',
+  pyrefang: 'Пламенный клык',
+  voidmaul: 'Пустотный молот',
+  warden: 'Страж',
 };
 
 function at(x: number, y: number, z: number): Vec3 {
