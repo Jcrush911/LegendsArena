@@ -610,8 +610,9 @@ export function castAbility(
   if (def.windup && def.windup > 0) {
     // Deferred resolution: the sim's windup step fires it (or a stun
     // cancels it). Costs stay paid either way.
+    // Windup resolves while the champion keeps following its current path.
+    // Movement and casting are independent orders; only a dash owns the body.
     caster.pendingSpell = { key, aim: copy(aim), resolveAt: ctx.time + def.windup };
-    caster.path = [];
     return true;
   }
   return executeCast(ctx, caster, spec, def.castRange, aim, power, `${caster.championId}_${key}`);
