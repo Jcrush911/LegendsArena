@@ -71,7 +71,7 @@ export interface MultikillLook {
 // rendered from the same table. The screen already says the right word.
 const LOOKS: Readonly<Record<number, MultikillLook>> = {
   2: {
-    text: 'DOUBLE KILL',
+    text: 'ДВОЙНОЕ УБИЙСТВО',
     color: '#ffd94a',
     spotlight: false,
     holdMs: 2600,
@@ -80,7 +80,7 @@ const LOOKS: Readonly<Record<number, MultikillLook>> = {
     voice: 'double_kill',
   },
   3: {
-    text: 'TRIPLE KILL',
+    text: 'ТРОЙНОЕ УБИЙСТВО',
     color: '#ffd94a',
     spotlight: false,
     holdMs: 2600,
@@ -89,7 +89,7 @@ const LOOKS: Readonly<Record<number, MultikillLook>> = {
     voice: 'triple_kill',
   },
   4: {
-    text: 'QUADRAKILL',
+    text: 'ЧЕТВЕРНОЕ УБИЙСТВО',
     color: '#ffb64a',
     spotlight: true,
     holdMs: 3400,
@@ -98,7 +98,7 @@ const LOOKS: Readonly<Record<number, MultikillLook>> = {
     voice: 'rampage',
   },
   5: {
-    text: 'PENTAKILL',
+    text: 'ПЯТЕРНОЕ УБИЙСТВО',
     color: '#ff8a3c',
     spotlight: true,
     holdMs: 4200,
