@@ -31,6 +31,7 @@ function press(type: 'keydown' | 'keyup', key: string, altKey = false): boolean 
   let held = false;
   const event = {
     key,
+    code: key === 'Alt' ? 'AltLeft' : key === "'" ? 'Quote' : key === '/' ? 'Slash' : key,
     altKey,
     repeat: false,
     preventDefault: () => {
