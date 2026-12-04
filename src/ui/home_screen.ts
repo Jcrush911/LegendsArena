@@ -309,7 +309,7 @@ export function showHome(
             const sources = el('p', '', 'Эмберы учитываются независимо от источника: реклама или пожертвования.');
             const balance = el('p', 'forge-lock-balance', `${embers.toLocaleString('ru-RU')} / 20 000 Эмберов`);
             const progress = el('div', 'forge-lock-progress');
-            const fill = el('span');
+            const fill = el('span', '');
             fill.style.width = `${Math.min(100, Math.max(0, embers / 20_000 * 100))}%`;
             progress.appendChild(fill);
             panel.append(title, description, sources, balance, progress);
