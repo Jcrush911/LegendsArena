@@ -224,38 +224,38 @@ export function hideRoyaleSteps(s: RoyaleStepsState): RoyaleStepsState {
 }
 
 const MOUSE: Readonly<Record<RoyaleStepId, string>> = {
-  br_fight: 'Click an enemy champion to attack it, and press Q, W or E to cast at your cursor.',
+  br_fight: 'Щёлкните по вражескому герою, чтобы атаковать, и нажмите Q, W или E, чтобы применить умение по курсору.',
   br_cache:
-    'Click a glowing cache to walk to it, and stand there to open it: it holds the next piece of your build.',
-  br_pad: 'Step on a launch pad to fly 50 m.',
-  br_dusk: 'Stay in the light: the Dusk burns.',
-  br_takedown: 'Takedowns heal you and give you the next piece.',
-  br_ult: 'Level 6: your ultimate is ready on R.',
-  br_low: `Low health: walk away from the fight. Out of it for ${OUT_OF_COMBAT_S} s, you run faster and heal.`,
+    'Щёлкните по светящемуся тайнику, чтобы подойти к нему, и постойте рядом, чтобы открыть: внутри часть вашей сборки.',
+  br_pad: 'Наступите на пусковую площадку, чтобы перелететь на 50 м.',
+  br_dusk: 'Оставайтесь на свету: Сумрак сжигает тех, кто находится в темноте.',
+  br_takedown: 'Убийства героев восстанавливают здоровье и дают следующую часть сборки.',
+  br_ult: '6-й уровень: ультимативное умение доступно на R.',
+  br_low: `Мало здоровья: отойдите от боя. Через ${OUT_OF_COMBAT_S} с вне боя вы начнёте быстрее двигаться и восстанавливать здоровье.`,
 };
 
 const TAP: Readonly<Partial<Record<RoyaleStepId, string>>> = {
-  br_fight: 'Tap an enemy champion to attack it, then tap a spell and where to cast it.',
+  br_fight: 'Коснитесь вражеского героя для атаки, затем нажмите на умение и укажите цель.',
   br_cache:
-    'Tap a glowing cache to walk to it, and stand there to open it: it holds the next piece of your build.',
-  br_pad: 'Tap a launch pad to step on it and fly 50 m.',
-  br_ult: 'Level 6: your ultimate is ready: tap R, then where to cast it.',
+    'Коснитесь светящегося тайника и постойте рядом, чтобы открыть его: внутри часть вашей сборки.',
+  br_pad: 'Коснитесь пусковой площадки, чтобы перелететь на 50 м.',
+  br_ult: '6-й уровень: ультимативное умение готово. Нажмите R и укажите цель.',
 };
 
 const THUMBS: Readonly<Partial<Record<RoyaleStepId, string>>> = {
   br_fight:
-    'Hold the stick toward an enemy and tap the attack button; tap a spell to cast it at them.',
+    'Направьте стик на врага и нажмите кнопку атаки. Чтобы применить умение, нажмите на его значок.',
   br_cache:
-    'Steer to a glowing cache and stand by it to open it: it holds the next piece of your build.',
-  br_pad: 'Steer onto a launch pad to fly 50 m.',
-  br_ult: 'Level 6: your ultimate is ready: tap R to cast it, or slide it to aim.',
+    'Подойдите к светящемуся тайнику и постойте рядом, чтобы открыть его: внутри часть вашей сборки.',
+  br_pad: 'Направьтесь на пусковую площадку, чтобы перелететь на 50 м.',
+  br_ult: '6-й уровень: ультимативное умение готово. Нажмите R или проведите пальцем для прицеливания.',
 };
 
 // With a mouse, the fight's line says the button that attacks: the left
 // one, or the right one when the leftClickMoves setting is off (the bar's
 // hints say the same, ui/royale_text.ts royaleHints).
 const RIGHT_CLICK_FIGHT =
-  'Right-click an enemy champion to attack it, and press Q, W or E to cast at your cursor.';
+  'Щёлкните правой кнопкой по вражескому герою для атаки и нажмите Q, W или E, чтобы применить умение по курсору.';
 
 export function royaleStepLine(id: RoyaleStepId, input: StepsInput, leftClickMoves = true): string {
   if (input === 'tap') return TAP[id] ?? MOUSE[id];
