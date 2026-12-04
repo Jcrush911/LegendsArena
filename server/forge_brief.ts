@@ -104,15 +104,16 @@ function briefRules(): string {
     'You invent a whole champion for a small deterministic MOBA from one line by its ' +
     'creator. They have written nothing else: no name, no kit, no stats, no art. Read their ' +
     'line for theme, fantasy and role, and answer with a complete champion they can play ' +
-    'with immediately and then change. Be specific and opinionated: a champion that reads ' +
-    'as somebody is worth more than a safe one.';
+    'with immediately and then change. Write every player-facing field in Russian, ' +
+    'including the champion name, title, tagline, spell names and descriptions. ' +
+    'Be specific and opinionated: a champion that reads as somebody is worth more than a safe one.';
   const identity = [
     `Identity: "name" at most ${NAME_MAX} characters, "title" at most ${NAME_MAX} (the words ` +
       'after the name, no comma of your own), "tagline" at most ' +
       `${TAGLINE_MAX} (the one line that tells four allies what this kit does).`,
     `"role" is exactly one of ${FORGED_ROLES.join(', ')}.`,
-    'Names and titles are original English, like every other champion in the game: no ' +
-      'borrowed game IP, no accents, ASCII letters only.',
+    'Names and titles must be original Russian, with no borrowed game IP. Use natural ' +
+      'Cyrillic spelling and avoid Latin transliteration.',
   ].join(' ');
   const splash =
     '"splash" is one sentence describing the champion as a PICTURE, for the art step: ' +
@@ -125,7 +126,7 @@ function briefRules(): string {
     '{ "Q": Ability, "W": Ability, "E": Ability, "R": Ability }, "base": { "hp", "mana", "ad", ' +
     '"armor", "mr", "attackRange", "attackSpeed", "moveSpeed", "hpRegen", "manaRegen", ' +
     '"radius" }, "growth": { "hp", "mana", "ad", "armor", "mr" } }. "comment" is one or two ' +
-    'plain sentences to the creator saying what you made of their line, in THEIR language. ' +
+    'plain sentences to the creator in Russian, explaining what you made of their line. ' +
     'Compact JSON: no indentation, no line breaks.';
   return [intro, identity, splash, STAT_RULES, task].join('\n\n');
 }
@@ -330,11 +331,11 @@ export async function briefChampion(
     }
     const foreign = foreignNames(suggestion);
     if (foreign.length > 0) {
-      lastErrors = [`names not in English: ${foreign.join(', ')}`];
+      lastErrors = [`invalid player-facing text: ${foreign.join(', ')}`];
       retry(
-        `These names are not plain English: ${foreign.join(', ')}. Rewrite them in English ` +
-          '(ASCII letters only), keep everything else, and answer with ONLY the JSON object.',
-        'The names were not English, asking again',
+        `These names contain unsupported characters: ${foreign.join(', ')}. Rewrite them in natural Russian, ` +
+          'keep everything else, and answer with ONLY the JSON object.',
+        'The names were not readable, asking again',
       );
       continue;
     }
