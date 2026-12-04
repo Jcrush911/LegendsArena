@@ -495,11 +495,13 @@ export function startPresentation(
   const keyWalk = new KeyWalk();
   const stepKeyWalk = (nowS: number): void => {
     if (hud.isChatOpen() || hud.covers().pauseMenu || hud.endScreenUp()) keyWalk.releaseAll();
+    // A queued ground cast owns the current walk-to-range order; do not
+    // overwrite it with the keyboard's periodic movement refresh.
+    if (pendingCast) return;
     const step = keyWalk.step(nowS);
     if (!step) return;
     const me = world.units.get(selfId);
     if (!me || me.dead) return;
-    pendingCast = null;
     attackHold = null;
     if (step.kind === 'stop') {
       // Let go beside a cache, the walk ends in its reach (cache_pick.ts).
