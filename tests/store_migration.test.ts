@@ -9,7 +9,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BotStore } from '../server/bot_store';
-import { CREATION_IN_EMBERS } from '../server/embers';
+import { LEGACY_CREATION_IN_EMBERS } from '../server/embers';
 import { ForgeStore } from '../server/forge_store';
 import { recoverStaleJobs } from '../server/generation/pipeline';
 
@@ -135,7 +135,7 @@ describe('a forge store created before job kinds and embers', () => {
       const before = store.creditBalance(4);
       expect(recoverStaleJobs(store, () => 5)).toBe(1);
       expect(store.staleRunningJobs()).toEqual([]);
-      expect(store.creditBalance(4)).toBe(before + CREATION_IN_EMBERS);
+      expect(store.creditBalance(4)).toBe(before + LEGACY_CREATION_IN_EMBERS);
       // A second boot finds nothing left to refund.
       expect(recoverStaleJobs(store, () => 6)).toBe(0);
       expect(store.creditBalance(4)).toBe(before + CREATION_IN_EMBERS);
