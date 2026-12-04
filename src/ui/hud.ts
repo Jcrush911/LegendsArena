@@ -3137,13 +3137,13 @@ export class Hud {
     }
     if (ITEMS[itemId]?.drink && !mayCarryDraught(u.items)) {
       playSfx('deny');
-      this.toast(`You carry ${DRAUGHT_CARRY} drinks already.`);
+      this.toast(`У вас уже есть максимум зелий: ${DRAUGHT_CARRY}.`);
       return;
     }
     const cost = effectiveItemCost(itemId, u.items);
     if (u.gold < cost) {
       playSfx('deny');
-      this.toast(`Not enough gold: ${cost}g needed.`);
+      this.toast(`Недостаточно золота. Нужно: ${cost} зол.`);
       return;
     }
     if (this.world.buyItem(this.selfId, itemId)) {
