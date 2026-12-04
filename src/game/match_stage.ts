@@ -140,7 +140,10 @@ export function buildMatchStage(
 
 // The stage an element stands on, or null off the match.
 export function stageOf(el: Element | null): MatchStage | null {
-  const host = el?.closest(`.${STAGE_CLASS}`) ?? null;
+  // Some input harnesses provide a lightweight canvas object rather than a
+  // DOM Element; in that case the page coordinates are already correct.
+  if (!el || typeof el.closest !== 'function') return null;
+  const host = el.closest(`.${STAGE_CLASS}`) ?? null;
   return host ? (stages.get(host) ?? null) : null;
 }
 
