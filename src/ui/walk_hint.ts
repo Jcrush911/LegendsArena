@@ -1,8 +1,8 @@
-// A short first-use hint for WASD movement. Until the player has given
+// A short first-use hint for arrow-key movement. Until the player has given
 // WALK_KNOWN_CLICKS click orders, a movement key explains both click-to-move
 // and held-key movement. The hint repeats only a few times per match.
 
-export const WALK_KEYS: ReadonlySet<string> = new Set(['w', 'a', 's', 'd']);
+export const WALK_KEYS: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 // Seconds between two hints, and how many a match shows.
 export const WALK_HINT_GAP_S = 8;
 export const WALK_HINT_TIMES = 3;
@@ -14,8 +14,8 @@ export const WALK_HINT_HOLD_MS = 4200;
 export function walkHintLine(leftClickMoves: boolean): string {
   const click = leftClickMoves ? 'Click' : 'Right-click';
   return (
-    `${click} the ground or hold WASD / arrow keys to move. ` +
-    'Q/E/R/T cast; Shift+Q/E/R/T upgrades.'
+    `${click} the ground or hold the arrow keys to walk. ` +
+    'Q/W/E/R use abilities; Shift+Q/W/E/R upgrades them.'
   );
 }
 
