@@ -213,8 +213,8 @@ const KEY_TINTS: Readonly<Record<string, [string, string]>> = {
 };
 
 const KEYS: readonly AbilityKey[] = ['Q', 'W', 'E', 'R'];
-// PC hotkeys use Q/E/R/T so WASD movement keeps its W key.
-const KEY_LABELS: Readonly<Record<AbilityKey, string>> = { Q: 'Q', W: 'E', E: 'R', R: 'T' };
+// PC hotkeys match the four ability keys in order.
+const KEY_LABELS: Readonly<Record<AbilityKey, string>> = { Q: 'Q', W: 'W', E: 'E', R: 'R' };
 // The recall key's mark: a plain house, drawn here.
 function recallMark(): SVGSVGElement {
   const NS = 'http://www.w3.org/2000/svg';
