@@ -507,7 +507,7 @@ const CSS = `
 .hud-card.suggested { border-color: #ffd94a;
   animation: hud-suggest-glow 1.6s ease-in-out infinite alternate; }
 .hud-card.suggested::before {
-  content: 'Suggested'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  content: 'Рекомендуется'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
   z-index: 2; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
   background: #ffd94a; color: #241a08; font-size: 9.5px; font-weight: 800;
   letter-spacing: 0.6px; text-transform: uppercase;
@@ -1620,7 +1620,7 @@ export class Hud {
       if (!me) return [];
       return me.level >= MAX_LEVEL
         ? [`Уровень ${me.level}`, 'Достигнут максимальный уровень.']
-        : [`Level ${me.level}`, `XP ${Math.floor(me.xp)} / ${xpForNext(me.level)} to next level.`];
+        : [`Уровень ${me.level}`, `Опыт: ${Math.floor(me.xp)} / ${xpForNext(me.level)} до следующего уровня.`];
     });
     const goldBox = el('div', 'hud-gold');
     this.goldText = el('span', '', '0g');
