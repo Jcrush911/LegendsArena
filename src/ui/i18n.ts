@@ -1593,6 +1593,17 @@ const RU: Record<string, string> = {
   "Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.": "Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.",
 
 
+  "Stat conversation (AI)": "Обсуждение характеристик с ИИ",
+  "Reads your role and kit. Say what body this champion should have (\"a tanky frontliner\", \"faster but frailer\", \"ranged\"); each answer proposes base stats and growth below, fitted to both envelope lines, and nothing touches the polygons until you apply it. Applied stats stay yours to pull.": "ИИ учитывает роль и набор умений героя. Опишите, каким он должен быть: «стойкий боец передней линии», «быстрый, но хрупкий» или «дальнобойный». Каждый ответ предложит базовые характеристики и прирост за уровни с учётом обоих лимитов. Диаграммы не изменятся, пока вы не примените предложение. После применения вы сможете самостоятельно менять значения диаграмм.",
+  "This champion is sealed: its stats are locked. Unseal it (Design tab, animations block) to retune.": "Герой утверждён: характеристики заблокированы. Снимите утверждение во вкладке «Образ», в блоке анимаций, чтобы снова их настраивать.",
+  "Here is a stat proposal.": "Вот предложение по характеристикам.",
+  "Pull a vertex outward to buy a stat, inward to free points. Every point above a floor spends the polygon's own envelope, never the kit's: a vertex stops where its envelope runs out, so overspending is impossible and no set of vertices reaches every rail. A proposal from the conversation above lands here whole when you apply it; the vertices stay yours.": "Перемещайте вершину наружу, чтобы увеличить характеристику, или внутрь, чтобы освободить очки. Все очки сверх минимального значения расходуют собственный лимит этой диаграммы, а не лимит набора умений. Вершина остановится, когда лимит закончится, поэтому превысить его невозможно. Нельзя одновременно довести все характеристики до максимума. Применённое предложение из диалога выше целиком появится здесь, после чего вы сможете свободно перемещать вершины.",
+  "Ranged: basic attacks fire a bolt; the reach axis is on the polygon.": "Дальний бой: обычные атаки выпускают снаряды, а дальность атаки отображается отдельной осью диаграммы.",
+  "Base stats": "Базовые характеристики",
+  "Growth per level": "Прирост за уровень",
+  "body radius (free)": "Радиус тела (бесплатно)",
+  "over its line (a draft from before a tightening): its axes can only come down until it fits.": "превышен (черновик создан до ужесточения лимита). Уменьшите значения осей, чтобы уложиться в него.",
+  "This champion is sealed: the polygon is read-only. Unseal it (Design tab, animations block) to retune; the reach still moves through Reforge above.": "Герой утверждён: диаграмма доступна только для просмотра. Снимите утверждение во вкладке «Образ», в блоке анимаций, чтобы изменить характеристики. Дальность атаки по-прежнему можно менять через «Перековку» выше.",
   // Названия звуковых школ по умолчанию.
   arcane: 'Магия',
   steel: 'Сталь',
@@ -1642,6 +1653,9 @@ export function t(value: string): string {
   if (language !== 'ru') return value;
   const exact = RU[value];
   if (exact !== undefined) return exact;
+
+  const statBudget = value.match(/^(Base stats|Growth per level): ([\\d.]+) \/ ([\\d.]+) of the envelope$/);
+  if (statBudget?.[1]) return `${statBudget[1] === 'Base stats' ? 'Базовые характеристики' : 'Прирост за уровень'}: ${statBudget[2]} / ${statBudget[3]} от лимита`;
 
   const cost = value.match(/^this costs (\d+) embers(?: a turn)? and you have (\d+)$/);
   if (cost) return `Стоимость: ${cost[1]} Эмберов. Ваш баланс: ${cost[2]} Эмберов.`;
