@@ -43,7 +43,7 @@ export class TeamScore {
     // The match clock rides the same box: elapsed time belongs at the top
     // of the screen, next to the number the teams are fighting over.
     this.clock = mk('hud-teamscore-clock', '0:00');
-    this.el.append(zero, mk('hud-teamscore-label', 'KILLS'), one, this.clock);
+    this.el.append(zero, mk('hud-teamscore-label', 'УБИЙСТВА'), one, this.clock);
     this.numbers = [zero, one];
   }
 
