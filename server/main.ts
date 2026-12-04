@@ -97,6 +97,7 @@ import { emailErrorMessage } from './email_address';
 import { CLAIM_TTL_MS } from './email_claim';
 import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from './embers';
 import { FeedbackStore, parseFeedback } from './feedback';
+import { FORGE_UNLOCK_EMBERS, forgeUnlocked } from './forge_access';
 import {
   animateChampion,
   buildModel,
@@ -1982,6 +1983,22 @@ const server = http.createServer(async (req, res) => {
       if (!me) {
         sendJson(res, 401, { error: 'This needs an account.' });
         return;
+      }
+      // Keep the Forge visible, but enforce its unlock on every private
+      // Forge API request. The account's full ledger is the source of truth:
+      // ad and donation credits count equally. Public assets stay available
+      // so already-created champions continue to render in matches.
+      if (url.startsWith('/api/forge/') && !url.startsWith('/api/forge/asset/')) {
+        const embers = forgeStore.creditBalance(me.id);
+        if (!forgeUnlocked(embers)) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Кузня открывается при балансе 20 000 Эмберов.',
+            embers,
+            required: FORGE_UNLOCK_EMBERS,
+          });
+          return;
+        }
       }
       if (url === '/api/me') {
         sendJson(res, 200, describeSelf(me));
