@@ -28,7 +28,7 @@ export interface ChipFace {
 const STATUS_WORDS: Readonly<Record<Status['kind'], [word: string, tip: string]>> = {
   stun: ['Оглушён', 'Оглушён'],
   airborne: ['Подброс', 'Подброшен в воздух'],
-  untargetable: ['Неуязвимость', 'Неуязвим'],
+  untargetable: ['Неуязв.', 'Неуязвим'],
   root: ['Корни', 'Обездвижен'],
   recall: ['Возврат', 'Возвращается на базу'],
   draught: ['Зелье', 'Использует зелье'],
@@ -126,7 +126,7 @@ export function statusChip(s: Status, time: number, held = false): ChipFace {
 
 // A favor's chip word: the aspect's own name.
 export function aspectGlyph(aspect: AspectId): string {
-  return ASPECTS[aspect].name;
+  return aspect === 'swiftness' ? 'Стрем.' : ASPECTS[aspect].name;
 }
 
 // The Boon's chip: its name, the seconds left, the whole fact in the tip.
