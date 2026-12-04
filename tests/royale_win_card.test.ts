@@ -211,6 +211,6 @@ describe('the first steps and the win card', () => {
     // Its early window is counted from the card's going.
     const fight = shown.filter((x) => x.id === 'br_fight');
     expect(fight.length * 0.05).toBeGreaterThanOrEqual(FIGHT_EARLY_S - 0.1);
-    expect(royaleStepLine('br_fight', 'mouse')).toMatch(/attack/);
+    expect(royaleStepLine('br_fight', 'mouse')).toMatch(/атак/);
   });
 });
