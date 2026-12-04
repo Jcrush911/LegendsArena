@@ -320,7 +320,7 @@ export function describeAbility(key: AbilityKey, def: AbilityDef): string[] {
   const lines = [`${escapeAuthored(t(def.name))} (${key})`];
   // The flavor line first, the story; the mechanics follow in the game's
   // own words, derived, the same for every champion.
-  if (def.flavor) lines.push(span('tt-flavor', escapeAuthored(def.flavor)));
+  if (def.flavor) lines.push(span('tt-flavor', escapeAuthored(t(def.flavor))));
   if (def.charges) {
     lines.push(
       `${def.manaCost} маны. ${span('tt-util', `${def.charges.max} заряда`)}, один восстанавливается каждые ` +
