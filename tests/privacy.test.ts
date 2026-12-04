@@ -186,3 +186,16 @@ describe('what a private lobby keeps', () => {
     expect(lobby.removed).toEqual([7]);
   });
 });
+
+
+describe('the published privacy page', () => {
+  it('is hosted on the game site, not in the repository', () => {
+    const links = read('src/ui/links.ts');
+    const page = read('public/privacy.html');
+    expect(links).toContain("export const PRIVACY = '/privacy.html';");
+    expect(page).toContain('<title>Privacy Policy — Legends Arena</title>');
+    expect(page).toContain('The site loads no script, font or pixel');
+    expect(page).toContain('href="/"');
+    expect(page).not.toContain('github.com/Jcrush911/LegendsArena');
+  });
+});

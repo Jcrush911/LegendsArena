@@ -24,7 +24,6 @@ import { setPortrait } from './champion_art';
 import type { DiscordResult } from './discord_entry';
 import { startBackdrop } from './home_backdrop';
 import { type InviteCard, mountInviteCard } from './invite_card';
-import { CONTRIBUTE_LEAD, CONTRIBUTE_TITLE, CONTRIBUTE_WAYS } from './landing_contribute';
 import { mountEmbers } from './landing_embers';
 import { CODE_JOIN, CODE_PROMPT, CODE_WRONG, codePlay } from './landing_invite';
 import { markOwnRow, mountLandingLadder } from './landing_ladder';
@@ -43,8 +42,7 @@ import {
   WAYS_LABEL,
 } from './landing_modes';
 import { mountPresence } from './landing_presence';
-import { revealOnScroll } from './landing_reveal';
-import { DISCORD, PRIVACY, REPO } from './links';
+import { DISCORD, PRIVACY } from './links';
 import { el, ensureMenuCss } from './menu';
 import { allNews, countdownText, dayText, isPinned, newestOf } from './news';
 import { newsImageUrl } from './news_images';
@@ -53,7 +51,6 @@ import { kept, weekLine } from './own_panel';
 import { mountOwnPanel, type OwnPanel } from './own_panel_view';
 import { buildPage, ensurePageCss, mountLiveStats, navLink } from './page';
 import { planetEmblem } from './planet_emblem';
-import { buildRepoLink } from './repo_link';
 import { ROYALE_LABEL, royaleArtUrl } from './royale_modes';
 import { t } from './i18n';
 
@@ -194,9 +191,8 @@ const CSS = `
 /* The button sits over the ways in. */
 .pg.land .pg-card.plain .menu-btn { margin-top: 4px; }
 /* The one door that needs nothing, so it is the one that glows: the card
-   breathes a gold halo and the button wears the GitHub star's gold with a
-   shine crossing it every few seconds. A visitor who reads nothing still
-   sees where to press. */
+   breathes a gold halo and the button wears a warm gold sheen. A visitor
+   who reads nothing still sees where to press. */
 /* It keeps the rise every card enters with, then breathes: one list, since
    the rise is set per child and would otherwise take the property. */
 .pg.land .pg-cards .pg-card.glow { border-color: #b8963f;
@@ -619,7 +615,6 @@ export function showLanding(
     const { root, inner, bar, hero } = buildPage('land', true);
     const stopBackdrop = startBackdrop(root);
     const stopEmbers = mountEmbers(root);
-    let stopReveal = (): void => {};
     container.appendChild(root);
 
     let leaving = false;
@@ -627,7 +622,6 @@ export function showLanding(
       if (leaving) return;
       leaving = true;
       const leave = (): void => {
-        stopReveal();
         stopEmbers();
         stopBackdrop();
         root.remove();
@@ -693,22 +687,7 @@ export function showLanding(
       root.querySelector('.pg-cards')?.scrollIntoView({ behavior: 'smooth' });
     });
     bar.links.appendChild(toPlay);
-    // The other verb. "Source" on the right names a place and asks
-    // nothing; this one scrolls to the section that actually makes the
-    // case, because being open is the thing this game has that the genre
-    // does not and a five letter nav link was hiding it.
-    const toGive = el('button', '', 'Поддержать проект');
-    toGive.type = 'button';
-    toGive.addEventListener('click', () => {
-      root.querySelector('.pg-give')?.scrollIntoView({ behavior: 'smooth' });
-    });
-    bar.links.appendChild(toGive);
     bar.right.appendChild(navLink('Discord', DISCORD));
-    // The repository, a word like the others: the gold starred pill it was
-    // asked for a star nobody gave (the maintainer, 2026-10-02).
-    bar.right.appendChild(navLink('GitHub', REPO));
-    // Last, and quiet, but on the page a first-time visitor actually
-    // reads: a site that counts anything owes them somewhere to look.
     bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
 
     // --- hero: the lockup, and the copy beside it ---
@@ -1023,26 +1002,5 @@ export function showLanding(
       if (own.account || kept(own)) root.classList.add('own-back');
     });
 
-    // --- and the thing the genre does not offer ---
-    const give = el('section', 'pg-give');
-    give.append(
-      el('h2', '', CONTRIBUTE_TITLE),
-      el('p', '', CONTRIBUTE_LEAD),
-      buildRepoLink('Открыть репозиторий'),
-    );
-    const giveRow = el('div', 'pg-give-row');
-    for (const way of CONTRIBUTE_WAYS) {
-      const card = el('article', 'pg-give-way');
-      const link = el('a', '', way.cta) as HTMLAnchorElement;
-      link.href = way.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      card.append(el('h3', '', way.title), el('p', '', way.line), link);
-      giveRow.appendChild(card);
-    }
-    give.appendChild(giveRow);
-    inner.appendChild(give);
-    // A screen down, so it arrives when scrolled to rather than unseen.
-    stopReveal = revealOnScroll(root, [give]);
   });
 }
