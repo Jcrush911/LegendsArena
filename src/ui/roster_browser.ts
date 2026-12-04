@@ -257,7 +257,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     // "Recruit for" and the mark: the noun is in the mark, and the button
     // is the one place on this screen where the number is the decision.
     const buyLabel = (): void => {
-      btn.replaceChildren(document.createTextNode('Recruit for '), balanceTag('laurels', price));
+      btn.replaceChildren(document.createTextNode(t('Recruit for ')), balanceTag('laurels', price));
     };
     const btn = el('button', 'rb-buy', '') as HTMLButtonElement;
     buyLabel();
@@ -268,9 +268,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
       // Digits only here: the mark on the button above has already said
       // which unit this is, and a sentence with two marks in it reads as
       // a receipt.
-      note.textContent = `${format(state.laurels)} of ${format(price)}: about ${away} more won match${
-        away > 1 ? 'es' : ''
-      }.`;
+      note.textContent = t('{balance} of {price}: about {matches} more won matches.').replace('{balance}', format(state.laurels)).replace('{price}', format(price)).replace('{matches}', String(away));
     }
     btn.addEventListener('click', () => {
       btn.disabled = true;
