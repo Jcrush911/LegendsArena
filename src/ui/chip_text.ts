@@ -134,7 +134,7 @@ export function boonChipFace(pct: number, secondsLeft: number, enemy: boolean): 
   const s = Math.max(0, Math.ceil(secondsLeft));
   return {
     glyph: 'Бонус',
-    sub: `${s}s`,
+    sub: `${s}с`,
     tip: `${enemy ? 'БОНУС ВРАГА' : 'БОНУС СОЮЗНИКА'}: +${pct}% к урону, ${s} с`,
   };
 }
