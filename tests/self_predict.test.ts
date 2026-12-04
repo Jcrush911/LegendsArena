@@ -286,7 +286,7 @@ describe('the own champion, drawn where it is going', () => {
     expect(edge).toBeLessThanOrEqual(h.champ.stats.attackRange + 0.2);
   });
 
-  it('plants the champion on the next frame for a cast with a windup, as the server does', () => {
+  it('keeps walking through a cast windup, as the server does', () => {
     const h = served(120, 'ashvyn');
     h.sim.setLevel(h.champ.id, 2);
     expect(h.sim.levelAbility(h.champ.id, 'Q')).toBe(true);
@@ -298,9 +298,9 @@ describe('the own champion, drawn where it is going', () => {
     const castAt = h.now();
     h.run(2000);
     const step = frameStep(h.champ.moveSpeed);
-    for (const f of h.frames)
-      if (f.at > castAt + FRAME_MS) expect(dist(f.drawn, at)).toBeLessThan(step);
-    // The server took the cast: it stands where the cast landed.
+    const afterCast = h.frames.filter((f) => f.at > castAt + FRAME_MS);
+    expect(afterCast.some((f) => dist(f.drawn, at) > step * 2)).toBe(true);
+    // The server took the cast while its existing walk kept going.
     expect(h.champ.cooldowns.Q ?? 0).toBeGreaterThan(0);
     const end = lastFrame(h.frames);
     expect(dist(end.drawn, end.server)).toBeLessThan(0.01);
