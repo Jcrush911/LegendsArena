@@ -11,6 +11,7 @@ import {
   EMBER_PRICES,
   EMBERS_PER_WEEK,
   FIRST_CHAMPION_IN_EMBERS,
+  FIRST_CHAMPION_MAX_IN_EMBERS,
   IMAGE_PRICE_RESOLD,
   WELCOME_FLOOR,
   welcomeTopUp,
@@ -46,16 +47,14 @@ describe('the ember prices', () => {
   });
 
   it('price a whole champion at what one really cost', () => {
-    // The first forged champion: a model, its weapon, the rig, a full
-    // five-clip bake. 1.95 dollars, measured off its own tasks.
+    // A complete champion: a model, its weapon, the rig, five clips,
+    // and all seven images (splash, reference, weapon art, four spell icons).
     expect(CREATION_IN_EMBERS).toBe(115);
-    // Its seven images, at what they cost the day it was built: Tripo's
-    // flat 10 a piece, so 185 for the champion.
-    expect(IMAGE_PRICE_RESOLD * 7 + CREATION_IN_EMBERS).toBe(185);
-    // And at what they cost now that the 2D is bought where it is made
-    // (server/generation/openai_images.ts). The 3D is untouched, so the
-    // whole saving is the 2D, which was more than a third of the bill.
+    expect(FIRST_CHAMPION_IN_EMBERS).toBe(143);
+    expect(FIRST_CHAMPION_MAX_IN_EMBERS).toBe(185);
+    // The two supported image routes: OpenAI at 4 each, Tripo at 10 each.
     expect(EMBER_PRICES.image * 7 + CREATION_IN_EMBERS).toBe(143);
+    expect(IMAGE_PRICE_RESOLD * 7 + CREATION_IN_EMBERS).toBe(185);
   });
 });
 
@@ -178,10 +177,9 @@ describe('the welcome top-up', () => {
   });
 
   it('is never under what a champion really costs', () => {
-    // A round number the maintainer chose, held to the truth: if a price
-    // rises past it, this fails and the number moves rather than a new
-    // account quietly falling short of its first champion.
-    expect(WELCOME_FLOOR).toBeGreaterThanOrEqual(FIRST_CHAMPION_IN_EMBERS);
+    // A new account must be able to finish a champion even on the more
+    // expensive supported image route, not only on the cheaper one.
+    expect(WELCOME_FLOOR).toBeGreaterThanOrEqual(FIRST_CHAMPION_MAX_IN_EMBERS);
   });
 
   it('is the shortfall and nothing else', () => {
