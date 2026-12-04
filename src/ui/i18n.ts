@@ -99,8 +99,6 @@ const RU: Record<string, string> = {
   'Both fields, please.': 'Заполните оба поля.',
   Components: 'Компоненты',
   'Drinks, 2 carried at most': 'Зелья лечения (не более 2)',
-  'Finished items, built from two components': 'Готовые предметы',
-  'Legendary upgrades, built from a finished item': 'Легендарные улучшения',
   'Select an item to see its stats, build path, and price. Finished items combine two components; owning a component discounts the upgrade. Attack Damage powers basic attacks and physical abilities; Ability Power boosts ability scaling; Armor cuts physical damage taken and Magic Resist cuts magic.': 'Выберите предмет, чтобы увидеть характеристики, путь сборки и цену. Готовые предметы собираются из компонентов. Уже купленные компоненты уменьшают стоимость улучшения. Урон от атаки усиливает обычные удары и физические навыки; сила умений усиливает магические навыки; броня снижает физический урон, а сопротивление магии — магический.',
   'Buy': 'Купить',
   'Suggested': 'Советуем',
