@@ -1554,6 +1554,25 @@ const RU: Record<string, string> = {
   "Left": "Левая",
   "Right": "Правая",
 
+  // Ответы сервера Кузницы: черновики, генерация и доступ.
+  "unknown error": "Неизвестная ошибка.",
+  "malformed draft": "Черновик имеет неверный формат.",
+  "this draft is too large to store": "Черновик слишком велик для сохранения.",
+  "this id belongs to another creator": "Этот идентификатор принадлежит другому создателю.",
+  "this champion is sealed: unseal it in the editor to edit it": "Герой утверждён. Снимите утверждение в редакторе, чтобы внести изменения.",
+  "no such draft on this account": "Такой черновик не найден в вашем аккаунте.",
+  "a sealed champion cannot be deleted: unseal it first": "Утверждённого героя нельзя удалить. Сначала снимите утверждение.",
+  "generation is not configured on this server yet": "Создание контента пока не настроено на сервере.",
+  "this champion is sealed: unseal it to rebuild the model": "Герой утверждён. Снимите утверждение, чтобы пересоздать модель.",
+  "make the splash art first: the champion derives from it": "Сначала создайте иллюстрацию героя. Остальные материалы создаются на её основе.",
+  "generate and pick a model reference: the 3D builds from that exact image": "Создайте и выберите образец для 3D-модели. Она будет построена именно по этому изображению.",
+  "build the 3D model first: the weapon forges alongside it": "Сначала создайте 3D-модель. Оружие создаётся вместе с ней.",
+  "this champion already has its forged weapon (Reforge comes later)": "У этого героя уже есть созданное оружие. Повторное создание пока недоступно.",
+  "no such job on this account": "Задание не найдено в вашем аккаунте.",
+  "a draft edits freely: save it from the editor instead": "Черновик можно менять бесплатно. Сохраните его в редакторе.",
+  "malformed reach": "Некорректная дальность атаки.",
+  "this conversation is too long to keep": "Переписка слишком длинная для сохранения.",
+
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
