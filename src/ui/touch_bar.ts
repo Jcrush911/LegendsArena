@@ -56,13 +56,14 @@ export const TOUCH_BAR_CSS = `
   display: flex; flex-direction: column; gap: ${TOUCH_BAR_GAP_PX}px; z-index: 30;
 }
 .touchbar-btn {
-  min-width: 56px; min-height: ${MIN_TAP_PX}px; padding: 0 8px;
-  border-radius: 8px; border: 1px solid #466030;
-  background: rgba(20, 30, 12, 0.72); color: #d8e6c0;
-  font: 700 12px system-ui, sans-serif; letter-spacing: 0.04em;
+  min-width: 56px; min-height: ${MIN_TAP_PX}px; padding: 0 5px;
+  border-radius: 9px; border: 1px solid rgba(184, 155, 62, 0.78);
+  background: linear-gradient(180deg, rgba(49, 59, 29, 0.96), rgba(14, 22, 10, 0.96));
+  color: #f0dfae; box-shadow: inset 0 1px 0 rgba(255, 243, 207, 0.16), 0 3px 9px rgba(0,0,0,0.55);
+  font: 800 11px system-ui, sans-serif; letter-spacing: 0.01em;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.touchbar-btn:active { background: rgba(70, 96, 48, 0.9); }
+.touchbar-btn:active { background: linear-gradient(180deg, #7a6428, #3a3010); border-color: #f0d477; transform: scale(0.97); }
 /* With the thumb controls the right edge belongs to the casting thumb. Its
    width is set, so what keeps clear of it knows where it ends. */
 .touchbar.left {
@@ -107,15 +108,17 @@ export function buildTouchBar(
     const btn = document.createElement('button');
     btn.className = 'touchbar-btn';
     btn.textContent = label;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
     btn.addEventListener('click', onTap);
     root.appendChild(btn);
     return btn;
   };
-  add('Menu', actions.onToggleMenu);
-  if (actions.onToggleShop) add('Shop', actions.onToggleShop);
-  if (actions.onRecall) add('Recall', actions.onRecall);
-  add('Center', actions.onRecenterCamera);
-  const drink = actions.onDrink ? add('Drink', actions.onDrink) : null;
+  add('Меню', actions.onToggleMenu);
+  if (actions.onToggleShop) add('Магазин', actions.onToggleShop);
+  if (actions.onRecall) add('Возврат', actions.onRecall);
+  add('Центр', actions.onRecenterCamera);
+  const drink = actions.onDrink ? add('Зелье', actions.onDrink) : null;
   if (drink) {
     drink.classList.add('drink');
     drink.style.display = 'none';
