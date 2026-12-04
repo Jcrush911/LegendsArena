@@ -268,11 +268,15 @@ const CSS = `
    the own panel at its top, stand in the first screen. Always, not once
    the landing's answer comes, so nothing moves. */
 @media (min-width: 561px) {
-  .pg.land .pg-hero { flex-direction: row; justify-content: center; text-align: left;
-    gap: clamp(16px, 2.2vw, 28px); }
-  .pg.land .pg-lockup { width: clamp(96px, 9vw, 132px); }
-  .pg.land .pg-hero-copy { align-items: flex-start; }
-  .pg.land .pg-hero-cta { justify-content: flex-start; }
+  /* Keep the game description below the emblem and title on desktop too.
+     A side-by-side lockup squeezed the Russian intro and made it appear
+     tucked underneath the crest on narrower desktop windows. */
+  .pg.land .pg-hero { flex-direction: column; align-items: center;
+    justify-content: flex-start; text-align: center;
+    gap: clamp(14px, 2.4vh, 24px); }
+  .pg.land .pg-lockup { width: clamp(150px, 14vw, 190px); }
+  .pg.land .pg-hero-copy { width: min(100%, 720px); align-items: center; }
+  .pg.land .pg-hero-cta { justify-content: center; }
 }
 /* The ladder of every human (ui/landing_ladder.ts) stands in the grid of
    the two ways in: beside the Play now card on a wide screen, and between
