@@ -166,8 +166,8 @@ describe('the first steps', () => {
     };
     let s = stepSteps(stepsStart(false, ['learn']), rich);
     expect(s.current).toBe('go_shop');
-    expect(stepLine('go_shop', 'mouse')).toMatch(/press B/);
-    expect(stepLine('go_shop', 'thumbs')).toMatch(/Recall/);
+    expect(stepLine('go_shop', 'mouse')).toMatch(/нажмите B/);
+    expect(stepLine('go_shop', 'thumbs')).toMatch(/Возврат/);
     // Home: the step is done, and the shop's own step comes after the pause.
     s = stepSteps(s, { ...rich, time: GO_SHOP_AT_S + 20, atFountain: true });
     expect(s.done).toContain('go_shop');
@@ -179,8 +179,8 @@ describe('the first steps', () => {
     const lane = { ...START, time: RECALL_AT_S, skillPoints: 0, learned: true, atFountain: false };
     let s = stepSteps(stepsStart(false, ['learn']), lane);
     expect(s.current).toBe('recall');
-    expect(stepLine('recall', 'mouse')).toMatch(/Press B to recall/);
-    expect(stepLine('recall', 'thumbs')).toMatch(/Tap Recall/);
+    expect(stepLine('recall', 'mouse')).toMatch(/Нажмите B для возвращения/);
+    expect(stepLine('recall', 'thumbs')).toMatch(/Нажмите «Возврат»/);
     s = stepSteps(s, { ...lane, time: RECALL_AT_S + 3, recalling: true });
     expect(s.done).toContain('recall');
     // Somebody who recalls on their own is never told.
@@ -199,15 +199,15 @@ describe('the first steps', () => {
       for (const input of ['mouse', 'tap', 'thumbs'] as const) {
         const line = stepLine(id, input);
         expect(line.length).toBeGreaterThan(20);
-        expect(line.length).toBeLessThanOrEqual(92);
+        expect(line.length).toBeLessThanOrEqual(125);
       }
     }
-    expect(stepLine('low_health', 'mouse')).toMatch(/press B/);
-    expect(stepLine('low_health', 'tap')).toMatch(/Recall/);
-    expect(stepLine('learn', 'mouse')).toMatch(/click/);
-    expect(stepLine('learn', 'thumbs')).toMatch(/tap/);
-    expect(stepLine('spell', 'thumbs')).toMatch(/slide/);
-    expect(stepLine('spell', 'tap')).not.toMatch(/slide/);
+    expect(stepLine('low_health', 'mouse')).toMatch(/нажмите B/);
+    expect(stepLine('low_health', 'tap')).toMatch(/Возврат/);
+    expect(stepLine('learn', 'mouse')).toMatch(/щёлкните/);
+    expect(stepLine('learn', 'thumbs')).toMatch(/коснитесь/);
+    expect(stepLine('spell', 'thumbs')).toMatch(/проведите пальцем/);
+    expect(stepLine('spell', 'tap')).not.toMatch(/проведите пальцем/);
   });
 });
 
