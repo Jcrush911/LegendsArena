@@ -5,6 +5,7 @@
 // and every screen has to say which.
 
 import { format } from './balances';
+import { t } from './i18n';
 
 export interface CollectionState {
   laurels: number;
@@ -45,15 +46,15 @@ export function affordable(state: CollectionState | null, championId: string): b
 export function standingLine(state: CollectionState | null, championId: string): string {
   switch (standingOf(state, championId)) {
     case 'owned':
-      return 'Yours';
+      return t('Yours');
     case 'rotation':
-      return 'Free this week';
+      return t('Free this week');
     default: {
       // The price without its noun: the caller wears the mark
       // (ui/balances.ts), so the unit is drawn rather than spelled and
       // this line stays a number the way a price tag is.
       const price = priceOf(state, championId);
-      return price === null ? 'Locked' : format(price);
+      return price === null ? t('Locked') : format(price);
     }
   }
 }
