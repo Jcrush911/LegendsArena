@@ -1697,6 +1697,7 @@ export class Hud {
       up.style.touchAction = 'none';
       up.style.zIndex = '8';
       let upgradePointer: number | null = null;
+      let upgradeHandledByPointer = false;
       up.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1711,6 +1712,7 @@ export class Hud {
         if (e.pointerType === 'touch') {
           if (upgradePointer !== e.pointerId) return;
           upgradePointer = null;
+          upgradeHandledByPointer = true;
           this.world.levelAbility(this.selfId, key);
         }
       });
@@ -1721,9 +1723,11 @@ export class Hud {
       up.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (e.detail === 0 || (e as MouseEvent).pointerType === undefined) {
-          this.world.levelAbility(this.selfId, key);
+        if (upgradeHandledByPointer) {
+          upgradeHandledByPointer = false;
+          return;
         }
+        this.world.levelAbility(this.selfId, key);
       });
       slot.appendChild(up);
       slot.dataset.key = key;
