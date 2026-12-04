@@ -14,11 +14,11 @@ import { attachTooltip } from './tooltips';
 import { t } from './i18n';
 
 const COLUMNS: readonly (readonly [string, string])[] = [
-  ['hud-score-player', 'Player'],
-  ['hud-score-champ', 'Champion'],
-  ['hud-score-kda', 'K / D / A'],
-  ['hud-score-cs', 'CS'],
-  ['hud-score-build', 'Build'],
+  ['hud-score-player', 'Игрок'],
+  ['hud-score-champ', 'Герой'],
+  ['hud-score-kda', 'У / С / П'],
+  ['hud-score-cs', 'Фарм'],
+  ['hud-score-build', 'Сборка'],
 ];
 
 function span(className: string, text?: string): HTMLSpanElement {
