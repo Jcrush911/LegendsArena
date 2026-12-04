@@ -1,7 +1,7 @@
 // Local input, kept dumb: it reports ground points and key presses; the
-// entry point decides what they mean. PC: WASD or arrows move, Q/E/R/T cast
-// the four abilities, Shift+Q/E/R/T upgrades them, Z/X use sigils, F attack-move,
-// C stop, B recall, P shop, G ping, 1-6 use consumables, Tab scoreboard,
+// entry point decides what they mean. PC: arrows move, Q/W/E/R cast the four
+// abilities, Shift+Q/W/E/R upgrades them, A recall, S drinks the first potion,
+// D/F use sigils, V attack-move, C stop, P shop, G ping, 1-6 use consumables, Tab scoreboard,
 // Enter chat, Space centers the camera, Escape opens the menu.
 
 import type { Renderer } from '../render/renderer';
@@ -64,12 +64,12 @@ export interface InputHandlers {
 
 const ABILITY_KEYS: Readonly<Record<string, AbilityKey>> = {
   q: 'Q',
-  e: 'W',
-  r: 'E',
-  t: 'R',
+  w: 'W',
+  e: 'E',
+  r: 'R',
 };
 
-const SIGIL_KEYS: Readonly<Record<string, number>> = { z: 0, x: 1 };
+const SIGIL_KEYS: Readonly<Record<string, number>> = { d: 0, f: 1 };
 
 // Use physical key positions, not KeyboardEvent.key: on a Russian or other
 // non-Latin keyboard layout, KeyQ still means the physical Q key while
@@ -193,11 +193,11 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
       handlers.onToggleShop();
       return;
     }
-    if (lower === 'b') {
+    if (lower === 'a') {
       handlers.onRecall();
       return;
     }
-    if (lower === 'f') {
+    if (lower === 'v') {
       const p = aim();
       if (p) handlers.onAttackMove(p);
       return;
@@ -209,6 +209,10 @@ export function setupInput(renderer: Renderer, handlers: InputHandlers): () => v
     }
     if (lower === 'c') {
       handlers.onStop();
+      return;
+    }
+    if (lower === 's') {
+      handlers.onDrinkSlot?.(0);
       return;
     }
     const sigilSlot = SIGIL_KEYS[lower];
