@@ -34,4 +34,4 @@ export function closesAfterBuy(gold: number, owned: readonly string[]): boolean 
 }
 
 // What the opening shop's own line says, so the buy reads as the way in.
-export const OPENING_SHOP_LINE = 'Buy the glowing item to start: the shop then closes.';
+export const OPENING_SHOP_LINE = 'Купите подсвеченный предмет, чтобы начать бой. После покупки магазин закроется.';
