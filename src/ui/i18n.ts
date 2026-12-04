@@ -1632,10 +1632,10 @@ export function t(value: string): string {
   const foreign = value.match(/^invalid player-facing text: (.*)$/);
   if (foreign) return `В тексте обнаружены недопустимые символы: ${foreign[1]}.`;
 
-  const weeklyCost = value.match(/^this costs (\\d+) embers and you have (\\d+); the grant refills weekly$/);
+  const weeklyCost = value.match(/^this costs (\d+) embers and you have (\d+); the grant refills weekly$/);
   if (weeklyCost) return `Стоимость: ${weeklyCost[1]} Эмберов. Ваш баланс: ${weeklyCost[2]} Эмберов. Пополнение по правилам сервера.`;
 
-  const cap = value.match(/^draft cap reached \\((\\d+)\\); delete one first$/);
+  const cap = value.match(/^draft cap reached \((\d+)\); delete one first$/);
   if (cap) return `Достигнут лимит черновиков (${cap[1]}). Сначала удалите один из них.`;
 
   const animation = value.match(/^unknown (.*) animation: pick one from the catalog$/);
