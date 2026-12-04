@@ -270,7 +270,7 @@ const CSS = `${BALANCE_CSS}
 .fe-cand:hover { border-color: #a08030; }
 .fe-cand.chosen { border-color: #d8b45a; box-shadow: 0 0 8px rgba(216, 180, 90, 0.45); }
 .fe-cand.chosen::after {
-  content: 'PICKED'; position: absolute; left: 0; right: 0; bottom: 0;
+  content: 'ВЫБРАНО'; position: absolute; left: 0; right: 0; bottom: 0;
   background: rgba(216, 180, 90, 0.9); color: #241a08; font-size: 9px; font-weight: 800;
   text-align: center; padding: 2px 0; letter-spacing: 1px; line-height: 1.2;
 }
@@ -513,14 +513,9 @@ interface ArtCandidate {
 // with the level of detail that actually pays off (silhouette, materials,
 // mood, one accent color, a couple of memorable specifics).
 const EXAMPLE_LINES = [
-  'A moss-covered forest witch, ancient and calm, a crooked living-wood staff taller than ' +
-    'she is, robes of layered lichen and bark, deep green glowing runes, fireflies drifting ' +
-    'around her hood',
-  'A brass clockwork duelist with one oversized steam-driven gauntlet, proud fencing ' +
-    'stance, cracked porcelain mask, copper filigree armor with teal enamel inlays, gears ' +
-    'visible at every joint',
-  'A storm-called spear fighter wrapped in torn gray sails, lean and quick, braided rope ' +
-    'belt hung with fishing hooks, pale lightning-blue eyes, spear tip crackling with static',
+  'Лесная ведьма, покрытая мхом, древняя и спокойная. В руках — высокий посох из живого дерева, одежда из лишайника и коры, светящиеся тёмно-зелёные руны и светлячки вокруг капюшона.'
+  'Медный часовой дуэлянт с огромной паровой механической перчаткой. Гордая стойка фехтовальщика, треснувшая фарфоровая маска, медные доспехи с бирюзовой эмалью и шестерёнки на каждом сочленении.'
+  'Воин с копьём, призывающий бурю. Стройный и стремительный, облачён в рваные серые паруса, на плетёном поясе висят рыболовные крючья, глаза светятся бледно-голубой молнией, а наконечник копья потрескивает от электричества.'
 ] as const;
 
 // What one line of intent sounds like: a fantasy and a way of playing,
@@ -616,7 +611,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     if (embers >= 0) emberTag.appendChild(balanceTag('embers', embers, 13));
     emberTag.title =
       embers >= 0
-        ? 'Баланс аккаунта. Начисление обновляется каждую неделю, остаток переносится.'
+        ? 'Баланс Эмберов на аккаунте. Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.'
         : '';
   };
   head.append(
@@ -780,12 +775,12 @@ export function openForgeEditor(container: HTMLElement): () => void {
   const stockLine = (): HTMLElement => {
     const div = el('div', 'fe-stock', '');
     if (embers < 0) {
-      div.textContent = t('The grant is weekly; unspent embers roll over.');
+      div.textContent = t('Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.');
       return div;
     }
     div.appendChild(balanceTag('embers', embers, 12));
     div.append(
-      document.createTextNode(t(' осталось. Пополнение каждую неделю; неиспользованные искры переносятся.')),
+      document.createTextNode(t(' осталось. Эмберы можно получить за просмотр рекламы и пожертвования. Еженедельных начислений нет.')),
     );
     return div;
   };
