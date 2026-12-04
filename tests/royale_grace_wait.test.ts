@@ -250,7 +250,7 @@ describe('the screen of a Grace that waits', () => {
   it('counts its chip down to the floor, then waits on a move with no number', () => {
     // Before the floor: the seconds to it, as a fixed Grace's are counted.
     expect(graceWaitChip(13, 10.2)).toEqual({
-      glyph: 'Неуязвимость',
+      glyph: 'Неуязв.',
       sub: '3с',
       tip: 'Неуязвимость: ещё 3 с, затем до движения',
     });
