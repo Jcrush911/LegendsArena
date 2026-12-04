@@ -15,7 +15,7 @@
 // creatures rising at 1:40, and under 24, a return with no pick coming back
 // beside a cache; all three again under 25, Elowen's Mist Lance; Respawn's and
 // Trios' again under 26, Tempest Core's Firstbolt; all three again under
-// 27, Ysmer joining the pool.
+// 27, Ysmer joining the pool; under 28, casts with a windup no longer stop movement.
 //
 // A red run means a seam moved the battle royale: a changed order of random
 // draws in the Dusk, the Seedfalls, the caches, the Grafts, the drop or the
