@@ -236,7 +236,7 @@ export function sheet(entry: RecordEntry, opts: RecordViewOptions): HTMLElement 
       'dim',
       `${kindLabel(entry)}${entry.versus ? `, ${entry.versus}` : ''}, v${entry.version}${entry.edited ? ' (есть несохранённые изменения)' : ''}` +
         (entry.ratingDelta !== undefined
-          ? `, ${entry.ratingDelta >= 0 ? '+' : ''}${entry.ratingDelta} rating`
+          ? `, ${entry.ratingDelta >= 0 ? '+' : ''}${entry.ratingDelta} к рейтингу`
           : ''),
     ),
   );
@@ -348,7 +348,7 @@ export function renderRecordView(into: HTMLElement, opts: RecordViewOptions): vo
   const tallyText = el('span', 'rv-tally', '');
   const drawTally = (): void => {
     const t = filter === 'all' ? opts.tally.rated : opts.tally[filter];
-    const label = filter === 'all' ? 'rated' : KIND_LABEL[filter].toLowerCase();
+    const label = filter === 'all' ? 'рейтинговые матчи' : KIND_LABEL[filter].toLowerCase();
     tallyText.textContent =
       t.games === 0 ? `Матчей в категории «${label}» пока нет` : `${t.wins} побед, ${t.losses} поражений, ${label}`;
   };
