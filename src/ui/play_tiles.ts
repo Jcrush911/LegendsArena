@@ -104,6 +104,29 @@ const CSS = `
   .tile.hero h3 { font-size: 24px; }
   .tile.hero p { font-size: 12px; }
 }
+@media (max-width: 600px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .tile { border-radius: 11px; min-height: 0; }
+  .tile.t-ranked { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .tile:not(.t-ranked) { aspect-ratio: 4 / 5; }
+  .tile.tall { aspect-ratio: 4 / 5; }
+  .tile-body { padding: 34px 10px 10px; }
+  .tile.hero .tile-body { padding: 48px 13px 12px; }
+  .tile h3 { font-size: 13px; letter-spacing: 0.8px; overflow-wrap: anywhere; }
+  .tile.hero h3 { font-size: clamp(20px, 6vw, 25px); letter-spacing: 1.5px; }
+  .tile p { font-size: 10.5px; line-height: 1.35; }
+  .tile.hero p { font-size: 11px; }
+  .tile.tall .tile-body { padding: 42px 10px 10px; }
+  .tile.tall h3 { font-size: 13px; letter-spacing: 1px; }
+  .tile.tall p { font-size: 10px; }
+  .tile-cta, .tile.tall .tile-cta { margin-top: 7px; padding: 6px 9px; font-size: 10.5px; }
+  .tile.hero .tile-cta { margin-top: 9px; padding: 8px 14px; font-size: 12px; }
+  .home-join { align-items: stretch; gap: 8px; margin-top: 12px; }
+  .home-join label { flex: 1 0 100%; }
+  .home-join .menu-input { flex: 1; width: 0; min-width: 0; min-height: 40px; }
+  .home-join .menu-btn { min-height: 40px; padding: 8px 16px; }
+}
+
 `;
 
 let cssInstalled = false;
