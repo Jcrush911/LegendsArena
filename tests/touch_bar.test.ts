@@ -19,7 +19,7 @@ describe('the touch bar', () => {
       'right: calc(8px + var(--safe-right, env(safe-area-inset-right, 0px)))',
     );
     expect(TOUCH_BAR_CSS).toContain(
-      'left: calc(92px + var(--safe-left, env(safe-area-inset-left, 0px)))',
+      'left: calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)))',
     );
     expect(TOUCH_BAR_CSS).toContain('flex-direction: row');
   });
