@@ -9,6 +9,7 @@ import type { Places } from './ladder_card';
 import { el } from './menu';
 import type { Bar } from './page';
 import { emblem } from './tier_emblem';
+import { t } from './i18n';
 
 const CSS = `${BALANCE_CSS}
 /* The two balances, between the sections and the account: what the
@@ -83,7 +84,7 @@ export function mountHomeBar(bar: Bar, o: HomeBarOptions): HomeBar {
   ensureCss();
   const entries = new Map<string, HTMLButtonElement>();
   for (const s of o.sections) {
-    const b = el('button', '', s.label);
+    const b = el('button', '', t(s.label));
     b.type = 'button';
     if (s.mark) b.appendChild(el('i', 'pg-bar-dot'));
     b.addEventListener('click', s.open);
