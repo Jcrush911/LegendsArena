@@ -1989,6 +1989,7 @@ const server = http.createServer(async (req, res) => {
       // ad and donation credits count equally. Public assets stay available
       // so already-created champions continue to render in matches.
       if (url.startsWith('/api/forge/') && !url.startsWith('/api/forge/asset/')) {
+        migrateCreations(forgeDeps, me.id, Date.now());
         const embers = forgeStore.creditBalance(me.id);
         if (!forgeUnlocked(embers)) {
           sendJson(res, 403, {
