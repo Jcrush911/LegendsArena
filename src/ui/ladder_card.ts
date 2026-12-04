@@ -112,7 +112,7 @@ export function buildLadderCard(onOpen: () => void): HTMLElement {
     })
     .catch(() => {
       main.textContent = '';
-      main.append(el('span', 'lc-rank', 'Ladder unavailable: the game server is not reachable.'));
+      main.append(el('span', 'lc-rank', 'Рейтинг недоступен: нет связи с игровым сервером.'));
     });
   return box;
 }
