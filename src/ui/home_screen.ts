@@ -297,7 +297,8 @@ export function showHome(
             });
             return;
           }
-          if (me.embers >= 20_000) {
+          const embers = me.embers;
+          if (embers >= 20_000) {
             sections.open('forge', spending(openForgeEditor));
             return;
           }
@@ -307,7 +308,7 @@ export function showHome(
               el('h2', '', 'Кузня пока закрыта'),
               el('p', '', 'Кузня откроется автоматически, когда на твоём аккаунте будет 20 000 Эмберов.'),
               el('p', '', 'Эмберы учитываются независимо от источника: реклама или пожертвования.'),
-              el('p', 'forge-lock-balance', `${me.embers.toLocaleString('ru-RU')} / 20 000 Эмберов`),
+              el('p', 'forge-lock-balance', `${embers.toLocaleString('ru-RU')} / 20 000 Эмберов`),
             );
             host.appendChild(panel);
             return () => panel.remove();
