@@ -23,7 +23,7 @@ import { attachTooltip } from './tooltips';
 // (Recall, Center) at 12 px bold with its padding, drawn 65 px wide.
 export const TOUCH_BAR_EDGE_PX = 8;
 export const TOUCH_BAR_GAP_PX = 5;
-export const TOUCH_BAR_LEFT_W_PX = 224;
+export const TOUCH_BAR_LEFT_W_PX = 240;
 export const TOUCH_BAR_LEFT_MID_PCT = 38;
 export const TOUCH_BAR_LEFT_INSET_PX = 92;
 
@@ -32,9 +32,10 @@ export const TOUCH_BAR_LEFT_INSET_PX = 92;
 // while a Sapdraught is carried in a 5v5, Shop and Recall there besides.
 export function touchBarLeftBox(height: number, buttons: number, safeLeft = 0): ScreenBox {
   const tall = MIN_TAP_PX;
+  const width = buttons * MIN_TAP_PX + Math.max(0, buttons - 1) * TOUCH_BAR_GAP_PX;
   const left = safeLeft + TOUCH_BAR_LEFT_INSET_PX;
   const bottom = height - TOUCH_BAR_EDGE_PX;
-  return { left, top: bottom - tall, right: left + TOUCH_BAR_LEFT_W_PX, bottom };
+  return { left, top: bottom - tall, right: left + width, bottom };
 }
 
 // The recall and the shop are absent in a battle royale (ADR 0031), and
@@ -121,8 +122,13 @@ export function buildTouchBar(
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[key] + '</svg>';
     btn.title = label;
     btn.setAttribute('aria-label', label);
-    attachTooltip(btn, () => lines);
-    btn.addEventListener('click', onTap);
+    let longPressRead = false;
+    attachTooltip(btn, () => lines, () => { longPressRead = true; });
+    btn.addEventListener('pointercancel', () => { longPressRead = false; });
+    btn.addEventListener('click', () => {
+      if (longPressRead) { longPressRead = false; return; }
+      onTap();
+    });
     root.appendChild(btn);
     return btn;
   };
