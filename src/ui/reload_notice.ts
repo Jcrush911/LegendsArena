@@ -18,8 +18,8 @@ export function showReloadNotice(
 ): void {
   const { card } = screen(container);
   card.append(
-    el('h1', 'menu-title', 'New version'),
-    el('p', 'menu-sub', 'The game was just updated. Reloading in a moment.'),
+    el('h1', 'menu-title', 'Новая версия'),
+    el('p', 'menu-sub', 'Игра обновлена. Сейчас страница перезагрузится.'),
   );
   window.setTimeout(reload, waitMs);
 }
