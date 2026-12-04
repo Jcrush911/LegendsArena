@@ -9,7 +9,7 @@ import { unlearnedLine } from '../src/ui/unlearned_line';
 describe('the unlearned spell line', () => {
   it('tells a mouse the key and the click', () => {
     expect(unlearnedLine('Thorn Bolt', 'Q', 1, false, 1)).toBe(
-      'Thorn Bolt needs a skill point: Alt+Q or click the +.',
+      'Thorn Bolt needs a skill point: Shift+Q or click the +.',
     );
   });
 
