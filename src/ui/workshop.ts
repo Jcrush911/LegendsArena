@@ -638,7 +638,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
   let frozen = false;
   let fadingAction: THREE.AnimationAction | null = null;
   const freezeBtn = el('button', 'ws-btn', t('Freeze the pose')) as HTMLButtonElement;
-  freezeBtn.title = 'Hold the model still on this frame while you fit the weapon (F)';
+  freezeBtn.title = t('Hold the model still on this frame while you fit the weapon (F)');
   const frameRow = el('div', 'ws-slider');
   const frameInput = document.createElement('input');
   frameInput.type = 'range';
@@ -983,7 +983,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       if (k === 'generated' && !subject.weaponUrl) continue;
       const opt = document.createElement('option');
       opt.value = k;
-      opt.textContent = propLabels[k];
+      opt.textContent = t(propLabels[k]);
       kindSelect.append(opt);
     }
     kindSelect.value = prop.kind;
@@ -1056,7 +1056,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
     // 'Hold it here' is the fast path: arm it, click the weapon where
     // the hand should hold it, and the grip snaps into the fist with the
     // blade along the hand's grip axis (orient.ts does the math).
-    const holdBtn = el('button', 'ws-btn', 'Hold it here') as HTMLButtonElement;
+    const holdBtn = el('button', 'ws-btn', t('Hold it here')) as HTMLButtonElement;
     holdBtn.addEventListener('click', () => setAiming(!aiming));
     setAimButton = (on) => holdBtn.classList.toggle('picked', on);
 
@@ -1220,12 +1220,12 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
       el(
         'div',
         'ws-note',
-        'Freeze the pose (F) to stop the idle sway; the Frame slider then holds the ' +
-          'hand at any moment of a clip. Hold it here, then click the weapon where the ' +
-          'hand should hold it: the grip snaps into the fist, blade along the hand. Or ' +
-          'grab the weapon with a click and drag the arrows and rings (G move, R rotate, ' +
-          'hold Ctrl to snap, Escape to release); the corner marker names the axes. ' +
-          'Play Attack to check the swing.',
+        t('Freeze the pose (F) to stop the idle sway; the Frame slider then holds the ') +
+          t('hand at any moment of a clip. Hold it here, then click the weapon where the ') +
+          t('hand should hold it: the grip snaps into the fist, blade along the hand. Or ') +
+          t('grab the weapon with a click and drag the arrows and rings (G move, R rotate, ') +
+          t('hold Ctrl to snap, Escape to release); the corner marker names the axes. ') +
+          t('Play Attack to check the swing.'),
       ),
     );
   };
@@ -1261,12 +1261,12 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
             status.textContent = t('Saved: matches now use this tuning.');
             subject.onSaved?.(display);
           } else {
-            status.textContent = r?.error ?? 'save failed';
+            status.textContent = t(r?.error ?? 'save failed');
           }
         })
         .catch(() => {
           save.disabled = false;
-          status.textContent = 'save failed';
+          status.textContent = t('save failed');
         });
     });
     weaponPanel.append(save, status);
@@ -1321,7 +1321,7 @@ export function openWorkshop(container: HTMLElement, subject: WorkshopSubject): 
     img.title = label;
     artPanel.append(img);
   }
-  if (!anyArt) artPanel.append(el('div', 'ws-note', 'No 2D art recorded for this champion.'));
+  if (!anyArt) artPanel.append(el('div', 'ws-note', t('No 2D art recorded for this champion.')));
 
   rail.append(modelPanel, weaponPanel, clipsPanel, viewPanel, artPanel);
 
