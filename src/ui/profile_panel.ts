@@ -146,8 +146,8 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
     el(
       'div',
       'prof-sub',
-      `${p.games} match${p.games > 1 ? 'es' : ''}, ${winPct}% wins, ` +
-        `${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)} K/D/A per match`,
+      `${p.games} матчей, побед: ${winPct}%, ` +
+        `K/D/A за матч: ${kdaPerMatch(p.kills, p.deaths, p.assists, p.games)}`,
     ),
   );
   box.append(el('div', 'prof-section', 'Герои'));
@@ -164,7 +164,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       el(
         'span',
         '',
-        `${Math.round((100 * c.wins) / c.games)}% wins, ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)}`,
+        `побед: ${Math.round((100 * c.wins) / c.games)}%, K/D/A: ${kdaPerMatch(c.kills, c.deaths, c.assists, c.games)}`,
       ),
     );
     box.appendChild(line);
@@ -205,7 +205,7 @@ export function renderProfile(box: HTMLElement, data: ApiProfile): void {
       el(
         'span',
         '',
-        `${m.kills}/${m.deaths}/${m.assists}, ${m.cs} CS, ${mins}:${secs}, ` +
+        `${m.kills}/${m.deaths}/${m.assists}, добивания: ${m.cs}, ${mins}:${secs}, ` +
           new Date(m.at).toLocaleDateString(),
       ),
     );
