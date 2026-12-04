@@ -769,7 +769,7 @@ export class RoyaleHud {
       return {
         title: 'ВЫБЫЛ',
         sub: r?.place
-          ? `You placed ${placeText(r.place, ROYALE_SEATS)}`
+          ? `Ваше место: ${placeText(r.place, ROYALE_SEATS)}`
           : 'Единственная жизнь потеряна',
       };
     }
