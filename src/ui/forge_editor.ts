@@ -387,6 +387,46 @@ const CSS = `${BALANCE_CSS}
   border-radius: 6px; border: 1px solid #4a3a1c;
 }
 ${BUDGET_VIEW_CSS}
+/* Phone layout only: keep the desktop three-column studio unchanged. */
+@media (max-width: 600px) {
+  .fe-head { flex-wrap: wrap; align-items: center; gap: 7px 10px; padding: 10px 12px 8px; }
+  .fe-title { font-size: 18px; }
+  .fe-sub { flex: 1 1 100%; font-size: 11px; }
+  .fe-embers { margin-left: auto; font-size: 11px; padding: 4px 8px; }
+  .fe-back { padding: 7px 10px; font-size: 12px; }
+  .fe-tabs { gap: 5px; padding: 8px 10px 0; overflow-x: auto; scrollbar-width: none; }
+  .fe-tabs::-webkit-scrollbar { display: none; }
+  .fe-tab { flex: 0 0 auto; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+  .fe-body { display: flex; flex-direction: column; gap: 8px; padding: 9px 10px 18px; overflow-y: auto; overscroll-behavior: contain; }
+  .fe-rail, .fe-side { width: 100%; max-height: none; overflow: visible; }
+  .fe-main { width: 100%; flex: none; overflow: visible; padding-right: 0; }
+  .fe-panel { padding: 10px; margin-bottom: 8px; }
+  .fe-hero, .fe-model-cta, .fe-chatrow { flex-wrap: wrap; }
+  .fe-hero-input { min-width: 0; width: 100%; flex-basis: 100%; }
+  .fe-gen { width: 100%; padding: 11px 14px; }
+  .fe-gen.small { width: auto; }
+  .fe-slots { flex-wrap: wrap; gap: 7px; }
+  .fe-slot { width: min(18vw, 66px); min-width: 52px; }
+  .fe-slot-img { height: 52px; }
+  .fe-grid { grid-template-columns: minmax(0, 1fr); }
+  .fe-fields { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fe-field { max-width: 100%; flex-wrap: wrap; margin-right: 4px; }
+  .fe-num { width: 68px; }
+  .fe-polyrow { gap: 8px; }
+  .fe-poly { width: 100%; height: auto; }
+  .fe-strip { gap: 6px; }
+  .fe-lightbox img { max-width: 92vw; max-height: 65vh; }
+  .fe-lightbox-bar { flex-wrap: wrap; justify-content: center; padding: 0 10px; }
+  .fe-anim-actions { gap: 6px; }
+  .fe-chatlog { max-height: 34vh; }
+}
+@media (max-width: 360px) {
+  .fe-head { padding-left: 9px; padding-right: 9px; }
+  .fe-body { padding-left: 8px; padding-right: 8px; }
+  .fe-title { font-size: 16px; }
+  .fe-tab { padding: 8px 9px; font-size: 11px; }
+  .fe-panel { padding: 8px; }
+}
 `;
 
 let cssInstalled = false;
