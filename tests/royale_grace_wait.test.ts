@@ -252,14 +252,14 @@ describe('the screen of a Grace that waits', () => {
     expect(graceWaitChip(13, 10.2)).toEqual({
       glyph: 'Неуязвимость',
       sub: '3s',
-      tip: 'Untouchable, 3 s left, then until you move',
+      tip: 'Неуязвимость: ещё 3 с, затем до движения',
     });
     expect(graceWaitChip(13, 12.5).sub).toBe('1s');
     // Past it, the status still runs to the cap, but a move ends it.
     expect(graceWaitChip(13, 13)).toEqual({
       glyph: 'Неуязвимость',
       sub: '',
-      tip: 'Untouchable until you move',
+      tip: 'Неуязвимость действует до первого движения',
     });
     expect(statusChip({ kind: 'untargetable', until: 16 }, 13).sub).toBe('3s');
   });
