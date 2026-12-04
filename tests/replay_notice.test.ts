@@ -22,15 +22,15 @@ describe('the replay refusal', () => {
   });
 
   it('says a record is gone when there is none', () => {
-    expect(replayRefusal(null, server, here).text).toMatch(/gone/);
+    expect(replayRefusal(null, server, here).text).toMatch(/недоступен/);
     expect(replayRefusal({}, server, here).text).toMatch(/gone/);
   });
 
   it('says a record is older when the server would refuse it too', () => {
     const old = { version: REPLAY_VERSION - 1, content: 'deadbeef' };
     const r = replayRefusal(old, server, here);
-    expect(r.title).toBe('Replay unavailable');
-    expect(r.text).toMatch(/older version/);
+    expect(r.title).toBe('Повтор недоступен');
+    expect(r.text).toMatch(/старой версии/);
     // Without a server to ask, the record gets the same benefit of nothing.
     expect(replayRefusal(old, null, here).text).toMatch(/older version/);
   });
@@ -39,8 +39,8 @@ describe('the replay refusal', () => {
     const fresh = { version: REPLAY_VERSION, content: 'c0ffee00' };
     const newer = { version: REPLAY_VERSION, content: 'c0ffee00' };
     const r = replayRefusal(fresh, newer, here);
-    expect(r.title).toBe('This page is out of date');
-    expect(r.text).toMatch(/Reload the page/);
+    expect(r.title).toBe('Игра обновилась');
+    expect(r.text).toMatch(/Обновите страницу/);
     // A server past this page's version says the same, whatever the record.
     const later = replayRefusal(
       { version: REPLAY_VERSION + 1, content: 'x' },
