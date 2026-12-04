@@ -13,7 +13,7 @@ import { intoLight } from '../sim/royale/return_pick';
 import { RESPAWN_S } from '../sim/royale/types';
 import { burrTarget } from './royale_burr';
 import type { ScreenBox } from './royale_layout';
-import { TOUCH_BAR_EDGE_PX, TOUCH_BAR_LEFT_W_PX } from './touch_bar';
+import { TOUCH_BAR_LEFT_INSET_PX, TOUCH_BAR_LEFT_W_PX } from './touch_bar';
 
 // Seconds after the fall the globe rises: the body is seen to fall first.
 export const RETURN_GLOBE_AFTER_S = 1;
@@ -149,13 +149,13 @@ export const RETURN_WASH_BAR_GAP_PX = 8;
 // area `safeLeft` wide: past the bar when it stands at the left.
 export function returnWashLeftPx(barLeft: boolean, safeLeft = 0): number {
   if (!barLeft) return 0;
-  return safeLeft + 92 + TOUCH_BAR_LEFT_W_PX + RETURN_WASH_BAR_GAP_PX;
+  return safeLeft + TOUCH_BAR_LEFT_INSET_PX + TOUCH_BAR_LEFT_W_PX + RETURN_WASH_BAR_GAP_PX;
 }
 
 // The same as CSS, the safe area as the stage gives it (game/match_stage.ts).
 export function returnWashLeftCss(): string {
-  const past = TOUCH_BAR_LEFT_W_PX + RETURN_WASH_BAR_GAP_PX;
-  return `calc(${past + 92}px + var(--safe-left, env(safe-area-inset-left, 0px)))`;
+  const past = TOUCH_BAR_LEFT_INSET_PX + TOUCH_BAR_LEFT_W_PX + RETURN_WASH_BAR_GAP_PX;
+  return `calc(${past}px + var(--safe-left, env(safe-area-inset-left, 0px)))`;
 }
 
 // The column's box on a phone `width` by `height`: from its left edge to
