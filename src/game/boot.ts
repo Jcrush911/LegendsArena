@@ -840,7 +840,7 @@ export function startPresentation(
           onToggleMenu: () => inputHandlers.onToggleMenu(),
           onRecenterCamera: () => inputHandlers.onRecenterCamera(),
         },
-        { side: thumbControls ? 'left' : 'right' },
+        { side: coarsePointer ? 'left' : 'right' },
       )
     : null;
 
