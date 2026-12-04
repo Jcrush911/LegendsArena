@@ -1,11 +1,6 @@
-// Walking with the arrow keys, for a player whose hands stay on the
-// keyboard. W A S D are spells, the attack-move, the stop and a sigil here,
-// so the arrows are the keys that walk: held, they keep the champion going
-// the way they point on screen, up being up whatever the camera shows. The
-// walk is the click's own move order, toward the ground a little ahead of
-// the champion on screen, given again every KEY_WALK_REPEAT_S while held so
-// it keeps leading; letting every arrow go stops. Pure: the keys as the
-// browser names them, wall seconds, and screen points.
+// WASD and the arrow keys both move the champion. Held keys keep issuing
+// short move orders in the chosen screen direction; releasing the last key
+// ends that movement. Ability and action keys are mapped separately in input.ts.
 
 export interface ScreenDir {
   x: number;
@@ -14,6 +9,10 @@ export interface ScreenDir {
 
 // Screen directions, y down as the page's.
 const ARROW_DIRS: Readonly<Record<string, ScreenDir>> = {
+  w: { x: 0, y: -1 },
+  s: { x: 0, y: 1 },
+  a: { x: -1, y: 0 },
+  d: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },
   ArrowLeft: { x: -1, y: 0 },
@@ -69,8 +68,8 @@ export class KeyWalk {
   }
 
   // What to order at `now` (seconds), called every frame: a walk the
-  // moment the arrows change and again every KEY_WALK_REPEAT_S, one stop
-  // once they are all let go, else nothing.
+  // moment a direction changes and again every KEY_WALK_REPEAT_S, one stop
+  // once all movement keys are released, else nothing.
   step(now: number): KeyWalkStep {
     const dir = this.dir();
     if (!dir) {
