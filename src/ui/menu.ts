@@ -237,16 +237,45 @@ const CSS = `
   color: #d8c9a0; font-size: 11px; text-align: center; cursor: pointer;
 }
 .menu-sigil.picked { border-color: #d8b45a; background: #3d3312; }
-.menu-skins { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
-.menu-skin {
-  padding: 6px 10px 6px 26px; border-radius: 6px; border: 1px solid #28405e;
-  background: #0f1930; color: #c9d9ee; font-size: 11px; cursor: pointer;
-  position: relative;
+.menu-skins {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin: 8px 0 12px;
 }
-.menu-skin.picked { border-color: #6aa8e8; background: #1d3a63; }
-.menu-skin-swatch {
-  position: absolute; left: 7px; top: 50%; transform: translateY(-50%);
-  width: 13px; height: 13px; border-radius: 3px; border: 1px solid #0008;
+.menu-skin {
+  min-width: 0; padding: 7px 4px 6px; border-radius: 10px;
+  border: 1px solid rgba(201,168,74,.35); background: linear-gradient(180deg,#171d2b,#0b111d);
+  color: #c9d9ee; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 5px; position: relative; overflow: hidden;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.menu-skin:hover { transform: translateY(-2px); border-color: #c9a84a; }
+.menu-skin.picked {
+  border-color: #f0d27d; background: linear-gradient(180deg,#40351a,#171522);
+  box-shadow: 0 0 0 1px #e8c46c, 0 0 18px #d8b45a55;
+}
+.menu-skin-icon {
+  width: 42px; height: 42px; border-radius: 50%; position: relative; display: grid;
+  place-items: center; border: 2px solid #d7bd72; box-shadow: inset 0 0 0 3px #080d18, 0 3px 9px #0009;
+  background: radial-gradient(circle at 35% 28%,var(--skin-accent),var(--skin-body) 72%);
+}
+.menu-skin-icon:before {
+  content: ''; position: absolute; inset: 7px; border: 1px solid #fff9;
+  border-radius: 50%; transform: rotate(45deg); box-shadow: 0 0 8px var(--skin-accent);
+}
+.menu-skin-icon:after {
+  content: '✦'; color: #fff; font-size: 18px; line-height: 1;
+  text-shadow: 0 1px 5px #000, 0 0 8px var(--skin-accent);
+}
+.menu-skin-name {
+  width: 100%; font-size: 9px; font-weight: 800; line-height: 1.15;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.menu-skin.picked .menu-skin-name { color: #ffe7a5; }
+@media (max-width: 600px) {
+  .menu-skins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .menu-skin { padding: 6px 2px 5px; border-radius: 8px; }
+  .menu-skin-icon { width: 36px; height: 36px; }
+  .menu-skin-name { font-size: 8px; }
 }
 .menu-teams { display: flex; gap: 14px; font-size: 12px; margin-bottom: 6px; }
 .menu-team { flex: 1; }
@@ -981,13 +1010,18 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     skinRow.textContent = '';
     const list = championId ? (SKINS[championId] ?? []) : [];
     for (const [i, s] of list.entries()) {
-      const btn = el('button', 'menu-skin', t(s.name)) as HTMLButtonElement;
+      const btn = el('button', 'menu-skin') as HTMLButtonElement;
       btn.classList.toggle('picked', i === skinIndex);
-      const swatch = el('span', 'menu-skin-swatch');
       const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
       const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
-      swatch.style.background = `linear-gradient(135deg, ${body} 55%, ${accent} 55%)`;
-      btn.appendChild(swatch);
+      const icon = el('span', 'menu-skin-icon');
+      icon.style.setProperty('--skin-body', body);
+      icon.style.setProperty('--skin-accent', accent);
+      icon.setAttribute('aria-hidden', 'true');
+      const name = el('span', 'menu-skin-name', t(s.name));
+      btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
+      btn.setAttribute('title', t(s.name));
+      btn.append(icon, name);
       btn.addEventListener('click', () => {
         skinIndex = i;
         renderSkins();
