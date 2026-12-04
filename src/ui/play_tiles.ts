@@ -56,6 +56,11 @@ const CSS = `
    a button stand under the title. */
 .tile.tall .tile-body { padding: 74px 16px 16px; }
 .tile.tall h3 { font-size: 19px; letter-spacing: 2.2px; }
+.tile.t-ranked h3, .tile.t-practice h3 { width: 100%; text-align: center; }
+@media (min-width: 601px) and (max-width: 1200px) {
+  .tile.t-practice .tile-body { padding-left: 8px; padding-right: 8px; }
+  .tile.t-practice h3 { font-size: clamp(12px, 1.25vw, 15px); letter-spacing: 0.3px; white-space: nowrap; }
+}
 .tile.tall p { font-size: 12px; }
 .tile.tall .tile-cta { margin-top: 10px; padding: 7px 16px; font-size: 12.5px; }
 /* Both tall paintings carry their subject high, so a portrait crop keeps
