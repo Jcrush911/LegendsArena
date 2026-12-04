@@ -180,12 +180,12 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
   const root = h('div', 'fe-kit');
   const head = h('div', 'fe-kit-head');
   const headNum = h('span', '', '');
-  head.append(h('b', '', 'Kit envelope'), headNum);
+  head.append(h('b', '', t('Kit envelope')), headNum);
   const bar = h('div', 'fe-seg-bar');
   const segs = {} as Record<KitPart, HTMLElement>;
   for (const part of KIT_PARTS) {
     const seg = h('div', `fe-seg ${part.key}`, part.key);
-    seg.title = part.label;
+    seg.title = t(part.label);
     bar.append(seg);
     segs[part.key] = seg;
   }
@@ -196,7 +196,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
   for (const part of KIT_PARTS) {
     const item = h('span', '');
     const num = h('b', '', '');
-    item.append(h('i', part.key), `${part.label} `, num);
+    item.append(h('i', part.key), `${t(part.label)} `, num);
     legend.append(item);
     legendNums[part.key] = num;
   }
@@ -262,10 +262,10 @@ export function dialStopLabel(stop: DialStop): string {
 export function dialStopHint(stop: DialStop): string {
   switch (stop) {
     case 'envelope':
-      return 'The kit envelope is full: lighten another spell or the passive to make room.';
+      return t('The kit envelope is full: lighten another spell or the passive to make room.');
     case 'burst':
-      return 'This spell already deals what one cast may deal to a single target at rank 1.';
+      return t('This spell already deals what one cast may deal to a single target at rank 1.');
     case 'kit_burst':
-      return 'Q, W and E together already deal what the three basics may: lighten one of the others.';
+      return t('Q, W and E together already deal what the three basics may: lighten one of the others.');
   }
 }
