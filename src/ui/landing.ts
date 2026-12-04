@@ -716,15 +716,6 @@ export function showLanding(
     };
     navItem('Новости', openLandingNews);
     navItem('Рейтинг', () => ladder.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    const requireAccount = (): void => {
-      online.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      authControl.signIn();
-    };
-    navItem('Академия', requireAccount);
-    navItem('Кузница', requireAccount);
-    navItem('Галерея', requireAccount);
-    navItem('Герои', requireAccount);
-    navItem('Магазин', requireAccount);
     bar.right.appendChild(navLink('Аккаунты', '/accounts.html'));
     bar.right.appendChild(navLink('Discord', DISCORD));
     bar.right.appendChild(navLink('Конфиденциальность', PRIVACY));
