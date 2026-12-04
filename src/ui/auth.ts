@@ -8,6 +8,7 @@
 
 import { trackStep } from '../net/stats';
 import { buildDiscordEntry, type DiscordResult } from './discord_entry';
+import { buildYandexEntry, type YandexResult } from './yandex_entry';
 import { el, ensureMenuCss } from './menu';
 
 const CSS = `
