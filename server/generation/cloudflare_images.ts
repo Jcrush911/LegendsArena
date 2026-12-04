@@ -36,7 +36,7 @@ export class CloudflareImages implements GenerationProvider {
     this.now = options.now ?? Date.now;
   }
 
-  async generate2D(req: { prompt: string; image?: string; tPose?: boolean }): Promise<ProviderAsset> {
+  async generate2D(req: { prompt: string; image?: string | { data: Uint8Array; name: string }; tPose?: boolean }): Promise<ProviderAsset> {
     const response = await this.http(`${API}/${encodeURIComponent(this.accountId)}/ai/run/${MODEL}`, {
       method: 'POST',
       headers: {
