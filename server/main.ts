@@ -1988,6 +1988,19 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 401, { error: 'This needs an account.' });
         return;
       }
+      if (url.startsWith('/api/forge/') && !url.startsWith('/api/forge/asset/')) {
+        migrateCreations(forgeDeps, me.id, Date.now());
+        const embers = forgeStore.creditBalance(me.id);
+        if (embers < 20_000) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Кузня открывается при балансе 20 000 Эмберов.',
+            embers,
+            required: 20_000,
+          });
+          return;
+        }
+      }
       if (url === '/api/me') {
         sendJson(res, 200, describeSelf(me));
         return;
