@@ -346,7 +346,7 @@ export function showHome(
       { key: 'news', label: 'News', mark: isFresh(allNews(), Date.now()), open: showNews },
       { key: 'ladder', label: 'Ladder', open: () => showLadder() },
       { key: 'academy', label: 'Academy', open: () => showAcademy() },
-      { key: 'forge', label: 'Forge', open: showForge },
+      { key: 'forge', label: 'Кузня', open: showForge },
       { key: 'gallery', label: 'Gallery', open: () => showGallery() },
       {
         key: 'champions',
