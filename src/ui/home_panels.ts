@@ -16,6 +16,7 @@ import { MIN_RATED_GAMES, type Place, placeLine, WAY_LABELS } from './ladder_car
 import type { Way } from './ladder_page';
 import { el } from './menu';
 import { emblem } from './tier_emblem';
+import { t as tr } from './i18n';
 
 // The wire shape (server/home_page.ts).
 type Result = 'W' | 'L';
@@ -318,14 +319,14 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
   ensureCss();
   const root = el('section', 'home-panels');
   const you = panel('hp-you gold', o.name);
-  const ladder = panel('hp-ladder', 'The ladder');
-  const bots = panel('hp-bots', 'Top bots');
-  const forged = panel('hp-forged', 'Latest from the Forge');
+  const ladder = panel('hp-ladder', tr('The Ladder'));
+  const bots = panel('hp-bots', tr('Top bots'));
+  const forged = panel('hp-forged', tr('Latest from the Forge'));
   root.append(you.root, ladder.root, bots.root, forged.root);
 
   const renderYou = (page: HomePage): void => {
     const me = page.me;
-    you.sub.textContent = 'Your place';
+    you.sub.textContent = tr('Your place');
     setMore(you, 'Career', o.openCareer);
     you.body.textContent = '';
     const hand = me.places.hand;
@@ -382,7 +383,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
     if (cells.childElementCount > 0) you.body.append(cells);
     else {
       you.body.append(
-        el('p', 'hp-empty', 'No online match yet. Play online to start your career.'),
+        el('p', 'hp-empty', tr('No online match yet. Play online to start your career.')),
       );
     }
 
@@ -461,14 +462,14 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
   const renderForged = (page: HomePage): void => {
     forged.body.textContent = '';
     if (page.forged.length === 0) {
-      forged.sub.textContent = 'Champions sealed in the Forge';
+      forged.sub.textContent = tr('Champions sealed in the Forge');
       setMore(forged, 'Forge', o.openForge);
       forged.body.append(
-        el('p', 'hp-empty', 'Nothing forged yet. Build a champion in the Forge and seal it.'),
+        el('p', 'hp-empty', tr('Nothing forged yet. Build a champion in the Forge and seal it.')),
       );
       return;
     }
-    forged.sub.textContent = 'The newest champions sealed, from every creator';
+    forged.sub.textContent = tr('The newest champions sealed, from every creator');
     setMore(forged, 'Gallery', () => o.openGallery());
     const cards = el('div', 'hp-cards');
     for (const f of page.forged) {
@@ -484,7 +485,7 @@ export function buildHomePanels(o: HomePanelsOptions): HomePanels {
       } else {
         card.append(el('div', 'hp-mono', (f.name[0] ?? '?').toUpperCase()));
       }
-      if (f.mine) card.append(el('span', 'hp-mine', 'Yours'));
+      if (f.mine) card.append(el('span', 'hp-mine', tr('Yours')));
       card.append(el('span', 'hp-likes', `${f.likes} ${f.likes === 1 ? 'like' : 'likes'}`));
       const body = el('div', 'hp-card-body');
       const meta = el('div', 'hp-card-meta');
