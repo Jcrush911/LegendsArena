@@ -16,6 +16,9 @@
 // rising arc of every bout, the bushels, the prize) is pinned beside them,
 // for the bouts between the first and the Final.
 //
+// A new champion in the roster changes the pool these house bots are dealt from, so the
+// captured outcomes move with that content change without moving the shared engine version.
+
 // A red run means a kind's bout no longer plays the bout it recorded, and
 // kept bout replays would play another one. Either the change is wrong, or
 // it is meant: then the right version moves first (the kind's `version`
