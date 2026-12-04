@@ -41,11 +41,15 @@ export interface Place {
 export type Places = Record<'hand' | 'bot' | 'arena' | 'forge', Place>;
 
 export const WAY_LABELS: Readonly<Record<keyof Places, string>> = {
-  hand: 'By hand',
-  bot: 'Bots, live',
-  arena: 'Arena',
-  forge: 'Forge',
+  hand: 'Обычная игра',
+  bot: 'Боты, онлайн',
+  arena: 'Арена',
+  forge: 'Кузница',
 };
+
+function tierRu(name: string): string {
+  return ({ Recruit: 'Новичок', Regular: 'Боец', Veteran: 'Ветеран', Elite: 'Элита', Legend: 'Легенда' } as Record<string, string>)[name] ?? name;
+}
 
 export const MIN_RATED_GAMES = 3;
 
@@ -53,19 +57,19 @@ export const MIN_RATED_GAMES = 3;
 // where the line stands alone.
 export function placeLine(p: Place, way?: keyof Places): string {
   if (p.placed && p.rank !== null) {
-    return `Rank ${p.rank} of ${p.total}${way ? `, ${WAY_LABELS[way].toLowerCase()}` : ''}`;
+    return `Место ${p.rank} из ${p.total}${way ? `, ${WAY_LABELS[way].toLowerCase()}` : ''}`;
   }
-  if (p.games > 0) return `Placement: ${p.games} of ${MIN_RATED_GAMES} rated matches`;
-  return 'Unplaced: three rated matches place you.';
+  if (p.games > 0) return `Для определения места: ${p.games} из ${MIN_RATED_GAMES} рейтинговых матчей`;
+  return 'Место появится после трёх рейтинговых матчей.';
 }
 
 export function buildLadderCard(onOpen: () => void): HTMLElement {
   ensureCss();
   const box = el('div', 'lc');
   const main = el('div', 'lc-main');
-  main.append(el('span', 'lc-tier', 'Loading your place...'));
+  main.append(el('span', 'lc-tier', 'Загрузка вашего места…'));
   const ways = el('div', 'lc-ways');
-  const open = el('button', 'menu-btn primary', 'Open the ladder');
+  const open = el('button', 'menu-btn primary', 'Открыть рейтинг');
   open.addEventListener('click', onOpen);
   box.append(main, ways, open);
 
@@ -74,7 +78,7 @@ export function buildLadderCard(onOpen: () => void): HTMLElement {
     .then((places) => {
       main.textContent = '';
       if (!places) {
-        main.append(el('span', 'lc-rank', 'Ladder unavailable: the game server is not reachable.'));
+        main.append(el('span', 'lc-rank', 'Рейтинг недоступен: нет связи с игровым сервером.'));
         return;
       }
       const hand = places.hand;
@@ -85,11 +89,11 @@ export function buildLadderCard(onOpen: () => void): HTMLElement {
       const next = nextTier(hand.rating);
       rating.append(
         document.createTextNode(
-          next ? `, ${next.min - hand.rating} to ${next.name}` : ', the top tier',
+          next ? `, ${next.min - hand.rating} до ${tierRu(next.name)}` : ', высший ранг',
         ),
       );
       text.append(
-        el('div', 'lc-tier', tier.name),
+        el('div', 'lc-tier', tierRu(tier.name)),
         rating,
         el('div', 'lc-rank', placeLine(hand, 'hand')),
       );
@@ -101,7 +105,7 @@ export function buildLadderCard(onOpen: () => void): HTMLElement {
         line.append(
           emblem(tierOf(p.rating), 18),
           el('b', '', WAY_LABELS[way]),
-          el('span', '', `${tierOf(p.rating).name} ${p.rating}, ${placeLine(p).toLowerCase()}`),
+          el('span', '', `${tierRu(tierOf(p.rating).name)} ${p.rating}, ${placeLine(p).toLowerCase()}`),
         );
         ways.append(line);
       }
