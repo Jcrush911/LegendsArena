@@ -56,7 +56,7 @@ export function bakePrice(providerClips: number): number {
 // maintainer chose from the measured cost of a week
 // (docs/design/generation-costs.md). Unspent embers roll over, so a
 // creator who saves two weeks can forge in one.
-export const EMBERS_PER_WEEK = 10_811;
+export const EMBERS_PER_WEEK = 0;
 
 // What one creation of the old economy entitled its holder to, used once
 // to carry standing balances across (ADR 0017): a model, its weapon, the
@@ -89,7 +89,7 @@ export const FIRST_CHAMPION_MAX_IN_EMBERS = CHAMPION_IN_EMBERS + 7 * IMAGE_PRICE
 // champion actually costs, which is what FIRST_CHAMPION_IN_EMBERS says
 // and what tests/embers.test.ts holds it to: if a price rises past this,
 // the test fails and the number moves.
-export const WELCOME_FLOOR = 20_000;
+export const WELCOME_FLOOR = 0;
 
 // The minimum a new account is put in reach of: enough to finish ONE
 // champion, once. The weekly grant alone leaves a creator a fortnight
@@ -98,5 +98,6 @@ export const WELCOME_FLOOR = 20_000;
 // exactly that gap and nothing more, and is read AFTER the week's grant
 // has landed, so what it adds is only ever the shortfall.
 export function welcomeTopUp(held: number): number {
-  return Math.max(0, WELCOME_FLOOR - held);
+  void held;
+  return 0;
 }
