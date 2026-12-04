@@ -1116,6 +1116,13 @@ const RU: Record<string, string> = {
   "Settings": "Настройки",
   "Free this week": "Бесплатно на этой неделе",
   "Locked": "Заблокирован",
+  "Opening": "Открытие тайника",
+  "OUT": "ВЫБЫЛ",
+  "Finished items, built from two components": "Готовые предметы из двух компонентов",
+  "Legendary upgrades, built from a finished item": "Легендарные улучшения на основе готовых предметов",
+  "Buy it earlier": "Купить раньше",
+  "Buy it later": "Купить позже",
+  "Drop it from the build": "Убрать из сборки",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
