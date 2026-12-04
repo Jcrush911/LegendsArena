@@ -2960,10 +2960,10 @@ export function openForgeEditor(container: HTMLElement): () => void {
     const tplRow = el('label', 'fe-field');
     tplRow.append(el('span', 'fe-field-label', t('template')));
     const tplSelect = el('select', 'fe-select') as HTMLSelectElement;
-    for (const t of PASSIVE_TEMPLATE_LIST) {
+    for (const template of PASSIVE_TEMPLATE_LIST) {
       const opt = document.createElement('option');
-      opt.value = t.id;
-      opt.textContent = `${t(t.id)}: ${t(t.summary)}`;
+      opt.value = template.id;
+      opt.textContent = `${t(template.id)}: ${t(template.summary)}`;
       tplSelect.append(opt);
     }
     tplSelect.value = current.passive.template;
