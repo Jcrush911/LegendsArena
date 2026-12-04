@@ -203,7 +203,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
   const burstTitle = h('div', 'fe-burst-title');
   burstTitle.append(
     h('b', '', 'Burst'),
-    h('span', '', `one cast on one fresh target of ${BURST_REF.hp} health, rank 1`),
+    h('span', '', `одно применение по новой цели с ${BURST_REF.hp} ед. здоровья на 1-м уровне`),
   );
   const chips = h('div', 'fe-burst');
   const spellChips = {} as Record<AbilityKey, BurstChip>;
@@ -237,7 +237,7 @@ export function kitOverview(): LiveView<ForgedChampionDef> {
       }
       const room = cap - spend;
       free.textContent =
-        room >= 0.5 && (100 * room) / scale >= 10 ? `${Math.round(room)} free` : '';
+        room >= 0.5 && (100 * room) / scale >= 10 ? `${Math.round(room)} свободно` : '';
       const burst = burstOf(def);
       for (const key of SPELL_KEYS)
         setBurst(spellChips[key], burst.abilities[key], burstCapOf(key));
