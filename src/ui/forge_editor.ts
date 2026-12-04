@@ -2056,7 +2056,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     splash.append(el('h3', '', t('Step 1: splash art')));
     if (sealed) {
       splash.append(
-        el('div', 'fe-lead', 'This champion is sealed: its art is final. Admire it below.'),
+        el('div', 'fe-lead', t('This champion is sealed: its art is final. Admire it below.')),
       );
     } else {
       splash.append(
@@ -2321,7 +2321,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     // the picture (Step 2, above) or overrule it. Nothing was spent.
     if (refusedReference !== null) {
       const said = el('div', 'fe-panel fe-refusal');
-      said.append(el('div', 'fe-lead', `Your reference was read first: ${refusedReference}`));
+      said.append(el('div', 'fe-lead', t('Your reference was read first: {reference}').replace('{reference}', refusedReference)));
       said.append(
         el(
           'div',
@@ -2461,7 +2461,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
         }
       } else {
         animPanel.append(
-          el('div', 'fe-desc', 'Loading the animation catalog... if it stays empty, reload.'),
+          el('div', 'fe-desc', t('Loading the animation catalog... if it stays empty, reload.')),
         );
       }
       // The bottom actions, spaced as their own row: the first pass
@@ -2813,7 +2813,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       });
       col.append(slot);
       if (key !== 'P' && !sealed) {
-        const gen = el('button', 'fe-mini fe-slot-gen', 'Icon') as HTMLButtonElement;
+        const gen = el('button', 'fe-mini fe-slot-gen', t('Icon')) as HTMLButtonElement;
         gen.disabled = generating !== null;
         gen.title = chosenIcon
           ? t('Generate another icon for this spell')
@@ -2871,7 +2871,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
       const chosenIcon = chosenOf(kind);
       const has = artCandidates.some((c) => c.kind === kind) || generating === kind;
       const iconRow = el('div', 'fe-iconrow');
-      iconRow.append(el('span', 'fe-field-label', `${spellSlot} icon`));
+      iconRow.append(el('span', 'fe-field-label', `${spellSlot} ${t('icon')}`));
       if (chosenIcon) {
         const small = document.createElement('img');
         small.src = assetUrl(chosenIcon.path);
