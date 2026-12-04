@@ -24,7 +24,7 @@ describe('the ladder on the landing', () => {
 
   it('speaks to a fresh server rather than counting to zero', () => {
     expect(ladderLead({ total: 0 })).toBe(
-      'Nobody is on it yet. The first name here could be yours.',
+      'Пока здесь никого нет. Первым в рейтинге можете стать вы.',
     );
   });
 
