@@ -909,7 +909,7 @@ export function showLanding(
         latest.at !== undefined && isPinned(latest, now)
           ? countdownText(latest.at, now)
           : dayText(latest.day);
-      words.append(el('small', '', `News · ${when}`), el('b', '', latest.title));
+      words.append(el('small', '', `${t('News')} · ${when}`), el('b', '', t(latest.title)));
       line.append(words, el('span', 'pg-news-go', '›'));
       line.addEventListener('click', () => {
         const host = el('div', 'pg-news-host');
