@@ -5,8 +5,8 @@ import { shopSections } from '../src/ui/shop_sections';
 describe('the shop sections', () => {
   it('shows the drinks right after the components, above the finished items', () => {
     const titles = shopSections().map((s) => s.title);
-    expect(titles[0]).toBe('Components');
-    expect(titles[1]).toMatch(/^Drinks/);
+    expect(titles[0]).toBe('Компоненты');
+    expect(titles[1]).toMatch(/^Зелья/);
     expect(shopSections()[1]?.items).toEqual(CONSUMABLE_LIST);
   });
 
