@@ -146,10 +146,10 @@ describe('a Rising come up or fallen', () => {
 
   it('calls the Warden in its recorded line and the others in words', () => {
     expect(risenCalls(['warden'])).toEqual([
-      expect.objectContaining({ text: 'The Warden has awoken', voice: 'warden_awoken' }),
+      expect.objectContaining({ text: 'Страж пробудился', voice: 'warden_awoken' }),
     ]);
     const [c] = risenCalls(['pyrefang']);
-    expect(c).toMatchObject({ text: 'The Pyrefang has risen' });
+    expect(c).toMatchObject({ text: 'Пламенный клык появился' });
     expect(c?.voice).toBeUndefined();
   });
 });
@@ -157,9 +157,9 @@ describe('a Rising come up or fallen', () => {
 describe('the calls of the notes', () => {
   it('calls a batch of Risings once, 30 s ahead', () => {
     expect(risingCallText(['pyrefang', 'voidmaul'], 30)).toBe(
-      'The Pyrefang and the Voidmaul rise in 0:30',
+      'Пламенный клык и Пустотный молот появятся · 0:30',
     );
-    expect(risingCallText(['warden'], 29.2)).toBe('The Warden rises in the light in 0:30');
+    expect(risingCallText(['warden'], 29.2)).toBe('Страж появится на свету · 0:30');
     const notes = royaleNotes([
       { e: 'royale_rising', kind: 'pyrefang', at: [0, 80, 0], risesAt: 190 },
       { e: 'royale_rising', kind: 'voidmaul', at: [0, 80, 0], risesAt: 190 },
@@ -184,12 +184,12 @@ describe('the calls of the notes', () => {
     ]);
     expect(notes[0]).toMatchObject({ kind: 'mark', name: 'Kestrel' });
     expect(huntedCalls(notes, 1, 300, names).map((c) => c.text)).toEqual([
-      'Kestrel is the Lodestar',
-      'seat4 holds the Wrath',
+      'Kestrel — Путеводная звезда',
+      'seat4 владеет Гневом',
       'Wren is Ablaze',
       'Moss took the Rising',
-      'The Wrath has passed to Ivo',
-      'The Wrath is lost',
+      'Гнев перешёл к Ivo',
+      'Гнев потерян',
       'Ash snuffed out Wren',
     ]);
   });
@@ -203,8 +203,8 @@ describe('the calls of the notes', () => {
     ]);
     const calls = huntedCalls(notes, 1, 300, names);
     expect(calls.map((c) => c.text)).toEqual([
-      'You are the Lodestar: every globe shows you',
-      'The Wrath is yours',
+      'Вы — Путеводная звезда: вас видно на каждой сфере',
+      'Гнев теперь у вас',
     ]);
     expect(calls.every((c) => c.voice === undefined)).toBe(true);
   });
@@ -226,7 +226,7 @@ describe('the news from afar', () => {
   });
 
   it('turns a far call into one quiet line of the feed, its words and color kept', () => {
-    const call = { text: 'Wren is the Lodestar', color: '#ffd86a', sfx: 'chime' as const };
+    const call = { text: 'Wren — Путеводная звезда', color: '#ffd86a', sfx: 'chime' as const };
     expect(newsCall(call, true)).toBe(call);
     expect(newsCall(call, false)).toEqual({ text: call.text, color: call.color, feed: true });
   });
@@ -256,7 +256,7 @@ describe('the news from afar', () => {
       ['Wren is Ablaze', true, null],
       ['Moss took the Rising', true, null],
       // The Wrath is the Warden's news, said wherever it is.
-      ['Ivo holds the Wrath', false, 'gong'],
+      ['Ivo владеет Гневом', false, 'gong'],
       ['Ash snuffed out Wren', true, null],
     ]);
     const near = huntedCalls(notes, 1, 300, names, (id) => id === 7 || id === 3);
