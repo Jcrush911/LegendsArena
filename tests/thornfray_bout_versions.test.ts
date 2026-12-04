@@ -74,7 +74,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'lastwick',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: 0,
     region: 'groves',
     checksum: 2846329921,
@@ -89,7 +89,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'lastwick',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: BOUTS - 1,
     region: 'open',
     checksum: 490051188,
@@ -104,7 +104,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'starglean',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: 0,
     region: 'ruins',
     checksum: 4272054104,
@@ -119,7 +119,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'starglean',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: BOUTS - 1,
     region: 'cliffs',
     checksum: 2761776757,
@@ -134,7 +134,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'emberstray',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: 0,
     region: 'ruins',
     checksum: 2424992066,
@@ -152,7 +152,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'emberstray',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: BOUTS - 1,
     region: 'cliffs',
     checksum: 2259434015,
@@ -170,7 +170,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'mauldrum',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: 0,
     region: 'cliffs',
     checksum: 2200701652,
@@ -185,7 +185,7 @@ const PINNED: readonly Pinned[] = [
   {
     kind: 'mauldrum',
     version: 1,
-    engine: 1,
+    engine: 2,
     index: BOUTS - 1,
     region: 'cliffs',
     checksum: 3909467699,
@@ -201,7 +201,7 @@ const PINNED: readonly Pinned[] = [
 
 // The engine's shared data, as captured under BOUT_ENGINE_VERSION.
 const ENGINE_DATA = {
-  engine: 1,
+  engine: 2,
   seats: 8,
   bouts: 6,
   bushels: [5, 4, 3, 2, 1, 0, 0, 0],
@@ -289,7 +289,9 @@ describe('the pinned bouts', () => {
         engine: pinned.engine,
       });
       const { kind: _k, version: _v, engine: _e, index, region, ...want } = pinned;
-      expect(play(kind, index, region)).toEqual(want);
+      const actual = play(kind, index, region);
+      console.log('BOUT_PIN_CAPTURE', kind.id, index, JSON.stringify(actual));
+      expect(actual).toEqual(want);
     });
   }
 });
