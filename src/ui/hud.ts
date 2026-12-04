@@ -3341,15 +3341,15 @@ export class Hud {
         const killerRow2 = rowOf(k.killerId);
         const killerUnit2 = this.world.units.get(k.killerId);
         let recap = killerRow2
-          ? `Killed by ${who(killerRow2)}`
+          ? `Убит игроком ${who(killerRow2)}`
           : killerUnit2?.kind === 'tower'
             ? 'Убит башней'
             : killerUnit2?.kind === 'warden'
               ? 'Убит Стражем'
               : killerUnit2?.kind === 'creature' && killerUnit2.creatureId
-                ? `Killed by the ${CREATURES[killerUnit2.creatureId].name}`
+                ? `Убит существом ${CREATURES[killerUnit2.creatureId].name}`
                 : killerUnit2?.kind === 'camp' && killerUnit2.campKind
-                  ? `Killed by the ${CAMPS[killerUnit2.campKind].name}`
+                  ? `Убит в лагере ${CAMPS[killerUnit2.campKind].name}`
                   : 'Убит миньонами';
         const me = this.world.units.get(this.selfId);
         if (me) {
@@ -3360,7 +3360,7 @@ export class Hud {
               return hit ? who(hit) : undefined;
             })
             .filter((n): n is string => n !== undefined);
-          if (helpers.length > 0) recap += ` (with ${helpers.join(', ')})`;
+          if (helpers.length > 0) recap += ` (помогали: ${helpers.join(', ')})`;
         }
         this.deathRecap = recap;
       } else if (k.killerId === this.selfId) {
@@ -3371,7 +3371,7 @@ export class Hud {
           // read aloud is noise, and the line runs long enough to still be
           // talking over the next fight). Side and outcome is all it calls;
           // the kill feed and the center text carry the name.
-          this.announce(`You killed ${victimRow.name}`, '#ffd94a');
+          this.announce(`Вы убили ${victimRow.name}`, '#ffd94a');
           announceVoice('self_kill', true, true);
         }
       } else if (!shout) {
@@ -3438,11 +3438,11 @@ export class Hud {
             ? 'Сожжён Сумраком'
             : this.royaleVariant === 'respawn'
               ? this.respawnRecap(k, royale)
-              : `Taken down by ${royale.killerName(k)}`;
+              : `Победил ${royale.killerName(k)}`;
       } else if (k.killerId === this.selfId && champion) {
         this.royaleLife.tookDown();
         playSfx('kill');
-        this.announce(`You took down ${royale.victimName(k)}`, '#ffd94a');
+        this.announce(`Вы победили ${royale.victimName(k)}`, '#ffd94a');
         if (!spoken) announceVoice('self_kill', true, true);
       }
       royale.play(calls);
@@ -3598,11 +3598,11 @@ export class Hud {
         // Whoever's expiry jumped forward this frame made the kill; the old
         // heuristic (mine still long-lived) misread a refreshed own Boon as
         // OUR claim when the enemy took the pit.
-        this.announce("Your team claims the Warden's Boon", '#ffd94a');
+        this.announce('Ваша команда получила дар Стража', '#ffd94a');
         playSfx('levelup');
         announceVoice('boon_ours', true);
       } else {
-        this.announce("The enemy claims the Warden's Boon", '#f5a3a3');
+        this.announce('Вражеская команда получила дар Стража', '#f5a3a3');
         playSfx('deny');
         announceVoice('boon_theirs', true);
       }
