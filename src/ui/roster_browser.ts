@@ -143,7 +143,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  if (text !== undefined) e.textContent = text;
+  if (text !== undefined) e.textContent = t(text);
   return e;
 }
 
