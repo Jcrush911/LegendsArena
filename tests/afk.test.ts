@@ -72,7 +72,7 @@ describe('the AFK sweep of a 5v5', () => {
 describe('the AFK warning on screen', () => {
   it('names the seconds left and the way to keep the seat', () => {
     expect(afkWarnLine(30)).toBe(
-      'Still there? Give any order within 30 s or a bot takes your champion over.',
+      'Вы здесь? Отдайте любую команду в течение 30 с, иначе бот возьмёт управление вашим героем.',
     );
   });
 
