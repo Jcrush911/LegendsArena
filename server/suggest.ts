@@ -185,10 +185,9 @@ function rules(): string {
     '"passive": { "template": id, "params": {..}, "name": string, "flavor": string }, "abilities": ' +
     '{ "Q": Ability, "W": Ability, "E": Ability, "R": Ability } }. "comment" is one ' +
     'or two plain sentences to the creator about what you proposed or changed. ' +
-    'Spell names must be original English, no borrowed game IP. Compact JSON: no ' +
-    'indentation, no line breaks. The creator may write in any language: answer them in ' +
-    'their own language inside "comment", but every name (the passive and the four ' +
-    'spells) is plain English, like every other champion in the game.';
+    'All player-facing text must be in Russian: the comment, champion ability names, ' +
+    'passive name and flavor lines. Use original Russian names, no borrowed game IP. ' +
+    'Compact JSON: no indentation, no line breaks.';
   const bounds = `Numeric bounds per ability field: ${JSON.stringify(ABILITY_BOUNDS)} (cooldown uses basicCooldown for Q W E and ultCooldown for R).`;
   return [
     intro,
@@ -433,10 +432,8 @@ export function imageMediaType(
   return 'image/png';
 }
 
-// Names and flavor lines the game cannot show: anything outside plain
-// printable ASCII is not the English the roster speaks (ADR 0004),
-// whatever language the creator wrote in. Plain words in another
-// language slip through here; the prompt carries that rule.
+// Names and flavor lines must be readable Unicode text. Russian is the
+// player-facing language; the prompt asks the model to answer in Russian.
 function foreignNames(s: Suggestion): string[] {
   const a = s.abilities ?? ({} as Suggestion['abilities']);
   const texts = [
@@ -577,12 +574,12 @@ export async function suggestKit(
     }
     const foreign = foreignNames(suggestion);
     if (foreign.length > 0) {
-      lastErrors = [`names not in English: ${foreign.join(', ')}`];
+      lastErrors = [`invalid player-facing text: ${foreign.join(', ')}`];
       retry(
-        `These names or flavor lines are not plain English: ${foreign.join(', ')}. Rewrite ` +
-          'them in English (ASCII letters only), keep everything else, and answer with ONLY ' +
+        `These names or flavor lines contain unsupported characters: ${foreign.join(', ')}. ` +
+          'Rewrite them as readable Russian text, keep everything else, and answer with ONLY ' +
           'the JSON object.',
-        'The names were not English, asking again',
+        'The names were not readable, asking again',
       );
       continue;
     }
