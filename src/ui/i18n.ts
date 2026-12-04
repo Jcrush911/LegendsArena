@@ -1632,5 +1632,23 @@ export function t(value: string): string {
   const foreign = value.match(/^invalid player-facing text: (.*)$/);
   if (foreign) return `В тексте обнаружены недопустимые символы: ${foreign[1]}.`;
 
+  const weeklyCost = value.match(/^this costs (\\d+) embers and you have (\\d+); the grant refills weekly$/);
+  if (weeklyCost) return `Стоимость: ${weeklyCost[1]} Эмберов. Ваш баланс: ${weeklyCost[2]} Эмберов. Пополнение по правилам сервера.`;
+
+  const cap = value.match(/^draft cap reached \\((\\d+)\\); delete one first$/);
+  if (cap) return `Достигнут лимит черновиков (${cap[1]}). Сначала удалите один из них.`;
+
+  const animation = value.match(/^unknown (.*) animation: pick one from the catalog$/);
+  if (animation) return `Анимация «${animation[1]}» не найдена. Выберите вариант из каталога.`;
+
+  const rejected = value.match(/^(draft|reforge) rejected: (.*)$/);
+  if (rejected) return `${rejected[1] === 'draft' ? 'Черновик отклонён' : 'Изменения героя отклонены'}: ${rejected[2]}`;
+
+  const blocked = value.match(/^pick different words: '(.+)' cannot be on a card$/);
+  if (blocked) return `Выберите другие слова: «${blocked[1]}» нельзя использовать на карточке героя.`;
+
+  const draftId = value.match(/^draft id must match (.+)$/);
+  if (draftId) return `Идентификатор черновика должен соответствовать формату: ${draftId[1]}.`;
+
   return value;
 }
