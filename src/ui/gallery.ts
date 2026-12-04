@@ -204,14 +204,14 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
 
   const head = el('div', 'gal-head');
   const search = el('input', 'gal-search') as HTMLInputElement;
-  search.placeholder = 'Search name or creator';
-  const recentBtn = el('button', 'gal-btn on', 'Recent');
-  const popularBtn = el('button', 'gal-btn', 'Popular');
-  const back = el('button', 'gal-btn gal-back', 'Back');
+  search.placeholder = t('Search name or creator');
+  const recentBtn = el('button', 'gal-btn on', t('Recent'));
+  const popularBtn = el('button', 'gal-btn', t('Popular'));
+  const back = el('button', 'gal-btn gal-back', t('Back'));
   back.addEventListener('click', close);
   head.append(
-    el('h1', 'gal-title', 'The gallery'),
-    el('span', 'gal-sub', 'Every finalized champion, from every creator'),
+    el('h1', 'gal-title', t('The gallery')),
+    el('span', 'gal-sub', t('Every finalized champion, from every creator')),
     search,
     recentBtn,
     popularBtn,
@@ -231,7 +231,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     const role = el('div', 'gal-detail-role', def.role);
     role.style.color = ROLE_COLORS[def.role as ChampionRole] ?? '#c9d8ae';
     detail.appendChild(role);
-    detail.appendChild(el('p', 'gal-detail-creator', `Forged by ${entry.creator}`));
+    detail.appendChild(el('p', 'gal-detail-creator', `${t('Forged by')} ${entry.creator}`));
     detail.appendChild(el('p', 'gal-detail-blurb', def.tagline));
 
     const note = el('div', 'gal-note', '');
@@ -239,7 +239,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     const like = el(
       'button',
       `gal-btn${entry.likedByMe ? ' on' : ''}`,
-      `${entry.likedByMe ? 'Liked' : 'Like'} (${entry.likes})`,
+      `${t(entry.likedByMe ? 'Liked' : 'Like')} (${entry.likes})`,
     );
     like.addEventListener('click', () => {
       void api('/api/gallery/like', { id: entry.id, on: !entry.likedByMe }).then((r) => {
@@ -250,7 +250,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
         renderGrid();
       });
     });
-    const test = el('button', 'gal-btn', 'Test drive vs bots') as HTMLButtonElement;
+    const test = el('button', 'gal-btn', t('Test drive vs bots')) as HTMLButtonElement;
     test.addEventListener('click', () => {
       // The home screen owns the flow: it resolves into an offline
       // practice match with this definition (the Forge editor's path).
@@ -262,20 +262,18 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       // champion predates a rule tightening and plays nowhere until
       // reforged.
       test.disabled = true;
-      test.title = 'This champion no longer fits the Forge rules';
+      test.title = t('This champion no longer fits the Forge rules');
       const warn = el(
         'p',
         'gal-detail-blurb',
-        'Needs a reforge: the Forge rules tightened since this champion was sealed, so it ' +
-          'cannot enter a match. Unseal it in the Forge, retune it inside the envelopes and ' +
-          'under the burst caps, then seal it again to bring it back.',
+        t('Needs a reforge: the Forge rules tightened since this champion was sealed, so it cannot enter a match. Unseal it in the Forge, retune it inside the envelopes and under the burst caps, then seal it again to bring it back.'),
       );
       warn.style.color = '#e0a898';
       detail.appendChild(warn);
     }
     actions.append(like, test);
     if (entry.model) {
-      const workshop = el('button', 'gal-btn', 'Workshop view');
+      const workshop = el('button', 'gal-btn', t('Workshop view'));
       workshop.addEventListener('click', () => {
         openWorkshop(container, {
           id: entry.id,
@@ -299,7 +297,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       actions.append(workshop);
     }
     if (entry.mine) {
-      const listedBtn = el('button', 'gal-btn', entry.listed ? 'Listed' : 'Unlisted');
+      const listedBtn = el('button', 'gal-btn', t(entry.listed ? 'Listed' : 'Unlisted'));
       listedBtn.addEventListener('click', () => {
         void api('/api/gallery/visibility', { id: entry.id, listed: !entry.listed }).then((r) => {
           if (!r?.ok) return;
@@ -307,7 +305,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
           renderDetail(entry);
         });
       });
-      const sharedBtn = el('button', 'gal-btn', entry.shared ? 'Others may play it' : 'Only you');
+      const sharedBtn = el('button', 'gal-btn', t(entry.shared ? 'Others may play it' : 'Only you'));
       sharedBtn.addEventListener('click', () => {
         void api('/api/gallery/visibility', { id: entry.id, shared: !entry.shared }).then((r) => {
           if (!r?.ok) return;
@@ -322,15 +320,15 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     if (!entry.mine) {
       const row = el('div', 'gal-report-row');
       const reason = el('input', 'gal-search') as HTMLInputElement;
-      reason.placeholder = 'Report: say what is wrong';
-      const send = el('button', 'gal-btn', 'Report');
+      reason.placeholder = t('Report: say what is wrong');
+      const send = el('button', 'gal-btn', t('Report'));
       send.addEventListener('click', () => {
         void api('/api/gallery/report', { id: entry.id, reason: reason.value }).then((r) => {
           note.textContent = r?.ok
             ? r.takenDown === true
-              ? 'Reported; this champion is now down pending review.'
+              ? t('Reported; this champion is now down pending review.')
               : t('Reported. Thank you.')
-            : String(r?.error ?? 'Could not send the report.');
+            : t(String(r?.error ?? 'Could not send the report.'));
           if (r?.ok) reason.value = '';
         });
       });
@@ -361,7 +359,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
     cards.clear();
     if (entries.length === 0) {
       grid.appendChild(
-        el('div', 'gal-empty', 'Nothing here yet: finalized champions land in the gallery.'),
+        el('div', 'gal-empty', t('Nothing here yet: finalized champions land in the gallery.')),
       );
       return;
     }
@@ -379,7 +377,7 @@ export function openGallery(container: HTMLElement, opts: GalleryOptions = {}): 
       card.appendChild(el('div', 'gal-likes', `${entry.likes}`));
       const body = el('div', 'gal-card-body');
       body.appendChild(el('div', 'gal-card-name', entry.def.name));
-      body.appendChild(el('div', 'gal-card-meta', `${entry.def.role}, forged by ${entry.creator}`));
+      body.appendChild(el('div', 'gal-card-meta', `${t(entry.def.role)}, ${t('forged by')} ${entry.creator}`));
       card.appendChild(body);
       card.addEventListener('click', () => renderDetail(entry));
       cards.set(entry.id, card);
