@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { appNav } from '../game/nav';
+import { t } from './i18n';
 import { wheelPixels } from '../game/wheel_step';
 import {
   captureRestPose,
