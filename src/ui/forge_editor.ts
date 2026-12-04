@@ -1619,7 +1619,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
           }
           if (job.status === 'failed') {
             weaponForging = false;
-            status.textContent = `Не удалось создать оружие (${job.error ?? 'неизвестная ошибка'}). Ресурсы не потрачены.`;
+            status.textContent = `Не удалось создать оружие (${t(job.error ?? 'unknown error')}). Ресурсы не потрачены.`;
             renderMain();
             return;
           }
@@ -2321,7 +2321,7 @@ export function openForgeEditor(container: HTMLElement): () => void {
     // the picture (Step 2, above) or overrule it. Nothing was spent.
     if (refusedReference !== null) {
       const said = el('div', 'fe-panel fe-refusal');
-      said.append(el('div', 'fe-lead', t('Your reference was read first: {reference}').replace('{reference}', refusedReference)));
+      said.append(el('div', 'fe-lead', t('Your reference was read first: {reference}').replace('{reference}', t(refusedReference))));
       said.append(
         el(
           'div',
