@@ -49,7 +49,7 @@ const RU: Record<string, string> = {
   'Back to menu': 'В меню',
   Continue: 'Продолжить',
   Settings: 'Настройки',
-  Shop: 'Магазин',
+  Shop: 'Магазин кристаллов',
   'Close (P)': 'Закрыть (P)',
   'Scoreboard (Tab)': 'Таблица счёта (Tab)',
   'In queue': 'Поиск матча',
@@ -942,6 +942,20 @@ const RU: Record<string, string> = {
   "Bots: the Academy and the Arena": "Боты: Академия и Арена",
   "The Forge: build the eleventh champion": "Кузница: создайте одиннадцатого героя",
   "v0.1.0: Legends Arena is open": "Версия 0.1.0: Legends Arena открыта",
+  // Signed-in home dashboard.
+  "Top bots": "Лучшие боты",
+  "Latest from the Forge": "Новые герои из Кузницы",
+  "Your place": "Ваше место",
+  "Nobody has placed yet. ": "Пока никто не попал в рейтинг. ",
+  " rated matches place you.": " рейтинговых матчей — и вы попадёте в таблицу.",
+  "Champions sealed in the Forge": "Герои, завершённые в Кузнице",
+  "Nothing forged yet. Build a champion in the Forge and seal it.": "Пока героев нет. Создайте героя в Кузнице и завершите его.",
+  "The newest champions sealed, from every creator": "Последние завершённые герои всех авторов",
+  "Yours": "Ваш",
+  "Have a code?": "Есть код приглашения?",
+  "Join": "Присоединиться",
+  "account": "аккаунт",
+  "accounts": "аккаунтов",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
