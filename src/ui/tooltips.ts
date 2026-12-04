@@ -75,7 +75,11 @@ function showTooltip(el: HTMLElement, lines: () => readonly string[]): void {
   t.style.top = `${y}px`;
 }
 
-export function attachTooltip(el: HTMLElement, lines: () => readonly string[]): void {
+export function attachTooltip(
+  el: HTMLElement,
+  lines: () => readonly string[],
+  onLongPress?: () => void,
+): void {
   if (COARSE_POINTER) {
     // Touch: show while held, hide on lift, and never on the synthesized
     // mouse events a tap produces (no mouse listeners at all).
@@ -88,7 +92,10 @@ export function attachTooltip(el: HTMLElement, lines: () => readonly string[]): 
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'touch') return;
       if (timer !== null) clearTimeout(timer);
-      timer = setTimeout(() => showTooltip(el, lines), LONG_PRESS_MS);
+      timer = setTimeout(() => {
+        showTooltip(el, lines);
+        onLongPress?.();
+      }, LONG_PRESS_MS);
     });
     el.addEventListener('pointerup', clear);
     el.addEventListener('pointercancel', clear);
