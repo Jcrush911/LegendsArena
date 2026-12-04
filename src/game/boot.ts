@@ -456,8 +456,8 @@ export function startPresentation(
       const queued = pendingCast;
       pendingCast = null;
       tryCast(queued.key, queued.aim);
-      // Stop like the genre does: the walk was for the cast, not a move.
-      world.orderMove(selfId, at.x, at.z, at.y);
+      // Keep the player's movement intention: reaching cast range must not
+      // replace the move order with an implicit stop.
     }
   };
 
