@@ -156,14 +156,14 @@ describe('the dot on the bar', () => {
 
 describe('the words', () => {
   it('spell a day in full, off the string alone', () => {
-    expect(dayText('2026-09-11')).toBe('September 11, 2026');
-    expect(dayText('2026-01-05')).toBe('January 5, 2026');
+    expect(dayText('2026-09-11')).toBe('11 сентября 2026');
+    expect(dayText('2026-01-05')).toBe('5 января 2026');
   });
 
   it('count down in the coarsest unit that is not zero', () => {
-    expect(countdownText('2026-09-13T12:20:00Z', NOW)).toBe('in 20 min');
-    expect(countdownText('2026-09-13T15:00:00Z', NOW)).toBe('in 3 h');
-    expect(countdownText('2026-09-15T12:00:00Z', NOW)).toBe('in 2 days');
-    expect(countdownText('2026-09-13T11:00:00Z', NOW)).toBe('now');
+    expect(countdownText('2026-09-13T12:20:00Z', NOW)).toBe('через 20 мин.');
+    expect(countdownText('2026-09-13T15:00:00Z', NOW)).toBe('через 3 ч.');
+    expect(countdownText('2026-09-15T12:00:00Z', NOW)).toBe('через 2 дн.');
+    expect(countdownText('2026-09-13T11:00:00Z', NOW)).toBe('сейчас');
   });
 });
