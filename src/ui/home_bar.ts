@@ -53,6 +53,7 @@ export interface HomeSection {
   // The key ui/section_host.ts tracks, so the bar can light the one open.
   key: string;
   label: string;
+  description: string;
   // A dot beside the label: something new behind it (the news of the
   // week, src/ui/news.ts). Decided once, when the bar is built.
   mark?: boolean;
@@ -86,6 +87,8 @@ export function mountHomeBar(bar: Bar, o: HomeBarOptions): HomeBar {
   for (const s of o.sections) {
     const b = el('button', '', t(s.label));
     b.type = 'button';
+    b.title = s.description;
+    b.setAttribute('aria-label', `${t(s.label)}. ${s.description}`);
     if (s.mark) b.appendChild(el('i', 'pg-bar-dot'));
     b.addEventListener('click', s.open);
     bar.links.appendChild(b);
