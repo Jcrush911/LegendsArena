@@ -51,17 +51,17 @@ export function showThornfrayGathering(
   }
   const { root, card } = screen(container);
   card.classList.add('tf-gather');
-  const line = el('p', 'menu-sub tf-gather-line', 'Opening a gathering');
+  const line = el('p', 'menu-sub tf-gather-line', 'Собираем игроков…');
   const bar = el('div', 'menu-progress');
   bar.appendChild(el('i', ''));
-  const start = el('button', 'menu-btn primary', 'Start now') as HTMLButtonElement;
+  const start = el('button', 'menu-btn primary', 'Начать сейчас') as HTMLButtonElement;
   start.type = 'button';
   start.hidden = true;
   start.addEventListener('click', () => {
     start.disabled = true;
     opts.onStart();
   });
-  const cancel = el('button', 'menu-btn', 'Cancel') as HTMLButtonElement;
+  const cancel = el('button', 'menu-btn', 'Отмена') as HTMLButtonElement;
   cancel.type = 'button';
   cancel.addEventListener('click', opts.onCancel);
   const btns = el('div', 'tf-gather-btns');
