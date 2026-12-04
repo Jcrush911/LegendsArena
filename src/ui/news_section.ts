@@ -9,6 +9,7 @@ import { el } from './menu';
 import { allNews, countdownText, dayText, isPinned, orderNews } from './news';
 import type { NewsDestination, NewsEntry } from './news_entries';
 import { newsImageUrl } from './news_images';
+import { t } from './i18n';
 
 // The landing's own dress (ui/page.ts, ui/landing.ts): the painted
 // backdrop behind it (ui/home_backdrop.ts), dark cards edged in gold, the
@@ -132,11 +133,11 @@ function buildEntry(e: NewsEntry, now: number, o: NewsOptions): HTMLElement {
   } else {
     when.textContent = dayText(e.day);
   }
-  body.append(when, el('h2', '', e.title));
-  for (const p of e.body) body.appendChild(el('p', '', p));
+  body.append(when, el('h2', '', t(e.title)));
+  for (const p of e.body) body.appendChild(el('p', '', t(p)));
   if (e.link && o.onLink) {
     const to = e.link.to;
-    const b = el('button', 'nw-link', e.link.label);
+    const b = el('button', 'nw-link', t(e.link.label));
     b.type = 'button';
     b.addEventListener('click', () => o.onLink?.(to));
     body.appendChild(b);
@@ -151,11 +152,11 @@ export function openNews(container: HTMLElement, o: NewsOptions = {}): () => voi
   const root = el('div', 'nw');
   const inner = el('div', 'nw-inner');
   const head = el('div', 'nw-head');
-  const back = el('button', 'nw-back', 'Back');
+  const back = el('button', 'nw-back', t('Back'));
   back.type = 'button';
   head.append(
-    el('h1', 'nw-title', 'News'),
-    el('span', 'nw-sub', 'What changed on the server'),
+    el('h1', 'nw-title', t('News')),
+    el('span', 'nw-sub', t('What changed on the server')),
     back,
   );
   inner.appendChild(head);
