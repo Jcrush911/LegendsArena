@@ -167,7 +167,7 @@ describe('the calls of the notes', () => {
     const calls = huntedCalls(notes, 1, 160, names);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({
-      text: 'The Pyrefang and the Voidmaul rise in 0:30',
+      text: 'Пламенный клык и Пустотный молот появятся · 0:30',
       keep: true,
     });
   });
