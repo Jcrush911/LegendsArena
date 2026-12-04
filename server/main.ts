@@ -90,6 +90,7 @@ import { ConnectionLimiter } from './conn_limit';
 import { clearCookie, crossSiteRequest, parseCookies, serializeCookie } from './cookies';
 import { authorizeUrl, CALLBACK_PATH, DiscordOauth, discordConfigFromEnv } from './discord_oauth';
 import { DiscordFlows } from './discord_state';
+import { yandexAuthorizeUrl, YANDEX_CALLBACK_PATH, YandexOauth, yandexConfigFromEnv } from './yandex_oauth';
 import { displayOf, forgedMatchAssets, modelPointers, setForgedDisplay } from './display';
 import { chooseDropIn, type DropInCandidate, presenceOf } from './drop_in';
 import { clientAddress, edgeConfig, originAllowed } from './edge';
@@ -438,6 +439,11 @@ const discord = DISCORD ? new DiscordOauth(DISCORD) : null;
 // The anti-forgery states in flight. In memory only: a state is minutes
 // old and its owner is watching.
 const discordFlows = new DiscordFlows();
+// Yandex ID is an independent sign-in door; without both credentials the
+// button stays hidden and the rest of authentication is unchanged.
+const YANDEX = yandexConfigFromEnv(process.env, ORIGIN);
+const yandex = YANDEX ? new YandexOauth(YANDEX) : null;
+const yandexFlows = new DiscordFlows();
 // The Forge's own store (ADR 0011): SQLite for forged champions, the
 // creation ledger, and generation jobs; accounts stay in their JSON
 // registry and rows here reference their ids.
@@ -1873,6 +1879,71 @@ const server = http.createServer(async (req, res) => {
     // anybody, which is why it needs no session.
     if (url === '/api/discord/status') {
       sendJson(res, 200, { configured: DISCORD !== null });
+      return;
+    }
+
+    // --- entering through Yandex ID ---
+    if (url === '/api/yandex/start') {
+      if (!YANDEX) {
+        res.writeHead(302, { location: `${ORIGIN}/?yandex=off`, 'cache-control': 'no-store' });
+        res.end();
+        return;
+      }
+      const state = yandexFlows.start(Date.now());
+      res.writeHead(302, {
+        location: yandexAuthorizeUrl(YANDEX, state),
+        'cache-control': 'no-store',
+      });
+      res.end();
+      return;
+    }
+
+    if (url === YANDEX_CALLBACK_PATH) {
+      const q = new URLSearchParams((req.url ?? '').split('?')[1] ?? '');
+      const now = Date.now();
+      const land = (outcome: string): void => {
+        res.writeHead(302, {
+          location: `${ORIGIN}/?yandex=${outcome}`,
+          'cache-control': 'no-store',
+        });
+        res.end();
+      };
+      const flow = yandexFlows.take(q.get('state') ?? '', now);
+      const code = q.get('code') ?? '';
+      if (!yandex || !flow || !code || code.length > 512) {
+        land('failed');
+        return;
+      }
+      const identity = await yandex.exchange(code);
+      if (!identity) {
+        land('failed');
+        return;
+      }
+      const held = registry.findByYandexId(identity.id);
+      if (held) {
+        registry.touch(held.id, now);
+        openSession(res, req, held);
+        land('signedin');
+        return;
+      }
+      const guest = guestForRequest(req, now);
+      const created = registry.registerWithYandex(identity, now, guestClaim(guest));
+      if (!created.ok) {
+        land('failed');
+        return;
+      }
+      if (guest) {
+        guests.retire(guest.id);
+        addCookie(res, clearCookie(GUEST_COOKIE, { secure: cookieSecure(req) }));
+        matchmaker.renameMember(guest.id, created.value.id, now);
+      }
+      openSession(res, req, created.value);
+      land('created');
+      return;
+    }
+
+    if (url === '/api/yandex/status') {
+      sendJson(res, 200, { configured: YANDEX !== null });
       return;
     }
 
