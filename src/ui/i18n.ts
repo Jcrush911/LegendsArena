@@ -1250,6 +1250,22 @@ const RU: Record<string, string> = {
   "like": "лайк",
   "likes": "лайков",
   "by": "автор:",
+  "The champions": "Герои",
+  "Pick a card to read the full kit": "Выберите героя, чтобы посмотреть его умения",
+  "Recruit for ": "Нанять за ",
+  "Free this week for everyone. Recruit it to keep it.": "На этой неделе герой бесплатен для всех. Нанимайте его, чтобы оставить навсегда.",
+  "{balance} of {price}: about {matches} more won matches.": "У вас {balance} из {price}. Нужно ещё побед: {matches}.",
+  "Recruiting...": "Нанимаем...",
+  "You": "Вы",
+  "Bot": "Бот",
+  "Champion": "Герой",
+  "Build": "Сборка",
+  "Paused view": "Пауза",
+  "Resume (Esc)": "Продолжить (Esc)",
+  "Toggle fullscreen": "Полноэкранный режим",
+  "Settings": "Настройки",
+  "Free this week": "Бесплатно на этой неделе",
+  "Locked": "Заблокирован",
 };
 
 export function setGameLanguage(value: string | null | undefined): void {
