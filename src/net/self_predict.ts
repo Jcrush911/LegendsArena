@@ -467,9 +467,12 @@ export class SelfPredictor {
       const at = Math.max(t, (p.sentAt + land) / 1000);
       if (at > horizon) break;
       // A locally validated cast with a windup plants the drawn champion
-      // on the next frame. Waiting for its round trip makes the caster keep
-      // walking through the start of the animation, then snap to a stop.
-      const effectAt = p.cast ? Math.max(t, p.sentAt / 1000) : at;
+      // on the next frame. Convert the client send time to match time using
+      // the newest snapshot's clock offset; the raw client clock is not the
+      // match clock.
+      const effectAt = p.cast
+        ? Math.max(t, (p.sentAt + this.guessMs - RTT_GUESS_MS) / 1000)
+        : at;
       this.walk(w, s, t, effectAt);
       t = effectAt;
       if (!w.thrown) applyEffect(w, p.effect, effectAt);
