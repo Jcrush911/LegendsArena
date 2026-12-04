@@ -172,6 +172,7 @@ export function buildAuthForm(
   initialMode: 'login' | 'register' = 'login',
   control?: AuthFormControl,
   onDeparture?: () => void,
+  yandexResult: YandexResult | null = null,
 ): HTMLElement {
   ensureCss();
   const root = el('div', 'auth-form');
@@ -211,7 +212,7 @@ export function buildAuthForm(
   // Discord application, and the 'forgot' mode hides it here: a password
   // reset is about the password, and the door would only distract.
   const discordBox = el('div', 'auth-discord');
-  discordBox.appendChild(buildDiscordEntry(discordResult, onDeparture));
+  discordBox.append(buildDiscordEntry(discordResult, onDeparture), buildYandexEntry(yandexResult, onDeparture));
 
   root.append(tabs, name, email, password, error, go, alt, note, discordBox);
 
