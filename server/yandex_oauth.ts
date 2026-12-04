@@ -30,7 +30,7 @@ export function yandexConfigFromEnv(
   return {
     clientId,
     clientSecret,
-    redirectUri: explicit || `${origin.replace(/\\/+$/, '')}${YANDEX_CALLBACK_PATH}`,
+    redirectUri: explicit || `${origin.replace(/\/+$/, '')}${YANDEX_CALLBACK_PATH}`,
   };
 }
 
@@ -53,7 +53,7 @@ export function readYandexIdentity(body: unknown): YandexIdentity | null {
   const first = typeof raw.first_name === 'string' ? raw.first_name.trim() : '';
   const last = typeof raw.last_name === 'string' ? raw.last_name.trim() : '';
   const displayName = [first, last].filter(Boolean).join(' ') || login;
-  if (!/^\\d{1,32}$/.test(id) || !login || !displayName) return null;
+  if (!/^\d{1,32}$/.test(id) || !login || !displayName) return null;
   return { id, login: login.slice(0, 64), displayName: displayName.slice(0, 80) };
 }
 
