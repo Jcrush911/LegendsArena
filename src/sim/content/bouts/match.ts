@@ -27,4 +27,4 @@ export const PRIZE_GRADE: GraftGrade = 'bough';
 // The engine every bout runs on (the seams, the ledger, the shared scorers,
 // the brain's bout branch), recorded with each bout: a change to any of it
 // moves this, and a bout recorded under another is refused.
-export const BOUT_ENGINE_VERSION = 1;
+export const BOUT_ENGINE_VERSION = 2;
