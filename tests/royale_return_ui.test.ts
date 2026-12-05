@@ -286,7 +286,7 @@ describe('the wait globe on the screen', () => {
       `calc(${returnWashLeftPx(true)}px + var(--safe-left, env(safe-area-inset-left, 0px)))`,
     );
     const bar = touchBarLeftBox(390, 2);
-    expect(TOUCH_BAR_CSS).toContain(`width: ${bar.right - bar.left}px`);
+    expect(TOUCH_BAR_CSS).toContain('width: auto');
     expect(TOUCH_BAR_CSS).toMatch(/\.touchbar\.left \{[^}]*top: 38%/);
   });
 });
