@@ -58,16 +58,15 @@ export function dealDamage(
   const source = ctx.units.get(sourceId);
   if (
     source?.kind === 'champion' &&
-    source.stats.critChance > 0 &&
+    (source.stats.critChance ?? 0) > 0 &&
     (dtype === 'physical' || dtype === 'magic') &&
     (via === 'attack' || via === 'ability') &&
-    ctx.rng.next() < source.stats.critChance
+    ctx.rng.next() < (source.stats.critChance ?? 0)
   ) {
-    amount *= 1.5 + source.stats.critDamagePct;
+    amount *= 1.5 + (source.stats.critDamagePct ?? 0);
   }
   // Source passive damage modifiers: the champion's (Opportunist,
   // Deadstill, Heat...), then the item passives' (Deathmark...).
-  const source = ctx.units.get(sourceId);
   if (source) {
     const passive = passiveOf(source);
     if (passive?.modifyDamage) {
