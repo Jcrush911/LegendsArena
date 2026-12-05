@@ -2094,7 +2094,7 @@ const server = http.createServer(async (req, res) => {
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
           accessories: registry.findById(me.id)?.accessories ?? [],
           equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
-          equippedAccessories: registry.findById(me.id)?.equippedAccessories ?? (registry.findById(me.id)?.equippedAccessory ? [registry.findById(me.id)!.equippedAccessory!] : []),
+          equippedAccessories: selfAccount(registry.findById(me.id)!).equippedAccessories,
           items: COSMETIC_FRAMES,
         });
         return;
@@ -2131,7 +2131,7 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const account = registry.findById(me.id);
-        sendJson(res, 200, { laurels: out.value, accessories: account?.accessories ?? [], equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account?.equippedAccessories ?? [] });
+        sendJson(res, 200, { laurels: out.value, accessories: account?.accessories ?? [], equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account ? selfAccount(account).equippedAccessories : [] });
         return;
       }
       if (url === '/api/accessories/equip' && req.method === 'POST') {
@@ -2148,7 +2148,7 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const account = registry.findById(me.id);
-        sendJson(res, 200, { equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account?.equippedAccessories ?? [] });
+        sendJson(res, 200, { equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account ? selfAccount(account).equippedAccessories : [] });
         return;
       }
 
