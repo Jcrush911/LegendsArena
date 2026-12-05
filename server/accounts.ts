@@ -109,6 +109,7 @@ export interface Account {
   equippedFrame?: string;
   accessories?: string[];
   equippedAccessory?: string;
+  equippedAccessories?: string[];
   crystalCharmVariant?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
@@ -183,6 +184,7 @@ export interface SelfAccount extends PublicAccount {
   equippedFrame: string | null;
   accessories: string[];
   equippedAccessory: string | null;
+  equippedAccessories: string[];
 }
 
 export function selfAccount(a: Account): SelfAccount {
@@ -197,6 +199,7 @@ export function selfAccount(a: Account): SelfAccount {
     equippedFrame: a.equippedFrame ?? null,
     accessories: [...(a.accessories ?? [])],
     equippedAccessory: a.equippedAccessory ?? null,
+    equippedAccessories: [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : []))],
   };
 }
 
@@ -259,6 +262,9 @@ export class AccountRegistry {
         if (a.equippedAccessory === 'crystal_charm') a.equippedAccessory = 'crystal_charm_azure';
         migratedCharm = true;
       }
+      if (!a.equippedAccessories) a.equippedAccessories = a.equippedAccessory ? [a.equippedAccessory] : [];
+      if (a.equippedAccessory && !a.equippedAccessories.includes(a.equippedAccessory)) a.equippedAccessories.push(a.equippedAccessory);
+      a.equippedAccessory = a.equippedAccessories[a.equippedAccessories.length - 1];
       this.byId.set(a.id, a);
       this.nextId = Math.max(this.nextId, a.id + 1);
     }
@@ -748,16 +754,29 @@ export class AccountRegistry {
     if (balance < 1) return { ok: false, error: 'not_enough_laurels' };
     a.laurels = balance - 1;
     a.accessories = [...(a.accessories ?? []), accessoryId];
+    a.equippedAccessories = [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : [])), accessoryId];
     a.equippedAccessory = accessoryId;
     this.persist();
     return { ok: true, value: a.laurels };
   }
 
-  equipAccessory(id: number, accessoryId: string | null): boolean {
+  equipAccessory(id: number, accessoryId: string, equipped = true): boolean {
+    const a = this.byId.get(id);
+    if (!a || !(a.accessories ?? []).includes(accessoryId)) return false;
+    const current = [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : []))];
+    a.equippedAccessories = equipped
+      ? [...new Set([...current, accessoryId])]
+      : current.filter((item) => item !== accessoryId);
+    a.equippedAccessory = a.equippedAccessories[a.equippedAccessories.length - 1];
+    this.persist();
+    return true;
+  }
+
+  clearEquippedAccessories(id: number): boolean {
     const a = this.byId.get(id);
     if (!a) return false;
-    if (accessoryId !== null && !(a.accessories ?? []).includes(accessoryId)) return false;
-    a.equippedAccessory = accessoryId ?? undefined;
+    a.equippedAccessories = [];
+    a.equippedAccessory = undefined;
     this.persist();
     return true;
   }
