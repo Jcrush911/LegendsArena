@@ -22,8 +22,8 @@ describe('equipped cosmetic combat stats', () => {
   });
 
   it('gives all six ornament families five increasing stat tiers', () => {
-    expect(HERO_ORNAMENT_FAMILIES).toHaveLength(6);
-    expect(HERO_ORNAMENT_VARIANTS).toHaveLength(30);
+    expect(HERO_ORNAMENT_FAMILIES).toHaveLength(9);
+    expect(HERO_ORNAMENT_VARIANTS).toHaveLength(45);
     for (const family of HERO_ORNAMENT_FAMILIES) {
       const values = HERO_ORNAMENT_VARIANTS
         .filter((item) => item.family === family.key)
@@ -37,8 +37,7 @@ describe('equipped cosmetic combat stats', () => {
     const result = cosmeticStats('frame_royal', [
       'crystal_charm_royal',
       'hero_glow_royal',
-      'hero_wings_royal',
-      'hero_crown_royal',
+      'hero_wind_compass_royal',
     ]);
     expect(result.hp).toBeGreaterThan(0);
     expect(result.mana).toBeGreaterThan(0);
@@ -46,6 +45,7 @@ describe('equipped cosmetic combat stats', () => {
     expect(result.critChance).toBeGreaterThan(0);
     expect(result.attackSpeedPct).toBeGreaterThan(0);
     expect(result.magicHastePct).toBeGreaterThan(0);
+    expect(cosmeticStats(null, ['hero_crown_royal']).critDamagePct).toBeGreaterThan(0);
   });
 
   it('never stacks multiple ornament families from the same category', () => {
