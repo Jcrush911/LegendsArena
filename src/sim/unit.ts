@@ -47,9 +47,9 @@ export interface UnitStats {
   mr: number;
   attackRange: number;
   attackSpeed: number;
-  critChance: number;
-  critDamagePct: number;
-  magicHastePct: number;
+  critChance?: number;
+  critDamagePct?: number;
+  magicHastePct?: number;
   hpRegen: number;
   manaRegen: number;
   // Penetration from items: pct shreds the resist first, flat subtracts.
