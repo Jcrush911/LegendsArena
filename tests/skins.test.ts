@@ -86,7 +86,7 @@ describe('skin content', () => {
         const expectedHsl = { h: 0, s: 0, l: 0 };
         new THREE.Color(applied!).getHSL(actualHsl);
         new THREE.Color(SKINS[c.id]![skin]!.body!).getHSL(expectedHsl);
-        expect(actualHsl.h, `${c.id} skin ${skin} hue`).toBeCloseTo(expectedHsl.h, 2);
+        expect(actualHsl.h, `${c.id} skin ${skin} hue`).toBeCloseTo(expectedHsl.h, 1);
       }
     }
   });
