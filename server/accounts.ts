@@ -195,6 +195,17 @@ export interface SelfAccount extends PublicAccount {
   equippedAccessories: string[];
 }
 
+function onePerAccessoryCategory(ids: readonly string[]): string[] {
+  const result: string[] = [];
+  for (const id of ids) {
+    const category = accessoryCategory(id);
+    const previous = result.findIndex((item) => accessoryCategory(item) === category);
+    if (previous >= 0) result.splice(previous, 1);
+    result.push(id);
+  }
+  return result;
+}
+
 export function selfAccount(a: Account): SelfAccount {
   return {
     ...publicAccount(a),
@@ -207,7 +218,7 @@ export function selfAccount(a: Account): SelfAccount {
     equippedFrame: a.equippedFrame ?? null,
     accessories: [...(a.accessories ?? [])],
     equippedAccessory: a.equippedAccessory ?? null,
-    equippedAccessories: [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : []))],
+    equippedAccessories: onePerAccessoryCategory(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : [])),
   };
 }
 
