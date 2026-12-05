@@ -70,8 +70,9 @@ export function cosmeticStats(frameId: string | null | undefined, accessoryIds: 
   for (const id of accessoryIds) {
     const family = familyOf(id);
     const tier = tierOf(id);
-    if (!family || !tier || seen.has(family)) continue;
-    seen.add(family);
+    const category = family === 'crystal_charm' ? 'charm' : family === 'hero_glow' ? 'glow' : 'ornament';
+    if (!family || !tier || seen.has(category)) continue;
+    seen.add(category);
     const seed = FAMILIES[family];
     if (seed) add(seed, TIER_SCALE[tier]);
   }
