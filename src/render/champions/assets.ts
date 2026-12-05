@@ -414,27 +414,44 @@ export function instantiateChampion(
         // Default skins keep the team's original cloth/cape colors.
         mat.color.setHex(teamColor);
       } else if (palette.body !== null) {
-        // Apply the selected skin decisively to every body material. The
-        // GLB texture remains multiplied over this color, preserving its
-        // surface detail; the old 48% blend was too weak on many textured
-        // rigs and looked almost identical to the default in a live match.
-        mat.color.copy(skinColor);
-        // Textured GLBs can be very dark, so a restrained skin-colored
-        // emissive lift keeps the chosen palette visible without erasing
-        // the model's texture, shading or silhouette.
-        mat.emissive.copy(skinColor).multiplyScalar(0.18);
-        mat.emissiveIntensity = 0.55;
+        // Re-map hue and saturation, but preserve each source material's
+        // relative lightness. A single flat color made armor, cloth and skin
+        // all look like one painted block; keeping this contrast makes the
+        // authored material breakup readable while the new palette remains
+        // unmistakable. The GLB texture is still multiplied over the tint.
+        const sourceColor = mat.color.clone();
+        const sourceHsl = { h: 0, s: 0, l: 0 };
+        const skinHsl = { h: 0, s: 0, l: 0 };
+        sourceColor.getHSL(sourceHsl);
+        skinColor.getHSL(skinHsl);
+        const lightness = THREE.MathUtils.clamp(
+          skinHsl.l * (0.72 + sourceHsl.l * 0.56),
+          0.07,
+          0.88,
+        );
+        mat.color.setHSL(
+          skinHsl.h,
+          Math.max(skinHsl.s, sourceHsl.s * 0.18),
+          lightness,
+        );
+        // Keep a visible palette lift on dark textured assets without
+        // washing out the original surface detail.
+        mat.emissive.copy(skinColor).multiplyScalar(0.12);
+        mat.emissiveIntensity = 0.38;
       }
       if (def.accentGlowMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
+        mat.color.setHex(palette.accent);
         mat.emissive.setHex(palette.accent);
         mat.emissiveIntensity = 0.9;
       } else if (
         palette.body !== null &&
-        /accent|gem|crystal|glow|rune|emblem/i.test(mesh.name)
+        /accent|gem|crystal|glow|rune|emblem/i.test(material.name)
       ) {
-        // Named decorative pieces pick up the skin's accent as a soft glow.
+        // Decorative materials use the skin's contrasting accent instead
+        // of being swallowed by the body tint.
+        mat.color.setHex(palette.accent);
         mat.emissive.setHex(palette.accent);
-        mat.emissiveIntensity = 0.32;
+        mat.emissiveIntensity = 0.42;
       }
     }
   });
