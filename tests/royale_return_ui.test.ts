@@ -89,10 +89,10 @@ describe('the wait for a return', () => {
   });
 
   it('says what a tap does on a phone and a click on a desktop, then that the pick holds', () => {
-    expect(returnHint(true, false)).toBe('Tap the globe to choose where you come back');
-    expect(returnHint(false, false)).toBe('Click the globe to choose where you come back');
-    expect(returnHint(true, true)).toBe('You come back where you tapped');
-    expect(returnHint(false, true)).toBe('You come back where you clicked');
+    expect(returnHint(true, false)).toBe('Коснитесь сферы, чтобы выбрать место возрождения');
+    expect(returnHint(false, false)).toBe('Нажмите на сферу, чтобы выбрать место возрождения');
+    expect(returnHint(true, true)).toBe('Вы возродитесь в выбранном месте');
+    expect(returnHint(false, true)).toBe('Вы возродитесь в выбранном месте');
     for (const touch of [true, false]) {
       for (const picked of [true, false]) {
         const words = returnHint(touch, picked);
