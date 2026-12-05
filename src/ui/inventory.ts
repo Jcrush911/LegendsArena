@@ -1,5 +1,6 @@
 // The account's wearable collection. Purchases stay in the account; this
 // page only equips or removes owned cosmetics and never spends currency.
+import { CRYSTAL_CHARM_VARIANTS, type CrystalCharmVariantId } from '../game/crystal_charm';
 
 interface FrameItem {
   id: string;
@@ -13,6 +14,7 @@ interface InventoryData {
   equippedFrame: string | null;
   accessories: string[];
   equippedAccessory: string | null;
+  crystalCharmVariant: CrystalCharmVariantId;
   items: FrameItem[];
 }
 const CSS = `
@@ -35,6 +37,11 @@ const CSS = `
   color:#e8ffff; font-size:36px; border:1px solid #9ffaff;
   background:radial-gradient(circle,#eaffff 0 5%,#8ffaff 12%,#20b9d5 32%,#12375a 58%,#101b2e 72%);
   box-shadow:0 0 14px #37eaff,0 0 32px #16b9e888,inset 0 0 16px #d9ffff99; }
+.inv-variants { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.inv-variant { border:1px solid var(--variant-color); border-radius:7px; background:#101b2e; color:#dce8fa;
+  padding:7px 2px; font-size:9px; font-weight:800; cursor:pointer; }
+.inv-variant[aria-pressed="true"] { outline:1px solid var(--variant-color); box-shadow:0 0 10px var(--variant-glow); }
+.inv-variant:disabled { opacity:.55; }
 .inv-name { font-weight:850; font-size:16px; }
 .inv-desc { color:#9bb0ca; font-size:12px; line-height:1.45; flex:1; }
 .inv-action { width:100%; padding:10px; border-radius:8px; border:1px solid #8a7137;
@@ -105,14 +112,34 @@ export function openInventory(container:HTMLElement):()=>void{
    const isCharm=id==='crystal_charm';
    const equipped=data.equippedAccessory===id;
    const card=el('article','inv-card');
-   card.append(el('div','inv-gem','◈'),el('div','inv-name',isCharm?'Кристалл-оберег':id),
+   const palette=CRYSTAL_CHARM_VARIANTS.find(v=>v.id===(data.crystalCharmVariant??'azure'))??CRYSTAL_CHARM_VARIANTS[1];
+   const gem=el('div','inv-gem','◈');gem.style.borderColor=palette.css;gem.style.boxShadow='0 0 14px '+palette.glow+',0 0 32px '+palette.glow;
+   card.append(gem,el('div','inv-name',isCharm?'Кристалл-оберег':id),
     el('div','inv-desc',isCharm?'Универсальный парящий кристалл с сияющим ореолом. Не влияет на характеристики.':'Купленный аксессуар героя.'));
+   if(isCharm){
+    const variants=el('div','inv-variants');
+    for(const variant of CRYSTAL_CHARM_VARIANTS){
+     const choice=el('button','inv-variant',variant.name);
+     choice.type='button';choice.style.setProperty('--variant-color',variant.css);choice.style.setProperty('--variant-glow',variant.glow);
+     choice.setAttribute('aria-pressed',String(data.crystalCharmVariant===variant.id));choice.disabled=busy;
+     choice.addEventListener('click',()=>{
+      if(busy)return;busy=true;draw();
+      void request('/api/accessories/variant',{variant:variant.id}).then(result=>{
+       if(!result||typeof result.error==='string'){showError(typeof result?.error==='string'?result.error:'Не удалось изменить вариант.');return;}
+       data={...data!,crystalCharmVariant:variant.id};
+       try{localStorage.setItem('la-crystal-charm-variant',variant.id);}catch{/* local cache is optional */}
+      }).finally(()=>{busy=false;draw();});
+     });
+     variants.append(choice);
+    }
+    card.append(variants);
+   }
    const action=makeAction(equipped?'Снять':'Надеть',async()=>{
     const result=await request('/api/accessories/equip',{accessoryId:equipped?null:id});
     if(!result||typeof result.error==='string')showError(typeof result?.error==='string'?result.error:'Сервер не ответил.');
     else if('equippedAccessory' in result)data={...data!,equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};
    });
-   card.append(action);if(equipped)card.append(el('div','inv-status','Сейчас надето'));
+   card.append(action);if(equipped)card.append(el('div','inv-status','Сейчас надето · '+palette.name));
    accessoryGrid.append(card);
   }
  }
@@ -123,7 +150,9 @@ export function openInventory(container:HTMLElement):()=>void{
    equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,
    accessories:Array.isArray(raw.accessories)?raw.accessories.filter((v):v is string=>typeof v==='string'):[],
    equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,
+   crystalCharmVariant:(CRYSTAL_CHARM_VARIANTS.some(v=>v.id===raw.crystalCharmVariant)?raw.crystalCharmVariant:'azure') as CrystalCharmVariantId,
    items:raw.items as FrameItem[]};
+  try{localStorage.setItem('la-crystal-charm-variant',data.crystalCharmVariant);}catch{/* local cache is optional */}
   error.hidden=true;draw();
  });
  return close;
