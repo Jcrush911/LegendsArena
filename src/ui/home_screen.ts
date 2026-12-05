@@ -21,6 +21,7 @@ import { buildEmailNotice, type ConfirmResult } from './email_status';
 import { openForgeEditor } from './forge_editor';
 import { openGallery } from './gallery';
 import { openCosmeticShop } from './cosmetic_shop';
+import { openInventory } from './inventory';
 import { startBackdrop } from './home_backdrop';
 import { type HomeSection, mountHomeBar } from './home_bar';
 import { buildHomePanels } from './home_panels';
@@ -354,6 +355,12 @@ export function showHome(
         label: 'Champions',
         description: 'Смотри список игровых героев, их роли и умения; открывай новых героев.',
         open: () => sections.open('champions', spending(openRosterBrowser)),
+      },
+      {
+        key: 'inventory',
+        label: 'Инвентарь',
+        description: 'Все купленные рамки и аксессуары. Надевай и снимай их в любое время.',
+        open: () => sections.open('inventory', (host) => openInventory(host)),
       },
       {
         key: 'shop',
