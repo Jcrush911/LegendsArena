@@ -395,6 +395,7 @@ export function instantiateChampion(
   const def = template.def;
   const palette = skinOf(championId, skin);
   const bodyTint = palette.body ?? teamColor;
+  const skinColor = new THREE.Color(bodyTint);
   const rig = cloneRig(template.scene);
   rig.traverse((child) => {
     const mesh = child as THREE.Mesh;
@@ -417,7 +418,12 @@ export function instantiateChampion(
         // GLB texture remains multiplied over this color, preserving its
         // surface detail; the old 48% blend was too weak on many textured
         // rigs and looked almost identical to the default in a live match.
-        mat.color.copy(new THREE.Color(bodyTint));
+        mat.color.copy(skinColor);
+        // Textured GLBs can be very dark, so a restrained skin-colored
+        // emissive lift keeps the chosen palette visible without erasing
+        // the model's texture, shading or silhouette.
+        mat.emissive.copy(skinColor).multiplyScalar(0.18);
+        mat.emissiveIntensity = 0.55;
       }
       if (def.accentGlowMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
         mat.emissive.setHex(palette.accent);
