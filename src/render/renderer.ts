@@ -192,7 +192,9 @@ function addCrystalCharm(holder: THREE.Group): void {
     charm.userData.spin = true;
     charm.userData.crystalCharm = true;
     holder.add(charm);
-    holder.add(new THREE.PointLight(palette.halo, 0.9, 5.5, 2)).position.set(Math.cos(angle) * 0.28, 1.25, Math.sin(angle) * 0.28);
+    const light = new THREE.PointLight(palette.halo, 0.9, 5.5, 2);
+    light.position.set(Math.cos(angle) * 0.28, 1.25, Math.sin(angle) * 0.28);
+    holder.add(light);
     glowColors.push(new THREE.Color(palette.halo));
   });
 
