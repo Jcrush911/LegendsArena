@@ -2094,6 +2094,7 @@ const server = http.createServer(async (req, res) => {
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
           accessories: registry.findById(me.id)?.accessories ?? [],
           equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
+          equippedAccessories: registry.findById(me.id)?.equippedAccessories ?? (registry.findById(me.id)?.equippedAccessory ? [registry.findById(me.id)!.equippedAccessory!] : []),
           items: COSMETIC_FRAMES,
         });
         return;
@@ -2130,17 +2131,24 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const account = registry.findById(me.id);
-        sendJson(res, 200, { laurels: out.value, accessories: account?.accessories ?? [], equippedAccessory: account?.equippedAccessory ?? null });
+        sendJson(res, 200, { laurels: out.value, accessories: account?.accessories ?? [], equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account?.equippedAccessories ?? [] });
         return;
       }
       if (url === '/api/accessories/equip' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const accessoryId = body?.accessoryId === null ? null : typeof body?.accessoryId === 'string' ? body.accessoryId : undefined;
-        if (accessoryId === undefined || !registry.equipAccessory(me.id, accessoryId)) {
+        const accessoryId = typeof body?.accessoryId === 'string' ? body.accessoryId : null;
+        const equipped = body?.equipped !== false;
+        const ok = accessoryId
+          ? registry.equipAccessory(me.id, accessoryId, equipped)
+          : body?.accessoryId === null && !equipped
+            ? registry.clearEquippedAccessories(me.id)
+            : false;
+        if (!ok) {
           sendJson(res, 400, { error: 'Сначала купите этот аксессуар.' });
           return;
         }
-        sendJson(res, 200, { equippedAccessory: accessoryId });
+        const account = registry.findById(me.id);
+        sendJson(res, 200, { equippedAccessory: account?.equippedAccessory ?? null, equippedAccessories: account?.equippedAccessories ?? [] });
         return;
       }
 
