@@ -98,6 +98,7 @@ import { attachBot } from './sim/content/bots';
 import { type HouseSeat, houseSeats } from './sim/content/bots/house';
 import { CHAMPION_LIST } from './sim/content/champions';
 import { contentFingerprint } from './sim/content/fingerprint';
+import { cosmeticStats } from './sim/content/cosmetic_stats';
 import type { GameMap } from './sim/content/map';
 import { assemblePlanet } from './sim/content/planet';
 import { SIGIL_LIST } from './sim/content/sigils';
@@ -109,7 +110,7 @@ import { Rng } from './sim/rng';
 import { planetGameMap } from './sim/royale/planet_map';
 import type { RoyaleVariant } from './sim/royale/types';
 import type { Sim } from './sim/sim';
-import { ULT_RANK_LEVELS } from './sim/stats';
+import { recalcChampion, ULT_RANK_LEVELS } from './sim/stats';
 import { TerrainNavGrid } from './sim/terrain_nav';
 import { type AbilityKey, DT, type TeamId } from './sim/types';
 import { type AuthedAccount, currentAccount } from './ui/auth';
@@ -360,6 +361,25 @@ async function fetchBots(): Promise<BotPick[]> {
 async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAction> {
   const loaded = await loadOrchard(pick.forged ? [pick.forged.id] : []);
   if (!loaded) return 'menu';
+  // Practice uses a local Sim, so fetch the same server-owned loadout that
+  // the online match receives. Guests simply get an empty cosmetic loadout.
+  let equippedFrame: string | null = null;
+  let equippedAccessories: string[] = [];
+  try {
+    const response = await fetch('/api/cosmetics', { credentials: 'same-origin' });
+    if (response.ok) {
+      const raw: unknown = await response.json();
+      if (raw && typeof raw === 'object') {
+        const data = raw as Record<string, unknown>;
+        equippedFrame = typeof data.equippedFrame === 'string' ? data.equippedFrame : null;
+        equippedAccessories = Array.isArray(data.equippedAccessories)
+          ? data.equippedAccessories.filter((id): id is string => typeof id === 'string')
+          : [];
+      }
+    }
+  } catch {
+    // An offline practice match remains playable if the account service is unavailable.
+  }
   return new Promise((resolve) => {
     // A new seed every match (src/game/practice_seed.ts): a new lineup,
     // new styles, new rolls.
@@ -371,6 +391,8 @@ async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAc
     if (pick.forged) sim.addForgedChampion(pick.forged);
     const world: IWorld = sim;
     const self = sim.addChampion(0, undefined, pick.championId, pick.skin);
+    self.cosmeticStats = cosmeticStats(equippedFrame, equippedAccessories);
+    recalcChampion(self);
     self.sigils = [...pick.sigils];
     // The lane chosen at select, the seat's own ask (ADR 0026), as the
     // server seats a person's.
