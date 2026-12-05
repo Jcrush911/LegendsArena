@@ -21,6 +21,11 @@ function sumItemStats(items: readonly string[]): Required<ItemStats> {
     mrPen: 0,
     armorPenPct: 0,
     mrPenPct: 0,
+    hpRegen: 0,
+    manaRegen: 0,
+    critChance: 0,
+    critDamagePct: 0,
+    magicHastePct: 0,
   };
   for (const id of items) {
     const def = ITEMS[id];
@@ -37,6 +42,11 @@ function sumItemStats(items: readonly string[]): Required<ItemStats> {
     out.mrPen += def.stats.mrPen ?? 0;
     out.armorPenPct += def.stats.armorPenPct ?? 0;
     out.mrPenPct += def.stats.mrPenPct ?? 0;
+    out.hpRegen += def.stats.hpRegen ?? 0;
+    out.manaRegen += def.stats.manaRegen ?? 0;
+    out.critChance += def.stats.critChance ?? 0;
+    out.critDamagePct += def.stats.critDamagePct ?? 0;
+    out.magicHastePct += def.stats.magicHastePct ?? 0;
   }
   return out;
 }
@@ -48,6 +58,9 @@ export function recalcChampion(u: Unit): void {
   if (!def) return;
   const lvl = u.level - 1;
   const items = sumItemStats(u.items);
+  for (const key of Object.keys(items) as (keyof ItemStats)[]) {
+    items[key] += u.cosmeticStats[key] ?? 0;
+  }
 
   // The battle royale's Sprouts (content/grafts.ts) multiply the totals,
   // only for a champion holding a Graft: the 5v5 never reads them.
@@ -70,6 +83,11 @@ export function recalcChampion(u: Unit): void {
   u.stats.ap = items.ap * might;
   u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark;
   u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark;
+  u.stats.hpRegen = def.base.hpRegen + items.hpRegen;
+  u.stats.manaRegen = def.base.manaRegen + items.manaRegen;
+  u.stats.critChance = Math.min(0.5, items.critChance);
+  u.stats.critDamagePct = Math.min(1, items.critDamagePct);
+  u.stats.magicHastePct = Math.min(0.25, items.magicHastePct);
   u.stats.attackSpeed =
     def.base.attackSpeed * (1 + items.attackSpeedPct + favorBonus(u.favors, 'tempo'));
   u.stats.armorPen = items.armorPen;
