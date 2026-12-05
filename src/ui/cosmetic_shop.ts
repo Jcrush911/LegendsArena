@@ -176,6 +176,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
    equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,
    crystalCharmVariant:(CRYSTAL_CHARM_VARIANTS.some(v=>v.id===raw.crystalCharmVariant)?raw.crystalCharmVariant:'azure') as CrystalCharmVariantId,
    items:raw.items as FrameItem[]};
+  try{localStorage.setItem('la-crystal-charm-variant',data.crystalCharmVariant);}catch{/* local cache is optional */}
   draw();
  });
  return close;
