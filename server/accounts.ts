@@ -109,6 +109,7 @@ export interface Account {
   equippedFrame?: string;
   accessories?: string[];
   equippedAccessory?: string;
+  crystalCharmVariant?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
   lastWinDay?: number;
@@ -748,6 +749,15 @@ export class AccountRegistry {
     if (!a) return false;
     if (accessoryId !== null && !(a.accessories ?? []).includes(accessoryId)) return false;
     a.equippedAccessory = accessoryId ?? undefined;
+    this.persist();
+    return true;
+  }
+
+  setCrystalCharmVariant(id: number, variant: string): boolean {
+    const a = this.byId.get(id);
+    if (!a || !(a.accessories ?? []).includes('crystal_charm')) return false;
+    if (!['bronze', 'azure', 'emerald', 'crimson', 'royal'].includes(variant)) return false;
+    a.crystalCharmVariant = variant;
     this.persist();
     return true;
   }
