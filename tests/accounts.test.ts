@@ -504,6 +504,28 @@ describe('the Respawn best', () => {
     expect(d.royaleBest).toBeUndefined();
   });
 
+  it('charges accessories by tier: 600, 900, 1200, 1500, 1800 Laurels', () => {
+    const r = reg();
+    const bob = unwrap(r.register('tierbuyer', 'a good password', anEmail(), 0));
+    expect(r.addLaurels(bob.id, 6_000)).toBe(6_000);
+    const tiers = [
+      ['crystal_charm_bronze', 5_400],
+      ['crystal_charm_azure', 4_500],
+      ['crystal_charm_emerald', 3_300],
+      ['crystal_charm_crimson', 1_800],
+      ['crystal_charm_royal', 0],
+    ] as const;
+    for (const [accessoryId, balance] of tiers) {
+      const bought = r.buyAccessory(bob.id, accessoryId);
+      expect(bought).toEqual({ ok: true, value: balance });
+      expect(r.laurels(bob.id)).toBe(balance);
+    }
+    expect(r.buyAccessory(bob.id, 'hero_glow_royal')).toEqual({
+      ok: false,
+      error: 'not_enough_laurels',
+    });
+  });
+
   it('credits Laurels only through a positive server-supplied amount', () => {
     const file = tmpFile();
     const r = reg(file);
