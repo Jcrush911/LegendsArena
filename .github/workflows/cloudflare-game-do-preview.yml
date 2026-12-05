@@ -2,8 +2,6 @@ name: Deploy isolated Cloudflare game DO preview # Deploys the isolated live-pro
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
