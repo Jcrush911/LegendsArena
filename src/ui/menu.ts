@@ -1369,9 +1369,28 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     laneBlock.append(el('div', 'menu-label', PRACTICE_BOTS_LABEL), botsChoiceRow);
   }
   const looks = el('div', 'menu-select-looks');
+  const accessoryPreview = el('div', 'menu-accessory-preview');
+  accessoryPreview.style.cssText =
+    'display:flex;align-items:center;gap:10px;margin:5px 0 10px;padding:8px 10px;border:1px solid #287c91;border-radius:10px;background:linear-gradient(110deg,#102b3b,#101827 72%);box-shadow:inset 0 0 18px #2bc7e522;';
+  const accessoryIcon = el('span', '');
+  accessoryIcon.textContent = '◈';
+  accessoryIcon.style.cssText =
+    'width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid #8beeff;border-radius:50%;color:#b9f6ff;font-size:25px;text-shadow:0 0 7px #28dfff,0 0 16px #28dfff;box-shadow:0 0 12px #28dfff66,inset 0 0 8px #28dfff44;';
+  const accessoryText = el('span', '');
+  accessoryText.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;';
+  accessoryText.append(
+    el('b', '', 'Кристалл-оберег'),
+    el('small', '', 'Универсальный аксессуар · установлен'),
+  );
+  accessoryText.lastElementChild?.setAttribute('style', 'color:#83c9d8;font-size:10px;');
+  accessoryPreview.append(accessoryIcon, accessoryText);
+  accessoryPreview.setAttribute('aria-label', 'Надет универсальный аксессуар: кристалл-оберег');
+  const looks = el('div', 'menu-select-looks');
   looks.append(
-    el('div', 'menu-label', 'Облик (только внешний вид)'),
+    el('div', 'menu-label', 'Облики (только внешний вид)'),
     skinRow,
+    el('div', 'menu-label', 'Аксессуар героя'),
+    accessoryPreview,
     el('div', 'menu-label', 'Выберите два знака (первый — D, второй — F)'),
     sigilRow,
   );
