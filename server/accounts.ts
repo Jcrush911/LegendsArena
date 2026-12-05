@@ -41,6 +41,14 @@ import { BASE_RATING } from './rating';
 import { wholeBest } from './royale_ranking';
 import { loadJson, saveJsonAtomic } from './store';
 
+const ACCESSORY_IDS = ["crystal_charm_bronze","crystal_charm_azure","crystal_charm_emerald","crystal_charm_crimson","crystal_charm_royal","hero_glow_bronze","hero_glow_azure","hero_glow_emerald","hero_glow_crimson","hero_glow_royal","hero_wings_bronze","hero_wings_azure","hero_wings_emerald","hero_wings_crimson","hero_wings_royal","hero_crown_bronze","hero_crown_azure","hero_crown_emerald","hero_crown_crimson","hero_crown_royal","hero_pauldron_bronze","hero_pauldron_azure","hero_pauldron_emerald","hero_pauldron_crimson","hero_pauldron_royal","hero_cape_bronze","hero_cape_azure","hero_cape_emerald","hero_cape_crimson","hero_cape_royal","hero_runes_bronze","hero_runes_azure","hero_runes_emerald","hero_runes_crimson","hero_runes_royal","hero_phoenix_bronze","hero_phoenix_azure","hero_phoenix_emerald","hero_phoenix_crimson","hero_phoenix_royal"];
+function accessoryCategory(id: string): string {
+  if (id.startsWith('crystal_charm_')) return 'charm';
+  if (id.startsWith('hero_glow_')) return 'glow';
+  if (id.startsWith('hero_')) return 'ornament';
+  return 'other:' + id;
+}
+
 export interface AccountEmail {
   // As the owner typed it; this is what mail is addressed to.
   address: string;
@@ -747,14 +755,15 @@ export class AccountRegistry {
   buyAccessory(id: number, accessoryId: string): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'not_enough_laurels'> {
     const a = this.byId.get(id);
     if (!a) return { ok: false, error: 'unknown_account' };
-    const charmIds = ['crystal_charm_bronze', 'crystal_charm_azure', 'crystal_charm_emerald', 'crystal_charm_crimson', 'crystal_charm_royal', 'hero_glow_bronze', 'hero_glow_azure', 'hero_glow_emerald', 'hero_glow_crimson', 'hero_glow_royal'];
-    if (!charmIds.includes(accessoryId)) return { ok: false, error: 'not_for_sale' };
+    if (!ACCESSORY_IDS.includes(accessoryId)) return { ok: false, error: 'not_for_sale' };
     if ((a.accessories ?? []).includes(accessoryId)) return { ok: false, error: 'already_owned' };
     const balance = a.laurels ?? 0;
     if (balance < 1) return { ok: false, error: 'not_enough_laurels' };
     a.laurels = balance - 1;
     a.accessories = [...(a.accessories ?? []), accessoryId];
-    a.equippedAccessories = [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : [])), accessoryId];
+    const category = accessoryCategory(accessoryId);
+    const current = a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : []);
+    a.equippedAccessories = [...current.filter((item) => accessoryCategory(item) !== category), accessoryId];
     a.equippedAccessory = accessoryId;
     this.persist();
     return { ok: true, value: a.laurels };
@@ -764,8 +773,9 @@ export class AccountRegistry {
     const a = this.byId.get(id);
     if (!a || !(a.accessories ?? []).includes(accessoryId)) return false;
     const current = [...(a.equippedAccessories ?? (a.equippedAccessory ? [a.equippedAccessory] : []))];
+    const category = accessoryCategory(accessoryId);
     a.equippedAccessories = equipped
-      ? [...new Set([...current, accessoryId])]
+      ? [...current.filter((item) => accessoryCategory(item) !== category), accessoryId]
       : current.filter((item) => item !== accessoryId);
     a.equippedAccessory = a.equippedAccessories[a.equippedAccessories.length - 1];
     this.persist();
