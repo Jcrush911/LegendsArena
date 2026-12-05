@@ -74,6 +74,7 @@ export function cosmeticStats(frameId: string | null | undefined, accessoryIds: 
   // malformed or old account data cannot stack two items from one category.
   const seen = new Set<string>();
   for (const id of accessoryIds) {
+    if (id === 'hero_mantle') { total.allStatsPct = 0.03; continue; }
     const family = familyOf(id);
     const tier = tierOf(id);
     const category = family === 'crystal_charm' ? 'charm' : family === 'hero_glow' ? 'glow' : 'ornament';
