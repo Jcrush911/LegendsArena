@@ -155,39 +155,88 @@ const COLOR_BAR_BACK = 0x1a1a1a;
 // and works with every champion skeleton without touching gameplay stats.
 function addCrystalCharm(holder: THREE.Group): void {
   if (holder.userData.crystalCharm) return;
-  const equipped = typeof localStorage !== 'undefined' ? localStorage.getItem('la-equipped-crystal-charm') : null;
-  const palette = crystalCharmVariant(equipped);
-  if (!palette) return;
-  const charm = new THREE.Group();
-  charm.name = 'universal-crystal-charm';
-  const crystal = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.28, 1),
-    new THREE.MeshStandardMaterial({
-      color: palette.color,
-      emissive: palette.emissive,
-      emissiveIntensity: 2.2,
-      metalness: 0.35,
-      roughness: 0.18,
+  let equipped: string[] = [];
+  try {
+    const saved = typeof localStorage !== 'undefined'
+      ? localStorage.getItem('la-equipped-crystal-charms')
+      : null;
+    if (saved) {
+      const parsed: unknown = JSON.parse(saved);
+      if (Array.isArray(parsed)) equipped = parsed.filter((id): id is string => typeof id === 'string');
+    } else {
+      const legacy = typeof localStorage !== 'undefined'
+        ? localStorage.getItem('la-equipped-crystal-charm')
+        : null;
+      if (legacy) equipped = [legacy];
+    }
+  } catch {
+    equipped = [];
+  }
+  const palettes = [...new Set(equipped)]
+    .map((id) => crystalCharmVariant(id))
+    .filter((palette): palette is NonNullable<typeof palette> => palette !== null);
+  if (palettes.length === 0) return;
+
+  const glowColors: THREE.Color[] = [];
+  palettes.forEach((palette, index) => {
+    const charm = new THREE.Group();
+    charm.name = `universal-crystal-charm-${palette.id}`;
+    const crystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.25, 1),
+      new THREE.MeshStandardMaterial({
+        color: palette.color,
+        emissive: palette.emissive,
+        emissiveIntensity: 2.8,
+        metalness: 0.3,
+        roughness: 0.16,
+      }),
+    );
+    crystal.rotation.set(0.2, 0.35, 0.1);
+    charm.add(crystal);
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.38, 0.035, 8, 32),
+      new THREE.MeshBasicMaterial({ color: palette.halo, transparent: true, opacity: 0.95 }),
+    );
+    halo.rotation.x = Math.PI / 2.7;
+    charm.add(halo);
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    );
+    charm.add(core);
+    const angle = (Math.PI * 2 * index) / palettes.length;
+    charm.position.set(Math.cos(angle) * 0.55, 2.28 + (index % 2) * 0.12, Math.sin(angle) * 0.55);
+    charm.userData.spin = true;
+    charm.userData.crystalCharm = true;
+    holder.add(charm);
+
+    // Colored point lights illuminate the champion's actual body, not just the gem.
+    const light = new THREE.PointLight(palette.halo, 0.9, 5.5, 2);
+    light.position.set(Math.cos(angle) * 0.28, 1.25, Math.sin(angle) * 0.28);
+    holder.add(light);
+    glowColors.push(new THREE.Color(palette.halo));
+  });
+
+  // A soft ground halo combines the colors of all currently equipped charms.
+  const glow = glowColors.reduce((sum, color, index) => {
+    if (index === 0) return color.clone();
+    return sum.add(color);
+  }, new THREE.Color(0, 0, 0)).multiplyScalar(1 / glowColors.length);
+  const aura = new THREE.Mesh(
+    new THREE.RingGeometry(0.72, 1.12, 48),
+    new THREE.MeshBasicMaterial({
+      color: glow,
+      transparent: true,
+      opacity: 0.38,
+      side: THREE.DoubleSide,
+      depthWrite: false,
     }),
   );
-  crystal.rotation.set(0.2, 0.35, 0.1);
-  charm.add(crystal);
-  const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(0.43, 0.035, 8, 32),
-    new THREE.MeshBasicMaterial({ color: palette.halo, transparent: true, opacity: 0.9 }),
-  );
-  halo.rotation.x = Math.PI / 2.7;
-  charm.add(halo);
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(0.075, 12, 10),
-    new THREE.MeshBasicMaterial({ color: 0xffffff }),
-  );
-  charm.add(core);
-  charm.position.set(0.62, 2.35, 0.12);
-  charm.userData.spin = true;
-  charm.userData.crystalCharm = true;
-  holder.add(charm);
-  holder.userData.crystalCharm = charm;
+  aura.rotation.x = -Math.PI / 2;
+  aura.position.y = 0.035;
+  aura.name = 'equipped-accessory-glow';
+  holder.add(aura);
+  holder.userData.crystalCharm = true;
   collectSpinners(holder);
 }
 
@@ -1990,14 +2039,14 @@ export class Renderer {
     const pooled = this.planet ? this.visualPool.get(poolKey)?.pop() : undefined;
     const ready = pooled ?? createChampionVisualNow(u.championId, color, u.skin);
     if (ready) {
-      addCrystalCharm(holder);
+      if (u.id === this.followId) addCrystalCharm(holder);
       holder.add(ready.root);
       holder.userData.poolKey = poolKey;
       enableShadows(holder);
       this.championVisuals.set(u.id, ready);
       return { holder, barY };
     }
-    addCrystalCharm(holder);
+    if (u.id === this.followId) addCrystalCharm(holder);
     const figure = buildChampionMesh(u.championId, color, u.skin);
     holder.add(figure);
     // Surface the figure's limb pivots on the holder the render loop sees;
