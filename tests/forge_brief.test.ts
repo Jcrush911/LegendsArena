@@ -63,7 +63,7 @@ function briefAnswer(over: Record<string, unknown> = {}): string {
   });
 }
 
-const SEED = 200;
+const SEED = 1_000;
 
 function seeded(): ForgeStore {
   const store = new ForgeStore(':memory:');
