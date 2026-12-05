@@ -511,11 +511,11 @@ describe('the Respawn best', () => {
     expect(r.buyAccessory(bob.id, 'crystal_charm_bronze')).toEqual({ ok: true, value: 3_400 });
     expect(r.buyAccessory(bob.id, 'hero_glow_bronze')).toEqual({ ok: true, value: 2_800 });
     expect(r.buyAccessory(bob.id, 'hero_mantle')).toEqual({ ok: true, value: 0 });
-    expect(r.selfAccount(bob.id).equippedAccessories).toEqual([
+    expect(selfAccount(bob).equippedAccessories).toEqual([
       'crystal_charm_bronze', 'hero_glow_bronze', 'hero_mantle',
     ]);
     expect(r.equipAccessory(bob.id, 'hero_mantle', false)).toBe(true);
-    expect(r.selfAccount(bob.id).equippedAccessories).toEqual([
+    expect(selfAccount(bob).equippedAccessories).toEqual([
       'crystal_charm_bronze', 'hero_glow_bronze',
     ]);
   });
