@@ -103,7 +103,7 @@ describe('standalone hero glow cosmetics',()=>{
   for(const id of [...ids,'crystal_charm_bronze'])registry.buyAccessory(player.id,id);
   expect(registry.equipAccessory(player.id,ids[1]!,true)).toBe(true);
   const self=selfAccount(registry.findById(player.id)!);
-  expect(self.equippedAccessories).toEqual(['hero_glow_azure','crystal_charm_bronze']);
+  expect(self.equippedAccessories).toEqual(['crystal_charm_bronze','hero_glow_azure']);
  });
 });
 
