@@ -702,6 +702,16 @@ export class AccountRegistry {
     return this.byId.get(id)?.laurels ?? 0;
   }
 
+  // One-way exchange: one Ember buys exactly two Laurels. There is
+  // deliberately no reverse operation anywhere in the account registry.
+  addLaurels(id: number, amount: number): number | null {
+    const account = this.byId.get(id);
+    if (!account || !Number.isSafeInteger(amount) || amount <= 0) return null;
+    account.laurels = (account.laurels ?? 0) + amount;
+    this.persist();
+    return account.laurels;
+  }
+
   // One finished match, played by hand, landed for this account (ADR
   // 0018). Returns what it paid, which is what the client is told. An
   // unrated match pays the fixed part alone and leaves the day's bonus
