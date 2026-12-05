@@ -305,7 +305,7 @@ describe('generateArt', () => {
       error: `this costs ${EMBER_PRICES.image} embers and you have 1; the grant refills weekly`,
     });
 
-    const r2 = rig({ limit: 2 });
+    const r2 = rig({ limit: 2, embers: 500 });
     r2.provider.failOn.add('generate2D');
     const failed = await generateArt(r2.deps, ACCOUNT, {
       id: r2.def.id,
@@ -316,7 +316,7 @@ describe('generateArt', () => {
     r2.provider.failOn.delete('generate2D');
     // Nothing was metered and nothing was debited: the ledger only moves
     // once an image is actually on disk.
-    expect(r2.store.creditBalance(ACCOUNT)).toBe(10_000);
+    expect(r2.store.creditBalance(ACCOUNT)).toBe(500);
     for (let i = 0; i < 2; i++) {
       r2.tick();
       const ok = await generateArt(r2.deps, ACCOUNT, { id: r2.def.id, kind: 'splash', line: 'x' });
