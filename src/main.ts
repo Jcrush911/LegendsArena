@@ -380,6 +380,13 @@ async function runOffline(pick: OfflinePick, guest = false): Promise<PostMatchAc
   } catch {
     // An offline practice match remains playable if the account service is unavailable.
   }
+  // The match renderer reads the equipped visual loadout from this cache.
+  // Keep it in sync with the server-owned loadout before the hero is created.
+  try {
+    localStorage.setItem('la-equipped-crystal-charms', JSON.stringify(equippedAccessories));
+  } catch {
+    // The match remains playable when browser storage is unavailable.
+  }
   return new Promise((resolve) => {
     // A new seed every match (src/game/practice_seed.ts): a new lineup,
     // new styles, new rolls.
