@@ -90,6 +90,38 @@ function disposeInstance(root: THREE.Object3D): void {
   });
 }
 
+// The same universal crystal charm used by the battle renderer, added to
+// the portrait's temporary scene so the select preview matches the match.
+function addPortraitCharm(root: THREE.Group, height: number): void {
+  const charm = new THREE.Group();
+  charm.name = 'universal-crystal-charm-preview';
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(height * 0.105, 1),
+    new THREE.MeshStandardMaterial({
+      color: 0x72eaff,
+      emissive: 0x159bc9,
+      emissiveIntensity: 2.2,
+      metalness: 0.35,
+      roughness: 0.18,
+    }),
+  );
+  crystal.rotation.set(0.2, 0.35, 0.1);
+  charm.add(crystal);
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(height * 0.16, height * 0.012, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 0.9 }),
+  );
+  halo.rotation.x = Math.PI / 2.7;
+  charm.add(halo);
+  charm.add(new THREE.Mesh(
+    new THREE.SphereGeometry(height * 0.028, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  ));
+  charm.position.set(height * 0.23, height * 0.77, height * 0.04);
+  charm.rotation.y = 0.35;
+  root.add(charm);
+}
+
 function renderPortrait(
   championId: string,
   template: ChampionTemplate,
@@ -102,6 +134,7 @@ function renderPortrait(
   const accent = skinOf(championId, skin).accent;
 
   const inst = instantiateChampion(championId, template, teamColor, skin, { ring: false });
+  addPortraitCharm(inst.root, def.height);
   // Freeze the champion mid-clip: play the authored pose clip and step the
   // mixer to its time fraction once.
   const clipName = def.clips[pose.clip ?? 'idle'];
