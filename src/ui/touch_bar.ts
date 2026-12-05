@@ -23,7 +23,7 @@ import { attachTooltip } from './tooltips';
 // (Recall, Center) at 12 px bold with its padding, drawn 65 px wide.
 export const TOUCH_BAR_EDGE_PX = 8;
 export const TOUCH_BAR_GAP_PX = 5;
-export const TOUCH_BAR_LEFT_W_PX = 240;
+export const TOUCH_BAR_LEFT_W_PX = 93;
 export const TOUCH_BAR_LEFT_MID_PCT = 38;
 export const TOUCH_BAR_LEFT_INSET_PX = TOUCH_BAR_EDGE_PX;
 
@@ -35,7 +35,8 @@ export function touchBarLeftBox(height: number, buttons: number, safeLeft = 0): 
   const width = buttons * MIN_TAP_PX + Math.max(0, buttons - 1) * TOUCH_BAR_GAP_PX;
   const left = safeLeft + TOUCH_BAR_LEFT_INSET_PX;
   const bottom = height - TOUCH_BAR_EDGE_PX;
-  return { left, top: bottom - tall, right: left + width, bottom };
+  const top = (height * TOUCH_BAR_LEFT_MID_PCT) / 100 - tall / 2;
+  return { left, top, right: left + width, bottom: top + tall };
 }
 
 // The recall and the shop are absent in a battle royale (ADR 0031), and
@@ -70,8 +71,8 @@ export const TOUCH_BAR_CSS = `
    width is set, so what keeps clear of it knows where it ends. */
 .touchbar.left {
   right: auto; left: calc(${TOUCH_BAR_LEFT_INSET_PX}px + var(--safe-left, env(safe-area-inset-left, 0px)));
-  top: auto; bottom: calc(${TOUCH_BAR_EDGE_PX}px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
-  transform: none; width: auto; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
+  top: ${TOUCH_BAR_LEFT_MID_PCT}%; bottom: auto;
+  transform: translateY(-50%); width: ${TOUCH_BAR_LEFT_W_PX}px; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
 }
 /* On the right, Drink sits beside the bottom button so the column keeps its
    height between the score box and the minimap; on the left the column has
