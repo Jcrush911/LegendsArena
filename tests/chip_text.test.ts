@@ -88,7 +88,7 @@ describe('team chips', () => {
     expect(aspectGlyph('swiftness')).toBe('Стрем.');
     expect(boonChipFace(8, 41.2, false)).toEqual({
       glyph: 'Бонус',
-      sub: '42s',
+      sub: '42с',
       tip: 'БОНУС СОЮЗНИКА: +8% к урону, 42 с',
     });
     expect(boonChipFace(16, 3, true).tip).toBe('БОНУС ВРАГА: +16% к урону, 3 с');
@@ -157,7 +157,7 @@ describe('a status an aura keeps renewing', () => {
       const { faces } = frames(torv, 0, 30, aura, lag);
       for (const face of faces) {
         expect(face).toHaveLength(1);
-        expect(face[0]).toEqual({ glyph: 'Boost', sub: '', tip: 'Boosted, while the aura holds' });
+        expect(face[0]).toEqual({ glyph: 'Усиление', sub: '', tip: 'Boosted, while the aura holds' });
       }
     }
   });
@@ -168,7 +168,7 @@ describe('a status an aura keeps renewing', () => {
       if (t === 0) refreshBuff(u as unknown as Unit, t, 3, { asPct: 0.2 });
     });
     const last = faces.at(-1)?.[0];
-    expect(last?.sub).toBe('1s');
+    expect(last?.sub).toBe('1с');
     expect(faces.every((f) => f[0]?.sub !== '')).toBe(true);
   });
 
