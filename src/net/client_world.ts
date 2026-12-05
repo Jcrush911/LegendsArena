@@ -177,6 +177,7 @@ function materializeUnit(s: SnapUnit): Unit {
     xp: 0,
     gold: 0,
     items: [],
+    cosmeticStats: {},
     kills: 0,
     deaths: 0,
     assists: 0,
