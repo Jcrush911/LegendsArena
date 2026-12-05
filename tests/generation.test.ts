@@ -57,7 +57,7 @@ const MOCK_CLIPS = { idle: 'idle', run: 'run', attack: 'attack', cast: 'cast', d
 // The ledger in embers (ADR 0017). Every balance below is written as the
 // seed minus the acts that ran, from the one price table, so a price that
 // moves moves these with it and no magic number can drift out of step.
-const SEED = 500;
+const SEED = 50_000;
 const MODEL = EMBER_PRICES.model;
 const WEAPON = EMBER_PRICES.weapon;
 const RIG = EMBER_PRICES.rig;
