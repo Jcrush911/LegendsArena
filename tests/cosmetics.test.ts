@@ -84,3 +84,26 @@ describe('crystal accessory variants',()=>{
   expect(self.equippedAccessories).toEqual(['crystal_charm_azure']);
  });
 });
+
+
+describe('standalone hero glow cosmetics',()=>{
+ const ids=['hero_glow_bronze','hero_glow_azure','hero_glow_emerald','hero_glow_crimson','hero_glow_royal'];
+ it('sells five separately owned glow colors for one laurel each and allows them alongside charms',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,10,null);
+  for(const id of ids)expect(registry.buyAccessory(player.id,id)).toEqual({ok:true,value:9-ids.indexOf(id)});
+  expect(registry.buyAccessory(player.id,'crystal_charm_bronze')).toEqual({ok:true,value:4});
+  const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
+  expect(self.accessories).toEqual([...ids,'crystal_charm_bronze']);
+  expect(self.equippedAccessories).toEqual([...ids,'crystal_charm_bronze']);
+  expect(self.laurels).toBe(4);
+ });
+ it('can remove one glow without unequipping other glows or charms',()=>{
+  const registry=new AccountRegistry(file());const player=account(registry);
+  registry.seedLaurels(player.id,10,null);
+  for(const id of [...ids,'crystal_charm_bronze'])registry.buyAccessory(player.id,id);
+  expect(registry.equipAccessory(player.id,ids[2]!,false)).toBe(true);
+  const self=selfAccount(registry.findById(player.id)!);
+  expect(self.equippedAccessories).toEqual([ids[0],ids[1],ids[3],ids[4],'crystal_charm_bronze']);
+ });
+});
