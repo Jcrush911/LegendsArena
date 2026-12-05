@@ -118,6 +118,17 @@ describe('the wall at champion select', () => {
 });
 
 describe('the laurel balance on an account', () => {
+  it('uses the agreed match payouts: defeat 5, win 30, first daily win 45', () => {
+    expect(MATCH_LAURELS).toBe(5);
+    expect(WIN_LAURELS).toBe(30);
+    expect(FIRST_WIN_BONUS).toBe(15);
+    const registry = new AccountRegistry(tmpFile());
+    const id = account(registry, 'payouts');
+    const day = Date.UTC(2026, 8, 6, 12);
+    expect(registry.award(id, false, day, true)).toBe(5);
+    expect(registry.award(id, true, day, true)).toBe(45);
+    expect(registry.award(id, true, day + 3600_000, true)).toBe(30);
+  });
   it('starts at the starter collection and nothing else', () => {
     const registry = new AccountRegistry(tmpFile());
     const id = account(registry, 'alice');
