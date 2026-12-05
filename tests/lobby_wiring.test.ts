@@ -54,9 +54,9 @@ describe("the lobby's wiring in server/main.ts", () => {
     );
   });
 
-  it('follows a Guest retired into an account, at both places one retires', () => {
+  it('follows a Guest retired into an account, at every place one retires', () => {
     const retires = [...MAIN.matchAll(/guests\.retire\(guest\.id\);/g)];
-    expect(retires).toHaveLength(2);
+    expect(retires).toHaveLength(3);
     for (const r of retires) {
       const near = MAIN.slice(r.index, r.index + 400);
       expect(near).toContain('matchmaker.renameMember(guest.id, created.value.id, now);');
