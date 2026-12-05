@@ -1385,7 +1385,6 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   accessoryText.lastElementChild?.setAttribute('style', 'color:#83c9d8;font-size:10px;');
   accessoryPreview.append(accessoryIcon, accessoryText);
   accessoryPreview.setAttribute('aria-label', 'Надет универсальный аксессуар: кристалл-оберег');
-  const looks = el('div', 'menu-select-looks');
   looks.append(
     el('div', 'menu-label', 'Облики (только внешний вид)'),
     skinRow,
