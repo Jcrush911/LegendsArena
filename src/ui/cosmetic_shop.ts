@@ -84,14 +84,14 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   const price=el('div','cs-price','Цена: 1 лавр');
   const owned=data?.accessories.includes('crystal_charm') ?? false;
   const equipped=data?.equippedAccessory==='crystal_charm';
-  const action=el('button','cs-action',owned?(equipped?'Установлен':'Установить'):'');
+  const action=el('button','cs-action',owned?(equipped?'Снять':'Установить'):'');
   action.type='button';
   if(!owned){action.append(document.createTextNode('Купить за '),balanceTag('laurels',1,13));}
-  action.disabled=busy||(!owned&&(data===null||data.laurels<1))||equipped;
+  action.disabled=busy||(!owned&&(data===null||data.laurels<1));
   action.addEventListener('click',()=>{
    if(busy)return;busy=true;error.textContent='';action.disabled=true;
    void (async()=>{
-    const result=owned?await request('/api/accessories/equip',{accessoryId:'crystal_charm'}):await request('/api/accessories/buy',{accessoryId:'crystal_charm'});
+    const result=owned?await request('/api/accessories/equip',{accessoryId:equipped?null:'crystal_charm'}):await request('/api/accessories/buy',{accessoryId:'crystal_charm'});
     if(!result||typeof result.error==='string'){error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';}
     else if(typeof result.laurels==='number'&&Array.isArray(result.accessories)){
      data={...data!,laurels:result.laurels,accessories:result.accessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};
@@ -102,7 +102,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
    })();
   });
   card.append(preview,name,desc,price,action);
-  if(owned)card.append(el('div','cs-status',equipped?'Куплен и установлен':'Куплен'));
+  if(owned)card.append(el('div','cs-status',equipped?'Куплен и установлен':'Куплен, не установлен'));
 
   grid.append(card);
  }
