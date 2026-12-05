@@ -1,6 +1,6 @@
 import { balanceTag, BALANCE_CSS } from './balances';
 import { CRYSTAL_CHARM_VARIANTS, HERO_GLOW_VARIANTS } from '../game/crystal_charm';
-import { HERO_ORNAMENT_VARIANTS } from '../game/hero_ornaments';
+import { HERO_ORNAMENT_FAMILIES, HERO_ORNAMENT_VARIANTS } from '../game/hero_ornaments';
 
 interface FrameItem { id:string; name:string; description:string; price:number; color:string; glow:string; }
 interface ShopData { laurels:number; owned:string[]; equippedFrame:string|null; accessories:string[]; equippedAccessory:string|null; equippedAccessories:string[]; items:FrameItem[]; }
@@ -36,23 +36,27 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   grid.append(sectionHeading('03','Свечение героя','Небольшая цветная подсветка вокруг тела и у ног героя во время матча. Пять цветовых вариантов. Одновременно можно использовать только одно свечение.'));
   for(const [glowIndex,glowInfo] of HERO_GLOW_VARIANTS.entries()){const card=el('article','cs-card');card.append(el('div','cs-step',String(glowIndex+1).padStart(2,'0')+' / 05'));const preview=el('div','cs-preview','✦');preview.style.setProperty('--frame-color',glowInfo.css);preview.style.setProperty('--frame-glow',glowInfo.glow);preview.style.color=glowInfo.css;const owned=data.accessories.includes(glowInfo.accessoryId);const equipped=data.equippedAccessories.includes(glowInfo.accessoryId);card.append(preview,el('div','cs-name','Свечение героя · '+glowInfo.name),el('div','cs-desc','Окрашивает самого героя мягким '+glowInfo.name.toLowerCase()+' сиянием и подсветкой вокруг него. Эффект виден во время матча. В категории «Свечение героя» можно носить только один вариант.'));const action=el('button','cs-action',owned?(equipped?'Снять свечение':'Надеть'):'');action.type='button';if(!owned)action.append(document.createTextNode('Купить за '),balanceTag('laurels',1,13));action.disabled=busy||(!owned&&data.laurels<1);action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{const result=owned?await request('/api/accessories/equip',{accessoryId:glowInfo.accessoryId,equipped:!equipped}):await request('/api/accessories/buy',{accessoryId:glowInfo.accessoryId});if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';else{if(typeof result.laurels==='number')data={...data!,laurels:result.laurels};if(Array.isArray(result.accessories))data={...data!,accessories:result.accessories.filter((v):v is string=>typeof v==='string')};if(Array.isArray(result.equippedAccessories)){data={...data!,equippedAccessories:result.equippedAccessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}}}busy=false;draw();})();});card.append(action);if(owned)card.append(el('div','cs-status',equipped?'Куплено и надето':'Куплено, не надето'));grid.append(card);}
 
-  grid.append(sectionHeading('04','Украшения героя','Шесть видов украшений, каждый в пяти цветах: бронзовый, лазурный, изумрудный, багровый и королевский. В этой категории одновременно надевается один предмет.'));
-  for(const [ornamentIndex,item] of HERO_ORNAMENT_VARIANTS.entries()){
-    const card=el('article','cs-card');card.append(el('div','cs-step',String(ornamentIndex+1).padStart(2,'0')+' / 30'));
-    const preview=el('div','cs-preview',item.icon);preview.style.setProperty('--frame-color',item.css);preview.style.setProperty('--frame-glow',item.glow);preview.style.color=item.css;
-    const owned=data.accessories.includes(item.accessoryId);const equipped=data.equippedAccessories.includes(item.accessoryId);
-    card.append(preview,el('div','cs-name',item.title+' · '+item.tier),el('div','cs-desc',item.description+' Цвет: '+item.tier+'. Только визуальный эффект, без игровых характеристик.'));
-    const action=el('button','cs-action',owned?(equipped?'Снять':'Надеть'):'');action.type='button';
-    if(!owned)action.append(document.createTextNode('Купить за '),balanceTag('laurels',1,13));
-    action.disabled=busy||(!owned&&data.laurels<1)||equipped;
-    action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{
-      const result=owned?await request('/api/accessories/equip',{accessoryId:item.accessoryId,equipped:true}):await request('/api/accessories/buy',{accessoryId:item.accessoryId});
-      if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';
-      else{if(typeof result.laurels==='number')data={...data!,laurels:result.laurels};
-        if(Array.isArray(result.accessories))data={...data!,accessories:result.accessories.filter((v):v is string=>typeof v==='string')};
-        if(Array.isArray(result.equippedAccessories)){data={...data!,equippedAccessories:result.equippedAccessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}}
-      }busy=false;draw();
-    })();});card.append(action);if(owned)card.append(el('div','cs-status',equipped?'Сейчас используется':'Куплено, не надето'));grid.append(card);
+  grid.append(sectionHeading('04','Украшения героя','Шесть отдельных видов украшений. В каждом виде — пять цветовых вариантов. Выбери один предмет из этой категории.'));
+  for(const [familyIndex,family] of HERO_ORNAMENT_FAMILIES.entries()){
+    grid.append(sectionHeading('04.'+(familyIndex+1),family.title,family.description+' Доступны пять цветовых вариантов.'));
+    const variants=HERO_ORNAMENT_VARIANTS.filter(item=>item.family===family.key);
+    for(const [variantIndex,item] of variants.entries()){
+      const card=el('article','cs-card');card.append(el('div','cs-step',String(variantIndex+1).padStart(2,'0')+' / 05'));
+      const preview=el('div','cs-preview',item.icon);preview.style.setProperty('--frame-color',item.css);preview.style.setProperty('--frame-glow',item.glow);preview.style.color=item.css;
+      const owned=data.accessories.includes(item.accessoryId);const equipped=data.equippedAccessories.includes(item.accessoryId);
+      card.append(preview,el('div','cs-name',item.tier+' · '+family.title),el('div','cs-desc',family.description+' Цветовой вариант: '+item.tier+'. Только визуальный эффект, без игровых характеристик.'));
+      const action=el('button','cs-action',owned?(equipped?'Снять':'Надеть'):'');action.type='button';
+      if(!owned)action.append(document.createTextNode('Купить за '),balanceTag('laurels',1,13));
+      action.disabled=busy||(!owned&&data.laurels<1)||equipped;
+      action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{
+        const result=owned?await request('/api/accessories/equip',{accessoryId:item.accessoryId,equipped:true}):await request('/api/accessories/buy',{accessoryId:item.accessoryId});
+        if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';
+        else{if(typeof result.laurels==='number')data={...data!,laurels:result.laurels};
+          if(Array.isArray(result.accessories))data={...data!,accessories:result.accessories.filter((v):v is string=>typeof v==='string')};
+          if(Array.isArray(result.equippedAccessories)){data={...data!,equippedAccessories:result.equippedAccessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}}
+        }busy=false;draw();
+      })();});card.append(action);if(owned)card.append(el('div','cs-status',equipped?'Сейчас используется':'Куплено, не надето'));grid.append(card);
+    }
   }
 
 
