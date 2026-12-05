@@ -146,9 +146,9 @@ export const WIN_DESK_W_PX = 432;
 export const WIN_CLEAR_MIDDLE_PX = 72;
 export const WIN_TAPS_LEFT_PX = 12;
 export const WIN_TAPS_TOP_PX = 96;
-export const WIN_THUMBS_LEFT_PX = 82;
+export const WIN_THUMBS_LEFT_PX = 102;
 export const WIN_THUMBS_TOP_PX = 121;
-export const WIN_PHONE_CLEAR_MIDDLE_PX = 66;
+export const WIN_PHONE_CLEAR_MIDDLE_PX = 60;
 
 // The card's type and frame: the title and the lines' sizes and line
 // heights, the gap between them, the padding (the title keeps the close
