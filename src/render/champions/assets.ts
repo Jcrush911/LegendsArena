@@ -405,13 +405,30 @@ export function instantiateChampion(
     const own = (mat: THREE.Material): THREE.Material => mat.clone();
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(own) : own(mesh.material);
     if (def.hide?.includes(mesh.name)) mesh.visible = false;
-    const mat = mesh.material as THREE.MeshLambertMaterial;
-    if (def.teamMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
-      mat.color.setHex(bodyTint);
-    }
-    if (def.accentGlowMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
-      mat.emissive.setHex(palette.accent);
-      mat.emissiveIntensity = 0.9;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials) {
+      const mat = material as THREE.MeshLambertMaterial;
+      if (!mat.isMeshLambertMaterial) continue;
+      if (def.teamMeshes?.includes(mesh.name) && palette.body === null) {
+        // Default skins keep the team's original cloth/cape colors.
+        mat.color.setHex(teamColor);
+      } else if (palette.body !== null) {
+        // Non-default skins recolor the whole champion, not just the few
+        // authored cape meshes. A restrained blend preserves texture detail
+        // and material shading while making the selected palette readable.
+        mat.color.lerp(new THREE.Color(bodyTint), 0.48);
+      }
+      if (def.accentGlowMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
+        mat.emissive.setHex(palette.accent);
+        mat.emissiveIntensity = 0.9;
+      } else if (
+        palette.body !== null &&
+        /accent|gem|crystal|glow|rune|emblem/i.test(mesh.name)
+      ) {
+        // Named decorative pieces pick up the skin's accent as a soft glow.
+        mat.emissive.setHex(palette.accent);
+        mat.emissiveIntensity = 0.32;
+      }
     }
   });
   rig.scale.setScalar(template.scale);
