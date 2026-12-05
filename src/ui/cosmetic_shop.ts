@@ -43,6 +43,7 @@ ${BALANCE_CSS}
 .cs-accessory-preview:after { transform:rotate(-35deg) scaleX(.58); }
 .cs-coming { width:100%; padding:10px; border-radius:8px; border:1px solid #3b6380;
   background:#14283b; color:#9fd9e8; font-weight:800; cursor:default; }
+.cs-price { color:#e8cc74; font-size:14px; font-weight:900; }
 .cs-error { color:#ff9b9b; min-height:18px; font-size:12px; }
 @media(max-width:560px){.cs-shop{padding:14px}.cs-head{gap:9px}.cs-balance{font-size:14px}}
 `;
@@ -78,9 +79,10 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   const preview=el('div','cs-accessory-preview','◈');
   const name=el('div','cs-name','Кристалл-оберег');
   const desc=el('div','cs-desc','Универсальный парящий кристалл с сияющим ореолом. Отображается на всех героях — в выборе персонажа и во время боя. Только внешний вид, без игровых бонусов.');
-  const action=el('button','cs-coming','Скоро в продаже');
+  const price=el('div','cs-price','Цена: 1 лавр');
+  const action=el('button','cs-coming','Покупка будет доступна позже');
   action.type='button';action.disabled=true;
-  card.append(preview,name,desc,action);
+  card.append(preview,name,desc,price,action);
   grid.append(card);
  }
  function draw(){
