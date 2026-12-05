@@ -52,6 +52,19 @@ export function dealDamage(
   if ((target.kind === 'tower' || target.kind === 'sanctum') && isInvulnerable(ctx.units, target)) {
     return;
   }
+  // Cosmetic critical stats are server-resolved and deterministic: only champion
+  // physical/magic hits can crit; true damage and environmental damage cannot.
+  // The shared match RNG keeps crit outcomes identical in live play and replays.
+  const source = ctx.units.get(sourceId);
+  if (
+    source?.kind === 'champion' &&
+    source.stats.critChance > 0 &&
+    (dtype === 'physical' || dtype === 'magic') &&
+    (via === 'attack' || via === 'ability') &&
+    ctx.rng.next() < source.stats.critChance
+  ) {
+    amount *= 1.5 + source.stats.critDamagePct;
+  }
   // Source passive damage modifiers: the champion's (Opportunist,
   // Deadstill, Heat...), then the item passives' (Deathmark...).
   const source = ctx.units.get(sourceId);
