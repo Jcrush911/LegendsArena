@@ -504,6 +504,22 @@ describe('the Respawn best', () => {
     expect(d.royaleBest).toBeUndefined();
   });
 
+  it('buys and equips the Hero Mantle without replacing other accessory slots', () => {
+    const r = reg();
+    const bob = unwrap(r.register('mantlebuyer', 'a good password', anEmail(), 0));
+    expect(r.addLaurels(bob.id, 4_000)).toBe(4_000);
+    expect(r.buyAccessory(bob.id, 'crystal_charm_bronze')).toEqual({ ok: true, value: 3_400 });
+    expect(r.buyAccessory(bob.id, 'hero_glow_bronze')).toEqual({ ok: true, value: 2_800 });
+    expect(r.buyAccessory(bob.id, 'hero_mantle')).toEqual({ ok: true, value: 0 });
+    expect(r.selfAccount(bob.id).equippedAccessories).toEqual([
+      'crystal_charm_bronze', 'hero_glow_bronze', 'hero_mantle',
+    ]);
+    expect(r.equipAccessory(bob.id, 'hero_mantle', false)).toBe(true);
+    expect(r.selfAccount(bob.id).equippedAccessories).toEqual([
+      'crystal_charm_bronze', 'hero_glow_bronze',
+    ]);
+  });
+
   it('charges accessories by tier: 600, 900, 1200, 1500, 1800 Laurels', () => {
     const r = reg();
     const bob = unwrap(r.register('tierbuyer', 'a good password', anEmail(), 0));
