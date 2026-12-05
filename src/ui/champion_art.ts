@@ -47,6 +47,24 @@ export function setPortrait(img: HTMLImageElement, championId: string, teamColor
   img.src = illustrationUrl(championId);
 }
 
+// Skin thumbnails use the actual rigged champion rendered with that skin,
+// not the same default illustration repeated four times.
+export function setSkinPortrait(
+  img: HTMLImageElement,
+  championId: string,
+  skin: number,
+  teamColor: number,
+): void {
+  setPortrait(img, championId, teamColor);
+  void cinematicPortraitUrl(championId, skin, teamColor)
+    .then((url) => {
+      if (url) img.src = url;
+    })
+    .catch(() => {
+      // Keep the illustration fallback if WebGL or the model is unavailable.
+    });
+}
+
 // Fetches the roster's illustrations once per page, so the select screen
 // opens with them already in the cache rather than filling in card by
 // card. Called when the page is up; the images are kept so the browser
