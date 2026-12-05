@@ -23,7 +23,7 @@ describe('the replay refusal', () => {
 
   it('says a record is gone when there is none', () => {
     expect(replayRefusal(null, server, here).text).toMatch(/недоступен/);
-    expect(replayRefusal({}, server, here).text).toMatch(/gone/);
+    expect(replayRefusal({}, server, here).text).toMatch(/недоступен/);
   });
 
   it('says a record is older when the server would refuse it too', () => {
@@ -32,7 +32,7 @@ describe('the replay refusal', () => {
     expect(r.title).toBe('Повтор недоступен');
     expect(r.text).toMatch(/старой версии/);
     // Without a server to ask, the record gets the same benefit of nothing.
-    expect(replayRefusal(old, null, here).text).toMatch(/older version/);
+    expect(replayRefusal(old, null, here).text).toMatch(/старой версии/);
   });
 
   it('says the page is out of date when the server wrote the record under its own build', () => {
@@ -47,6 +47,6 @@ describe('the replay refusal', () => {
       { version: REPLAY_VERSION + 1, content: 'y' },
       here,
     );
-    expect(later.title).toBe('This page is out of date');
+    expect(later.title).toBe('Игра обновилась');
   });
 });
