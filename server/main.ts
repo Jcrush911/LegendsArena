@@ -945,7 +945,16 @@ function onMatchReady(forge: boolean) {
     // socket closed during the select still counts.
     const gentle = gentleTeams(source === 'queue' && !forge, picks);
     const seated = fillWithBots(picks, seed, TEAM_SIZE, pool, gentle);
-    const match = new Match(seed, seated);
+    const withCosmetics = seated.map((pick) => {
+      if (pick.accountId === undefined || pick.accountId < 0) return pick;
+      const account = registry.findById(pick.accountId);
+      return {
+        ...pick,
+        equippedFrame: account?.equippedFrame ?? null,
+        equippedAccessories: [...(account?.equippedAccessories ?? [])],
+      };
+    });
+    const match = new Match(seed, withCosmetics);
     // The bot seats played for an account, read off the picks, so a seat
     // whose player left during the select keeps its bot's Record
     // (server/bot_record_seats.ts).
