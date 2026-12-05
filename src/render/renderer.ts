@@ -155,8 +155,9 @@ const COLOR_BAR_BACK = 0x1a1a1a;
 // and works with every champion skeleton without touching gameplay stats.
 function addCrystalCharm(holder: THREE.Group): void {
   if (holder.userData.crystalCharm) return;
-  const selected = typeof localStorage !== 'undefined' ? localStorage.getItem('la-crystal-charm-variant') : null;
-  const palette = crystalCharmVariant(selected);
+  const equipped = typeof localStorage !== 'undefined' ? localStorage.getItem('la-equipped-crystal-charm') : null;
+  const palette = crystalCharmVariant(equipped);
+  if (!palette) return;
   const charm = new THREE.Group();
   charm.name = 'universal-crystal-charm';
   const crystal = new THREE.Mesh(
