@@ -48,6 +48,13 @@ describe('equipped cosmetic combat stats', () => {
     expect(cosmeticStats(null, ['hero_crown_royal']).critDamagePct).toBeGreaterThan(0);
   });
 
+  it('gives the Hero Mantle exactly three percent to all combat stats', () => {
+    const result = cosmeticStats(null, ['hero_mantle']);
+    expect(result.allStatsPct).toBe(0.03);
+    expect(cosmeticStats(null, []).allStatsPct).toBe(0);
+    expect(cosmeticStatsLabel(null, ['hero_mantle'])).toContain('Все характеристики +3%');
+  });
+
   it('never stacks multiple ornament families from the same category', () => {
     const single = cosmeticStats(null, ['hero_wings_royal']);
     const two = cosmeticStats(null, ['hero_wings_royal', 'hero_crown_royal']);
