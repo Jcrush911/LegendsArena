@@ -251,7 +251,14 @@ export class AccountRegistry {
 
   constructor(private readonly file: string) {
     const state = loadJson<StoredState>(file, { accounts: [], names: [] });
+    let migratedCharm = false;
     for (const a of state.accounts) {
+      // Accounts that bought the former single charm keep it as the Azure item.
+      if ((a.accessories ?? []).includes('crystal_charm')) {
+        a.accessories = [...new Set((a.accessories ?? []).map((item) => item === 'crystal_charm' ? 'crystal_charm_azure' : item))];
+        if (a.equippedAccessory === 'crystal_charm') a.equippedAccessory = 'crystal_charm_azure';
+        migratedCharm = true;
+      }
       this.byId.set(a.id, a);
       this.nextId = Math.max(this.nextId, a.id + 1);
     }
@@ -264,6 +271,7 @@ export class AccountRegistry {
       if (a.discord) this.discordOwner.set(a.discord.id, a.id);
       if (a.yandex) this.yandexOwner.set(a.yandex.id, a.id);
     }
+    if (migratedCharm) this.persist();
   }
 
   private persist(): void {
@@ -733,7 +741,8 @@ export class AccountRegistry {
   buyAccessory(id: number, accessoryId: string): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'not_enough_laurels'> {
     const a = this.byId.get(id);
     if (!a) return { ok: false, error: 'unknown_account' };
-    if (accessoryId !== 'crystal_charm') return { ok: false, error: 'not_for_sale' };
+    const charmIds = ['crystal_charm_bronze', 'crystal_charm_azure', 'crystal_charm_emerald', 'crystal_charm_crimson', 'crystal_charm_royal'];
+    if (!charmIds.includes(accessoryId)) return { ok: false, error: 'not_for_sale' };
     if ((a.accessories ?? []).includes(accessoryId)) return { ok: false, error: 'already_owned' };
     const balance = a.laurels ?? 0;
     if (balance < 1) return { ok: false, error: 'not_enough_laurels' };
