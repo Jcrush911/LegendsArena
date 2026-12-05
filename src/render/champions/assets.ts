@@ -413,10 +413,11 @@ export function instantiateChampion(
         // Default skins keep the team's original cloth/cape colors.
         mat.color.setHex(teamColor);
       } else if (palette.body !== null) {
-        // Non-default skins recolor the whole champion, not just the few
-        // authored cape meshes. A restrained blend preserves texture detail
-        // and material shading while making the selected palette readable.
-        mat.color.lerp(new THREE.Color(bodyTint), 0.48);
+        // Apply the selected skin decisively to every body material. The
+        // GLB texture remains multiplied over this color, preserving its
+        // surface detail; the old 48% blend was too weak on many textured
+        // rigs and looked almost identical to the default in a live match.
+        mat.color.copy(new THREE.Color(bodyTint));
       }
       if (def.accentGlowMeshes?.includes(mesh.name) && mat.isMeshLambertMaterial) {
         mat.emissive.setHex(palette.accent);
