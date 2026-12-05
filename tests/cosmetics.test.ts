@@ -121,7 +121,7 @@ describe('hero ornament cosmetics',()=>{
  });
  it('defines nine ornament families in five matching palette tiers',()=>{
   expect(HERO_ORNAMENT_VARIANTS).toHaveLength(45);
-  expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.accessoryId)).size).toBe(30);
+  expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.accessoryId)).size).toBe(45);
   expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.family)).size).toBe(9);
   expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.tier)).size).toBe(5);
  });
