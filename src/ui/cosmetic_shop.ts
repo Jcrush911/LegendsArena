@@ -12,6 +12,8 @@ interface ShopData {
   laurels: number;
   owned: string[];
   equippedFrame: string | null;
+  accessories: string[];
+  equippedAccessory: string | null;
   items: FrameItem[];
 }
 const CSS = `
@@ -80,9 +82,28 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   const name=el('div','cs-name','Кристалл-оберег');
   const desc=el('div','cs-desc','Универсальный парящий кристалл с сияющим ореолом. Отображается на всех героях — в выборе персонажа и во время боя. Только внешний вид, без игровых бонусов.');
   const price=el('div','cs-price','Цена: 1 лавр');
-  const action=el('button','cs-coming','Покупка будет доступна позже');
-  action.type='button';action.disabled=true;
+  const owned=data?.accessories.includes('crystal_charm') ?? false;
+  const equipped=data?.equippedAccessory==='crystal_charm';
+  const action=el('button','cs-action',owned?(equipped?'Установлен':'Установить'):'');
+  action.type='button';
+  if(!owned){action.append(document.createTextNode('Купить за '),balanceTag('laurels',1,13));}
+  action.disabled=busy||(!owned&&(data===null||data.laurels<1))||equipped;
+  action.addEventListener('click',()=>{
+   if(busy)return;busy=true;error.textContent='';action.disabled=true;
+   void (async()=>{
+    const result=owned?await request('/api/accessories/equip',{accessoryId:'crystal_charm'}):await request('/api/accessories/buy',{accessoryId:'crystal_charm'});
+    if(!result||typeof result.error==='string'){error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';}
+    else if(typeof result.laurels==='number'&&Array.isArray(result.accessories)){
+     data={...data!,laurels:result.laurels,accessories:result.accessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};
+    }else if(typeof result.equippedAccessory==='string'||result.equippedAccessory===null){
+     data={...data!,equippedAccessory:result.equippedAccessory as string|null};
+    }
+    busy=false;draw();
+   })();
+  });
   card.append(preview,name,desc,price,action);
+  if(owned)card.append(el('div','cs-status',equipped?'Куплен и установлен':'Куплен'));
+
   grid.append(card);
  }
  function draw(){
@@ -123,7 +144,9 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
  void request('/api/cosmetics').then(raw=>{
   if(!raw||!Array.isArray(raw.items)||typeof raw.laurels!=='number') {error.textContent='Не удалось загрузить остальные товары. Витрина аксессуаров доступна ниже.';appendAccessoryCard();return;}
   data={laurels:raw.laurels,owned:Array.isArray(raw.owned)?raw.owned.filter((v):v is string=>typeof v==='string'):[],
-   equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,items:raw.items as FrameItem[]};
+   equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,
+   accessories:Array.isArray(raw.accessories)?raw.accessories.filter((v):v is string=>typeof v==='string'):[],
+   equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,items:raw.items as FrameItem[]};
   draw();
  });
  return close;
