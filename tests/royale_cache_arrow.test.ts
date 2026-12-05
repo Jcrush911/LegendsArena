@@ -78,7 +78,7 @@ describe("the cache's arrow", () => {
 
   it('names what it points at beside the distance', () => {
     const [a] = edgeArrows([off('cache', 'cache', 23.4)], VIEW);
-    expect(a?.label).toBe('Cache 23 m');
+    expect(a?.label).toBe('Тайник · 23 м');
   });
 
   it('stands down while the cache is on the screen', () => {
