@@ -600,7 +600,7 @@ describe('the stream', () => {
     expect(out.ok).toBe(true);
     if (out.ok) expect(out.abilities.Q.name).toBe(GOOD_KIT.abilities.Q.name);
     expect(n).toBe(2);
-    expect(feedback[1]).toContain('English');
+    expect(feedback[1]).toContain('unsupported characters');
     expect(feedback[1]).toContain('\u00c9p\u00e9e de Givre');
     store.close();
   });
