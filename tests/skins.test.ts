@@ -7,10 +7,10 @@ import { buildSnapshot } from '../server/snapshot';
 import { starOrchard } from '../server/star_orchard';
 import { ClientWorld } from '../src/net/client_world';
 import { CHAMPION_LIST } from '../src/sim/content/champions';
-import { clampSkin, SKINS } from '../src/sim/content/skins';
-import { buildChampionMesh } from '../src/render/champion_shapes';
-import { CHAMPION_VISUALS } from '../src/render/champions/manifest';
 import { instantiateChampion, type ChampionTemplate } from '../src/render/champions/assets';
+import { CHAMPION_VISUALS } from '../src/render/champions/manifest';
+import { buildChampionMesh } from '../src/render/champion_shapes';
+import { clampSkin, SKINS } from '../src/sim/content/skins';
 import { buildObservation } from '../src/sim/observe';
 import { Sim } from '../src/sim/sim';
 
