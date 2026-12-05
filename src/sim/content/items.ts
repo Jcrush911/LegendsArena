@@ -25,6 +25,8 @@ export interface ItemStats {
   // so it scales against stacked tanks instead of squishies.
   armorPenPct?: number;
   mrPenPct?: number;
+  // Percentage multiplier reserved for special all-stat cosmetics.
+  allStatsPct?: number;
 }
 
 export interface ItemDef {
