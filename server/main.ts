@@ -951,7 +951,7 @@ function onMatchReady(forge: boolean) {
       return {
         ...pick,
         equippedFrame: account?.equippedFrame ?? null,
-        equippedAccessories: [...(account?.equippedAccessories ?? [])],
+        equippedAccessories: account ? selfAccount(account).equippedAccessories : [],
       };
     });
     const match = new Match(seed, withCosmetics);
