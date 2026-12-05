@@ -41,8 +41,9 @@ import { BASE_RATING } from './rating';
 import { wholeBest } from './royale_ranking';
 import { loadJson, saveJsonAtomic } from './store';
 
-const ACCESSORY_IDS = ["crystal_charm_bronze","crystal_charm_azure","crystal_charm_emerald","crystal_charm_crimson","crystal_charm_royal","hero_glow_bronze","hero_glow_azure","hero_glow_emerald","hero_glow_crimson","hero_glow_royal","hero_wings_bronze","hero_wings_azure","hero_wings_emerald","hero_wings_crimson","hero_wings_royal","hero_crown_bronze","hero_crown_azure","hero_crown_emerald","hero_crown_crimson","hero_crown_royal","hero_pauldron_bronze","hero_pauldron_azure","hero_pauldron_emerald","hero_pauldron_crimson","hero_pauldron_royal","hero_cape_bronze","hero_cape_azure","hero_cape_emerald","hero_cape_crimson","hero_cape_royal","hero_runes_bronze","hero_runes_azure","hero_runes_emerald","hero_runes_crimson","hero_runes_royal","hero_phoenix_bronze","hero_phoenix_azure","hero_phoenix_emerald","hero_phoenix_crimson","hero_phoenix_royal","hero_dragon_eye_bronze","hero_dragon_eye_azure","hero_dragon_eye_emerald","hero_dragon_eye_crimson","hero_dragon_eye_royal","hero_bastion_bronze","hero_bastion_azure","hero_bastion_emerald","hero_bastion_crimson","hero_bastion_royal","hero_wind_compass_bronze","hero_wind_compass_azure","hero_wind_compass_emerald","hero_wind_compass_crimson","hero_wind_compass_royal"];
+const ACCESSORY_IDS = ["crystal_charm_bronze","crystal_charm_azure","crystal_charm_emerald","crystal_charm_crimson","crystal_charm_royal","hero_glow_bronze","hero_glow_azure","hero_glow_emerald","hero_glow_crimson","hero_glow_royal","hero_wings_bronze","hero_wings_azure","hero_wings_emerald","hero_wings_crimson","hero_wings_royal","hero_crown_bronze","hero_crown_azure","hero_crown_emerald","hero_crown_crimson","hero_crown_royal","hero_pauldron_bronze","hero_pauldron_azure","hero_pauldron_emerald","hero_pauldron_crimson","hero_pauldron_royal","hero_cape_bronze","hero_cape_azure","hero_cape_emerald","hero_cape_crimson","hero_cape_royal","hero_runes_bronze","hero_runes_azure","hero_runes_emerald","hero_runes_crimson","hero_runes_royal","hero_phoenix_bronze","hero_phoenix_azure","hero_phoenix_emerald","hero_phoenix_crimson","hero_phoenix_royal","hero_dragon_eye_bronze","hero_dragon_eye_azure","hero_dragon_eye_emerald","hero_dragon_eye_crimson","hero_dragon_eye_royal","hero_bastion_bronze","hero_bastion_azure","hero_bastion_emerald","hero_bastion_crimson","hero_bastion_royal","hero_wind_compass_bronze","hero_wind_compass_azure","hero_wind_compass_emerald","hero_wind_compass_crimson","hero_wind_compass_royal","hero_mantle"];
 function accessoryPrice(id: string): number {
+  if (id === 'hero_mantle') return 4_000;
   const tier = id.slice(id.lastIndexOf('_') + 1);
   switch (tier) {
     case 'bronze': return 600;
@@ -54,6 +55,7 @@ function accessoryPrice(id: string): number {
   }
 }
 function accessoryCategory(id: string): string {
+  if (id === 'hero_mantle') return 'mantle';
   if (id.startsWith('crystal_charm_')) return 'charm';
   if (id.startsWith('hero_glow_')) return 'glow';
   if (id.startsWith('hero_')) return 'ornament';
