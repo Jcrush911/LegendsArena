@@ -8,6 +8,7 @@ import type { Status } from './combat/status';
 import type { StoneArena, StoneRain } from './combat/voidmaul_stones';
 import type { CampDef, CampKind } from './content/camps';
 import type { ChampionDef } from './content/champions';
+import type { ItemStats } from './content/items';
 import type { LaneId } from './content/map';
 import {
   type AspectId,
@@ -46,6 +47,9 @@ export interface UnitStats {
   mr: number;
   attackRange: number;
   attackSpeed: number;
+  critChance: number;
+  critDamagePct: number;
+  magicHastePct: number;
   hpRegen: number;
   manaRegen: number;
   // Penetration from items: pct shreds the resist first, flat subtracts.
@@ -208,6 +212,8 @@ export interface Unit {
   xp: number;
   gold: number;
   items: string[];
+  // Resolved from the server-owned equipped frame and accessories at match start.
+  cosmeticStats: ItemStats;
   kills: number;
   deaths: number;
   assists: number;
@@ -290,6 +296,9 @@ function baseUnit(id: number, team: TeamId, kind: UnitKind, pos: Vec2): Unit {
       mr: 0,
       attackRange: 0,
       attackSpeed: 0,
+      critChance: 0,
+      critDamagePct: 0,
+      magicHastePct: 0,
       hpRegen: 0,
       manaRegen: 0,
       armorPen: 0,
@@ -345,6 +354,7 @@ function baseUnit(id: number, team: TeamId, kind: UnitKind, pos: Vec2): Unit {
     xp: 0,
     gold: 0,
     items: [],
+    cosmeticStats: {},
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -386,6 +396,9 @@ export function createChampion(id: number, team: TeamId, pos: Vec2, def: Champio
     mr: b.mr,
     attackRange: b.attackRange,
     attackSpeed: b.attackSpeed,
+    critChance: 0,
+    critDamagePct: 0,
+    magicHastePct: 0,
     hpRegen: b.hpRegen,
     manaRegen: b.manaRegen,
     armorPen: 0,
