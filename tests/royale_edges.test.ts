@@ -59,7 +59,7 @@ describe('the projection', () => {
     expect(a!.x).toBeCloseTo(VIEW.width - VIEW.right);
     expect(a!.y).toBeCloseTo(195);
     expect(a!.angle).toBeCloseTo(0);
-    expect(a!.label).toBe('40 m');
+    expect(a!.label).toBe('40 м');
   });
 
   it('counts a target under the ability bar as off the screen', () => {
@@ -166,9 +166,9 @@ describe('the arrows', () => {
   });
 
   it('read their distance the way a glance does', () => {
-    expect(distanceLabel(0.2)).toBe('1 m');
-    expect(distanceLabel(42.6)).toBe('43 m');
-    expect(distanceLabel(1530)).toBe('1.5 km');
+    expect(distanceLabel(0.2)).toBe('1 м');
+    expect(distanceLabel(42.6)).toBe('43 м');
+    expect(distanceLabel(1530)).toBe('1.5 км');
   });
 });
 
@@ -273,7 +273,7 @@ describe('the countdown under an arrow', () => {
     const [a] = edgeArrows([target({ x: -900, distance: 84, secondsLeft: 11.2 })], VIEW);
     expect(a!.label).toBe('84 m \u00b7 0:12');
     const [b] = edgeArrows([target({ x: -900, distance: 84 })], VIEW);
-    expect(b!.label).toBe('84 m');
+    expect(b!.label).toBe('84 м');
   });
 });
 
@@ -326,7 +326,7 @@ describe('the ring on a phone', () => {
 });
 
 describe('the distance line under an arrow', () => {
-  it('stays whole at the screen sides ("138 m, 0:0" and "6 m, 0:11")', () => {
+  it('stays whole at the screen sides ("138 м, 0:0" and "6 м, 0:11")', () => {
     // A line 84 px wide under a dial at the left border of a 960 screen.
     expect(labelShift(26, 84, 960)).toBeCloseTo(LABEL_MARGIN + 42 - 26);
     expect(labelShift(934, 84, 960)).toBeCloseTo(960 - LABEL_MARGIN - 42 - 934);
