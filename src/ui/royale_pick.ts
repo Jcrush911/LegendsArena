@@ -16,7 +16,7 @@ import { SIGIL_LIST } from '../sim/content/sigils';
 import { SKINS } from '../sim/content/skins';
 import type { RoyaleVariant } from '../sim/royale/types';
 import { THORNFRAY_LABEL, THORNFRAY_LINE, THORNFRAY_TITLE } from './bout_text';
-import { ROLE_COLORS, setPortrait } from './champion_art';
+import { ROLE_COLORS, setPortrait, setSkinPortrait } from './champion_art';
 import { describeSigil } from './describe';
 import { el, screen } from './menu';
 import { planetEmblem } from './planet_emblem';
@@ -294,7 +294,7 @@ export function showRoyalePick(
       icon.setAttribute('aria-hidden', 'true');
       const portrait = document.createElement('img');
       portrait.alt = '';
-      setPortrait(portrait, pick.championId, TINT);
+      setSkinPortrait(portrait, pick.championId, i, TINT);
       icon.appendChild(portrait);
       const crests = ['✦', '◈', '☀', '✧'];
       icon.appendChild(el('span', 'menu-skin-rune', crests[i % crests.length]));
