@@ -2094,6 +2094,7 @@ const server = http.createServer(async (req, res) => {
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
           accessories: registry.findById(me.id)?.accessories ?? [],
           equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
+          crystalCharmVariant: registry.findById(me.id)?.crystalCharmVariant ?? 'azure',
           items: COSMETIC_FRAMES,
         });
         return;
@@ -2141,6 +2142,17 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         sendJson(res, 200, { equippedAccessory: accessoryId });
+        return;
+      }
+
+      if (url === '/api/accessories/variant' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const variant = typeof body?.variant === 'string' ? body.variant : '';
+        if (!registry.setCrystalCharmVariant(me.id, variant)) {
+          sendJson(res, 400, { error: 'Сначала купите кристалл-оберег и выберите доступный вариант.' });
+          return;
+        }
+        sendJson(res, 200, { crystalCharmVariant: variant });
         return;
       }
       if (url === '/api/cosmetics/equip' && req.method === 'POST') {
