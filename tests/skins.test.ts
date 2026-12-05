@@ -81,9 +81,37 @@ describe('skin content', () => {
           const material = mesh.material as THREE.MeshLambertMaterial;
           applied = material.color.getHex();
         });
-        expect(applied, `${c.id} rigged skin ${skin}`).toBe(SKINS[c.id]![skin]!.body);
+        expect(applied, `${c.id} rigged skin ${skin}`).not.toBeNull();
+        const actualHsl = { h: 0, s: 0, l: 0 };
+        const expectedHsl = { h: 0, s: 0, l: 0 };
+        new THREE.Color(applied!).getHSL(actualHsl);
+        new THREE.Color(SKINS[c.id]![skin]!.body!).getHSL(expectedHsl);
+        expect(actualHsl.h, `${c.id} skin ${skin} hue`).toBeCloseTo(expectedHsl.h, 2);
       }
     }
+  });
+
+  it('rigged skin recolors preserve contrast between source materials', () => {
+    const def = CHAMPION_VISUALS.korrath!;
+    const scene = new THREE.Group();
+    const light = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xd8d8d8 }));
+    const dark = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x555555 }));
+    light.name = 'ArmorLight';
+    dark.name = 'ArmorDark';
+    scene.add(light, dark);
+    const template = {
+      def, scene, clips: new Map(), scale: 1, groundY: 0, props: new Map(),
+    } as ChampionTemplate;
+    const visual = instantiateChampion('korrath', template, 0x4a7dd6, 1, { ring: false });
+    const values: number[] = [];
+    visual.root.traverse((node) => {
+      const mesh = node as THREE.Mesh;
+      if (mesh.name !== 'ArmorLight' && mesh.name !== 'ArmorDark') return;
+      const material = mesh.material as THREE.MeshLambertMaterial;
+      values.push(material.color.getHex());
+    });
+    expect(values).toHaveLength(2);
+    expect(values[0]).not.toBe(values[1]);
   });
 
   it('clampSkin rejects out-of-range and junk indices', () => {
