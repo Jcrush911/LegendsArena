@@ -86,7 +86,7 @@ export function cosmeticStatsLabel(frameId: string | null | undefined, accessory
     ['armor', 'Физ. защита', false], ['mr', 'Маг. защита', false],
     ['hpRegen', 'Реген. HP/с', false], ['manaRegen', 'Реген. MP/с', false],
     ['attackSpeedPct', 'Скорость физ. атаки', true],
-    ['magicHastePct', 'Скорость маг. атак', true],
+    ['magicHastePct', 'Перезарядка магии', true],
     ['critChance', 'Шанс крит. удара', true],
     ['critDamagePct', 'Сила крит. удара', true],
     ['moveSpeed', 'Скорость передвижения', false],
