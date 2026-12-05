@@ -274,7 +274,7 @@ describe("a spotlight's call while the cards are open", () => {
   it('is said on the announcement line, kept so the next waits, and only then', () => {
     const [light, double] = LAST_LIGHT_CALLS as readonly [MomentCall, MomentCall];
     expect(openCall(light, true)).toMatchObject({
-      text: 'LAST LIGHT',
+      text: 'ПОСЛЕДНИЙ СВЕТ',
       spotlight: false,
       keep: true,
     });
