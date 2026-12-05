@@ -77,3 +77,26 @@ export function cosmeticStats(frameId: string | null | undefined, accessoryIds: 
   }
   return total;
 }
+
+export function cosmeticStatsLabel(frameId: string | null | undefined, accessoryIds: readonly string[] = []): string {
+  const stats = cosmeticStats(frameId, accessoryIds);
+  const rows: [keyof ItemStats, string, boolean][] = [
+    ['hp', 'Здоровье', false], ['mana', 'Мана', false],
+    ['ad', 'Физ. атака', false], ['ap', 'Маг. атака', false],
+    ['armor', 'Физ. защита', false], ['mr', 'Маг. защита', false],
+    ['hpRegen', 'Реген. HP/с', false], ['manaRegen', 'Реген. MP/с', false],
+    ['attackSpeedPct', 'Скорость физ. атаки', true],
+    ['magicHastePct', 'Скорость маг. атак', true],
+    ['critChance', 'Шанс крит. удара', true],
+    ['critDamagePct', 'Сила крит. удара', true],
+    ['moveSpeed', 'Скорость передвижения', false],
+  ];
+  return rows
+    .filter(([key]) => (stats[key] ?? 0) !== 0)
+    .map(([key, label, percent]) => {
+      const value = stats[key] ?? 0;
+      const shown = percent ? `+${(value * 100).toFixed(1)}%` : `+${Number(value.toFixed(2))}`;
+      return `${label} ${shown}`;
+    })
+    .join(' · ');
+}
