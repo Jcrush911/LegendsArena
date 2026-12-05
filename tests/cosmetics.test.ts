@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountRegistry, selfAccount } from '../server/accounts';
 import { COSMETIC_FRAMES } from '../server/cosmetics';
+import { HERO_ORNAMENT_VARIANTS } from '../src/game/hero_ornaments';
 
 const dirs:string[]=[];
 function file(){const dir=mkdtempSync(path.join(tmpdir(),'la-cosmetics-'));dirs.push(dir);return path.join(dir,'accounts.json');}
@@ -47,18 +48,16 @@ describe('crystal accessory variants',()=>{
   }
   const reloaded=new AccountRegistry(pathToFile);const self=selfAccount(reloaded.findById(player.id)!);
   expect(self.accessories).toEqual(ids);
-  expect(self.equippedAccessories).toEqual(ids);
+  expect(self.equippedAccessories).toEqual([ids.at(-1)]);
   expect(self.laurels).toBe(0);
  });
- it('allows several owned accessories to be equipped together and toggled independently',()=>{
+ it('allows only one charm from the charm category at a time',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
   registry.seedLaurels(player.id,5,null);
   for(const id of ids)expect(registry.buyAccessory(player.id,id).ok).toBe(true);
-  expect(registry.equipAccessory(player.id,ids[0]!,false)).toBe(true);
-  expect(registry.equipAccessory(player.id,ids[2]!,false)).toBe(true);
   expect(registry.equipAccessory(player.id,ids[0]!,true)).toBe(true);
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
-  expect(self.equippedAccessories).toEqual([ids[1],ids[3],ids[4],ids[0]]);
+  expect(self.equippedAccessories).toEqual([ids[0]]);
   expect(self.equippedAccessory).toBe(ids[0]);
   expect(self.laurels).toBe(0);
  });
@@ -88,22 +87,39 @@ describe('crystal accessory variants',()=>{
 
 describe('standalone hero glow cosmetics',()=>{
  const ids=['hero_glow_bronze','hero_glow_azure','hero_glow_emerald','hero_glow_crimson','hero_glow_royal'];
- it('sells five separately owned glow colors for one laurel each and allows them alongside charms',()=>{
+ it('sells five glow colors and keeps one equipped per category alongside one charm',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
   registry.seedLaurels(player.id,10,null);
   for(const id of ids)expect(registry.buyAccessory(player.id,id)).toEqual({ok:true,value:9-ids.indexOf(id)});
   expect(registry.buyAccessory(player.id,'crystal_charm_bronze')).toEqual({ok:true,value:4});
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
   expect(self.accessories).toEqual([...ids,'crystal_charm_bronze']);
-  expect(self.equippedAccessories).toEqual([...ids,'crystal_charm_bronze']);
+  expect(self.equippedAccessories).toEqual([ids.at(-1),'crystal_charm_bronze']);
   expect(self.laurels).toBe(4);
  });
- it('can remove one glow without unequipping other glows or charms',()=>{
+ it('switches a glow without changing the equipped charm',()=>{
   const registry=new AccountRegistry(file());const player=account(registry);
   registry.seedLaurels(player.id,10,null);
   for(const id of [...ids,'crystal_charm_bronze'])registry.buyAccessory(player.id,id);
-  expect(registry.equipAccessory(player.id,ids[2]!,false)).toBe(true);
+  expect(registry.equipAccessory(player.id,ids[1]!,true)).toBe(true);
   const self=selfAccount(registry.findById(player.id)!);
-  expect(self.equippedAccessories).toEqual([ids[0],ids[1],ids[3],ids[4],'crystal_charm_bronze']);
+  expect(self.equippedAccessories).toEqual(['hero_glow_azure','crystal_charm_bronze']);
+ });
+});
+
+
+describe('hero ornament cosmetics',()=>{
+ it('defines six ornament families in five matching palette tiers',()=>{
+  expect(HERO_ORNAMENT_VARIANTS).toHaveLength(30);
+  expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.accessoryId)).size).toBe(30);
+  expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.family)).size).toBe(6);
+  expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.tier)).size).toBe(5);
+ });
+ it('allows only one ornament to be equipped at a time',()=>{
+  const registry=new AccountRegistry(file());const player=account(registry);registry.seedLaurels(player.id,2,null);
+  const first=HERO_ORNAMENT_VARIANTS[0]!;const second=HERO_ORNAMENT_VARIANTS[1]!;
+  expect(registry.buyAccessory(player.id,first.accessoryId).ok).toBe(true);
+  expect(registry.buyAccessory(player.id,second.accessoryId).ok).toBe(true);
+  expect(selfAccount(registry.findById(player.id)!).equippedAccessories).toEqual([second.accessoryId]);
  });
 });
