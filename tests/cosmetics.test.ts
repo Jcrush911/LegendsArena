@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -78,8 +78,7 @@ describe('crystal accessory variants',()=>{
   state.accessories=['crystal_charm'];state.equippedAccessory='crystal_charm';
   // Persist the legacy shape through a fresh registry's normal account file.
   const legacyFile=path.join(path.dirname(pathToFile),'legacy.json');
-  const { writeFileSync }=require('node:fs');
-  writeFileSync(legacyFile,JSON.stringify({accounts:[state],names:[[state.fold,state.id]]}));
+    writeFileSync(legacyFile,JSON.stringify({accounts:[state],names:[[state.fold,state.id]]}));
   const migrated=new AccountRegistry(legacyFile);const self=selfAccount(migrated.findById(player.id)!);
   expect(self.accessories).toEqual(['crystal_charm_azure']);
   expect(self.equippedAccessories).toEqual(['crystal_charm_azure']);
