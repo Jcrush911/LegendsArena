@@ -747,7 +747,7 @@ export class AccountRegistry {
   buyAccessory(id: number, accessoryId: string): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'not_enough_laurels'> {
     const a = this.byId.get(id);
     if (!a) return { ok: false, error: 'unknown_account' };
-    const charmIds = ['crystal_charm_bronze', 'crystal_charm_azure', 'crystal_charm_emerald', 'crystal_charm_crimson', 'crystal_charm_royal'];
+    const charmIds = ['crystal_charm_bronze', 'crystal_charm_azure', 'crystal_charm_emerald', 'crystal_charm_crimson', 'crystal_charm_royal', 'hero_glow_bronze', 'hero_glow_azure', 'hero_glow_emerald', 'hero_glow_crimson', 'hero_glow_royal'];
     if (!charmIds.includes(accessoryId)) return { ok: false, error: 'not_for_sale' };
     if ((a.accessories ?? []).includes(accessoryId)) return { ok: false, error: 'already_owned' };
     const balance = a.laurels ?? 0;
