@@ -201,18 +201,18 @@ function addCrystalCharm(holder: THREE.Group): void {
   glows.forEach((palette, index) => {
     // A translucent additive shell makes the selected color visible around the whole hero.
     const shell = new THREE.Mesh(
-      new THREE.SphereGeometry(0.78, 24, 18),
+      new THREE.SphereGeometry(1.02, 24, 18),
       new THREE.MeshBasicMaterial({
-        color: palette.halo, transparent: true, opacity: 0.16,
-        blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false,
+        color: palette.halo, transparent: true, opacity: 0.075,
+        blending: THREE.AdditiveBlending, side: THREE.FrontSide, depthWrite: false,
       }),
     );
     shell.name = `hero-glow-shell-${palette.id}`;
-    shell.scale.set(1, 1.65, 1);
-    shell.position.y = 1.02;
+    shell.scale.set(0.92, 1.28, 0.92);
+    shell.position.y = 1.12;
     holder.add(shell);
-    const light = new THREE.PointLight(palette.halo, 1.8, 6.5, 1.7);
-    light.position.set(index % 2 === 0 ? -0.3 : 0.3, 1.25, 0.25);
+    const light = new THREE.PointLight(palette.halo, 0.55, 3.2, 2);
+    light.position.set(index % 2 === 0 ? -0.22 : 0.22, 1.05, 0.12);
     holder.add(light);
     glowColors.push(new THREE.Color(palette.halo));
   });
@@ -220,8 +220,8 @@ function addCrystalCharm(holder: THREE.Group): void {
   if (glowColors.length > 0) {
     const glow = glowColors.reduce((sum, color, index) => index === 0 ? color.clone() : sum.add(color), new THREE.Color(0, 0, 0))
       .multiplyScalar(1 / glowColors.length);
-    const aura = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.12, 48), new THREE.MeshBasicMaterial({
-      color: glow, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
+    const aura = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.82, 48), new THREE.MeshBasicMaterial({
+      color: glow, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false,
     }));
     aura.rotation.x = -Math.PI / 2;
     aura.position.y = 0.035;
