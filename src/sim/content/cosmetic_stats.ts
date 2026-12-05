@@ -99,7 +99,8 @@ export function cosmeticStatsLabel(frameId: string | null | undefined, accessory
     ['critDamagePct', 'Сила крит. удара', true],
     ['moveSpeed', 'Скорость передвижения', false],
   ];
-  return rows
+  const mantle = stats.allStatsPct ? 'Все характеристики +3%' : '';
+  const details = rows
     .filter(([key]) => (stats[key] ?? 0) !== 0)
     .map(([key, label, percent]) => {
       const value = stats[key] ?? 0;
@@ -107,4 +108,5 @@ export function cosmeticStatsLabel(frameId: string | null | undefined, accessory
       return `${label} ${shown}`;
     })
     .join(' · ');
+  return [mantle, details].filter(Boolean).join(' · ');
 }
