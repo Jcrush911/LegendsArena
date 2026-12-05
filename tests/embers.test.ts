@@ -34,6 +34,8 @@ describe('Ember ledger', () => {
       expect(welcomeTopUp(5000)).toBe(0);
 
       store.addCreditEntry({ accountId: 2, delta: 500, reason: 'existing_balance', at: 1 });
+      // This balance is already denominated in Embers; do not run the one-time legacy conversion.
+      store.addCreditEntry({ accountId: 2, delta: 0, reason: 'ember_migration', at: 1 });
       refreshWeeklyGrant(deps, 2);
       expect(store.creditBalance(2)).toBe(500);
     } finally {
