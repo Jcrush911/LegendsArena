@@ -11,3 +11,14 @@ export type CrystalCharmAccessoryId = (typeof CRYSTAL_CHARM_VARIANTS)[number]['a
 export function crystalCharmVariant(id: string | null | undefined) {
   return CRYSTAL_CHARM_VARIANTS.find((variant) => variant.accessoryId === id || variant.id === id) ?? null;
 }
+
+export const HERO_GLOW_VARIANTS = [
+  { id: 'bronze', accessoryId: 'hero_glow_bronze', name: 'Бронзовое', color: 0xbd8755, halo: 0xd6a16a, css: '#bd8755', glow: 'rgba(189,135,85,.55)' },
+  { id: 'azure', accessoryId: 'hero_glow_azure', name: 'Лазурное', color: 0x55b8ef, halo: 0x8bdcff, css: '#55b8ef', glow: 'rgba(85,184,239,.58)' },
+  { id: 'emerald', accessoryId: 'hero_glow_emerald', name: 'Изумрудное', color: 0x57d6a0, halo: 0x8affc9, css: '#57d6a0', glow: 'rgba(87,214,160,.58)' },
+  { id: 'crimson', accessoryId: 'hero_glow_crimson', name: 'Багровое', color: 0xe36b83, halo: 0xff9bb0, css: '#e36b83', glow: 'rgba(227,107,131,.6)' },
+  { id: 'royal', accessoryId: 'hero_glow_royal', name: 'Королевское', color: 0xf0cf70, halo: 0xffe9a6, css: '#f0cf70', glow: 'rgba(240,207,112,.62)' },
+] as const;
+export function heroGlowVariant(id: string | null | undefined) {
+  return HERO_GLOW_VARIANTS.find((variant) => variant.accessoryId === id || variant.id === id) ?? null;
+}
