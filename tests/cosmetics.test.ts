@@ -45,6 +45,17 @@ describe('universal crystal accessory',()=>{
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
   expect(self.accessories).toContain('crystal_charm');expect(self.equippedAccessory).toBe('crystal_charm');expect(self.laurels).toBe(2);
  });
+ it('saves any of the five frame-matched variants without changing currency',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,1,null);registry.buyAccessory(player.id,'crystal_charm');
+  for(const variant of ['bronze','azure','emerald','crimson','royal']){
+   expect(registry.setCrystalCharmVariant(player.id,variant)).toBe(true);
+   const saved=new AccountRegistry(pathToFile).findById(player.id)!;
+   expect(saved.crystalCharmVariant).toBe(variant);
+   expect(saved.laurels).toBe(0);
+  }
+  expect(registry.setCrystalCharmVariant(player.id,'unknown')).toBe(false);
+ });
  it('refuses unknown, duplicate and unaffordable purchases',()=>{
   const registry=new AccountRegistry(file());const player=account(registry);
   expect(registry.buyAccessory(player.id,'unknown')).toEqual({ok:false,error:'not_for_sale'});
