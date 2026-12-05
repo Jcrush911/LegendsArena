@@ -34,6 +34,15 @@ ${BALANCE_CSS}
   color:#f6df9b; font-weight:800; }
 .cs-action:disabled { opacity:.55; }
 .cs-status { color:#86d9aa; font-size:12px; font-weight:700; }
+.cs-accessory-preview { width:76px; height:76px; display:grid; place-items:center; position:relative;
+  border-radius:50%; color:#e8ffff; font-size:38px; font-weight:900;
+  background:radial-gradient(circle,#eaffff 0 5%,#8ffaff 12%,#20b9d5 32%,#12375a 58%,#101b2e 72%);
+  border:1px solid #9ffaff; box-shadow:0 0 14px #37eaff,0 0 32px #16b9e888,inset 0 0 16px #d9ffff99; }
+.cs-accessory-preview:before,.cs-accessory-preview:after { content:''; position:absolute; inset:7px;
+  border:1px solid #b8ffffaa; border-radius:50%; transform:rotate(35deg) scaleX(.58); }
+.cs-accessory-preview:after { transform:rotate(-35deg) scaleX(.58); }
+.cs-coming { width:100%; padding:10px; border-radius:8px; border:1px solid #3b6380;
+  background:#14283b; color:#9fd9e8; font-weight:800; cursor:default; }
 .cs-error { color:#ff9b9b; min-height:18px; font-size:12px; }
 @media(max-width:560px){.cs-shop{padding:14px}.cs-head{gap:9px}.cs-balance{font-size:14px}}
 `;
@@ -56,7 +65,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
  const back=el('button','cs-back','Назад');
  back.type='button';back.addEventListener('click',close);
  const head=el('div','cs-head');head.append(title,balance,back);
- const note=el('p','cs-note','Покупайте рамки профиля за Кристаллы Арены. Они не влияют на силу героя и его характеристики.');
+ const note=el('p','cs-note','Косметические украшения и аксессуары для героев. Они не влияют на силу и характеристики.');
  const grid=el('div','cs-grid');
  const error=el('div','cs-error');
  root.append(head,note,error,grid);
@@ -64,8 +73,18 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
  let data:ShopData|null=null;
  let busy=false;
  function close(){root.remove();}
+ function appendAccessoryCard(){
+  const card=el('article','cs-card');
+  const preview=el('div','cs-accessory-preview','◈');
+  const name=el('div','cs-name','Кристалл-оберег');
+  const desc=el('div','cs-desc','Универсальный парящий кристалл с сияющим ореолом. Отображается на всех героях — в выборе персонажа и во время боя. Только внешний вид, без игровых бонусов.');
+  const action=el('button','cs-coming','Скоро в продаже');
+  action.type='button';action.disabled=true;
+  card.append(preview,name,desc,action);
+  grid.append(card);
+ }
  function draw(){
-  if(!data)return;
+  if(!data){appendAccessoryCard();return;}
   balance.replaceChildren(balanceTag('laurels',data.laurels,16));
   grid.replaceChildren();
   for(const item of data.items){
@@ -97,9 +116,10 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
    if(equipped)card.append(el('div','cs-status','Сейчас используется'));
    grid.append(card);
   }
+  appendAccessoryCard();
  }
  void request('/api/cosmetics').then(raw=>{
-  if(!raw||!Array.isArray(raw.items)||typeof raw.laurels!=='number') {error.textContent='Не удалось загрузить магазин. Войдите в аккаунт и попробуйте ещё раз.';return;}
+  if(!raw||!Array.isArray(raw.items)||typeof raw.laurels!=='number') {error.textContent='Не удалось загрузить остальные товары. Витрина аксессуаров доступна ниже.';appendAccessoryCard();return;}
   data={laurels:raw.laurels,owned:Array.isArray(raw.owned)?raw.owned.filter((v):v is string=>typeof v==='string'):[],
    equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,items:raw.items as FrameItem[]};
   draw();
