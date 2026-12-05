@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { attackSoundOf, castSoundOf } from '../game/champion_sounds';
-import { crystalCharmVariant } from '../game/crystal_charm';
+import { crystalCharmVariant, heroGlowVariant } from '../game/crystal_charm';
 import {
   ladderOverride,
   type RenderQuality,
@@ -157,85 +157,75 @@ function addCrystalCharm(holder: THREE.Group): void {
   if (holder.userData.crystalCharm) return;
   let equipped: string[] = [];
   try {
-    const saved = typeof localStorage !== 'undefined'
-      ? localStorage.getItem('la-equipped-crystal-charms')
-      : null;
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('la-equipped-crystal-charms') : null;
     if (saved) {
       const parsed: unknown = JSON.parse(saved);
       if (Array.isArray(parsed)) equipped = parsed.filter((id): id is string => typeof id === 'string');
     } else {
-      const legacy = typeof localStorage !== 'undefined'
-        ? localStorage.getItem('la-equipped-crystal-charm')
-        : null;
+      const legacy = typeof localStorage !== 'undefined' ? localStorage.getItem('la-equipped-crystal-charm') : null;
       if (legacy) equipped = [legacy];
     }
-  } catch {
-    equipped = [];
-  }
-  const palettes = [...new Set(equipped)]
-    .map((id) => crystalCharmVariant(id))
-    .filter((palette): palette is NonNullable<typeof palette> => palette !== null);
-  if (palettes.length === 0) return;
+  } catch { equipped = []; }
+
+  const ids = [...new Set(equipped)];
+  const charms = ids.map((id) => crystalCharmVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
+  const glows = ids.map((id) => heroGlowVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
+  if (charms.length === 0 && glows.length === 0) return;
 
   const glowColors: THREE.Color[] = [];
-  palettes.forEach((palette, index) => {
+  charms.forEach((palette, index) => {
     const charm = new THREE.Group();
     charm.name = `universal-crystal-charm-${palette.id}`;
-    const crystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.25, 1),
-      new THREE.MeshStandardMaterial({
-        color: palette.color,
-        emissive: palette.emissive,
-        emissiveIntensity: 2.8,
-        metalness: 0.3,
-        roughness: 0.16,
-      }),
-    );
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 1), new THREE.MeshStandardMaterial({
+      color: palette.color, emissive: palette.emissive, emissiveIntensity: 2.8, metalness: 0.3, roughness: 0.16,
+    }));
     crystal.rotation.set(0.2, 0.35, 0.1);
     charm.add(crystal);
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.38, 0.035, 8, 32),
-      new THREE.MeshBasicMaterial({ color: palette.halo, transparent: true, opacity: 0.95 }),
-    );
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 8, 32), new THREE.MeshBasicMaterial({
+      color: palette.halo, transparent: true, opacity: 0.95,
+    }));
     halo.rotation.x = Math.PI / 2.7;
     charm.add(halo);
-    const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.07, 12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    );
-    charm.add(core);
-    const angle = (Math.PI * 2 * index) / palettes.length;
+    charm.add(new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })));
+    const angle = (Math.PI * 2 * index) / charms.length;
     charm.position.set(Math.cos(angle) * 0.55, 2.28 + (index % 2) * 0.12, Math.sin(angle) * 0.55);
     charm.userData.spin = true;
     charm.userData.crystalCharm = true;
     holder.add(charm);
+    holder.add(new THREE.PointLight(palette.halo, 0.9, 5.5, 2)).position.set(Math.cos(angle) * 0.28, 1.25, Math.sin(angle) * 0.28);
+    glowColors.push(new THREE.Color(palette.halo));
+  });
 
-    // Colored point lights illuminate the champion's actual body, not just the gem.
-    const light = new THREE.PointLight(palette.halo, 0.9, 5.5, 2);
-    light.position.set(Math.cos(angle) * 0.28, 1.25, Math.sin(angle) * 0.28);
+  glows.forEach((palette, index) => {
+    // A translucent additive shell makes the selected color visible around the whole hero.
+    const shell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.78, 24, 18),
+      new THREE.MeshBasicMaterial({
+        color: palette.halo, transparent: true, opacity: 0.16,
+        blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false,
+      }),
+    );
+    shell.name = `hero-glow-shell-${palette.id}`;
+    shell.scale.set(1, 1.65, 1);
+    shell.position.y = 1.02;
+    holder.add(shell);
+    const light = new THREE.PointLight(palette.halo, 1.8, 6.5, 1.7);
+    light.position.set(index % 2 === 0 ? -0.3 : 0.3, 1.25, 0.25);
     holder.add(light);
     glowColors.push(new THREE.Color(palette.halo));
   });
 
-  // A soft ground halo combines the colors of all currently equipped charms.
-  const glow = glowColors.reduce((sum, color, index) => {
-    if (index === 0) return color.clone();
-    return sum.add(color);
-  }, new THREE.Color(0, 0, 0)).multiplyScalar(1 / glowColors.length);
-  const aura = new THREE.Mesh(
-    new THREE.RingGeometry(0.72, 1.12, 48),
-    new THREE.MeshBasicMaterial({
-      color: glow,
-      transparent: true,
-      opacity: 0.38,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
-  aura.rotation.x = -Math.PI / 2;
-  aura.position.y = 0.035;
-  aura.name = 'equipped-accessory-glow';
-  holder.add(aura);
+  if (glowColors.length > 0) {
+    const glow = glowColors.reduce((sum, color, index) => index === 0 ? color.clone() : sum.add(color), new THREE.Color(0, 0, 0))
+      .multiplyScalar(1 / glowColors.length);
+    const aura = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.12, 48), new THREE.MeshBasicMaterial({
+      color: glow, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    aura.rotation.x = -Math.PI / 2;
+    aura.position.y = 0.035;
+    aura.name = 'equipped-accessory-glow';
+    holder.add(aura);
+  }
   holder.userData.crystalCharm = true;
   collectSpinners(holder);
 }
