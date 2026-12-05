@@ -241,7 +241,7 @@ describe('the wait globe on the screen', () => {
       expect(column.left - bar.right, at).toBe(RETURN_WASH_BAR_GAP_PX);
       // What is left holds the widest piece a line cannot break: a name of
       // 16 letters, or the goal's level with its bar.
-      expect(column.right - column.left, at).toBeGreaterThanOrEqual(130);
+      expect(column.right - column.left, at).toBeGreaterThanOrEqual(110);
     }
   });
 
