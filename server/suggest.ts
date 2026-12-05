@@ -441,10 +441,17 @@ function foreignNames(s: Suggestion): string[] {
     s.passive?.flavor,
     ...(['Q', 'W', 'E', 'R'] as const).flatMap((k) => [a[k]?.name, a[k]?.flavor]),
   ];
+  const isAllowedCharacter = (character: string): boolean => {
+    const code = character.codePointAt(0)!;
+    return (
+      code <= 0x7f ||
+      /^\p{Script=Cyrillic}$/u.test(character) ||
+      /^[\p{M}\p{N}\p{P}\p{Zs}]$/u.test(character)
+    );
+  };
   return texts.filter(
     (n): n is string =>
-      typeof n === 'string' &&
-      !/^[\x00-\x7F\p{Script=Cyrillic}\p{M}\p{N}\p{P}\p{Zs}]*$/u.test(n),
+      typeof n === 'string' && [...n].some((character) => !isAllowedCharacter(character)),
   );
 }
 
