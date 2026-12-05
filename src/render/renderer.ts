@@ -149,6 +149,43 @@ const TEAM_LIGHT: readonly number[] = [0x9dbcf5, 0xf5a3a3];
 const COLOR_BACKGROUND = 0x102034;
 const COLOR_BAR_BACK = 0x1a1a1a;
 
+// Universal cosmetic prototype: a floating crystal charm mounted on the
+// champion holder (not the rig), so it survives procedural-to-GLB upgrades
+// and works with every champion skeleton without touching gameplay stats.
+function addCrystalCharm(holder: THREE.Group): void {
+  if (holder.userData.crystalCharm) return;
+  const charm = new THREE.Group();
+  charm.name = 'universal-crystal-charm';
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.28, 1),
+    new THREE.MeshStandardMaterial({
+      color: 0x72eaff,
+      emissive: 0x159bc9,
+      emissiveIntensity: 2.2,
+      metalness: 0.35,
+      roughness: 0.18,
+    }),
+  );
+  crystal.rotation.set(0.2, 0.35, 0.1);
+  charm.add(crystal);
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.43, 0.035, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 0.9 }),
+  );
+  halo.rotation.x = Math.PI / 2.7;
+  charm.add(halo);
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  );
+  charm.add(core);
+  charm.position.set(0.62, 2.35, 0.12);
+  charm.userData.spin = true;
+  charm.userData.crystalCharm = true;
+  holder.add(charm);
+  holder.userData.crystalCharm = charm;
+}
+
 function enableShadows(obj: THREE.Object3D): void {
   obj.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) child.castShadow = true;
@@ -1948,12 +1985,14 @@ export class Renderer {
     const pooled = this.planet ? this.visualPool.get(poolKey)?.pop() : undefined;
     const ready = pooled ?? createChampionVisualNow(u.championId, color, u.skin);
     if (ready) {
+      addCrystalCharm(holder);
       holder.add(ready.root);
       holder.userData.poolKey = poolKey;
       enableShadows(holder);
       this.championVisuals.set(u.id, ready);
       return { holder, barY };
     }
+    addCrystalCharm(holder);
     const figure = buildChampionMesh(u.championId, color, u.skin);
     holder.add(figure);
     // Surface the figure's limb pivots on the holder the render loop sees;
