@@ -2081,6 +2081,32 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 200, describeSelf(me));
         return;
       }
+      // One-way currency exchange. The rate is server-owned: 1 Ember -> 2 Laurels.
+      // Embers are debited in the ledger before Laurels are persisted; no client-supplied
+      // amount, price, or reverse exchange is accepted.
+      if (url === '/api/shop/exchange-laurels' && req.method === 'POST') {
+        const emberBalance = forgeStore.creditBalance(me.id);
+        if (emberBalance < 1) {
+          sendJson(res, 400, { error: 'Недостаточно Эмберов для обмена.', laurels: registry.laurels(me.id), embers: emberBalance });
+          return;
+        }
+        forgeStore.addCreditEntry({
+          accountId: me.id,
+          delta: -1,
+          reason: 'laurel_exchange',
+          ref: randomBytes(16).toString('hex'),
+          at: Date.now(),
+        });
+        const laurels = registry.addLaurels(me.id, 2);
+        if (laurels === null) {
+          // This should only be reachable if the account vanished between auth and credit.
+          forgeStore.addCreditEntry({ accountId: me.id, delta: 1, reason: 'refund', ref: 'laurel-exchange-refund', at: Date.now() });
+          sendJson(res, 500, { error: 'Не удалось завершить обмен.' });
+          return;
+        }
+        sendJson(res, 200, { ok: true, laurels, embers: forgeStore.creditBalance(me.id), exchanged: { embers: 1, laurels: 2 } });
+        return;
+      }
       // --- the shop (ADR 0018); the collection itself is public, above ---
       if (url === '/api/collection/recruit' && req.method === 'POST') {
         const body = await readJsonBody(req);
@@ -2099,6 +2125,7 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/cosmetics') {
         sendJson(res, 200, {
           laurels: registry.laurels(me.id),
+          embers: forgeStore.creditBalance(me.id),
           owned: registry.findById(me.id)?.cosmetics ?? [],
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
           accessories: registry.findById(me.id)?.accessories ?? [],
