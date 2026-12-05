@@ -2094,7 +2094,6 @@ const server = http.createServer(async (req, res) => {
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
           accessories: registry.findById(me.id)?.accessories ?? [],
           equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
-          crystalCharmVariant: registry.findById(me.id)?.crystalCharmVariant ?? 'azure',
           items: COSMETIC_FRAMES,
         });
         return;
