@@ -908,6 +908,20 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   let championId: string | null = null;
   let botId: string | null = null;
   let skinIndex = 0;
+  const championPortraits = new Map<string, HTMLImageElement>();
+  let iconChampionId: string | null = null;
+  const teamColorNumber = team === 0 ? 0x4a7dd6 : 0xd65c5c;
+  const updateSelectedChampionIcon = (): void => {
+    if (iconChampionId && iconChampionId !== championId) {
+      const previous = championPortraits.get(iconChampionId);
+      if (previous) setPortrait(previous, iconChampionId, teamColorNumber);
+    }
+    if (championId) {
+      const selected = championPortraits.get(championId);
+      if (selected) setSkinPortrait(selected, championId, skinIndex, teamColorNumber);
+    }
+    iconChampionId = championId;
+  };
   let takenSet = new Set<string>();
   const sigils: string[] = ['riftstep', 'mend'];
 
@@ -1054,6 +1068,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       btn.addEventListener('click', () => {
         skinIndex = i;
         renderSkins();
+        updateSelectedChampionIcon();
       });
       skinRow.appendChild(btn);
     }
@@ -1066,7 +1081,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const btn = el('button', 'menu-champ') as HTMLButtonElement;
     const portrait = document.createElement('img');
     portrait.className = 'menu-champ-portrait';
-    setPortrait(portrait, c.id, team === 0 ? 0x4a7dd6 : 0xd65c5c);
+    setPortrait(portrait, c.id, teamColorNumber);
+    championPortraits.set(c.id, portrait);
     portrait.alt = '';
     btn.appendChild(portrait);
     const body = el('div', 'menu-champ-body');
@@ -1108,6 +1124,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       botId = null;
       skinIndex = 0;
       renderSkins();
+      updateSelectedChampionIcon();
       for (const [id, b] of champButtons) b.classList.toggle('picked', id === c.id);
       laneFor(c.role, c.name.split(',')[0] ?? c.name);
       lock.disabled = false;
@@ -1195,6 +1212,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
         sigils.splice(0, sigils.length, b.sigils[0], b.sigils[1]);
         syncSigils();
         renderSkins();
+        updateSelectedChampionIcon();
         for (const [id, other] of champButtons)
           other.classList.toggle('picked', id === `bot:${b.id}`);
         laneFor(CHAMPIONS[b.championId]?.role ?? null, champ?.name.split(',')[0] ?? null, {
