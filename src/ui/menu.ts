@@ -27,7 +27,7 @@ import type { ForgedChampionDef } from '../sim/forge/forged_def';
 import { resolveForgedChampion } from '../sim/forge/resolve';
 import type { LanePreference, PlaybookDef } from '../sim/playbook/types';
 import type { AbilityKey, TeamId } from '../sim/types';
-import { ROLE_COLORS, setPortrait } from './champion_art';
+import { ROLE_COLORS, setPortrait, setSkinPortrait } from './champion_art';
 import {
   type CollectionState,
   matchesAway,
@@ -1038,7 +1038,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       icon.setAttribute('aria-hidden', 'true');
       const portrait = document.createElement('img');
       portrait.alt = '';
-      if (championId) setPortrait(portrait, championId, team === 0 ? 0x4a7dd6 : 0xd65c5c);
+      if (championId) setSkinPortrait(portrait, championId, i, team === 0 ? 0x4a7dd6 : 0xd65c5c);
       icon.appendChild(portrait);
       // Each cosmetic variant gets its own compact crest as well as its
       // palette treatment, so the choices remain visually distinct at phone size.
