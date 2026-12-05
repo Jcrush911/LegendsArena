@@ -305,7 +305,7 @@ describe('generateArt', () => {
       error: `this costs ${EMBER_PRICES.image} embers and you have 1; the grant refills weekly`,
     });
 
-    const r2 = rig({ limit: 2, embers: 500 });
+    const r2 = rig({ limit: 3, embers: 500 });
     r2.provider.failOn.add('generate2D');
     const failed = await generateArt(r2.deps, ACCOUNT, {
       id: r2.def.id,
