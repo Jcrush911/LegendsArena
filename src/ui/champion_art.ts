@@ -47,21 +47,42 @@ export function setPortrait(img: HTMLImageElement, championId: string, teamColor
   img.src = illustrationUrl(championId);
 }
 
-// Skin thumbnails use the actual rigged champion rendered with that skin,
-// not the same default illustration repeated four times.
+// A request token prevents a slow portrait for the previous selection from
+// replacing the skin the player has just picked.
+const skinPortraitRequests = new WeakMap<HTMLImageElement, number>();
+
+// Skin thumbnails always start with a procedural portrait built from the
+// selected skin palette. The rigged cinematic render replaces it when ready;
+// if a GLB is absent or fails, the fallback is STILL skin-specific.
 export function setSkinPortrait(
   img: HTMLImageElement,
   championId: string,
   skin: number,
   teamColor: number,
 ): void {
-  setPortrait(img, championId, teamColor);
+  const request = (skinPortraitRequests.get(img) ?? 0) + 1;
+  skinPortraitRequests.set(img, request);
+  img.style.opacity = '0';
+  img.style.transition = 'opacity 0.25s ease';
+  img.onload = () => {
+    if (skinPortraitRequests.get(img) === request) img.style.opacity = '1';
+  };
+  img.onerror = () => {
+    if (skinPortraitRequests.get(img) === request) img.style.opacity = '1';
+  };
+  try {
+    img.src = championPortraitUrl(championId, skin, teamColor);
+  } catch {
+    // A host without WebGL keeps the card's existing art rather than failing
+    // the entire champion-select screen.
+    img.src = illustrationUrl(championId);
+  }
   void cinematicPortraitUrl(championId, skin, teamColor)
     .then((url) => {
-      if (url) img.src = url;
+      if (url && skinPortraitRequests.get(img) === request) img.src = url;
     })
     .catch(() => {
-      // Keep the illustration fallback if WebGL or the model is unavailable.
+      // Keep the selected-skin procedural portrait if the rig is unavailable.
     });
 }
 
