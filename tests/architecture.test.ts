@@ -446,6 +446,9 @@ describe('api methods', () => {
     // Followed from the sign-in page into Discord's consent screen; the
     // state it mints is what the callback checks on the way back.
     '/api/discord/start',
+    // Yandex sign-in starts with a browser redirect; status only reports configuration.
+    '/api/yandex/start',
+    '/api/yandex/status',
   ]);
 
   it('gates every state-changing /api route on the method', () => {
