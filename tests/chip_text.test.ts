@@ -157,7 +157,7 @@ describe('a status an aura keeps renewing', () => {
       const { faces } = frames(torv, 0, 30, aura, lag);
       for (const face of faces) {
         expect(face).toHaveLength(1);
-        expect(face[0]).toEqual({ glyph: 'Усиление', sub: '', tip: 'Boosted, while the aura holds' });
+        expect(face[0]).toEqual({ glyph: 'Усиление', sub: '', tip: 'Усилен, пока действует аура' });
       }
     }
   });
