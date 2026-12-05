@@ -156,6 +156,23 @@ export function showHome(
     const stopBackdrop = startBackdrop(root);
     container.appendChild(root);
 
+    // Keep the visual equipment cache in step with the signed-in account,
+    // including when the player returns on another device.
+    void fetch('/api/cosmetics', { credentials: 'same-origin' })
+      .then((response) => response.ok ? response.json() as Promise<{ equippedAccessories?: unknown; equippedAccessory?: unknown }> : null)
+      .then((cosmetics) => {
+        if (!cosmetics) return;
+        const equipped = Array.isArray(cosmetics.equippedAccessories)
+          ? cosmetics.equippedAccessories.filter((id): id is string => typeof id === 'string')
+          : typeof cosmetics.equippedAccessory === 'string' ? [cosmetics.equippedAccessory] : [];
+        try {
+          localStorage.setItem('la-equipped-crystal-charms', JSON.stringify(equipped));
+        } catch {
+          // The server remains authoritative; local storage is only a render cache.
+        }
+      })
+      .catch(() => undefined);
+
     // A drawer open when the page leaves would keep its Escape listener.
     const drawers = new Set<Drawer>();
     const openDrawer = (open: () => Drawer): void => {
