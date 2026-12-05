@@ -89,7 +89,7 @@ describe('the top line and the win line in Crews', () => {
     // On a phone the count beside the Dusk line says the crews left.
     expect(winLine(oneLife, 100, true)).toBe('Последняя команда побеждает');
     expect(winCardWords('respawn', true).title).toBe('Побеждает команда с большим счётом');
-    expect(winCardWords('one_life', true).title).toBe('Последняя команда побеждает');
+    expect(winCardWords('one_life', true).title).toBe('Победа последней команды');
     expect(winCardWords('one_life').title).toBe('Последний выживший');
   });
 
