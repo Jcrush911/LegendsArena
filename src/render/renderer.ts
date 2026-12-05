@@ -1146,6 +1146,10 @@ export class Renderer {
   followUnit(id: number): void {
     this.followId = id;
     if (this.planet) this.planet.picker = id;
+    // The local champion can be created before the network/session assigns
+    // followId. Attach equipped cosmetics here as well, once that identity is known.
+    const tracked = this.tracked.get(id);
+    if (tracked?.kind === 'champion') addCrystalCharm(tracked.mesh as THREE.Group);
   }
 
   // The camera looks at this unit instead of the followed one while the
