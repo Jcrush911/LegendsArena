@@ -35,3 +35,23 @@ describe('cosmetic frames',()=>{
   expect(registry.buyFrame(player.id,item.id)).toEqual({ok:false,error:'already_owned'});
  });
 });
+
+describe('universal crystal accessory',()=>{
+ it('charges one laurel, equips the accessory and persists ownership',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,3,null);
+  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:true,value:2});
+  expect(registry.equipAccessory(player.id,'crystal_charm')).toBe(true);
+  const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
+  expect(self.accessories).toContain('crystal_charm');expect(self.equippedAccessory).toBe('crystal_charm');expect(self.laurels).toBe(2);
+ });
+ it('refuses unknown, duplicate and unaffordable purchases',()=>{
+  const registry=new AccountRegistry(file());const player=account(registry);
+  expect(registry.buyAccessory(player.id,'unknown')).toEqual({ok:false,error:'not_for_sale'});
+  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:false,error:'not_enough_laurels'});
+  registry.seedLaurels(player.id,1,null);
+  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:true,value:0});
+  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:false,error:'already_owned'});
+  expect(registry.equipAccessory(player.id,'not_owned')).toBe(false);
+ });
+});
