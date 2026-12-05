@@ -64,7 +64,7 @@ export function cosmeticStats(frameId: string | null | undefined, accessoryIds: 
     hp: 0, mana: 0, ad: 0, ap: 0, armor: 0, mr: 0,
     attackSpeedPct: 0, moveSpeed: 0, armorPen: 0, mrPen: 0,
     armorPenPct: 0, mrPenPct: 0, hpRegen: 0, manaRegen: 0,
-    critChance: 0, critDamagePct: 0, magicHastePct: 0,
+    critChance: 0, critDamagePct: 0, magicHastePct: 0, allStatsPct: 0,
   };
   const add = (seed: StatSeed, scale: number) => {
     for (const key of Object.keys(total) as StatKey[]) total[key] += (seed[key] ?? 0) * scale;
