@@ -26,6 +26,7 @@ function sumItemStats(items: readonly string[]): Required<ItemStats> {
     critChance: 0,
     critDamagePct: 0,
     magicHastePct: 0,
+    allStatsPct: 0,
   };
   for (const id of items) {
     const def = ITEMS[id];
@@ -65,12 +66,13 @@ export function recalcChampion(u: Unit): void {
   // The battle royale's Sprouts (content/grafts.ts) multiply the totals,
   // only for a champion holding a Graft: the 5v5 never reads them.
   const graft = u.grafts.length > 0 ? graftShares(u) : null;
-  const newMaxHp = (def.base.hp + def.growth.hp * lvl + items.hp) * u.hpScale * (graft?.hp ?? 1);
+  const cosmeticMultiplier = 1 + (items.allStatsPct ?? 0);
+  const newMaxHp = (def.base.hp + def.growth.hp * lvl + items.hp) * cosmeticMultiplier * u.hpScale * (graft?.hp ?? 1);
   const hpDelta = newMaxHp - u.maxHp;
   u.maxHp = newMaxHp;
   u.hp = Math.min(u.maxHp, Math.max(0, u.hp + Math.max(0, hpDelta)));
 
-  const newMaxMana = def.base.mana + def.growth.mana * lvl + items.mana;
+  const newMaxMana = (def.base.mana + def.growth.mana * lvl + items.mana) * cosmeticMultiplier;
   const manaDelta = newMaxMana - u.maxMana;
   u.maxMana = newMaxMana;
   u.mana = Math.min(u.maxMana, Math.max(0, u.mana + Math.max(0, manaDelta)));
@@ -79,22 +81,22 @@ export function recalcChampion(u: Unit): void {
   // damage stats, Bulwark the resistances, Tempo the attack speed.
   const might = 1 + favorBonus(u.favors, 'might');
   const bulwark = 1 + favorBonus(u.favors, 'bulwark');
-  u.stats.ad = (def.base.ad + def.growth.ad * lvl + items.ad) * might;
-  u.stats.ap = items.ap * might;
-  u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark;
-  u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark;
-  u.stats.hpRegen = def.base.hpRegen + items.hpRegen;
-  u.stats.manaRegen = def.base.manaRegen + items.manaRegen;
-  u.stats.critChance = Math.min(0.5, items.critChance);
-  u.stats.critDamagePct = Math.min(1, items.critDamagePct);
-  u.stats.magicHastePct = Math.min(0.25, items.magicHastePct);
+  u.stats.ad = (def.base.ad + def.growth.ad * lvl + items.ad) * might * cosmeticMultiplier;
+  u.stats.ap = items.ap * might * cosmeticMultiplier;
+  u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark * cosmeticMultiplier;
+  u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark * cosmeticMultiplier;
+  u.stats.hpRegen = (def.base.hpRegen + items.hpRegen) * cosmeticMultiplier;
+  u.stats.manaRegen = (def.base.manaRegen + items.manaRegen) * cosmeticMultiplier;
+  u.stats.critChance = Math.min(0.5, items.critChance * cosmeticMultiplier);
+  u.stats.critDamagePct = Math.min(1, items.critDamagePct * cosmeticMultiplier);
+  u.stats.magicHastePct = Math.min(0.25, items.magicHastePct * cosmeticMultiplier);
   u.stats.attackSpeed =
-    def.base.attackSpeed * (1 + items.attackSpeedPct + favorBonus(u.favors, 'tempo'));
-  u.stats.armorPen = items.armorPen;
-  u.stats.mrPen = items.mrPen;
-  u.stats.armorPenPct = Math.min(0.7, items.armorPenPct);
-  u.stats.mrPenPct = Math.min(0.7, items.mrPenPct);
-  u.moveSpeed = def.base.moveSpeed + items.moveSpeed;
+    def.base.attackSpeed * (1 + items.attackSpeedPct + favorBonus(u.favors, 'tempo')) * cosmeticMultiplier;
+  u.stats.armorPen = items.armorPen * cosmeticMultiplier;
+  u.stats.mrPen = items.mrPen * cosmeticMultiplier;
+  u.stats.armorPenPct = Math.min(0.7, items.armorPenPct * cosmeticMultiplier);
+  u.stats.mrPenPct = Math.min(0.7, items.mrPenPct * cosmeticMultiplier);
+  u.moveSpeed = (def.base.moveSpeed + items.moveSpeed) * cosmeticMultiplier;
   if (graft) {
     u.stats.ad *= graft.ad;
     u.stats.ap *= graft.ap;
