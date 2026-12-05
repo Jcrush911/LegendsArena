@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { attackSoundOf, castSoundOf } from '../game/champion_sounds';
 import { crystalCharmVariant, heroGlowVariant } from '../game/crystal_charm';
+import { heroOrnamentVariant } from '../game/hero_ornaments';
 import {
   ladderOverride,
   type RenderQuality,
@@ -170,7 +171,8 @@ function addCrystalCharm(holder: THREE.Group): void {
   const ids = [...new Set(equipped)];
   const charms = ids.map((id) => crystalCharmVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
   const glows = ids.map((id) => heroGlowVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
-  if (charms.length === 0 && glows.length === 0) return;
+  const ornaments = ids.map((id) => heroOrnamentVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
+  if (charms.length === 0 && glows.length === 0 && ornaments.length === 0) return;
 
   const glowColors: THREE.Color[] = [];
   charms.forEach((palette, index) => {
@@ -215,6 +217,79 @@ function addCrystalCharm(holder: THREE.Group): void {
     light.position.set(index % 2 === 0 ? -0.22 : 0.22, 1.05, 0.12);
     holder.add(light);
     glowColors.push(new THREE.Color(palette.halo));
+  });
+
+  ornaments.forEach((item) => {
+    const group = new THREE.Group();
+    group.name = 'hero-ornament-' + item.id;
+    const material = new THREE.MeshStandardMaterial({
+      color: item.color, emissive: item.emissive, emissiveIntensity: 1.35,
+      metalness: 0.48, roughness: 0.3, transparent: item.family === 'cape',
+      opacity: item.family === 'cape' ? 0.58 : 1, side: THREE.DoubleSide,
+    });
+    const bright = new THREE.MeshBasicMaterial({ color: item.halo, transparent: true, opacity: 0.82 });
+    if (item.family === 'wings') {
+      for (const side of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.92, 5), material.clone());
+        wing.scale.set(0.72, 1, 0.2); wing.rotation.z = side * -0.9;
+        wing.position.set(side * 0.42, 1.52, -0.24); group.add(wing);
+        for (let feather = 0; feather < 3; feather++) {
+          const plume = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), bright.clone());
+          plume.scale.set(0.7, 1.8, 0.45);
+          plume.position.set(side * (0.28 + feather * 0.15), 1.34 - feather * 0.13, -0.29);
+          group.add(plume);
+        }
+      }
+    } else if (item.family === 'crown') {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.045, 8, 28), material);
+      band.rotation.x = Math.PI / 2; band.position.y = 2.38; group.add(band);
+      for (let n = 0; n < 5; n++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25 + (n === 2 ? 0.12 : 0), 6), material.clone());
+        const angle = (n / 5) * Math.PI * 2;
+        spike.position.set(Math.cos(angle) * 0.23, 2.52 + (n === 2 ? 0.05 : 0), Math.sin(angle) * 0.23);
+        group.add(spike);
+      }
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 1), bright);
+      gem.position.set(0, 2.49, 0.25); group.add(gem);
+    } else if (item.family === 'pauldron') {
+      const plate = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), material);
+      plate.scale.set(1.15, 0.58, 0.9); plate.position.set(-0.34, 1.55, 0.02); group.add(plate);
+      for (let n = 0; n < 3; n++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.27, 6), bright);
+        spike.position.set(-0.48 + n * 0.14, 1.78, -0.02); spike.rotation.z = -0.2; group.add(spike);
+      }
+    } else if (item.family === 'cape') {
+      const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.18, 5, 8), material);
+      cape.position.set(0, 1.18, -0.38); cape.rotation.x = 0.12; group.add(cape);
+      const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 1), bright);
+      clasp.position.set(0, 1.78, -0.4); group.add(clasp);
+    } else if (item.family === 'runes') {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 6, 48), bright);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; group.add(ring);
+      for (let n = 0; n < 6; n++) {
+        const rune = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), material.clone());
+        const angle = (n / 6) * Math.PI * 2;
+        rune.position.set(Math.cos(angle) * 0.62, 0.16, Math.sin(angle) * 0.62);
+        group.add(rune);
+      }
+      group.userData.spin = true;
+    } else if (item.family === 'phoenix') {
+      for (const side of [-1, 1]) {
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.95, 7), material.clone());
+        tail.rotation.x = Math.PI / 2; tail.rotation.z = side * 0.18;
+        tail.position.set(side * 0.16, 0.18, -0.72); group.add(tail);
+      }
+      for (let n = 0; n < 4; n++) {
+        const ember = new THREE.Mesh(new THREE.SphereGeometry(0.055 + (n % 2) * 0.025, 7, 6), bright.clone());
+        ember.position.set((n - 1.5) * 0.14, 0.16 + (n % 2) * 0.1, -0.55 - n * 0.17);
+        group.add(ember);
+      }
+    }
+    holder.add(group);
+    const light = new THREE.PointLight(item.halo, 0.28, 2.2, 2);
+    light.position.set(0, item.family === 'runes' ? 0.3 : 1.45, 0);
+    holder.add(light);
+    glowColors.push(new THREE.Color(item.halo));
   });
 
   if (glowColors.length > 0) {
