@@ -49,6 +49,10 @@ services:
       # DISCORD_BOT_TOKEN is a credential; the guild id is not.
       DISCORD_BOT_TOKEN: "${DISCORD_BOT_TOKEN:-}"
       DISCORD_GUILD_ID: "${DISCORD_GUILD_ID:-}"
+      # Optional Yandex ID sign-in; credentials stay in the host .env file.
+      YANDEX_CLIENT_ID: "${YANDEX_CLIENT_ID:-}"
+      YANDEX_CLIENT_SECRET: "${YANDEX_CLIENT_SECRET:-}"
+      YANDEX_REDIRECT_URI: "${YANDEX_REDIRECT_URI:-}"
       # The audience counter's site (PRIVACY.md): the id Umami gave it,
       # which puts the tag on the page (server/stats_tag.ts). Empty, and
       # the page goes out without one. The counter itself is the `stats`
