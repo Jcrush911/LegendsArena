@@ -591,7 +591,8 @@ export function castAbility(
     if (!ctx.ground.lineOfWalk(caster.pos, at)) return false;
   }
 
-  caster.cooldowns[key] = ctx.time + def.cooldown * (1 - RANK_CD_SCALE * (rank - 1));
+  const rankCooldown = def.cooldown * (1 - RANK_CD_SCALE * (rank - 1));
+  caster.cooldowns[key] = ctx.time + rankCooldown / (1 + caster.stats.magicHastePct);
   if (def.charges) spendCharge(caster, key, def.charges, rank, ctx.time);
   caster.mana -= def.manaCost;
   breakStealth(caster);
