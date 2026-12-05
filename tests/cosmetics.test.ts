@@ -109,6 +109,16 @@ describe('standalone hero glow cosmetics',()=>{
 
 
 describe('hero ornament cosmetics',()=>{
+ it('sells all fifteen new accessory variants and keeps the ornament slot exclusive',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  const added=HERO_ORNAMENT_VARIANTS.filter(item=>['dragon_eye','bastion','wind_compass'].includes(item.family));
+  expect(added).toHaveLength(15);registry.seedLaurels(player.id,15,null);
+  for(const item of added)expect(registry.buyAccessory(player.id,item.accessoryId).ok).toBe(true);
+  const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
+  expect(self.accessories.filter(id=>added.some(item=>item.accessoryId===id))).toHaveLength(15);
+  expect(self.equippedAccessories).toHaveLength(1);
+  expect(self.equippedAccessories[0]).toBe(added.at(-1)!.accessoryId);
+ });
  it('defines nine ornament families in five matching palette tiers',()=>{
   expect(HERO_ORNAMENT_VARIANTS).toHaveLength(45);
   expect(new Set(HERO_ORNAMENT_VARIANTS.map(item=>item.accessoryId)).size).toBe(30);
