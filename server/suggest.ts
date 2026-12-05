@@ -441,7 +441,7 @@ function foreignNames(s: Suggestion): string[] {
     s.passive?.flavor,
     ...(['Q', 'W', 'E', 'R'] as const).flatMap((k) => [a[k]?.name, a[k]?.flavor]),
   ];
-  return texts.filter((n): n is string => typeof n === 'string' && !/^[\p{L}\p{M}\p{N}\p{P}\p{Zs}]*$/u.test(n));
+  return texts.filter((n): n is string => typeof n === 'string' && !/^[\x00-\x7F\p{Script=Cyrillic}\p{M}\p{N}\p{P}\p{Zs}]*$/u.test(n));
 }
 
 // What the surface reports while a proposal is in the making: the
