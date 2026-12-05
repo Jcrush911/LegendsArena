@@ -107,6 +107,8 @@ export interface Account {
   // Cosmetic profile frames bought with earned Arena Crystals.
   cosmetics?: string[];
   equippedFrame?: string;
+  accessories?: string[];
+  equippedAccessory?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
   lastWinDay?: number;
@@ -178,6 +180,8 @@ export interface SelfAccount extends PublicAccount {
   collection: string[];
   cosmetics: string[];
   equippedFrame: string | null;
+  accessories: string[];
+  equippedAccessory: string | null;
 }
 
 export function selfAccount(a: Account): SelfAccount {
@@ -190,6 +194,8 @@ export function selfAccount(a: Account): SelfAccount {
     collection: collectionOf(a),
     cosmetics: [...(a.cosmetics ?? [])],
     equippedFrame: a.equippedFrame ?? null,
+    accessories: [...(a.accessories ?? [])],
+    equippedAccessory: a.equippedAccessory ?? null,
   };
 }
 
@@ -721,6 +727,29 @@ export class AccountRegistry {
     a.cosmetics = [...(a.cosmetics ?? []), frameId];
     this.persist();
     return { ok: true, value: a.laurels };
+  }
+
+  buyAccessory(id: number, accessoryId: string): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'not_enough_laurels'> {
+    const a = this.byId.get(id);
+    if (!a) return { ok: false, error: 'unknown_account' };
+    if (accessoryId !== 'crystal_charm') return { ok: false, error: 'not_for_sale' };
+    if ((a.accessories ?? []).includes(accessoryId)) return { ok: false, error: 'already_owned' };
+    const balance = a.laurels ?? 0;
+    if (balance < 1) return { ok: false, error: 'not_enough_laurels' };
+    a.laurels = balance - 1;
+    a.accessories = [...(a.accessories ?? []), accessoryId];
+    a.equippedAccessory = accessoryId;
+    this.persist();
+    return { ok: true, value: a.laurels };
+  }
+
+  equipAccessory(id: number, accessoryId: string | null): boolean {
+    const a = this.byId.get(id);
+    if (!a) return false;
+    if (accessoryId !== null && !(a.accessories ?? []).includes(accessoryId)) return false;
+    a.equippedAccessory = accessoryId ?? undefined;
+    this.persist();
+    return true;
   }
 
   equipFrame(id: number, frameId: string | null): boolean {
