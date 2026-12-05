@@ -33,6 +33,9 @@ const FAMILIES: Readonly<Record<string, StatSeed>> = {
   hero_cape: { hp: 8, mr: 1, mana: 4 },
   hero_runes: { mana: 8, ap: 0.75, magicHastePct: 0.0075 },
   hero_phoenix: { ad: 1, critChance: 0.004, attackSpeedPct: 0.01 },
+  hero_dragon_eye: { mana: 5, manaRegen: 0.12, ap: 0.8, magicHastePct: 0.004 },
+  hero_bastion: { hp: 9, armor: 1, mr: 1 },
+  hero_wind_compass: { moveSpeed: 0.02, attackSpeedPct: 0.008, critChance: 0.0025 },
 };
 
 function tierOf(id: string): CosmeticTier | null {
@@ -50,6 +53,9 @@ function familyOf(id: string): string | null {
   if (id.startsWith('hero_cape_')) return 'hero_cape';
   if (id.startsWith('hero_runes_')) return 'hero_runes';
   if (id.startsWith('hero_phoenix_')) return 'hero_phoenix';
+  if (id.startsWith('hero_dragon_eye_')) return 'hero_dragon_eye';
+  if (id.startsWith('hero_bastion_')) return 'hero_bastion';
+  if (id.startsWith('hero_wind_compass_')) return 'hero_wind_compass';
   return null;
 }
 
