@@ -25,6 +25,8 @@ import type { RegionId } from '../sim/royale/layout';
 import { type PlanetLayoutRecord, planetGameMap, royaleLayoutOf } from '../sim/royale/planet_map';
 import { ROYALE_RULES_VERSION, type RoyaleCrew, type RoyaleVariant } from '../sim/royale/types';
 import { Sim } from '../sim/sim';
+import { recalcChampion } from '../sim/stats';
+import { cosmeticStats } from '../sim/content/cosmetic_stats';
 import { TerrainNavGrid } from '../sim/terrain_nav';
 import type { TeamId } from '../sim/types';
 import { type ClientMsg, isFiniteVec } from './protocol';
@@ -58,7 +60,7 @@ import { type ClientMsg, isFiniteVec } from './protocol';
 // (combat/voidmaul_slam.ts, combat/voidmaul_stones.ts).
 // 11: a cast with a windup no longer interrupts the caster's current walk
 // (combat/casting.ts).
-export const REPLAY_VERSION = 11;
+export const REPLAY_VERSION = 12;
 
 // The checksum a replay must show at `tick`, or null when the record
 // says nothing about that tick (an older record, or a tick that is not
@@ -97,6 +99,9 @@ export interface ReplayPick {
   // drawn for. Additive: absent on older records and on a seat that asked
   // nothing, which then seats exactly as it did before the field existed.
   lanes?: LanePreference[];
+  // Server-owned cosmetic loadout, embedded so a replay rebuilds the same stats.
+  equippedFrame?: string | null;
+  equippedAccessories?: string[];
 }
 
 export interface ReplayEvent {
@@ -189,6 +194,8 @@ export function buildMatchSim(
   for (const p of picks) {
     const unit = sim.addChampion(p.team, undefined, p.championId, p.skin ?? 0);
     unit.sigils = [...p.sigils];
+    unit.cosmeticStats = cosmeticStats(p.equippedFrame, p.equippedAccessories ?? []);
+    recalcChampion(unit);
     unitIds.push(unit.id);
     // The seat's ask before its brain: a playbook's own lanes still go
     // ahead of it, and the forest ask names the seat's default stand-in.
