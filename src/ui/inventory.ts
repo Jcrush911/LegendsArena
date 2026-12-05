@@ -112,7 +112,7 @@ export function openInventory(container:HTMLElement):()=>void{
    const isCharm=id==='crystal_charm';
    const equipped=data.equippedAccessory===id;
    const card=el('article','inv-card');
-   const palette=CRYSTAL_CHARM_VARIANTS.find(v=>v.id===(data.crystalCharmVariant??'azure'))??CRYSTAL_CHARM_VARIANTS[1];
+   const palette=CRYSTAL_CHARM_VARIANTS.find(v=>v.id===(data!.crystalCharmVariant??'azure'))??CRYSTAL_CHARM_VARIANTS[1];
    const gem=el('div','inv-gem','◈');gem.style.borderColor=palette.css;gem.style.boxShadow='0 0 14px '+palette.glow+',0 0 32px '+palette.glow;
    card.append(gem,el('div','inv-name',isCharm?'Кристалл-оберег':id),
     el('div','inv-desc',isCharm?'Универсальный парящий кристалл с сияющим ореолом. Не влияет на характеристики.':'Купленный аксессуар героя.'));
