@@ -13,6 +13,11 @@ export interface ItemStats {
   mr?: number;
   attackSpeedPct?: number;
   moveSpeed?: number;
+  hpRegen?: number;
+  manaRegen?: number;
+  critChance?: number;
+  critDamagePct?: number;
+  magicHastePct?: number;
   // Flat penetration: ignores that much of the target's armor or mr.
   armorPen?: number;
   mrPen?: number;
