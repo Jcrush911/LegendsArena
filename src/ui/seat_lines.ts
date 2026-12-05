@@ -44,7 +44,7 @@ export function seatLinesPast<T>(standing: readonly T[]): T[] {
 export const SEAT_WORDS = {
   joined: 'вошёл',
   back: 'вернулся',
-  left: 'вышел, бот заменил',
+  left: 'вышел, его заменил бот',
   // A coach's seat (ADR 0013): their own bot was playing it already.
   leftOwn: 'вышел, бот играет',
 } as const;
