@@ -1,12 +1,16 @@
 // Skins gate: cosmetic only, every champion covered, carried across the
 // wire in the identity block, and never visible to Policies.
 
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildSnapshot } from '../server/snapshot';
 import { starOrchard } from '../server/star_orchard';
 import { ClientWorld } from '../src/net/client_world';
 import { CHAMPION_LIST } from '../src/sim/content/champions';
 import { clampSkin, SKINS } from '../src/sim/content/skins';
+import { buildChampionMesh } from '../src/render/champion_shapes';
+import { CHAMPION_VISUALS } from '../src/render/champions/manifest';
+import { instantiateChampion, type ChampionTemplate } from '../src/render/champions/assets';
 import { buildObservation } from '../src/sim/observe';
 import { Sim } from '../src/sim/sim';
 
@@ -27,6 +31,58 @@ describe('skin content', () => {
       const glass = SKINS[c.id]![3]!;
       expect(glass.name, c.id).toBe('Gloamglass');
       expect(glass.body, `${c.id} Gloamglass body`).not.toBeNull();
+    }
+  });
+
+  it('every procedural champion figure uses the selected skin body color', () => {
+    for (const c of CHAMPION_LIST) {
+      for (let skin = 1; skin < SKINS[c.id]!.length; skin += 1) {
+        const body = SKINS[c.id]![skin]!.body!;
+        const figure = buildChampionMesh(c.id, 0x4a7dd6, skin);
+        const colors: number[] = [];
+        figure.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+            const colored = material as THREE.MeshLambertMaterial;
+            if (colored.color) colors.push(colored.color.getHex());
+          }
+        });
+        expect(colors, `${c.id} skin ${skin}`).toContain(body);
+      }
+    }
+  });
+
+  it('every rigged champion applies the selected skin to its GLB body materials', () => {
+    for (const c of CHAMPION_LIST) {
+      const def = CHAMPION_VISUALS[c.id];
+      if (!def) continue;
+      for (let skin = 1; skin < SKINS[c.id]!.length; skin += 1) {
+        const scene = new THREE.Group();
+        const probe = new THREE.Mesh(
+          new THREE.BoxGeometry(1, 1, 1),
+          new THREE.MeshLambertMaterial({ color: 0xffffff }),
+        );
+        probe.name = 'SkinBodyProbe';
+        scene.add(probe);
+        const template = {
+          def,
+          scene,
+          clips: new Map(),
+          scale: 1,
+          groundY: 0,
+          props: new Map(),
+        } as ChampionTemplate;
+        const visual = instantiateChampion(c.id, template, 0x4a7dd6, skin, { ring: false });
+        let applied: number | null = null;
+        visual.root.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (mesh.name !== 'SkinBodyProbe' || !mesh.isMesh) return;
+          const material = mesh.material as THREE.MeshLambertMaterial;
+          applied = material.color.getHex();
+        });
+        expect(applied, `${c.id} rigged skin ${skin}`).toBe(SKINS[c.id]![skin]!.body);
+      }
     }
   });
 
