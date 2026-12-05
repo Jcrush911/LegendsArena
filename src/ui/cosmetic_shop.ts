@@ -42,7 +42,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   {
     const id='hero_mantle';const owned=data.accessories.includes(id);const equipped=data.equippedAccessories.includes(id);
     const card=el('article','cs-card');const preview=el('div','cs-preview','♜');preview.style.setProperty('--frame-color','#d9ad58');preview.style.setProperty('--frame-glow','rgba(217,173,88,.55)');preview.style.color='#d9ad58';
-    card.append(preview,el('div','cs-name','Мантия Героя'),el('div','cs-desc','Парадная ало-золотая мантия с плечевой застёжкой. Сочетается со всеми остальными аксессуарами.'));
+    card.append(preview,el('div','cs-name','Мантия Героя'),el('div','cs-desc','Парадная ало-золотая мантия с золотой отделкой и плечевой застёжкой. Не занимает обычный слот аксессуаров и сочетается со всеми надетыми предметами. Бонус: +3% ко всем характеристикам героя — здоровье, мана, физическая и магическая атака, броня, сопротивление магии, регенерация, скорость атаки и передвижения, критические показатели и другие боевые характеристики.'));
     const action=el('button','cs-action',owned?(equipped?'Снять мантию':'Надеть мантию'):'');action.type='button';
     if(!owned)action.append(document.createTextNode('Купить за '),balanceTag('laurels',4_000,13));
     action.disabled=busy||(!owned&&data.laurels<4_000)||equipped;
