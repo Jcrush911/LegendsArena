@@ -30,6 +30,9 @@ export interface MatchPick {
   // (server/guests.ts), read as the select started, so it outlives a
   // socket that closed during the select. Absent on a seat nobody holds.
   accountId?: number;
+  // Read from the account registry at match start; never accepted from the client.
+  equippedFrame?: string | null;
+  equippedAccessories?: string[];
   championId: string;
   sigils: [string, string];
   // Cosmetic skin index; clamped by the sim.
@@ -247,6 +250,8 @@ export class Match {
       ...(p.bot !== undefined ? { bot: p.bot } : {}),
       ...(p.playbook !== undefined ? { playbook: p.playbook } : {}),
       ...(p.lanes !== undefined ? { lanes: [...p.lanes] } : {}),
+      ...(p.equippedFrame !== undefined ? { equippedFrame: p.equippedFrame } : {}),
+      ...(p.equippedAccessories !== undefined ? { equippedAccessories: [...p.equippedAccessories] } : {}),
     }));
     const forged = new Map<string, ForgedChampionDef>();
     for (const p of picks) {
