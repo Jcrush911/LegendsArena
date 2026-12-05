@@ -184,6 +184,7 @@ function addCrystalCharm(holder: THREE.Group): void {
   charm.userData.crystalCharm = true;
   holder.add(charm);
   holder.userData.crystalCharm = charm;
+  collectSpinners(holder);
 }
 
 function enableShadows(obj: THREE.Object3D): void {
