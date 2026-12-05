@@ -968,6 +968,20 @@ async function runSpectate(matchId: number, team: TeamId): Promise<PostMatchActi
 // back into a lobby the player was in (Back to the lobby, a reload),
 // which words a closed lobby as theirs.
 async function runOnline(choice: HomeChoice, guest = false, returning = false): Promise<OnlineEnd> {
+  // The match renderer mounts the local player's cosmetics from this cache.
+  // Refresh it from the server before the first champion model is created.
+  try {
+    const response = await fetch('/api/cosmetics', { credentials: 'same-origin' });
+    if (response.ok) {
+      const raw: unknown = await response.json();
+      const equipped = raw && typeof raw === 'object' && Array.isArray((raw as Record<string, unknown>).equippedAccessories)
+        ? ((raw as Record<string, unknown>).equippedAccessories as unknown[]).filter((id): id is string => typeof id === 'string')
+        : [];
+      localStorage.setItem('la-equipped-crystal-charms', JSON.stringify(equipped));
+    }
+  } catch {
+    // A match remains playable if cosmetic sync or browser storage is unavailable.
+  }
   const orchard = await loadOrchardRecords();
   if (!orchard) return { action: 'menu', lobby: null };
   // The model downloads while the queue and the select run, so that by the
