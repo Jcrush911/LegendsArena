@@ -60,6 +60,7 @@ import { type ClientMsg, isFiniteVec } from './protocol';
 // (combat/voidmaul_slam.ts, combat/voidmaul_stones.ts).
 // 11: a cast with a windup no longer interrupts the caster's current walk
 // (combat/casting.ts).
+// 12: equipped cosmetics add server-resolved stats and deterministic critical hits.
 export const REPLAY_VERSION = 12;
 
 // The checksum a replay must show at `tick`, or null when the record
