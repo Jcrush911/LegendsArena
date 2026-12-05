@@ -35,7 +35,7 @@ export function openInventory(container:HTMLElement):()=>void{
     const equipped=data.equippedAccessories.includes(item.accessoryId);const card=el('article','inv-card');
     const preview=el('div','inv-frame',item.icon);preview.style.setProperty('--frame-color',item.css);preview.style.setProperty('--frame-glow',item.glow);preview.style.color=item.css;
     const action=makeAction(equipped?'Снять':'Надеть',async()=>{
-      const result=await request('/api/accessories/equip',{accessoryId:item.accessoryId,equipped:true});
+      const result=await request('/api/accessories/equip',{accessoryId:item.accessoryId,equipped:!equipped});
       if(!result||typeof result.error==='string')showError(typeof result?.error==='string'?result.error:'Сервер не ответил.');
       else if(Array.isArray(result.equippedAccessories)){data={...data!,equippedAccessories:result.equippedAccessories.filter((v):v is string=>typeof v==='string'),equippedAccessory:typeof result.equippedAccessory==='string'?result.equippedAccessory:null};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}}
     });
