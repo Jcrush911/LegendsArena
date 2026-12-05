@@ -36,33 +36,52 @@ describe('cosmetic frames',()=>{
  });
 });
 
-describe('universal crystal accessory',()=>{
- it('charges one laurel, equips the accessory and persists ownership',()=>{
+describe('crystal accessory variants',()=>{
+ const variants=['bronze','azure','emerald','crimson','royal'] as const;
+ const ids=variants.map((variant)=>'crystal_charm_'+variant);
+ it('sells each of the five separate accessories for one laurel and persists ownership',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
-  registry.seedLaurels(player.id,3,null);
-  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:true,value:2});
-  expect(registry.equipAccessory(player.id,'crystal_charm')).toBe(true);
-  const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
-  expect(self.accessories).toContain('crystal_charm');expect(self.equippedAccessory).toBe('crystal_charm');expect(self.laurels).toBe(2);
- });
- it('saves any of the five frame-matched variants without changing currency',()=>{
-  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
-  registry.seedLaurels(player.id,1,null);registry.buyAccessory(player.id,'crystal_charm');
-  for(const variant of ['bronze','azure','emerald','crimson','royal']){
-   expect(registry.setCrystalCharmVariant(player.id,variant)).toBe(true);
-   const saved=new AccountRegistry(pathToFile).findById(player.id)!;
-   expect(saved.crystalCharmVariant).toBe(variant);
-   expect(saved.laurels).toBe(0);
+  registry.seedLaurels(player.id,5,null);
+  for(let i=0;i<ids.length;i++){
+   expect(registry.buyAccessory(player.id,ids[i]!)).toEqual({ok:true,value:4-i});
   }
-  expect(registry.setCrystalCharmVariant(player.id,'unknown')).toBe(false);
+  const reloaded=new AccountRegistry(pathToFile);const self=selfAccount(reloaded.findById(player.id)!);
+  expect(self.accessories).toEqual(ids);
+  expect(self.equippedAccessories).toEqual(ids);
+  expect(self.laurels).toBe(0);
+ });
+ it('allows several owned accessories to be equipped together and toggled independently',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,5,null);
+  for(const id of ids)expect(registry.buyAccessory(player.id,id).ok).toBe(true);
+  expect(registry.equipAccessory(player.id,ids[0]!,false)).toBe(true);
+  expect(registry.equipAccessory(player.id,ids[2]!,false)).toBe(true);
+  expect(registry.equipAccessory(player.id,ids[0]!,true)).toBe(true);
+  const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
+  expect(self.equippedAccessories).toEqual([ids[1],ids[3],ids[4],ids[0]]);
+  expect(self.equippedAccessory).toBe(ids[0]);
+  expect(self.laurels).toBe(0);
  });
  it('refuses unknown, duplicate and unaffordable purchases',()=>{
   const registry=new AccountRegistry(file());const player=account(registry);
   expect(registry.buyAccessory(player.id,'unknown')).toEqual({ok:false,error:'not_for_sale'});
-  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:false,error:'not_enough_laurels'});
+  expect(registry.buyAccessory(player.id,ids[0]!)).toEqual({ok:false,error:'not_enough_laurels'});
   registry.seedLaurels(player.id,1,null);
-  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:true,value:0});
-  expect(registry.buyAccessory(player.id,'crystal_charm')).toEqual({ok:false,error:'already_owned'});
+  expect(registry.buyAccessory(player.id,ids[0]!)).toEqual({ok:true,value:0});
+  expect(registry.buyAccessory(player.id,ids[0]!)).toEqual({ok:false,error:'already_owned'});
   expect(registry.equipAccessory(player.id,'not_owned')).toBe(false);
+ });
+ it('migrates the former single charm to the azure accessory without losing ownership',()=>{
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  registry.seedLaurels(player.id,1,null);
+  const state=registry.findById(player.id)!;
+  state.accessories=['crystal_charm'];state.equippedAccessory='crystal_charm';
+  // Persist the legacy shape through a fresh registry's normal account file.
+  const legacyFile=path.join(path.dirname(pathToFile),'legacy.json');
+  const { writeFileSync }=require('node:fs');
+  writeFileSync(legacyFile,JSON.stringify({accounts:[state],names:[[state.fold,state.id]]}));
+  const migrated=new AccountRegistry(legacyFile);const self=selfAccount(migrated.findById(player.id)!);
+  expect(self.accessories).toEqual(['crystal_charm_azure']);
+  expect(self.equippedAccessories).toEqual(['crystal_charm_azure']);
  });
 });
