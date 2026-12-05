@@ -39,7 +39,7 @@ describe('the line a seat change makes', () => {
     const left = seatLine({ t: 'player_left', name: 'Thornwick', team: 1 })!;
     expect(seatLineText(left)).toBe('Thornwick вышел из матча, вместо него играет бот');
     const coach = seatLine({ t: 'player_left', name: 'Thornwick', team: 1, own: 1 })!;
-    expect(seatLineText(coach)).toBe('Thornwick left, their bot plays on');
+    expect(seatLineText(coach)).toBe('Thornwick вышел, бот играет');
   });
 
   it('reads what the server sends, word for word', () => {
