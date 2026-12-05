@@ -56,7 +56,7 @@ describe('the sound palette', () => {
     // own family, so "auto" and a pick of the school sound the same.
     for (const s of CAST_SOUNDS) {
       expect(CAST_FAMILIES).toContain(s.family);
-      expect(s.label.startsWith(s.id.charAt(0).toUpperCase())).toBe(true);
+      expect(s.label).toMatch(/^[А-ЯЁ].+/u);
     }
     for (const f of CAST_FAMILIES) expect(castFamilyOf(f)).toBe(f);
     expect(castFamilyOf('fireball')).toBe('fire');
