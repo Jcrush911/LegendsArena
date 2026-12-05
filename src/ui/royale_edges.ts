@@ -73,8 +73,8 @@ export interface EdgeArrow {
 
 // Meters, rounded the way a glance reads them.
 export function distanceLabel(m: number): string {
-  if (m >= 1000) return `${(m / 1000).toFixed(1)} km`;
-  return `${Math.max(1, Math.round(m))} m`;
+  if (m >= 1000) return `${(m / 1000).toFixed(1)} км`;
+  return `${Math.max(1, Math.round(m))} м`;
 }
 
 // The arrow's line: the distance, and the seconds left while it counts; a
