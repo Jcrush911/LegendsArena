@@ -231,7 +231,7 @@ function addCrystalCharm(holder: THREE.Group): void {
     clothShape.quadraticCurveTo(0, 1.96, 0.34, 1.82);
     clothShape.lineTo(0.78, 0.12);
     clothShape.quadraticCurveTo(0, -0.08, -0.78, 0.12);
-    clothShape.close();
+    clothShape.closePath();
     const cloth = new THREE.Mesh(new THREE.ShapeGeometry(clothShape, 16), new THREE.MeshStandardMaterial({
       color: 0xb50935, emissive: 0x65051d, emissiveIntensity: 1.15,
       metalness: 0.18, roughness: 0.38, side: THREE.DoubleSide,
