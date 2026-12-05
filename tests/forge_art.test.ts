@@ -53,7 +53,7 @@ function rig(opts: { limit?: number; cap?: number; embers?: number } = {}) {
   // from creations is marked done and cannot multiply this balance.
   store.addCreditEntry({
     accountId: ACCOUNT,
-    delta: opts.embers ?? 500,
+    delta: opts.embers ?? 10_000,
     reason: 'weekly_grant',
     at: 1,
   });
