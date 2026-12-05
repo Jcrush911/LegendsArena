@@ -102,7 +102,7 @@ describe('team chips', () => {
       sub: '',
       tip: 'УСИЛЕНИЕ СОЮЗНИКА: ПРИЛИВ 2% недостающего здоровья каждые 5 с',
     });
-    expect(favorChipFace('tide', 2, 'TIDE 4%', true)).toMatchObject({
+    expect(favorChipFace('tide', 2, 'ПРИЛИВ 4%', true)).toMatchObject({
       sub: 'x2',
       tip: 'УСИЛЕНИЕ ВРАГА: ПРИЛИВ 4%',
     });
