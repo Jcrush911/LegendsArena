@@ -316,7 +316,7 @@ describe('generateArt', () => {
     r2.provider.failOn.delete('generate2D');
     // Nothing was metered and nothing was debited: the ledger only moves
     // once an image is actually on disk.
-    expect(r2.store.creditBalance(ACCOUNT)).toBe(500);
+    expect(r2.store.creditBalance(ACCOUNT)).toBe(10_000);
     for (let i = 0; i < 2; i++) {
       r2.tick();
       const ok = await generateArt(r2.deps, ACCOUNT, { id: r2.def.id, kind: 'splash', line: 'x' });
