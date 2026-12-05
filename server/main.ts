@@ -2092,6 +2092,8 @@ const server = http.createServer(async (req, res) => {
           laurels: registry.laurels(me.id),
           owned: registry.findById(me.id)?.cosmetics ?? [],
           equippedFrame: registry.findById(me.id)?.equippedFrame ?? null,
+          accessories: registry.findById(me.id)?.accessories ?? [],
+          equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
           items: COSMETIC_FRAMES,
         });
         return;
@@ -2111,6 +2113,34 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         sendJson(res, 200, { laurels: out.value, owned: registry.findById(me.id)?.cosmetics ?? [] });
+        return;
+      }
+      if (url === '/api/accessories/buy' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const accessoryId = typeof body?.accessoryId === 'string' ? body.accessoryId : '';
+        const out = registry.buyAccessory(me.id, accessoryId);
+        if (!out.ok) {
+          const messages = {
+            unknown_account: 'Аккаунт не найден.',
+            not_for_sale: 'Этот аксессуар сейчас недоступен.',
+            already_owned: 'Этот аксессуар уже куплен.',
+            not_enough_laurels: 'Недостаточно лавров.',
+          } as const;
+          sendJson(res, 400, { error: messages[out.error] });
+          return;
+        }
+        const account = registry.findById(me.id);
+        sendJson(res, 200, { laurels: out.value, accessories: account?.accessories ?? [], equippedAccessory: account?.equippedAccessory ?? null });
+        return;
+      }
+      if (url === '/api/accessories/equip' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const accessoryId = body?.accessoryId === null ? null : typeof body?.accessoryId === 'string' ? body.accessoryId : undefined;
+        if (accessoryId === undefined || !registry.equipAccessory(me.id, accessoryId)) {
+          sendJson(res, 400, { error: 'Сначала купите этот аксессуар.' });
+          return;
+        }
+        sendJson(res, 200, { equippedAccessory: accessoryId });
         return;
       }
       if (url === '/api/cosmetics/equip' && req.method === 'POST') {
