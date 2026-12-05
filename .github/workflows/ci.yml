@@ -31,5 +31,12 @@ jobs:
         if: always() && steps.install.outcome == 'success'
       - run: pnpm build
         if: always() && steps.install.outcome == 'success'
+      - uses: actions/upload-artifact@v6
+        if: success()
+        with:
+          name: legends-arena-yandex-client
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
       - run: pnpm build:server
         if: always() && steps.install.outcome == 'success'
