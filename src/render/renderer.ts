@@ -284,7 +284,6 @@ function addCrystalCharm(holder: THREE.Group): void {
         ember.position.set((n - 1.5) * 0.14, 0.16 + (n % 2) * 0.1, -0.55 - n * 0.17);
         group.add(ember);
       }
-    }
     } else if (item.family === 'dragon_eye') {
       const orb = new THREE.Group();
       orb.position.set(0.54, 1.62, 0.12);
