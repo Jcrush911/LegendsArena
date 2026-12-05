@@ -116,10 +116,10 @@ describe('the Burr on the screen', () => {
   it('names who carries it on the wash, the carrier down or standing', () => {
     const names = (id: number) => (id === 4 ? 'Pinetinder' : null);
     expect(burrWashLine(block({ bu: { i: 4, u: 150 } }), 120, names)).toBe(
-      'Pinetinder carries your Burr: take them down for double',
+      'Pinetinder несёт вашу Метку: устраните его, чтобы получить двойную награду',
     );
     expect(burrWashLine(block({ bu: { i: 5, u: 150, at: [1, 79, 2] } }), 120, names)).toBe(
-      'Your killer carries your Burr: take them down for double',
+      'Ваш убийца несёт вашу Метку: устраните его, чтобы получить двойную награду',
     );
     expect(burrWashLine(block(), 120, names)).toBeNull();
     expect(burrWashLine(block({ bu: { i: 4, u: 150 } }), 151, names)).toBeNull();
