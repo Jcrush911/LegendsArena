@@ -1,4 +1,5 @@
 import { balanceTag, BALANCE_CSS } from './balances';
+import { CRYSTAL_CHARM_VARIANTS, type CrystalCharmVariantId } from '../game/crystal_charm';
 
 interface FrameItem {
   id: string;
@@ -14,6 +15,7 @@ interface ShopData {
   equippedFrame: string | null;
   accessories: string[];
   equippedAccessory: string | null;
+  crystalCharmVariant: CrystalCharmVariantId;
   items: FrameItem[];
 }
 const CSS = `
@@ -43,6 +45,11 @@ ${BALANCE_CSS}
 .cs-accessory-preview:before,.cs-accessory-preview:after { content:''; position:absolute; inset:7px;
   border:1px solid #b8ffffaa; border-radius:50%; transform:rotate(35deg) scaleX(.58); }
 .cs-accessory-preview:after { transform:rotate(-35deg) scaleX(.58); }
+.cs-variants { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.cs-variant { min-width:0; border:1px solid var(--variant-color); background:#101b2e; color:#dce8fa;
+  border-radius:8px; padding:8px 3px; font-size:10px; font-weight:800; cursor:pointer; }
+.cs-variant[aria-pressed="true"] { background:color-mix(in srgb,var(--variant-color) 24%,#101b2e); box-shadow:0 0 12px var(--variant-glow); outline:1px solid var(--variant-color); }
+.cs-variant:disabled { opacity:.5; cursor:default; }
 .cs-coming { width:100%; padding:10px; border-radius:8px; border:1px solid #3b6380;
   background:#14283b; color:#9fd9e8; font-weight:800; cursor:default; }
 .cs-price { color:#e8cc74; font-size:14px; font-weight:900; }
@@ -101,8 +108,28 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
     busy=false;draw();
    })();
   });
-  card.append(preview,name,desc,price,action);
-  if(owned)card.append(el('div','cs-status',equipped?'Куплен и установлен':'Куплен, не установлен'));
+  card.append(preview,name,desc);
+  const variants=el('div','cs-variants');
+  for(const variant of CRYSTAL_CHARM_VARIANTS){
+   const choice=el('button','cs-variant',variant.name);
+   choice.type='button';choice.style.setProperty('--variant-color',variant.css);choice.style.setProperty('--variant-glow',variant.glow);
+   choice.setAttribute('aria-pressed',String((data?.crystalCharmVariant??'azure')===variant.id));
+   choice.disabled=busy||!owned;
+   choice.title=owned?'Выбрать вариант: '+variant.name:'Сначала купите кристалл-оберег';
+   choice.addEventListener('click',()=>{
+    if(busy||!owned)return;busy=true;error.textContent='';draw();
+    void request('/api/accessories/variant',{variant:variant.id}).then(result=>{
+     if(!result||typeof result.error==='string'){error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';return;}
+     data={...data!,crystalCharmVariant:variant.id};
+     try{localStorage.setItem('la-crystal-charm-variant',variant.id);}catch{/* local cache is optional */}
+    }).finally(()=>{busy=false;draw();});
+   });
+   variants.append(choice);
+  }
+  card.append(variants);
+  if(!owned)card.append(price);
+  card.append(action);
+  if(owned)card.append(el('div','cs-status',(equipped?'Куплен и установлен':'Куплен, не установлен')+' · '+(CRYSTAL_CHARM_VARIANTS.find(v=>v.id===(data?.crystalCharmVariant??'azure'))?.name??'Лазурный')));
 
   grid.append(card);
  }
@@ -146,7 +173,9 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   data={laurels:raw.laurels,owned:Array.isArray(raw.owned)?raw.owned.filter((v):v is string=>typeof v==='string'):[],
    equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,
    accessories:Array.isArray(raw.accessories)?raw.accessories.filter((v):v is string=>typeof v==='string'):[],
-   equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,items:raw.items as FrameItem[]};
+   equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,
+   crystalCharmVariant:(CRYSTAL_CHARM_VARIANTS.some(v=>v.id===raw.crystalCharmVariant)?raw.crystalCharmVariant:'azure') as CrystalCharmVariantId,
+   items:raw.items as FrameItem[]};
   draw();
  });
  return close;
