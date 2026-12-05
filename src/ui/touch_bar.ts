@@ -72,7 +72,7 @@ export const TOUCH_BAR_CSS = `
 .touchbar.left {
   right: auto; left: calc(${TOUCH_BAR_LEFT_INSET_PX}px + var(--safe-left, env(safe-area-inset-left, 0px)));
   top: ${TOUCH_BAR_LEFT_MID_PCT}%; bottom: auto;
-  transform: translateY(-50%); width: ${TOUCH_BAR_LEFT_W_PX}px; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
+  transform: translateY(-50%); width: auto; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
 }
 /* On the right, Drink sits beside the bottom button so the column keeps its
    height between the score box and the minimap; on the left the column has
