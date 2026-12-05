@@ -381,13 +381,14 @@ describe('the end screens', () => {
   it('is what both end cards open on', () => {
     const hud = readFileSync(path.join(ROOT, 'src/ui/hud.ts'), 'utf8');
     const royale = readFileSync(path.join(ROOT, 'src/ui/royale_hud.ts'), 'utf8');
+    const dictionary = readFileSync(path.join(ROOT, 'src/ui/i18n.ts'), 'utf8');
     expect(hud).toContain("fillEndScreen(this.endOverlay, 'teams', {");
     expect(royale).toContain("fillEndScreen(end, 'royale', {");
     // The words stay the cards' own.
-    expect(hud).toContain("'Play again'");
-    expect(hud).toContain("'Return to menu'");
+    expect(dictionary).toContain('"Play again": "Играть снова"');
+    expect(dictionary).toContain('"Return to menu": "В меню"');
     // A match whose private lobby lives on goes back to it (ADR 0036).
-    expect(hud).toContain("'Back to the lobby'");
+    expect(dictionary).toContain('"Back to the lobby": "Вернуться в комнату"');
   });
 
   it("asks the match whether it scores rather than guessing from a Guest's seat", () => {
