@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { attackSoundOf, castSoundOf } from '../game/champion_sounds';
+import { crystalCharmVariant } from '../game/crystal_charm';
 import {
   ladderOverride,
   type RenderQuality,
@@ -154,13 +155,15 @@ const COLOR_BAR_BACK = 0x1a1a1a;
 // and works with every champion skeleton without touching gameplay stats.
 function addCrystalCharm(holder: THREE.Group): void {
   if (holder.userData.crystalCharm) return;
+  const selected = typeof localStorage !== 'undefined' ? localStorage.getItem('la-crystal-charm-variant') : null;
+  const palette = crystalCharmVariant(selected);
   const charm = new THREE.Group();
   charm.name = 'universal-crystal-charm';
   const crystal = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.28, 1),
     new THREE.MeshStandardMaterial({
-      color: 0x72eaff,
-      emissive: 0x159bc9,
+      color: palette.color,
+      emissive: palette.emissive,
       emissiveIntensity: 2.2,
       metalness: 0.35,
       roughness: 0.18,
@@ -170,7 +173,7 @@ function addCrystalCharm(holder: THREE.Group): void {
   charm.add(crystal);
   const halo = new THREE.Mesh(
     new THREE.TorusGeometry(0.43, 0.035, 8, 32),
-    new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 0.9 }),
+    new THREE.MeshBasicMaterial({ color: palette.halo, transparent: true, opacity: 0.9 }),
   );
   halo.rotation.x = Math.PI / 2.7;
   charm.add(halo);
