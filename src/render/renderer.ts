@@ -172,7 +172,8 @@ function addCrystalCharm(holder: THREE.Group): void {
   const charms = ids.map((id) => crystalCharmVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
   const glows = ids.map((id) => heroGlowVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
   const ornaments = ids.map((id) => heroOrnamentVariant(id)).filter((p): p is NonNullable<typeof p> => p !== null);
-  if (charms.length === 0 && glows.length === 0 && ornaments.length === 0) return;
+  const hasMantle = ids.includes('hero_mantle');
+  if (charms.length === 0 && glows.length === 0 && ornaments.length === 0 && !hasMantle) return;
 
   const glowColors: THREE.Color[] = [];
   charms.forEach((palette, index) => {
@@ -219,24 +220,73 @@ function addCrystalCharm(holder: THREE.Group): void {
     glowColors.push(new THREE.Color(palette.halo));
   });
 
-  if (ids.includes('hero_mantle')) {
-    const mantle = new THREE.Group(); mantle.name = 'hero-mantle';
-    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.35, 8, 12), new THREE.MeshStandardMaterial({
-      color: 0x8f1830, emissive: 0x3b0714, emissiveIntensity: 0.45,
-      metalness: 0.22, roughness: 0.58, side: THREE.DoubleSide,
+  if (hasMantle) {
+    // Oversized crimson-and-gold mantle: broad silhouette, bright trim and
+    // a front-facing clasp keep it unmistakable on every champion model.
+    const mantle = new THREE.Group();
+    mantle.name = 'hero-mantle';
+
+    const clothShape = new THREE.Shape();
+    clothShape.moveTo(-0.34, 1.82);
+    clothShape.quadraticCurveTo(0, 1.96, 0.34, 1.82);
+    clothShape.lineTo(0.78, 0.12);
+    clothShape.quadraticCurveTo(0, -0.08, -0.78, 0.12);
+    clothShape.close();
+    const cloth = new THREE.Mesh(new THREE.ShapeGeometry(clothShape, 16), new THREE.MeshStandardMaterial({
+      color: 0xb50935, emissive: 0x65051d, emissiveIntensity: 1.15,
+      metalness: 0.18, roughness: 0.38, side: THREE.DoubleSide,
     }));
-    cloth.position.set(0, 1.18, -0.43); cloth.rotation.x = 0.08; cloth.scale.set(1, 1, 1); mantle.add(cloth);
-    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 8, 32), new THREE.MeshStandardMaterial({
-      color: 0xe3bd69, emissive: 0x80521a, emissiveIntensity: 0.8, metalness: 0.72, roughness: 0.25,
+    cloth.position.set(0, 0.22, -0.48);
+    mantle.add(cloth);
+
+    const gold = new THREE.MeshStandardMaterial({
+      color: 0xffd36a, emissive: 0xffa51e, emissiveIntensity: 2.1,
+      metalness: 0.72, roughness: 0.2,
+    });
+    const brightGold = new THREE.MeshBasicMaterial({ color: 0xffe8a0 });
+    const edge = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.78, 0.34, -0.455),
+      new THREE.Vector3(-0.52, 0.24, -0.455),
+      new THREE.Vector3(0, 0.14, -0.455),
+      new THREE.Vector3(0.52, 0.24, -0.455),
+      new THREE.Vector3(0.78, 0.34, -0.455),
+    ]);
+    mantle.add(new THREE.Mesh(new THREE.TubeGeometry(edge, 24, 0.045, 8, false), gold));
+
+    for (const side of [-1, 1]) {
+      const seam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.65, 8), gold);
+      seam.position.set(side * 0.53, 1.02, -0.45);
+      seam.rotation.z = side * -0.24;
+      mantle.add(seam);
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), gold);
+      shoulder.scale.set(1.45, 0.58, 0.72);
+      shoulder.position.set(side * 0.34, 1.91, -0.2);
+      mantle.add(shoulder);
+      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 1), brightGold);
+      jewel.position.set(side * 0.34, 1.94, 0.015);
+      mantle.add(jewel);
+    }
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.075, 10, 32), gold);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 1.82, -0.02);
+    mantle.add(collar);
+
+    const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 1), new THREE.MeshStandardMaterial({
+      color: 0xffffff, emissive: 0xffb52e, emissiveIntensity: 3.2,
+      metalness: 0.55, roughness: 0.12,
     }));
-    trim.position.set(0, 1.78, -0.4); trim.rotation.x = Math.PI / 2; mantle.add(trim);
-    const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 1), new THREE.MeshStandardMaterial({
-      color: 0xffd879, emissive: 0xc47a20, emissiveIntensity: 1.8, metalness: 0.7, roughness: 0.18,
-    }));
-    clasp.position.set(0, 1.78, -0.05); mantle.add(clasp);
+    clasp.position.set(0, 1.78, 0.12);
+    mantle.add(clasp);
+    const claspHalo = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.025, 8, 32), brightGold);
+    claspHalo.position.copy(clasp.position);
+    mantle.add(claspHalo);
+
     holder.add(mantle);
-    const mantleLight = new THREE.PointLight(0xd9ad58, 0.22, 2.5, 2); mantleLight.position.set(0, 1.45, -0.35); holder.add(mantleLight);
-    glowColors.push(new THREE.Color(0xd9ad58));
+    const mantleLight = new THREE.PointLight(0xffb52e, 1.35, 5.2, 1.6);
+    mantleLight.position.set(0, 1.5, 0.1);
+    holder.add(mantleLight);
+    glowColors.push(new THREE.Color(0xffc34f));
   }
 
   ornaments.forEach((item) => {
