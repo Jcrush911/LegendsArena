@@ -151,7 +151,7 @@ describe('the arrows', () => {
       VIEW,
     );
     expect(arrows.map((a) => a.key)).toEqual(['sf', 'burr', 'ri']);
-    expect(arrows[1]!.label).toBe('42 m \u00b7 0:38');
+    expect(arrows[1]!.label).toBe('42 м · 0:38');
   });
 
   it('take the nearest first within a kind', () => {
@@ -271,7 +271,7 @@ describe("the planet's horizon", () => {
 describe('the countdown under an arrow', () => {
   it('reads the seconds left of a Seedfall still falling', () => {
     const [a] = edgeArrows([target({ x: -900, distance: 84, secondsLeft: 11.2 })], VIEW);
-    expect(a!.label).toBe('84 m \u00b7 0:12');
+    expect(a!.label).toBe('84 м · 0:12');
     const [b] = edgeArrows([target({ x: -900, distance: 84 })], VIEW);
     expect(b!.label).toBe('84 м');
   });
@@ -476,7 +476,7 @@ describe('the distance lines of arrows side by side', () => {
       target({ key: 'sf2', x: 235, y: -900, distance: 79, secondsLeft: 16 }),
     ];
     const arrows = edgeArrows(targets, view);
-    expect(arrows.map((a) => a.label)).toEqual(['79 m \u00b7 0:16', '201 m \u00b7 0:16']);
+    expect(arrows.map((a) => a.label)).toEqual(['79 м · 0:16', '201 м · 0:16']);
     const widths = [74, 82];
     const at = layoutArrows(arrows, widths, [], view);
     expect(at.every((p) => p.labelShown)).toBe(true);
