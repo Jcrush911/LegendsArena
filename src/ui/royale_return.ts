@@ -143,7 +143,7 @@ export const RETURN_WASH_PHONE_TOP_PX = 44;
 // both at 844x390. So there the column starts RETURN_WASH_BAR_GAP_PX past
 // the bar's right edge, the safe area included, and its lines wrap in what
 // is left before the globe.
-export const RETURN_WASH_BAR_GAP_PX = 8;
+export const RETURN_WASH_BAR_GAP_PX = 4;
 
 // Where the column's left edge stands from the screen's, past the safe
 // area `safeLeft` wide: past the bar when it stands at the left.
