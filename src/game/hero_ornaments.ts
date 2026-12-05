@@ -13,6 +13,9 @@ export const HERO_ORNAMENT_FAMILIES = [
   { key:'cape', title:'Эфирный плащ', description:'Полупрозрачный плащ, слегка колышущийся при движении.', icon:'◈' },
   { key:'runes', title:'Рунический круг', description:'Тонкие руны вращаются вокруг ног героя.', icon:'ᚱ' },
   { key:'phoenix', title:'След феникса', description:'Короткий цветной шлейф за героем во время движения.', icon:'✦' },
+  { key:'dragon_eye', title:'Око дракона', description:'Парящая магическая сфера с вращающимся зрачком и тонким световым кольцом.', icon:'◉' },
+  { key:'bastion', title:'Щит бастиона', description:'Небольшой парящий щит с сияющим центральным кристаллом.', icon:'⬟' },
+  { key:'wind_compass', title:'Компас ветров', description:'Звёздный компас с вращающимися кольцами и светящимися указателями.', icon:'✥' },
 ] as const;
 export const HERO_ORNAMENT_VARIANTS = HERO_ORNAMENT_FAMILIES.flatMap((family) =>
   ACCESSORY_PALETTES.map((palette) => ({
