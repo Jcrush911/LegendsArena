@@ -38,22 +38,16 @@ export const CHAMPION_PRICES: Readonly<Record<string, number>> = {
   ysmer: 500,
 };
 
-// What a match pays. The fixed part is deliberately the small one: it is
-// the part an idle player collects. Only the hand and forge ways pay at
-// all (server/ways.ts), so a bot playing overnight earns nothing.
-export const MATCH_LAURELS = 40;
-export const WIN_LAURELS = 100;
-export const FIRST_WIN_BONUS = 100;
+// Match rewards: defeat pays 5 Laurels, victory pays 30, and the first
+// rated victory of each server day adds another 15. Only hand-played seats
+// earn them (server/ways.ts), so a bot playing overnight earns nothing.
+export const MATCH_LAURELS = 5;
+export const WIN_LAURELS = 30;
+export const FIRST_WIN_BONUS = 15;
 
-// An unrated match pays the fixed part and nothing else: no win, no
-// bonus. A match with no human on the other side is a stroll against
-// house bots, and at the first rates it paid exactly what a contested one
-// did, which put the two cheapest champions two matches apart and the
-// whole roster inside a fortnight of playing alone. It still pays
-// something, because at this population most matches are bot-filled and
-// a wall nobody can climb without opponents is worse than one climbed
-// slowly. An unrated win never spends the day's bonus either: the bonus
-// is there to be claimed in a real match.
+// An unrated match pays the defeat amount only; its win does not count
+// toward the daily first-win bonus. The daily bonus is reserved for a
+// rated match.
 export function matchLaurels(won: boolean, firstWinOfDay: boolean, rated: boolean): number {
   if (!rated) return MATCH_LAURELS;
   return (won ? WIN_LAURELS : MATCH_LAURELS) + (won && firstWinOfDay ? FIRST_WIN_BONUS : 0);
