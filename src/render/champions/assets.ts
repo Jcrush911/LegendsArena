@@ -424,10 +424,13 @@ export function instantiateChampion(
         const skinHsl = { h: 0, s: 0, l: 0 };
         sourceColor.getHSL(sourceHsl);
         skinColor.getHSL(skinHsl);
+        // Keep the full tonal separation even for very dark palettes:
+        // a hard lower clamp made dark armor and bright cloth collapse to
+        // the same color on skins such as Obsidian Ward.
         const lightness = THREE.MathUtils.clamp(
-          skinHsl.l * (0.72 + sourceHsl.l * 0.56),
-          0.07,
-          0.88,
+          skinHsl.l * (0.42 + sourceHsl.l * 1.18),
+          0.025,
+          0.94,
         );
         mat.color.setHSL(
           skinHsl.h,
