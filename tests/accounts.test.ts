@@ -504,6 +504,18 @@ describe('the Respawn best', () => {
     expect(d.royaleBest).toBeUndefined();
   });
 
+  it('credits Laurels only through a positive server-supplied amount', () => {
+    const file = tmpFile();
+    const r = reg(file);
+    const bob = unwrap(r.register('bob', 'a good password', anEmail(), 0));
+    expect(r.addLaurels(bob.id, 2)).toBe(2);
+    expect(r.laurels(bob.id)).toBe(2);
+    expect(r.addLaurels(bob.id, 0)).toBeNull();
+    expect(r.addLaurels(bob.id, -2)).toBeNull();
+    expect(r.addLaurels(999, 2)).toBeNull();
+    expect(reg(file).laurels(bob.id)).toBe(2);
+  });
+
   it('answers the best before, only raises it, and writes it on the flush', () => {
     const file = tmpFile();
     const r = reg(file);
