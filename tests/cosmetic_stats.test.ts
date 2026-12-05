@@ -48,6 +48,12 @@ describe('equipped cosmetic combat stats', () => {
     expect(result.magicHastePct).toBeGreaterThan(0);
   });
 
+  it('never stacks multiple ornament families from the same category', () => {
+    const single = cosmeticStats(null, ['hero_wings_royal']);
+    const two = cosmeticStats(null, ['hero_wings_royal', 'hero_crown_royal']);
+    expect(two).toEqual(single);
+  });
+
   it('prints localized stat descriptions for the shop', () => {
     expect(cosmeticStatsLabel('frame_royal')).toContain('Здоровье');
     expect(cosmeticStatsLabel(null, ['hero_phoenix_royal'])).toContain('Шанс крит. удара');
