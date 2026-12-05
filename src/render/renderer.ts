@@ -285,6 +285,44 @@ function addCrystalCharm(holder: THREE.Group): void {
         group.add(ember);
       }
     }
+    } else if (item.family === 'dragon_eye') {
+      const orb = new THREE.Group();
+      orb.position.set(0.54, 1.62, 0.12);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), material.clone());
+      core.scale.set(1, 0.78, 0.78); orb.add(core);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshBasicMaterial({ color: 0x101827 }));
+      pupil.position.set(0.015, 0, 0.135); orb.add(pupil);
+      const iris = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.025, 7, 28), bright.clone());
+      iris.rotation.y = Math.PI / 2.8; orb.add(iris);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      glint.position.set(-0.055, 0.065, 0.17); orb.add(glint);
+      orb.userData.spin = true; group.add(orb);
+    } else if (item.family === 'bastion') {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.34); shape.lineTo(0.29, 0.2); shape.lineTo(0.25, -0.12);
+      shape.lineTo(0, -0.38); shape.lineTo(-0.25, -0.12); shape.lineTo(-0.29, 0.2); shape.closePath();
+      const shield = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.075, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.025, bevelThickness: 0.025 }), material.clone());
+      shield.position.set(-0.56, 1.32, -0.12); group.add(shield);
+      const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.105, 1), bright.clone());
+      crest.position.set(-0.56, 1.34, -0.025); group.add(crest);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 6, 24), bright.clone());
+      rim.position.set(-0.56, 1.34, -0.005); group.add(rim);
+    } else if (item.family === 'wind_compass') {
+      const compass = new THREE.Group();
+      compass.position.set(0.48, 1.42, -0.08);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.025, 7, 32), bright.clone());
+      compass.add(ring);
+      const inner = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.014, 6, 24), material.clone());
+      inner.rotation.y = Math.PI / 2.2; compass.add(inner);
+      for (let n = 0; n < 4; n++) {
+        const pointer = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.19, 4), material.clone());
+        const angle = n * Math.PI / 2;
+        pointer.position.set(Math.cos(angle) * 0.28, Math.sin(angle) * 0.28, 0);
+        pointer.rotation.z = -angle; compass.add(pointer);
+      }
+      const center = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 1), bright.clone());
+      compass.add(center); compass.userData.spin = true; group.add(compass);
+    }
     holder.add(group);
     const light = new THREE.PointLight(item.halo, 0.28, 2.2, 2);
     light.position.set(0, item.family === 'runes' ? 0.3 : 1.45, 0);
