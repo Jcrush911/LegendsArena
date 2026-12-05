@@ -95,8 +95,8 @@ describe('the link preview', () => {
     expect(data.subarray(1, 4).toString('ascii')).toBe('PNG');
     const width = data.readUInt32BE(16);
     const height = data.readUInt32BE(20);
-    expect(width).toBe(192);
-    expect(height).toBe(192);
+    expect(width).toBe(512);
+    expect(height).toBe(512);
     expect(meta('og:image:width')).toBe(String(width));
     expect(meta('og:image:height')).toBe(String(height));
   });
