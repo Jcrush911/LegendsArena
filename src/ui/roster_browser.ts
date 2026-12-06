@@ -224,7 +224,7 @@ export function openRosterBrowser(container: HTMLElement): () => void {
     const role = el('div', 'rb-detail-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     detail.appendChild(role);
-    detail.appendChild(el('p', 'rb-detail-blurb', championBlurb(c.blurb)));
+    detail.appendChild(el('p', 'rb-detail-blurb', championBlurb(c.blurb, c.id)));
     const passive = el('div', 'rb-ability');
     const passiveHead = el('b', '', `Пассивное умение «${t(c.passive.name)}».`);
     passive.append(passiveHead, ` ${t(c.passive.description)}`);
