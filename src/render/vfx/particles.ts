@@ -8,7 +8,8 @@ import type { GroundHeight } from '../terrain';
 import { type ChartRemap, framed, type SpawnFrame } from './chart_shift';
 import { SPRITE, spriteAtlas } from './sprites';
 
-const CAP = 2048;
+const DEFAULT_CAPACITY = 2048;
+export const LEAN_PARTICLE_CAPACITY = 1024;
 // The largest a point is drawn, in the canvas's pixels at the device's own
 // ratio: a spark at the camera's nose stays a spark.
 const MAX_POINT_PX = 110;
@@ -112,9 +113,10 @@ const tmpColor = new THREE.Color();
 
 export class ParticleCloud {
   readonly points: THREE.Points;
+  readonly capacity: number;
   private readonly slots: Slot[] = [];
   private count = 0;
-  private readonly data = new Float32Array(CAP * STRIDE);
+  private readonly data = new Float32Array(this.capacity * STRIDE);
   private readonly buffer: THREE.InterleavedBuffer;
   private readonly geometry = new THREE.BufferGeometry();
   private readonly material: THREE.ShaderMaterial;
@@ -123,8 +125,10 @@ export class ParticleCloud {
     scene: THREE.Scene,
     private readonly groundHeight?: GroundHeight,
     private readonly frame?: SpawnFrame,
+    capacity = DEFAULT_CAPACITY,
   ) {
-    for (let i = 0; i < CAP; i++) {
+    this.capacity = Math.max(1, Math.floor(capacity));
+    for (let i = 0; i < this.capacity; i++) {
       this.slots.push({
         x: 0,
         y: 0,
