@@ -1701,8 +1701,8 @@ export function t(value: string): string {
   const foreign = value.match(/^invalid player-facing text: (.*)$/);
   if (foreign) return `В тексте обнаружены недопустимые символы: ${foreign[1]}.`;
 
-  const weeklyCost = value.match(/^this costs (\d+) embers and you have (\d+); the grant refills weekly$/);
-  if (weeklyCost) return `Стоимость: ${weeklyCost[1]} Эмберов. Ваш баланс: ${weeklyCost[2]} Эмберов. Пополнение по правилам сервера.`;
+  const shortfall = value.match(/^not enough embers: costs (\\d+), balance (\\d+)$/);
+  if (shortfall) return `Недостаточно Эмберов: требуется ${shortfall[1]}, на балансе ${shortfall[2]}.`;
 
   const cap = value.match(/^draft cap reached \((\d+)\); delete one first$/);
   if (cap) return `Достигнут лимит черновиков (${cap[1]}). Сначала удалите один из них.`;
