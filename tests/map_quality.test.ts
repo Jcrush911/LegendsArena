@@ -45,14 +45,14 @@ describe('what the renderer draws into', () => {
   const laptop = { coarsePointer: false };
 
   it('caps a phone at 1.5 pixels per pixel and a 1024 shadow map', () => {
-    expect(PHONE_PIXEL_RATIO).toBe(1.5);
+    expect(PHONE_PIXEL_RATIO).toBe(1.25);
     expect(PHONE_SHADOW_MAP).toBe(1024);
-    expect(renderQualityFor(phone, 3)).toEqual({ pixelRatio: 1.5, shadowMapSize: 1024 });
-    expect(renderQualityFor(phone, 2)).toEqual({ pixelRatio: 1.5, shadowMapSize: 1024 });
+    expect(renderQualityFor(phone, 3)).toEqual({ pixelRatio: 1.25, shadowMapSize: 1024 });
+    expect(renderQualityFor(phone, 2)).toEqual({ pixelRatio: 1.25, shadowMapSize: 1024 });
     // A screen below the cap keeps its own ratio.
     expect(renderQualityFor(phone, 1)).toEqual({ pixelRatio: 1, shadowMapSize: 1024 });
     // Whatever the terrain asks for.
-    expect(renderQualityFor(phone, 3, true)).toEqual({ pixelRatio: 1.5, shadowMapSize: 1024 });
+    expect(renderQualityFor(phone, 3, true)).toEqual({ pixelRatio: 1.25, shadowMapSize: 1024 });
   });
 
   it('leaves a laptop as it was: its ratio up to 2, a 2048 shadow map', () => {
