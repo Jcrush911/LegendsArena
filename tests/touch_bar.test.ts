@@ -22,5 +22,7 @@ describe('the touch bar', () => {
       'left: calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)))',
     );
     expect(TOUCH_BAR_CSS).toContain('flex-direction: row');
+    expect(TOUCH_BAR_CSS).toContain('top: auto; bottom: calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))');
+    expect(TOUCH_BAR_CSS).toContain('transform: none; width: auto; flex-direction: row');
   });
 });
