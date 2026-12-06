@@ -1180,6 +1180,8 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   lock.disabled = true;
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
+    // Final client-side guard shared by Revival and One Life selections.
+    if (skinIndex !== 0 && !(ownedSkins[championId] ?? []).includes(skinIndex)) skinIndex = 0;
     lock.disabled = true;
     lock.textContent = t('Locked');
     lockedIn = true;
@@ -1224,7 +1226,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
         if (takenSet.has(b.championId)) return;
         championId = b.championId;
         botId = b.id;
-        skinIndex = b.skin;
+        skinIndex = (ownedSkins[b.championId] ?? [0]).includes(b.skin) ? b.skin : 0;
         sigils.splice(0, sigils.length, b.sigils[0], b.sigils[1]);
         syncSigils();
         renderSkins();
