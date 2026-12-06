@@ -53,53 +53,24 @@ function sumItemStats(items: readonly string[]): Required<ItemStats> {
 }
 
 
-// The three paid skin tiers add role-shaped combat stats. Bonuses are
-// deliberately modest and rise by tier: Azure 2%, Emerald 4%, Crimson 6%.
-function applySkinStats(u: Unit): void {
-  const tier = Math.max(0, Math.min(3, Math.floor(u.skin)));
-  if (tier === 0 || !u.champion) return;
-  const pct = tier * 0.02;
-  const flat = tier * 12;
-  const role = u.champion.role;
-  if (role === 'Tank') {
-    u.maxHp *= 1 + pct;
-    u.hp = Math.min(u.maxHp, u.hp * (1 + pct));
-    u.stats.armor *= 1 + pct;
-    u.stats.mr *= 1 + pct;
-  } else if (role === 'Fighter') {
-    u.maxHp *= 1 + pct * 0.5;
-    u.hp = Math.min(u.maxHp, u.hp * (1 + pct * 0.5));
-    u.stats.ad *= 1 + pct;
-    u.stats.armor *= 1 + pct * 0.5;
-  } else if (role === 'Mage' || role === 'Battlemage') {
-    u.stats.ap += flat;
-    u.maxMana *= 1 + pct;
-    u.mana = Math.min(u.maxMana, u.mana * (1 + pct));
-  } else if (role === 'Assassin') {
-    u.stats.ad *= 1 + pct;
-    u.stats.critChance = Math.min(0.5, (u.stats.critChance ?? 0) + pct * 0.5);
-  } else if (role === 'Marksman') {
-    u.stats.attackSpeed *= 1 + pct;
-    u.stats.critChance = Math.min(0.5, (u.stats.critChance ?? 0) + pct * 0.5);
-  } else if (role === 'Support') {
-    u.maxHp *= 1 + pct * 0.5;
-    u.hp = Math.min(u.maxHp, u.hp * (1 + pct * 0.5));
-    u.stats.armor *= 1 + pct * 0.5;
-    u.stats.mr *= 1 + pct * 0.5;
-    u.stats.manaRegen *= 1 + pct;
-  } else {
-    u.stats.ad *= 1 + pct * 0.5;
-    u.stats.attackSpeed *= 1 + pct;
-    u.moveSpeed *= 1 + pct * 0.5;
-  }
-}
-
 export function recalcChampion(u: Unit): void {
   // The unit carries its resolved definition (roster or forged), so the
   // recalc never consults a global table (match-scoped resolution).
   const def = u.champion;
   if (!def) return;
   const lvl = u.level - 1;
+  const skinTier = Math.max(0, Math.min(3, Math.floor(u.skin)));
+  const skinPct = skinTier * 0.02;
+  const role = def.role;
+  const skinHp = role === 'Tank' ? 1 + skinPct : role === 'Fighter' || role === 'Support' ? 1 + skinPct * 0.5 : 1;
+  const skinMana = role === 'Mage' || role === 'Battlemage' ? 1 + skinPct : 1;
+  const skinAd = role === 'Fighter' || role === 'Assassin' ? 1 + skinPct : role === 'Skirmisher' ? 1 + skinPct * 0.5 : 1;
+  const skinArmor = role === 'Tank' ? 1 + skinPct : role === 'Fighter' || role === 'Support' ? 1 + skinPct * 0.5 : 1;
+  const skinMr = role === 'Tank' ? 1 + skinPct : role === 'Support' ? 1 + skinPct * 0.5 : 1;
+  const skinAttackSpeed = role === 'Marksman' || role === 'Skirmisher' ? 1 + skinPct : 1;
+  const skinMoveSpeed = role === 'Skirmisher' ? 1 + skinPct * 0.5 : 1;
+  const skinCrit = role === 'Marksman' || role === 'Assassin' ? skinPct * 0.5 : 0;
+  const skinAp = role === 'Mage' || role === 'Battlemage' ? skinTier * 12 : 0;
   const items = sumItemStats(u.items);
   for (const key of Object.keys(items) as (keyof ItemStats)[]) {
     items[key] += u.cosmeticStats[key] ?? 0;
@@ -109,12 +80,12 @@ export function recalcChampion(u: Unit): void {
   // only for a champion holding a Graft: the 5v5 never reads them.
   const graft = u.grafts.length > 0 ? graftShares(u) : null;
   const cosmeticMultiplier = 1 + (items.allStatsPct ?? 0);
-  const newMaxHp = (def.base.hp + def.growth.hp * lvl + items.hp) * cosmeticMultiplier * u.hpScale * (graft?.hp ?? 1);
+  const newMaxHp = (def.base.hp + def.growth.hp * lvl + items.hp) * cosmeticMultiplier * u.hpScale * (graft?.hp ?? 1) * skinHp;
   const hpDelta = newMaxHp - u.maxHp;
   u.maxHp = newMaxHp;
   u.hp = Math.min(u.maxHp, Math.max(0, u.hp + Math.max(0, hpDelta)));
 
-  const newMaxMana = (def.base.mana + def.growth.mana * lvl + items.mana) * cosmeticMultiplier;
+  const newMaxMana = (def.base.mana + def.growth.mana * lvl + items.mana) * cosmeticMultiplier * skinMana;
   const manaDelta = newMaxMana - u.maxMana;
   u.maxMana = newMaxMana;
   u.mana = Math.min(u.maxMana, Math.max(0, u.mana + Math.max(0, manaDelta)));
@@ -123,22 +94,22 @@ export function recalcChampion(u: Unit): void {
   // damage stats, Bulwark the resistances, Tempo the attack speed.
   const might = 1 + favorBonus(u.favors, 'might');
   const bulwark = 1 + favorBonus(u.favors, 'bulwark');
-  u.stats.ad = (def.base.ad + def.growth.ad * lvl + items.ad) * might * cosmeticMultiplier;
-  u.stats.ap = items.ap * might * cosmeticMultiplier;
-  u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark * cosmeticMultiplier;
-  u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark * cosmeticMultiplier;
+  u.stats.ad = (def.base.ad + def.growth.ad * lvl + items.ad) * might * cosmeticMultiplier * skinAd;
+  u.stats.ap = items.ap * might * cosmeticMultiplier + skinAp;
+  u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark * cosmeticMultiplier * skinArmor;
+  u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark * cosmeticMultiplier * skinMr;
   u.stats.hpRegen = (def.base.hpRegen + items.hpRegen) * cosmeticMultiplier;
-  u.stats.manaRegen = (def.base.manaRegen + items.manaRegen) * cosmeticMultiplier;
-  u.stats.critChance = Math.min(0.5, items.critChance * cosmeticMultiplier);
+  u.stats.manaRegen = (def.base.manaRegen + items.manaRegen) * cosmeticMultiplier * (role === 'Support' ? 1 + skinPct : 1);
+  u.stats.critChance = Math.min(0.5, items.critChance * cosmeticMultiplier + skinCrit);
   u.stats.critDamagePct = Math.min(1, items.critDamagePct * cosmeticMultiplier);
   u.stats.magicHastePct = Math.min(0.25, items.magicHastePct * cosmeticMultiplier);
   u.stats.attackSpeed =
-    def.base.attackSpeed * (1 + items.attackSpeedPct + favorBonus(u.favors, 'tempo')) * cosmeticMultiplier;
+    def.base.attackSpeed * (1 + items.attackSpeedPct + favorBonus(u.favors, 'tempo')) * cosmeticMultiplier * skinAttackSpeed;
   u.stats.armorPen = items.armorPen * cosmeticMultiplier;
   u.stats.mrPen = items.mrPen * cosmeticMultiplier;
   u.stats.armorPenPct = Math.min(0.7, items.armorPenPct * cosmeticMultiplier);
   u.stats.mrPenPct = Math.min(0.7, items.mrPenPct * cosmeticMultiplier);
-  u.moveSpeed = (def.base.moveSpeed + items.moveSpeed) * cosmeticMultiplier;
+  u.moveSpeed = (def.base.moveSpeed + items.moveSpeed) * cosmeticMultiplier * skinMoveSpeed;
   applySkinStats(u);
   if (graft) {
     u.stats.ad *= graft.ad;
