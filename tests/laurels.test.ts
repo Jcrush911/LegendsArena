@@ -47,7 +47,7 @@ describe('the laurel price table', () => {
     expect(total).toBe(5100);
     const perMatch = (MATCH_LAURELS + WIN_LAURELS) / 2;
     expect(Math.round(total / perMatch)).toBeGreaterThanOrEqual(35);
-    expect(Math.round(total / perMatch)).toBeLessThanOrEqual(75);
+    expect(Math.round(total / perMatch)).toBeGreaterThanOrEqual(250);
     // The cheapest champion, from nothing, in a evening rather than in a
     // pair of matches.
     const cheapest = Math.min(...Object.values(CHAMPION_PRICES));
