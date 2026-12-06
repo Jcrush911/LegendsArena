@@ -1109,7 +1109,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     btn.appendChild(body);
     attachTooltip(btn, () => [
       `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
-      t(c.blurb),
+      championBlurb(c.blurb),
       `Пассивное умение «${t(c.passive.name)}»: ${t(c.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
     ]);
@@ -1215,7 +1215,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
         el(
           'div',
           'menu-champ-blurb',
-          champ ? `Играет за ${champ.name.split(',')[0]}. Вы управляете им.` : 'Вы управляете ботом.',
+          champ ? `Играет за ${championDisplayName(champ.id,champ.name)}. Вы управляете им.` : 'Вы управляете ботом.',
         ),
       );
       btn.appendChild(body);
