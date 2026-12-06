@@ -765,7 +765,7 @@ describe('the mock pipeline end to end', () => {
     // say its number is the wall ADR 0017 exists to remove.
     expect(start).toMatchObject({
       ok: false,
-      error: `this costs ${MODEL + RIG} embers and you have 12; the grant refills weekly`,
+      error: `not enough embers: costs ${MODEL + RIG}, balance 12`,
     });
     // And it refused before touching the ledger or the provider.
     expect(r.store.creditBalance(ACCOUNT)).toBe(12);
