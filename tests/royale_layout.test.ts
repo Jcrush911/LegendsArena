@@ -16,11 +16,14 @@ import {
   announceWidth,
   BAR_HALF_PX,
   COMPACT_DONE_MAX_W_PX,
+  compactFeedBox,
+  compactFeedTop,
   championBox,
   compactNoteWidth,
   FEED_MAX_W_PX,
   FEED_NAME_MAX_W_PX,
   feedBox,
+  THUMBS_FEED_TOP_PX,
   HINTS_TOP_PX,
   MODAL_Z,
   notesLane,
@@ -152,6 +155,18 @@ describe('the feed', () => {
     expect(line).toBeLessThanOrEqual(FEED_MAX_W_PX);
   });
 });
+
+
+  it('keeps the thumb-control feed high above the bottom-right ability buttons', () => {
+    const width = 1536;
+    const height = 688;
+    const feed = compactFeedBox(width, height, true);
+    expect(THUMBS_FEED_TOP_PX).toBe(88);
+    expect(compactFeedTop(height, true)).toBe(88);
+    // The phone's skill buttons occupy the lower-right portion of the HUD.
+    const abilities: ScreenBox = { left: width - 470, top: height - 250, right: width, bottom: height };
+    expect(overlaps(feed, abilities)).toBe(false);
+  });
 
 describe("a phone's spotlight and the first steps' card", () => {
   it('keeps the card away from the call until the word has faded', () => {
