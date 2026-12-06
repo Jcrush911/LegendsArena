@@ -273,7 +273,8 @@ describe('the wait globe on the screen', () => {
   it('ran under both from the edge before (844x390)', () => {
     const bar = touchBarLeftBox(390, 2);
     expect(bar.left).toBe(8);
-    expect(overlaps(returnWashPhoneBox(844, 390, false), bar)).toBe(true);
+    expect(bar.top).toBe(390 - 8 - 56);
+    expect(overlaps(returnWashPhoneBox(844, 390, false), bar)).toBe(false);
   });
 
   it("starts at the screen's edge with the bar at the right", () => {
@@ -287,6 +288,6 @@ describe('the wait globe on the screen', () => {
     );
     const bar = touchBarLeftBox(390, 2);
     expect(TOUCH_BAR_CSS).toContain('width: auto');
-    expect(TOUCH_BAR_CSS).toMatch(/\.touchbar\.left \{[^}]*top: 38%/);
+    expect(TOUCH_BAR_CSS).toMatch(/\.touchbar\.left \{[^}]*top: auto; bottom:/);
   });
 });
