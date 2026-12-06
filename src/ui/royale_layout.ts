@@ -104,7 +104,7 @@ export function feedBox(width: number): ScreenBox {
 // and its gap.
 export const COMPACT_FEED_TOP_PCT = 40;
 export const COMPACT_FEED_TOP_PX = 58;
-export const THUMBS_FEED_TOP_PX = 178;
+export const THUMBS_FEED_TOP_PX = 88;
 export const COMPACT_FEED_LINE_H_PX = 24;
 export const COMPACT_FEED_LINES = 3;
 
