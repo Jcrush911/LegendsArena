@@ -408,6 +408,7 @@ export class Sim {
     const pos = at ?? this.spawnPoint(team);
     const champ = createChampion(this.nextId++, team, pos, def);
     champ.skin = clampSkin(championId, skin);
+    recalcChampion(champ);
     this.units.set(champ.id, champ);
     this.assignLanes(team);
     return champ;
@@ -966,7 +967,10 @@ export class Sim {
       u.sigils = [a, b];
       u.sigilCooldowns = [0, 0];
     }
-    if (u.championId) u.skin = clampSkin(u.championId, skin);
+    if (u.championId) {
+      u.skin = clampSkin(u.championId, skin);
+      recalcChampion(u);
+    }
   }
 
   castSigil(unitId: number, slot: number, aim: Vec2): boolean {
