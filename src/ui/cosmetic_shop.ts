@@ -62,7 +62,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
   for (const champion of CHAMPION_LIST) {
     const skins = SKINS[champion.id] ?? [];
     const owned = new Set([0, ...(data.ownedSkins?.[champion.id] ?? [])]);
-    for (let index = 0; index < skins.length; index++) {
+    for (let index = 1; index < skins.length; index++) {
       const skin = skins[index]!;
       const tierColor = ['#64748b','#55b8ef','#57d6a0','#e36b83'][index] ?? '#64748b';
       const pct = index;
