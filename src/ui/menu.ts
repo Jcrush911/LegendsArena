@@ -288,6 +288,15 @@ const CSS = `
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .menu-skin.picked .menu-skin-name { color: #ffe7a5; }
+.menu-skin.locked, .menu-skin:disabled {
+  opacity: .28; filter: grayscale(.9); cursor: not-allowed;
+  border-color: #344052; box-shadow: none; transform: none;
+}
+.menu-skin.locked:hover, .menu-skin:disabled:hover {
+  transform: none; border-color: #344052; box-shadow: none;
+}
+.menu-skin.locked .menu-skin-icon { filter: grayscale(1) brightness(.48); }
+.menu-skin.locked .menu-skin-name { color: #788397; }
 @media (max-width: 600px) {
   .menu-skins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .menu-skin { padding: 6px 2px 5px; border-radius: 8px; }
@@ -1053,10 +1062,11 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     for (const [i, s] of list.entries()) {
       if (i === 0) continue; // Standard appearance is automatic and is not a purchasable skin.
       const btn = el('button', 'menu-skin') as HTMLButtonElement;
-      btn.classList.toggle('picked', i === skinIndex);
+      btn.classList.toggle('picked', i === skinIndex && (ownedSkins[championId ?? ''] ?? [0]).includes(i));
       const owned = i === 0 || (championId !== null && (ownedSkins[championId] ?? [0]).includes(i));
       const canUnlock = i > 0 && championId !== null && (ownedSkins[championId] ?? [0]).includes(i - 1);
       btn.classList.toggle('locked', !owned);
+      btn.setAttribute('aria-disabled', String(!owned));
       const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
       const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
       const icon = el('span', 'menu-skin-icon');
