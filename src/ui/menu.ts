@@ -908,6 +908,15 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   let championId: string | null = null;
   let botId: string | null = null;
   let skinIndex = 0;
+  let ownedSkins: Record<string, number[]> = {};
+  let skinBalance = 0;
+  let skinBusy = false;
+  void fetch('/api/cosmetics', { credentials: 'same-origin' }).then((response) => response.ok ? response.json() as Promise<{ ownedSkins?: Record<string, number[]>; laurels?: number }> : null).then((data) => {
+    if (!data) return;
+    ownedSkins = data.ownedSkins ?? {};
+    skinBalance = typeof data.laurels === 'number' ? data.laurels : 0;
+    renderSkins();
+  }).catch(() => undefined);
   const championPortraits = new Map<string, HTMLImageElement>();
   let iconChampionId: string | null = null;
   const teamColorNumber = team === 0 ? 0x4a7dd6 : 0xd65c5c;
@@ -1044,6 +1053,9 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     for (const [i, s] of list.entries()) {
       const btn = el('button', 'menu-skin') as HTMLButtonElement;
       btn.classList.toggle('picked', i === skinIndex);
+      const owned = i === 0 || (championId !== null && (ownedSkins[championId] ?? [0]).includes(i));
+      const canUnlock = i > 0 && championId !== null && (ownedSkins[championId] ?? [0]).includes(i - 1);
+      btn.classList.toggle('locked', !owned);
       const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
       const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
       const icon = el('span', 'menu-skin-icon');
@@ -1061,14 +1073,34 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       crest.setAttribute('aria-hidden', 'true');
       icon.appendChild(crest);
       icon.dataset.skin = String(i);
-      const name = el('span', 'menu-skin-name', t(s.name));
+      const name = el('span', 'menu-skin-name', owned ? t(s.name) : canUnlock ? `${t(s.name)} · 500 Лавров` : `${t(s.name)} · закрыт`);
       btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
       btn.setAttribute('title', t(s.name));
       btn.append(icon, name);
+      btn.disabled = skinBusy || (!owned && (!canUnlock || skinBalance < 500));
       btn.addEventListener('click', () => {
-        skinIndex = i;
+        if (!championId || skinBusy) return;
+        if (owned) {
+          skinIndex = i;
+          renderSkins();
+          updateSelectedChampionIcon();
+          return;
+        }
+        if (!canUnlock || skinBalance < 500) return;
+        skinBusy = true;
         renderSkins();
-        updateSelectedChampionIcon();
+        void fetch('/api/skins/buy', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ championId, skinIndex: i }) })
+          .then(async (response) => ({ ok: response.ok, data: await response.json() as { error?: string; laurels?: number; ownedSkins?: Record<string, number[]> } }))
+          .then(({ ok, data }) => {
+            if (ok) {
+              ownedSkins = data.ownedSkins ?? ownedSkins;
+              skinBalance = typeof data.laurels === 'number' ? data.laurels : skinBalance;
+              skinIndex = i;
+              updateSelectedChampionIcon();
+            }
+          })
+          .catch(() => undefined)
+          .finally(() => { skinBusy = false; renderSkins(); });
       });
       skinRow.appendChild(btn);
     }
