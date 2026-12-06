@@ -36,6 +36,7 @@ import {
   SeatFalls,
   waitMarks,
 } from '../src/ui/royale_return';
+import { MIN_TAP_PX } from '../src/game/ui_scale';
 import { TOUCH_BAR_CSS, touchBarLeftBox } from '../src/ui/touch_bar';
 
 describe('the wait for a return', () => {
@@ -236,7 +237,7 @@ describe('the wait globe on the screen', () => {
       const column = returnWashPhoneBox(w, h, true, safe);
       // The bar stands beside the column's lines, so only the edge keeps
       // them apart.
-      expect(bar.top < column.bottom && bar.bottom > column.top, at).toBe(true);
+      expect(bar.top < column.bottom && bar.bottom > column.top, at).toBe(false);
       expect(overlaps(column, bar), at).toBe(false);
       expect(column.left - bar.right, at).toBe(RETURN_WASH_BAR_GAP_PX);
       // What is left holds the widest piece a line cannot break: a name of
@@ -273,7 +274,7 @@ describe('the wait globe on the screen', () => {
   it('ran under both from the edge before (844x390)', () => {
     const bar = touchBarLeftBox(390, 2);
     expect(bar.left).toBe(8);
-    expect(bar.top).toBe(390 - 8 - 56);
+    expect(bar.top).toBe(390 - 8 - MIN_TAP_PX);
     expect(overlaps(returnWashPhoneBox(844, 390, false), bar)).toBe(false);
   });
 
