@@ -511,8 +511,9 @@ describe('the Respawn best', () => {
     expect(r.buyAccessory(bob.id, 'crystal_charm_bronze')).toEqual({ ok: false, error: 'not_enough_laurels' });
     expect(r.addLaurels(bob.id, 1_799)).toBe(1_800);
     expect(r.buyAccessory(bob.id, 'crystal_charm_bronze')).toEqual({ ok: true, value: 1_200 });
-    expect(r.buyAccessory(bob.id, 'hero_glow_bronze')).toEqual({ ok: true, value: 300 });
-    expect(r.buyAccessory(bob.id, 'hero_mantle')).toEqual({ ok: true, value: 299 });
+    expect(r.buyAccessory(bob.id, 'hero_glow_bronze')).toEqual({ ok: true, value: 600 });
+    expect(r.addLaurels(bob.id, 3_400)).toBe(4_000);
+    expect(r.buyAccessory(bob.id, 'hero_mantle')).toEqual({ ok: true, value: 0 });
     expect(selfAccount(bob).equippedAccessories).toEqual([
       'crystal_charm_bronze', 'hero_glow_bronze', 'hero_mantle',
     ]);
