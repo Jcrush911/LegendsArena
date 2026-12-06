@@ -1077,30 +1077,13 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
       btn.setAttribute('title', t(s.name));
       btn.append(icon, name);
-      btn.disabled = skinBusy || (!owned && (!canUnlock || skinBalance < 500));
+      // Only skins present in the player's inventory can be equipped in a match.
+      btn.disabled = skinBusy || !owned;
       btn.addEventListener('click', () => {
-        if (!championId || skinBusy) return;
-        if (owned) {
-          skinIndex = i;
-          renderSkins();
-          updateSelectedChampionIcon();
-          return;
-        }
-        if (!canUnlock || skinBalance < 500) return;
-        skinBusy = true;
+        if (!championId || skinBusy || !owned) return;
+        skinIndex = i;
         renderSkins();
-        void fetch('/api/skins/buy', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ championId, skinIndex: i }) })
-          .then(async (response) => ({ ok: response.ok, data: await response.json() as { error?: string; laurels?: number; ownedSkins?: Record<string, number[]> } }))
-          .then(({ ok, data }) => {
-            if (ok) {
-              ownedSkins = data.ownedSkins ?? ownedSkins;
-              skinBalance = typeof data.laurels === 'number' ? data.laurels : skinBalance;
-              skinIndex = i;
-              updateSelectedChampionIcon();
-            }
-          })
-          .catch(() => undefined)
-          .finally(() => { skinBusy = false; renderSkins(); });
+        updateSelectedChampionIcon();
       });
       skinRow.appendChild(btn);
     }
