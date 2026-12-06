@@ -2132,7 +2132,27 @@ const server = http.createServer(async (req, res) => {
           equippedAccessory: registry.findById(me.id)?.equippedAccessory ?? null,
           equippedAccessories: selfAccount(registry.findById(me.id)!).equippedAccessories,
           items: COSMETIC_FRAMES,
+          ownedSkins: registry.ownedSkins(me.id),
         });
+        return;
+      }
+      if (url === '/api/skins/buy' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const championId = typeof body?.championId === 'string' ? body.championId : '';
+        const skinIndex = typeof body?.skinIndex === 'number' ? body.skinIndex : -1;
+        const out = registry.buySkin(me.id, championId, skinIndex);
+        if (!out.ok) {
+          const messages = {
+            unknown_account: 'Аккаунт не найден.',
+            not_for_sale: 'Этот облик недоступен.',
+            already_owned: 'Этот облик уже куплен.',
+            previous_tier_required: 'Сначала откройте предыдущий цвет.',
+            not_enough_laurels: 'Недостаточно Лавров.',
+          } as const;
+          sendJson(res, 400, { error: messages[out.error] });
+          return;
+        }
+        sendJson(res, 200, { laurels: out.value, ownedSkins: registry.ownedSkins(me.id) });
         return;
       }
       if (url === '/api/cosmetics/buy' && req.method === 'POST') {
