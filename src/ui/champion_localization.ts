@@ -36,6 +36,10 @@ export function championDisplayName(id: string, fallback: string): string {
   return NAMES[id] ?? fallback.split(',')[0] ?? fallback;
 }
 
-export function championBlurb(text: string): string {\n  return BLURBS[text] ?? text;\n}\n\nexport function championRoleLabel(role: ChampionRole): string {
+export function championBlurb(text: string): string {
+  return BLURBS[text] ?? text;
+}
+
+export function championRoleLabel(role: ChampionRole): string {
   return ROLES[role];
 }
