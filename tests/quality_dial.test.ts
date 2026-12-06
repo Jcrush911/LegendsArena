@@ -211,6 +211,7 @@ describe('the dial', () => {
     const rungs = (phone: boolean, pin: 'low' | null = null) =>
       new QualityDial({ mode: 'classic', top: 1.5, phone, pin, now: 0 });
     expect(rungs(true).rungs.map((r) => r.ratio)).toEqual([1.5, 1.25, 1, 1]);
+    expect(rungs(true).lean).toEqual({ antialias: true, effectLights: false });
     expect(rungs(true, 'low').rung).toEqual({ ratio: 1, shadows: false });
     expect(rungs(false).rungs.map((r) => r.ratio)).toEqual([1.5, 1.25, 1, 0.85, 0.75, 0.75]);
   });
