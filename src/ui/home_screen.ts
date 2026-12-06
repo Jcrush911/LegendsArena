@@ -20,6 +20,7 @@ import { buildDiscordWelcome } from './discord_welcome';
 import { buildEmailNotice, type ConfirmResult } from './email_status';
 import { openForgeEditor } from './forge_editor';
 import { openGallery } from './gallery';
+import { openGuide } from './guide';
 import { openCosmeticShop } from './cosmetic_shop';
 import { openInventory } from './inventory';
 import { startBackdrop } from './home_backdrop';
@@ -89,6 +90,7 @@ function ensureCss(): void {
 // entry point reads the one a reload or a shared link names.
 export const HOME_SECTION_KEYS = [
   'news',
+  'guide',
   'ladder',
   'academy',
   'forge',
@@ -363,6 +365,7 @@ export function showHome(
       );
     const barSections: HomeSection[] = [
       { key: 'news', label: 'News', description: 'Свежие новости игры, обновления и важные объявления.', mark: isFresh(allNews(), Date.now()), open: showNews },
+      { key: 'guide', label: 'Как играть', description: 'Руководство для новичков: режимы, управление, цели и награды.', open: () => sections.open('guide', (host) => openGuide(host)) },
       { key: 'ladder', label: 'Ladder', description: 'Твой рейтинг, место в таблице лидеров и результаты других игроков.', open: () => showLadder() },
       { key: 'academy', label: 'Academy', description: 'Создавай и настраивай тренировочных ботов, проверяй их и готовь к боям.', open: () => showAcademy() },
       { key: 'forge', label: 'Кузня', description: 'Создавай собственных героев. Доступ открывается при накоплении 20 000 Эмберов.', open: showForge },
