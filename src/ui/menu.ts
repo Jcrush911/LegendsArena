@@ -1106,11 +1106,11 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     const role = el('div', 'menu-champ-role', championRoleLabel(c.role));
     role.style.color = ROLE_COLORS[c.role] ?? '#c9d8ae';
     body.appendChild(role);
-    body.appendChild(el('div', 'menu-champ-blurb', championBlurb(c.blurb)));
+    body.appendChild(el('div', 'menu-champ-blurb', championBlurb(c.blurb, c.id)));
     btn.appendChild(body);
     attachTooltip(btn, () => [
       `${championDisplayName(c.id, c.name)} (${championRoleLabel(c.role)})`,
-      championBlurb(c.blurb),
+      championBlurb(c.blurb, c.id),
       `Пассивное умение «${t(c.passive.name)}»: ${t(c.passive.description)}`,
       ...ABILITY_KEYS.map((k) => describeAbility(k, c.abilities[k]).slice(0, 3).join(' ')),
     ]);
@@ -1180,8 +1180,12 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   lock.disabled = true;
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
-    // Final client-side guard shared by Revival and One Life selections.
-    if (skinIndex !== 0 && !(ownedSkins[championId] ?? []).includes(skinIndex)) skinIndex = 0;
+    // Never silently equip a different skin: reject confirmation while the selected skin is not owned.
+    if (skinIndex !== 0 && !(ownedSkins[championId] ?? []).includes(skinIndex)) {
+      wallNote.textContent = 'Этот облик не открыт. Выберите доступный облик из своей коллекции.';
+      return;
+    }
+    wallNote.textContent = '';
     lock.disabled = true;
     lock.textContent = t('Locked');
     lockedIn = true;
