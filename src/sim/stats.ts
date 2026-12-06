@@ -60,7 +60,7 @@ export function recalcChampion(u: Unit): void {
   if (!def) return;
   const lvl = u.level - 1;
   const skinTier = Math.max(0, Math.min(3, Math.floor(u.skin)));
-  const skinPct = skinTier * 0.02;
+  const skinPct = skinTier * 0.01;
   const role = def.role;
   const skinHp = role === 'Tank' ? 1 + skinPct : role === 'Fighter' || role === 'Support' ? 1 + skinPct * 0.5 : 1;
   const skinMana = role === 'Mage' || role === 'Battlemage' ? 1 + skinPct : 1;
@@ -69,8 +69,8 @@ export function recalcChampion(u: Unit): void {
   const skinMr = role === 'Tank' ? 1 + skinPct : role === 'Support' ? 1 + skinPct * 0.5 : 1;
   const skinAttackSpeed = role === 'Marksman' || role === 'Skirmisher' ? 1 + skinPct : 1;
   const skinMoveSpeed = role === 'Skirmisher' ? 1 + skinPct * 0.5 : 1;
-  const skinCrit = role === 'Marksman' || role === 'Assassin' ? skinPct * 0.5 : 0;
-  const skinAp = role === 'Mage' || role === 'Battlemage' ? skinTier * 12 : 0;
+  const skinCrit = role === 'Marksman' || role === 'Assassin' ? skinPct : 0;
+  const skinAp = role === 'Mage' || role === 'Battlemage' ? 1 + skinPct : 1;
   const items = sumItemStats(u.items);
   for (const key of Object.keys(items) as (keyof ItemStats)[]) {
     items[key] += u.cosmeticStats[key] ?? 0;
@@ -95,7 +95,7 @@ export function recalcChampion(u: Unit): void {
   const might = 1 + favorBonus(u.favors, 'might');
   const bulwark = 1 + favorBonus(u.favors, 'bulwark');
   u.stats.ad = (def.base.ad + def.growth.ad * lvl + items.ad) * might * cosmeticMultiplier * skinAd;
-  u.stats.ap = items.ap * might * cosmeticMultiplier + skinAp;
+  u.stats.ap = items.ap * might * cosmeticMultiplier * skinAp;
   u.stats.armor = (def.base.armor + def.growth.armor * lvl + items.armor) * bulwark * cosmeticMultiplier * skinArmor;
   u.stats.mr = (def.base.mr + def.growth.mr * lvl + items.mr) * bulwark * cosmeticMultiplier * skinMr;
   u.stats.hpRegen = (def.base.hpRegen + items.hpRegen) * cosmeticMultiplier;
