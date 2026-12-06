@@ -52,6 +52,48 @@ function sumItemStats(items: readonly string[]): Required<ItemStats> {
   return out;
 }
 
+
+// The three paid skin tiers add role-shaped combat stats. Bonuses are
+// deliberately modest and rise by tier: Azure 2%, Emerald 4%, Crimson 6%.
+function applySkinStats(u: Unit): void {
+  const tier = Math.max(0, Math.min(3, Math.floor(u.skin)));
+  if (tier === 0 || !u.champion) return;
+  const pct = tier * 0.02;
+  const flat = tier * 12;
+  const role = u.champion.role;
+  if (role === 'Tank') {
+    u.maxHp *= 1 + pct;
+    u.hp = Math.min(u.maxHp, u.hp * (1 + pct));
+    u.stats.armor *= 1 + pct;
+    u.stats.mr *= 1 + pct;
+  } else if (role === 'Fighter') {
+    u.maxHp *= 1 + pct * 0.5;
+    u.hp = Math.min(u.maxHp, u.hp * (1 + pct * 0.5));
+    u.stats.ad *= 1 + pct;
+    u.stats.armor *= 1 + pct * 0.5;
+  } else if (role === 'Mage' || role === 'Battlemage') {
+    u.stats.ap += flat;
+    u.maxMana *= 1 + pct;
+    u.mana = Math.min(u.maxMana, u.mana * (1 + pct));
+  } else if (role === 'Assassin') {
+    u.stats.ad *= 1 + pct;
+    u.stats.critChance = Math.min(0.5, (u.stats.critChance ?? 0) + pct * 0.5);
+  } else if (role === 'Marksman') {
+    u.stats.attackSpeed *= 1 + pct;
+    u.stats.critChance = Math.min(0.5, (u.stats.critChance ?? 0) + pct * 0.5);
+  } else if (role === 'Support') {
+    u.maxHp *= 1 + pct * 0.5;
+    u.hp = Math.min(u.maxHp, u.hp * (1 + pct * 0.5));
+    u.stats.armor *= 1 + pct * 0.5;
+    u.stats.mr *= 1 + pct * 0.5;
+    u.stats.manaRegen *= 1 + pct;
+  } else {
+    u.stats.ad *= 1 + pct * 0.5;
+    u.stats.attackSpeed *= 1 + pct;
+    u.moveSpeed *= 1 + pct * 0.5;
+  }
+}
+
 export function recalcChampion(u: Unit): void {
   // The unit carries its resolved definition (roster or forged), so the
   // recalc never consults a global table (match-scoped resolution).
@@ -97,6 +139,7 @@ export function recalcChampion(u: Unit): void {
   u.stats.armorPenPct = Math.min(0.7, items.armorPenPct * cosmeticMultiplier);
   u.stats.mrPenPct = Math.min(0.7, items.mrPenPct * cosmeticMultiplier);
   u.moveSpeed = (def.base.moveSpeed + items.moveSpeed) * cosmeticMultiplier;
+  applySkinStats(u);
   if (graft) {
     u.stats.ad *= graft.ad;
     u.stats.ap *= graft.ap;
