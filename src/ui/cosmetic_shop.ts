@@ -8,7 +8,7 @@ import { SKINS } from '../sim/content/skins';
 
 interface FrameItem { id:string; name:string; description:string; price:number; color:string; glow:string; }
 function accessoryPrice(id:string):number{const tier=id.slice(id.lastIndexOf('_')+1);return tier==='bronze'?600:tier==='azure'?900:tier==='emerald'?1200:tier==='crimson'?1500:tier==='royal'?1800:0;}
-interface ShopData { laurels:number; embers:number; owned:string[]; equippedFrame:string|null; accessories:string[]; equippedAccessory:string|null; equippedAccessories:string[]; items:FrameItem[]; ownedSkins?:Record<string,number[]>; }
+interface ShopData { laurels:number; embers:number; owned:string[]; equippedFrame:string|null; accessories:string[]; equippedAccessory:string|null; equippedAccessories:string[]; items:FrameItem[]; ownedSkins?:Record<string,number[]>; equippedSkins?:Record<string,number>; }
 const CSS=`
 ${BALANCE_CSS}
 .cs-shop{position:absolute;inset:0;z-index:30;overflow:auto;padding:20px;color:#dce8fa;background:radial-gradient(ellipse at 50% 0%,#20385a 0%,#0a1120 72%);font-family:system-ui,sans-serif}
@@ -89,10 +89,18 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
       const stats=index===0?'Без дополнительных характеристик.':roleStats[champion.role]??`Профильные характеристики +${pct}%`;
       card.append(el('div','cs-skin-stats','Бонусы: '+stats));
       const isOwned=owned.has(index), canUnlock=index>0&&owned.has(index-1);
-      const action=el('button','cs-skin-action',index===0?'Стандартный · бесплатно':isOwned?'Уже открыт':canUnlock?'Купить за 500 Лавров':'Сначала откройте предыдущий цвет') as HTMLButtonElement;
-      action.type='button';action.disabled=busy||isOwned||index===0||!canUnlock||data.laurels<500;
-      action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{const result=await request('/api/skins/buy',{championId:champion.id,skinIndex:index});if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';else{if(typeof result.laurels==='number')data={...data!,laurels:result.laurels};if(result.ownedSkins&&typeof result.ownedSkins==='object')data={...data!,ownedSkins:result.ownedSkins as Record<string,number[]>};}busy=false;draw();})();});
-      card.append(action);skinGrid.append(card);
+      const equipped=(data.equippedSkins?.[champion.id]??0)===index;
+      const action=el('button','cs-skin-action','') as HTMLButtonElement;
+      action.type='button';
+      if(index===0){action.textContent='Стандартный облик';action.disabled=true;}
+      else if(isOwned){
+        action.textContent=equipped?'Надет':'Надеть';action.disabled=busy||equipped;
+        action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{const result=await request('/api/skins/equip',{championId:champion.id,skinIndex:index});if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Не удалось надеть облик.';else if(result.equippedSkins&&typeof result.equippedSkins==='object')data={...data!,equippedSkins:result.equippedSkins as Record<string,number>};busy=false;draw();})();});
+      } else if(canUnlock){
+        action.append(document.createTextNode('Купить за '),balanceTag('laurels',500,13));action.disabled=busy||data.laurels<500;
+        action.addEventListener('click',()=>{if(busy)return;busy=true;error.textContent='';draw();void(async()=>{const result=await request('/api/skins/buy',{championId:champion.id,skinIndex:index});if(!result||typeof result.error==='string')error.textContent=typeof result?.error==='string'?result.error:'Сервер не ответил.';else{if(typeof result.laurels==='number')data={...data!,laurels:result.laurels};if(result.ownedSkins&&typeof result.ownedSkins==='object')data={...data!,ownedSkins:result.ownedSkins as Record<string,number[]>};}busy=false;draw();})();});
+      } else {action.textContent='Сначала откройте предыдущий цвет';action.disabled=true;}
+      card.append(action);if(equipped)card.append(el('div','cs-status','Этот облик используется во всех режимах'));skinGrid.append(card);
     }
   }
   grid.append(sectionHeading('04','Кристаллы-обереги','Пять цветовых вариантов. Одновременно можно использовать только один оберег.'));
@@ -125,6 +133,6 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
 
 
  }
- void request('/api/cosmetics').then(raw=>{if(!root.isConnected)return;if(!raw||!Array.isArray(raw.items)||typeof raw.laurels!=='number'||typeof raw.embers!=='number'){error.textContent='Не удалось загрузить товары.';return;}data={laurels:raw.laurels,embers:raw.embers,owned:Array.isArray(raw.owned)?raw.owned.filter((v):v is string=>typeof v==='string'):[],equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,accessories:Array.isArray(raw.accessories)?raw.accessories.filter((v):v is string=>typeof v==='string'):[],equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,equippedAccessories:Array.isArray(raw.equippedAccessories)?raw.equippedAccessories.filter((v):v is string=>typeof v==='string'):(typeof raw.equippedAccessory==='string'?[raw.equippedAccessory]:[]),items:raw.items as FrameItem[],ownedSkins:raw.ownedSkins&&typeof raw.ownedSkins==='object'?raw.ownedSkins as Record<string,number[]>:{}};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}draw();});
+ void request('/api/cosmetics').then(raw=>{if(!root.isConnected)return;if(!raw||!Array.isArray(raw.items)||typeof raw.laurels!=='number'||typeof raw.embers!=='number'){error.textContent='Не удалось загрузить товары.';return;}data={laurels:raw.laurels,embers:raw.embers,owned:Array.isArray(raw.owned)?raw.owned.filter((v):v is string=>typeof v==='string'):[],equippedFrame:typeof raw.equippedFrame==='string'?raw.equippedFrame:null,accessories:Array.isArray(raw.accessories)?raw.accessories.filter((v):v is string=>typeof v==='string'):[],equippedAccessory:typeof raw.equippedAccessory==='string'?raw.equippedAccessory:null,equippedAccessories:Array.isArray(raw.equippedAccessories)?raw.equippedAccessories.filter((v):v is string=>typeof v==='string'):(typeof raw.equippedAccessory==='string'?[raw.equippedAccessory]:[]),items:raw.items as FrameItem[],ownedSkins:raw.ownedSkins&&typeof raw.ownedSkins==='object'?raw.ownedSkins as Record<string,number[]>:{},equippedSkins:raw.equippedSkins&&typeof raw.equippedSkins==='object'?raw.equippedSkins as Record<string,number>:{}};try{localStorage.setItem('la-equipped-crystal-charms',JSON.stringify(data.equippedAccessories));}catch{/* optional visual cache */}draw();});
  return close;
 }
