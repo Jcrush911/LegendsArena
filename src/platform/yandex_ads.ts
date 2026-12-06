@@ -5,10 +5,18 @@ interface StickyBannerStatus {
   reason?: 'ADV_IS_NOT_CONNECTED' | 'UNKNOWN';
 }
 
+export interface RewardedVideoCallbacks {
+  onOpen?: () => void;
+  onRewarded?: () => void;
+  onClose?: (wasShown: boolean) => void;
+  onError?: (error: object) => void;
+}
+
 interface YandexAds {
   getBannerAdvStatus(): Promise<StickyBannerStatus>;
   showBannerAdv(): Promise<StickyBannerStatus>;
   hideBannerAdv(): Promise<StickyBannerStatus>;
+  showRewardedVideo(callbacks?: RewardedVideoCallbacks): void;
 }
 
 interface YandexSdk {
@@ -101,6 +109,13 @@ function initializeYandexSdk(): void {
 export function setStickyBannerVisible(visible: boolean): void {
   wantedVisible = visible;
   syncBanner();
+}
+
+/** Open a user-requested rewarded video; the caller grants nothing until onRewarded. */
+export async function showRewardedVideo(callbacks: RewardedVideoCallbacks): Promise<void> {
+  const sdk = await sdkPromise;
+  if (!sdk) throw new Error('SDK Яндекс Игр недоступен.');
+  sdk.adv.showRewardedVideo(callbacks);
 }
 
 initializeYandexSdk();

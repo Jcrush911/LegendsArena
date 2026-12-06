@@ -97,6 +97,7 @@ import { clientAddress, edgeConfig, originAllowed } from './edge';
 import { emailErrorMessage } from './email_address';
 import { CLAIM_TTL_MS } from './email_claim';
 import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from './embers';
+import { rewardedEmberAmount } from './rewarded_ads';
 import { FeedbackStore, parseFeedback } from './feedback';
 import {
   animateChampion,
@@ -2094,6 +2095,30 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === '/api/me') {
         sendJson(res, 200, describeSelf(me));
+        return;
+      }
+      if (url === '/api/ads/rewarded/challenge' && req.method === 'POST') {
+        const now = Date.now();
+        const challenge = randomBytes(24).toString('hex');
+        forgeStore.issueRewardChallenge(me.id, challenge, now + 5 * 60_000, now);
+        sendJson(res, 200, { ok: true, challenge });
+        return;
+      }
+      if (url === '/api/ads/rewarded/claim' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const challenge = typeof body?.challenge === 'string' ? body.challenge : '';
+        if (!/^[a-f0-9]{48}$/.test(challenge)) {
+          sendJson(res, 400, { error: 'Некорректный запрос награды.' });
+          return;
+        }
+        // The server chooses the amount. The client cannot select or alter it.
+        const reward = rewardedEmberAmount();
+        const credited = forgeStore.claimRewardChallenge(me.id, challenge, reward, Date.now());
+        if (!credited) {
+          sendJson(res, 409, { error: 'Этот просмотр уже использован или срок запроса истёк.' });
+          return;
+        }
+        sendJson(res, 200, { ok: true, reward, embers: forgeStore.creditBalance(me.id) });
         return;
       }
       // One-way currency exchange. The rate is server-owned: 1 Ember -> 2 Laurels.

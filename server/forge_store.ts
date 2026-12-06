@@ -34,6 +34,13 @@ create table if not exists credits (
   ref text,
   at integer not null
 );
+create table if not exists rewarded_ad_challenges (
+  token text primary key,
+  account_id integer not null,
+  expires_at integer not null,
+  redeemed_at integer,
+  reward integer
+);
 create table if not exists generation_jobs (
   id integer primary key autoincrement,
   forged_id text not null references forged_champions(id),
@@ -522,6 +529,51 @@ export class ForgeStore {
       .prepare('select max(at) as at from credits where account_id = ? and reason = ?')
       .get(accountId, reason) as { at: number | null };
     return r.at;
+  }
+
+  // -- rewarded video -----------------------------------------------------
+
+  // A short-lived, account-bound, one-use ticket. A new request invalidates
+  // any older unredeemed ticket for this account.
+  issueRewardChallenge(accountId: number, token: string, expiresAt: number, now: number): void {
+    this.db.exec('begin immediate');
+    try {
+      this.db.prepare(
+        'delete from rewarded_ad_challenges where account_id = ? and redeemed_at is null',
+      ).run(accountId);
+      this.db.prepare(
+        'insert into rewarded_ad_challenges (token, account_id, expires_at) values (?, ?, ?)',
+      ).run(token, accountId, expiresAt);
+      this.db.exec('commit');
+    } catch (err) {
+      this.db.exec('rollback');
+      throw err;
+    }
+    void now;
+  }
+
+  // The claim and its ledger entry are one SQLite transaction: a ticket
+  // cannot be replayed, claimed by another account, or credited twice.
+  claimRewardChallenge(accountId: number, token: string, reward: 1 | 2, now: number): boolean {
+    this.db.exec('begin immediate');
+    try {
+      const changed = this.db.prepare(
+        'update rewarded_ad_challenges set redeemed_at = ?, reward = ? ' +
+          'where token = ? and account_id = ? and expires_at > ? and redeemed_at is null',
+      ).run(now, reward, token, accountId, now);
+      if (Number(changed.changes) !== 1) {
+        this.db.exec('rollback');
+        return false;
+      }
+      this.db.prepare(
+        'insert into credits (account_id, delta, reason, ref, at) values (?, ?, ?, ?, ?)',
+      ).run(accountId, reward, 'rewarded_ad', token, now);
+      this.db.exec('commit');
+      return true;
+    } catch (err) {
+      this.db.exec('rollback');
+      throw err;
+    }
   }
 
   // -- likes, reports, warnings (plan-forge phase 7) -----------------------

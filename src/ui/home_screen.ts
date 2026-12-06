@@ -32,6 +32,7 @@ import { el, ensureMenuCss } from './menu';
 import { allNews, isFresh } from './news';
 import { openNews } from './news_section';
 import { buildPage, ensurePageCss, fetchStats, renderStats } from './page';
+import { buildRewardedAdButton } from './rewarded_ad';
 import { buildJoinLine, buildPlayTiles } from './play_tiles';
 import { openRosterBrowser } from './roster_browser';
 import { CLASSIC_TITLE, ROYALE_LABEL } from './royale_modes';
@@ -442,8 +443,10 @@ export function showHome(
     shopEntry.addEventListener('click', () =>
       sections.open('shop', spending(openCosmeticShop)),
     );
+    const rewardedAd = buildRewardedAdButton(() => homeBar.refreshBalances());
     main.append(
       shopEntry,
+      rewardedAd,
       el('h2', 'home-kicker', ROYALE_LABEL),
       royaleTiles.root,
       el('h2', 'home-kicker', CLASSIC_TITLE),
