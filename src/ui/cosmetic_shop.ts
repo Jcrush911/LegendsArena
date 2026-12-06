@@ -84,7 +84,7 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
       portrait.style.setProperty('--skin-glow',tierColor+'88');
       portrait.src=`/portraits/${champion.id}.webp`;
       const info=el('div','cs-skin-info');
-      info.append(el('div','cs-skin-title',championDisplayName(champion.id,champion.name)+' · '+skin.name),el('div','cs-skin-role','Роль: '+championRoleLabel(champion.role)),el('div','cs-desc',championBlurb(champion.blurb)));
+      info.append(el('div','cs-skin-title',championDisplayName(champion.id,champion.name)+' · '+skin.name),el('div','cs-skin-role','Роль: '+championRoleLabel(champion.role)),el('div','cs-desc',championBlurb(champion.blurb, champion.id)));
       card.append(portrait,info);
       const stats=index===0?'Без дополнительных характеристик.':roleStats[champion.role]??`Профильные характеристики +${pct}%`;
       card.append(el('div','cs-skin-stats','Бонусы: '+stats));
