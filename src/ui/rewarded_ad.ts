@@ -7,7 +7,6 @@ const CSS = `
   box-shadow:0 7px 20px rgba(0,0,0,.2); font:700 15px system-ui,sans-serif; cursor:pointer; }
 .rewarded-ad-button:hover:not(:disabled) { border-color:#f4d68d; filter:brightness(1.12); }
 .rewarded-ad-button:disabled { opacity:.65; cursor:wait; }
-.rewarded-ad-odds { color:#c4b17e; font:12px system-ui,sans-serif; text-align:center; }
 .rewarded-ad-status { min-height:16px; color:#c9d8ae; font:12px system-ui,sans-serif; text-align:center; }
 `;
 let cssInstalled = false;
@@ -27,13 +26,10 @@ export function buildRewardedAdButton(onBalanceChanged: () => void): HTMLElement
   button.type = 'button';
   button.className = 'rewarded-ad-button';
   button.textContent = '🎬 Смотреть рекламу — получить Эмберы';
-  const odds = document.createElement('div');
-  odds.className = 'rewarded-ad-odds';
-  odds.textContent = 'Награда случайная: 1 Эмбер — 85% · 2 Эмбера — 15%';
   const status = document.createElement('div');
   status.className = 'rewarded-ad-status';
   status.setAttribute('role', 'status');
-  root.append(button, odds, status);
+  root.append(button, status);
 
   let busy = false;
   button.addEventListener('click', async () => {
