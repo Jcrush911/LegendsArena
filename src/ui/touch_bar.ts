@@ -16,26 +16,25 @@ import type { ScreenBox } from './royale_layout';
 import { attachTooltip } from './tooltips';
 
 // Where the bar stands, for what keeps clear of it (ui/royale_return.ts):
-// its distance in from the screen's edge (past the safe area), the gap
-// between its buttons, and on the left, where the bottom-left corner puts it,
-// its width and the height of its middle, in percent of the screen's. The
-// left bar's buttons stretch to its width, which holds the widest label
-// (Recall, Center) at 12 px bold with its padding, drawn 65 px wide.
+// its distance in from the screen's edge (past the safe area), and the gap
+// between its buttons. The left bar sits at the bottom-left in one row.
 export const TOUCH_BAR_EDGE_PX = 8;
 export const TOUCH_BAR_GAP_PX = 5;
 export const TOUCH_BAR_LEFT_W_PX = 93;
-export const TOUCH_BAR_LEFT_MID_PCT = 38;
 export const TOUCH_BAR_LEFT_INSET_PX = TOUCH_BAR_EDGE_PX;
 
-// The left bar's box on a screen `height` tall with `buttons` buttons, the
-// safe area `safeLeft` wide: Menu and Center in a battle royale, Drink too
-// while a Sapdraught is carried in a 5v5, Shop and Recall there besides.
-export function touchBarLeftBox(height: number, buttons: number, safeLeft = 0): ScreenBox {
+// The left bar's box on a screen `height` tall with `buttons` buttons,
+// including the safe-area insets along the left and bottom edges.
+export function touchBarLeftBox(
+  height: number,
+  buttons: number,
+  safeLeft = 0,
+  safeBottom = 0,
+): ScreenBox {
   const tall = MIN_TAP_PX;
   const width = buttons * MIN_TAP_PX + Math.max(0, buttons - 1) * TOUCH_BAR_GAP_PX;
   const left = safeLeft + TOUCH_BAR_LEFT_INSET_PX;
-  const bottom = height - TOUCH_BAR_EDGE_PX;
-  const top = (height * TOUCH_BAR_LEFT_MID_PCT) / 100 - tall / 2;
+  const top = height - safeBottom - TOUCH_BAR_EDGE_PX - tall;
   return { left, top, right: left + width, bottom: top + tall };
 }
 
@@ -67,16 +66,15 @@ export const TOUCH_BAR_CSS = `
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .touchbar-btn:active { background: linear-gradient(180deg, #7a6428, #3a3010); border-color: #f0d477; transform: scale(0.97); }
-/* With the thumb controls the right edge belongs to the casting thumb. Its
-   width is set, so what keeps clear of it knows where it ends. */
+/* Phone controls sit together in one horizontal row at the bottom-left.
+   Respect both rounded corners and the system gesture area. */
 .touchbar.left {
   right: auto; left: calc(${TOUCH_BAR_LEFT_INSET_PX}px + var(--safe-left, env(safe-area-inset-left, 0px)));
-  top: ${TOUCH_BAR_LEFT_MID_PCT}%; bottom: auto;
-  transform: translateY(-50%); width: auto; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
+  top: auto; bottom: calc(${TOUCH_BAR_EDGE_PX}px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: none; width: auto; flex-direction: row; gap: ${TOUCH_BAR_GAP_PX}px;
 }
-/* On the right, Drink sits beside the bottom button so the column keeps its
-   height between the score box and the minimap; on the left the column has
-   the room, and beside it is the stick's. */
+/* On the right, Drink sits beside the bottom button; on the left it joins
+   the horizontal row with the other touch controls. */
 .touchbar-btn.drink { position: absolute; bottom: 0; right: calc(100% + 8px); }
 .touchbar.left .touchbar-btn.drink { position: static; }
 .touchbar-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
