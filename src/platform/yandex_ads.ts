@@ -19,12 +19,31 @@ interface YandexAds {
   showRewardedVideo(callbacks?: RewardedVideoCallbacks): void;
 }
 
+export interface YandexProduct {
+  id: string;
+  title: string;
+  description: string;
+  imageURI: string;
+  price: string;
+  priceValue: string;
+  priceCurrencyCode: string;
+  getPriceCurrencyImage(size: 'small' | 'medium' | 'svg'): string;
+}
+
+export interface YandexPayments {
+  getCatalog(): Promise<YandexProduct[]>;
+  getPurchases(): Promise<{ signature: string }>;
+  purchase(data: { id: string; developerPayload?: string }): Promise<{ signature: string }>;
+  consumePurchase(purchaseToken: string): Promise<void>;
+}
+
 interface YandexSdk {
   adv: YandexAds;
+  payments: YandexPayments;
 }
 
 interface YandexGamesGlobal {
-  init(): Promise<YandexSdk>;
+  init(options?: { signed?: boolean }): Promise<YandexSdk>;
 }
 
 let sdkPromise: Promise<YandexSdk | null> | null = null;
@@ -93,7 +112,7 @@ function initializeYandexSdk(): void {
     .then(() => {
       const YaGames = (window as Window & { YaGames?: YandexGamesGlobal }).YaGames;
       if (!YaGames) return null;
-      return YaGames.init().then((sdk) => {
+      return YaGames.init({ signed: true }).then((sdk) => {
         return sdk;
       });
     })
@@ -116,6 +135,13 @@ export async function showRewardedVideo(callbacks: RewardedVideoCallbacks): Prom
   const sdk = await sdkPromise;
   if (!sdk) throw new Error('SDK Яндекс Игр недоступен.');
   sdk.adv.showRewardedVideo(callbacks);
+}
+
+/** Return the SDK payments object, initialized with signed server-side receipts. */
+export async function getYandexPayments(): Promise<YandexPayments> {
+  const sdk = await sdkPromise;
+  if (!sdk?.payments) throw new Error('Покупки Яндекс Игр недоступны.');
+  return sdk.payments;
 }
 
 initializeYandexSdk();
