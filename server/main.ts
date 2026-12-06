@@ -1062,6 +1062,11 @@ const matchmaker = new Matchmaker(send, onMatchReady(false), undefined, {
     if (!client?.accountId) return null;
     return registry.ownedSkins(client.accountId)[championId] ?? [0];
   },
+  resolveEquippedSkin: (clientId, championId) => {
+    const client = clients.get(clientId);
+    if (!client?.accountId) return 0;
+    return registry.equippedSkins(client.accountId)[championId] ?? 0;
+  },
   resolvePlayable: (clientId) => {
     const c = clients.get(clientId);
     if (!c) return null;
@@ -2138,6 +2143,7 @@ const server = http.createServer(async (req, res) => {
           equippedAccessories: selfAccount(registry.findById(me.id)!).equippedAccessories,
           items: COSMETIC_FRAMES,
           ownedSkins: registry.ownedSkins(me.id),
+          equippedSkins: registry.equippedSkins(me.id),
         });
         return;
       }
@@ -2158,6 +2164,17 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         sendJson(res, 200, { laurels: out.value, ownedSkins: registry.ownedSkins(me.id) });
+        return;
+      }
+      if (url === '/api/skins/equip' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const championId = typeof body?.championId === 'string' ? body.championId : '';
+        const skinIndex = typeof body?.skinIndex === 'number' ? body.skinIndex : -1;
+        if (!registry.equipSkin(me.id, championId, skinIndex)) {
+          sendJson(res, 400, { error: 'Этот облик не куплен или недоступен.' });
+          return;
+        }
+        sendJson(res, 200, { equippedSkins: registry.equippedSkins(me.id) });
         return;
       }
       if (url === '/api/cosmetics/buy' && req.method === 'POST') {
