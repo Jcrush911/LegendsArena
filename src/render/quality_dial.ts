@@ -149,9 +149,10 @@ export class QualityDial {
     this.rungs = ladderRungs(setup.top, setup.phone ? PHONE_RATIO_FLOOR : DESK_RATIO_FLOOR);
     this.pinned = setup.pin === null ? null : setup.pin === 'low' ? this.rungs.length - 1 : 0;
     this.atStart = readQualityMemory();
+    const remembered = this.atStart.modes[this.mode] ?? { lean: 0, played: 0, slow: 0 };
     this.start =
       setup.pin === null
-        ? (this.atStart.modes[this.mode] ?? { lean: 0, played: 0, slow: 0 })
+        ? { ...remembered, lean: Math.max(remembered.lean, setup.phone ? 1 : 0) }
         : { lean: setup.pin === 'low' ? LEANEST : 0, played: 0, slow: 0 };
     this.leanLevel = this.start.lean;
     // This page's own frames tell this screen best: a browser that holds
