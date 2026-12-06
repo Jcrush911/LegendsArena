@@ -33,7 +33,7 @@ import { allNews, isFresh } from './news';
 import { openNews } from './news_section';
 import { buildPage, ensurePageCss, fetchStats, renderStats } from './page';
 import { buildRewardedAdButton } from './rewarded_ad';
-import { openSupport } from './support';
+import { openSupport, recoverYandexPurchases } from './support';
 import { buildJoinLine, buildPlayTiles } from './play_tiles';
 import { openRosterBrowser } from './roster_browser';
 import { CLASSIC_TITLE, ROYALE_LABEL } from './royale_modes';
@@ -414,6 +414,10 @@ export function showHome(
       onAccount: showAccount,
       onHome: () => sections.close(),
     });
+
+    // Yandex requires checking for purchases left unprocessed by a previous
+    // offline session as soon as the signed-in game opens.
+    void recoverYandexPurchases(() => homeBar.refreshBalances());
 
     // Everything under the bar stands in one column (the CSS above), so
     // hiding the column is hiding the page while a section is open.
