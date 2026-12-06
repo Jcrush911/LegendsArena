@@ -7,6 +7,7 @@
 // authoritative answer.
 
 import type { PointsReason } from '../net/protocol';
+import { setStickyBannerVisible } from '../platform/yandex_ads';
 import type { RoyaleNote } from '../net/royale_client';
 import type { BoutStart, RoyaleResult, ThornfrayResult } from '../net/royale_wire';
 import { schoolColorOf } from '../render/ability_vfx';
@@ -200,6 +201,7 @@ export function startPresentation(
     scores?: boolean;
   },
 ): Presentation {
+  setStickyBannerVisible(false);
   const guide = options.guide ?? 'play';
   // Set by dispose(): an answer from the browser that comes after it is
   // for a match that is gone.
@@ -1042,6 +1044,7 @@ export function startPresentation(
       stopMusic();
       // The screen turns with the phone again once the match is over.
       unlockOrientation();
+      setStickyBannerVisible(true);
     },
   };
 }
