@@ -69,8 +69,10 @@ describe('crystal accessory variants',()=>{
  it('sells each of the five separate accessories for one laurel and persists ownership',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
   registry.seedLaurels(player.id,6_000,null);
+  let balance=6_000;
   for(let i=0;i<ids.length;i++){
-   expect(registry.buyAccessory(player.id,ids[i]!)).toEqual({ok:true,value:6_000-[600,900,1_200,1_500,1_800][i]!});
+   balance-=[600,900,1_200,1_500,1_800][i]!;
+   expect(registry.buyAccessory(player.id,ids[i]!)).toEqual({ok:true,value:balance});
   }
   const reloaded=new AccountRegistry(pathToFile);const self=selfAccount(reloaded.findById(player.id)!);
   expect(self.accessories).toEqual(ids);
@@ -79,7 +81,7 @@ describe('crystal accessory variants',()=>{
  });
  it('allows only one charm from the charm category at a time',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
-  registry.seedLaurels(player.id,5,null);
+  registry.seedLaurels(player.id,6_000,null);
   for(const id of ids)expect(registry.buyAccessory(player.id,id).ok).toBe(true);
   expect(registry.equipAccessory(player.id,ids[0]!,true)).toBe(true);
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
@@ -123,7 +125,7 @@ describe('standalone hero glow cosmetics',()=>{
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
   expect(self.accessories).toEqual([...ids,'crystal_charm_bronze']);
   expect(self.equippedAccessories).toEqual([ids.at(-1),'crystal_charm_bronze']);
-  expect(self.laurels).toBe(4);
+  expect(self.laurels).toBe(0);
  });
  it('switches a glow without changing the equipped charm',()=>{
   const registry=new AccountRegistry(file());const player=account(registry);
@@ -140,7 +142,7 @@ describe('hero ornament cosmetics',()=>{
  it('sells all fifteen new accessory variants and keeps the ornament slot exclusive',()=>{
   const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
   const added=HERO_ORNAMENT_VARIANTS.filter(item=>['dragon_eye','bastion','wind_compass'].includes(item.family));
-  expect(added).toHaveLength(15);registry.seedLaurels(player.id,9_000,null);
+  expect(added).toHaveLength(15);registry.seedLaurels(player.id,18_000,null);
   for(const item of added)expect(registry.buyAccessory(player.id,item.accessoryId).ok).toBe(true);
   const self=selfAccount(new AccountRegistry(pathToFile).findById(player.id)!);
   expect(self.accessories.filter(id=>added.some(item=>item.accessoryId===id))).toHaveLength(15);
