@@ -2101,7 +2101,7 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/iap/intent' && req.method === 'POST') {
         const nonce = randomBytes(32).toString('hex');
         const now = Date.now();
-        forgeStore.createYandexIapIntent(me.id, nonce, now, now + 30 * 24 * 60 * 60_000);
+        forgeStore.createYandexIapIntent(me.id, nonce, now, now + 365 * 24 * 60 * 60_000);
         sendJson(res, 200, { ok: true, nonce });
         return;
       }
