@@ -41,9 +41,8 @@ export interface RenderQuality {
 // A phone's canvas is its biggest GPU item after the textures: an 844x390
 // screen at a ratio of 2 draws 1688x780 with 4x antialiasing, about 40 MB
 // with its depth, and the 2048 shadow map adds 16 MB more, which is what a
-// tab gets killed for. So a coarse pointer draws at 1.5 pixels per CSS
-// pixel at most, still sharp at arm's length, into a 1024 shadow map
-// (about 24 MB and 4 MB), whatever the terrain asks for.
+// tab gets killed for. So a coarse pointer draws at 1.25 pixels per CSS
+// pixel at most, into a 1024 shadow map, whatever the terrain asks for.
 export const PHONE_PIXEL_RATIO = 1.25;
 export const PHONE_SHADOW_MAP = 1024;
 // Everyone else: the screen's own ratio up to 2, a 2048 shadow map; a
