@@ -22,12 +22,11 @@ import type { SelectClaim, SelectPlayer } from '../net/protocol';
 import { preloadChampionAssets } from '../render/champions';
 import { CHAMPION_LIST, CHAMPIONS, type ChampionRole } from '../sim/content/champions';
 import { SIGIL_LIST } from '../sim/content/sigils';
-import { SKINS } from '../sim/content/skins';
 import type { ForgedChampionDef } from '../sim/forge/forged_def';
 import { resolveForgedChampion } from '../sim/forge/resolve';
 import type { LanePreference, PlaybookDef } from '../sim/playbook/types';
 import type { AbilityKey, TeamId } from '../sim/types';
-import { ROLE_COLORS, setPortrait, setSkinPortrait } from './champion_art';
+import { ROLE_COLORS, setPortrait } from './champion_art';
 import {
   type CollectionState,
   matchesAway,
@@ -916,16 +915,6 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
 
   let championId: string | null = null;
   let botId: string | null = null;
-  let skinIndex = 0;
-  let ownedSkins: Record<string, number[]> = {};
-  let skinBalance = 0;
-  let skinBusy = false;
-  void fetch('/api/cosmetics', { credentials: 'same-origin' }).then((response) => response.ok ? response.json() as Promise<{ ownedSkins?: Record<string, number[]>; laurels?: number }> : null).then((data) => {
-    if (!data) return;
-    ownedSkins = data.ownedSkins ?? {};
-    skinBalance = typeof data.laurels === 'number' ? data.laurels : 0;
-    renderSkins();
-  }).catch(() => undefined);
   const championPortraits = new Map<string, HTMLImageElement>();
   let iconChampionId: string | null = null;
   const teamColorNumber = team === 0 ? 0x4a7dd6 : 0xd65c5c;
@@ -936,7 +925,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     }
     if (championId) {
       const selected = championPortraits.get(championId);
-      if (selected) setSkinPortrait(selected, championId, skinIndex, teamColorNumber);
+      if (selected) setPortrait(selected, championId, teamColorNumber);
     }
     iconChampionId = championId;
   };
@@ -1053,53 +1042,6 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   };
   renderLanes();
 
-  // Skin picker: cosmetic variants of the picked champion (CONTEXT.md).
-  const teamCss = team === 0 ? '#4a7dd6' : '#d65c5c';
-  const skinRow = el('div', 'menu-skins');
-  const renderSkins = (): void => {
-    skinRow.textContent = '';
-    const list = championId ? (SKINS[championId] ?? []) : [];
-    for (const [i, s] of list.entries()) {
-      if (i === 0) continue; // Standard appearance is automatic and is not a purchasable skin.
-      const btn = el('button', 'menu-skin') as HTMLButtonElement;
-      btn.classList.toggle('picked', i === skinIndex && (ownedSkins[championId ?? ''] ?? [0]).includes(i));
-      const owned = i === 0 || (championId !== null && (ownedSkins[championId] ?? [0]).includes(i));
-      const canUnlock = i > 0 && championId !== null && (ownedSkins[championId] ?? [0]).includes(i - 1);
-      btn.classList.toggle('locked', !owned);
-      btn.setAttribute('aria-disabled', String(!owned));
-      const body = s.body === null ? teamCss : `#${s.body.toString(16).padStart(6, '0')}`;
-      const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
-      const icon = el('span', 'menu-skin-icon');
-      icon.style.setProperty('--skin-body', body);
-      icon.style.setProperty('--skin-accent', accent);
-      icon.setAttribute('aria-hidden', 'true');
-      const portrait = document.createElement('img');
-      portrait.alt = '';
-      if (championId) setSkinPortrait(portrait, championId, i, team === 0 ? 0x4a7dd6 : 0xd65c5c);
-      icon.appendChild(portrait);
-      // Each cosmetic variant gets its own compact crest as well as its
-      // palette treatment, so the choices remain visually distinct at phone size.
-      const crests = ['✦', '◈', '☀', '✧'];
-      const crest = el('span', 'menu-skin-rune', crests[i % crests.length]);
-      crest.setAttribute('aria-hidden', 'true');
-      icon.appendChild(crest);
-      icon.dataset.skin = String(i);
-      const name = el('span', 'menu-skin-name', owned ? t(s.name) : canUnlock ? `${t(s.name)} · 500 Лавров` : `${t(s.name)} · закрыт`);
-      btn.setAttribute('aria-label', `Облик: ${t(s.name)}`);
-      btn.setAttribute('title', t(s.name));
-      btn.append(icon, name);
-      // Only skins present in the player's inventory can be equipped in a match.
-      btn.disabled = skinBusy || !owned;
-      btn.addEventListener('click', () => {
-        if (!championId || skinBusy || !owned) return;
-        skinIndex = i;
-        renderSkins();
-        updateSelectedChampionIcon();
-      });
-      skinRow.appendChild(btn);
-    }
-  };
-
   const grid = el('div', 'menu-grid');
   const champButtons = new Map<string, HTMLButtonElement>();
   const ABILITY_KEYS: readonly AbilityKey[] = ['Q', 'W', 'E', 'R'];
@@ -1148,8 +1090,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       wallNote.textContent = '';
       championId = c.id;
       botId = null;
-      skinIndex = 0;
-      renderSkins();
+
       updateSelectedChampionIcon();
       for (const [id, b] of champButtons) b.classList.toggle('picked', id === c.id);
       laneFor(c.role, c.name.split(',')[0] ?? c.name);
@@ -1190,11 +1131,6 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   lock.disabled = true;
   lock.addEventListener('click', () => {
     if (!championId || sigils.length !== 2) return;
-    // Never silently equip a different skin: reject confirmation while the selected skin is not owned.
-    if (skinIndex !== 0 && !(ownedSkins[championId] ?? []).includes(skinIndex)) {
-      wallNote.textContent = 'Этот облик не открыт. Выберите доступный облик из своей коллекции.';
-      return;
-    }
     wallNote.textContent = '';
     lock.disabled = true;
     lock.textContent = t('Locked');
@@ -1204,7 +1140,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     onLock({
       championId,
       sigils: [sigils[0]!, sigils[1]!],
-      skin: skinIndex,
+      skin: 0,
       ...(botId !== null ? { botId } : {}),
       lane: heldLane ?? choice.lane,
       ...(practiceBots !== null ? { practiceBots } : {}),
@@ -1240,10 +1176,10 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
         if (takenSet.has(b.championId)) return;
         championId = b.championId;
         botId = b.id;
-        skinIndex = (ownedSkins[b.championId] ?? [0]).includes(b.skin) ? b.skin : 0;
+
         sigils.splice(0, sigils.length, b.sigils[0], b.sigils[1]);
         syncSigils();
-        renderSkins();
+
         updateSelectedChampionIcon();
         for (const [id, other] of champButtons)
           other.classList.toggle('picked', id === `bot:${b.id}`);
@@ -1293,8 +1229,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
       if (takenSet.has(def.id)) return;
       championId = def.id;
       botId = null;
-      skinIndex = 0;
-      renderSkins();
+
       for (const [id, b] of champButtons) b.classList.toggle('picked', id === def.id);
       laneFor(def.role, def.name);
       lock.disabled = false;
@@ -1418,8 +1353,6 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
   accessoryPreview.append(accessoryIcon, accessoryText);
   accessoryPreview.setAttribute('aria-label', 'Надет универсальный аксессуар: кристалл-оберег');
   looks.append(
-    el('div', 'menu-label', 'Облики (только внешний вид)'),
-    skinRow,
     el('div', 'menu-label', 'Аксессуар героя'),
     accessoryPreview,
     el('div', 'menu-label', 'Выберите два знака (первый — D, второй — F)'),
