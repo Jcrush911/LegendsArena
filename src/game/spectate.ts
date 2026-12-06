@@ -4,6 +4,7 @@
 // input. Reads IWorld only, like everything presentational.
 
 import { Renderer } from '../render/renderer';
+import { setStickyBannerVisible } from '../platform/yandex_ads';
 import type { RenderTerrain } from '../render/terrain';
 import type { TeamId } from '../sim/types';
 import { DT } from '../sim/types';
@@ -68,6 +69,7 @@ export function startSpectator(
   onExit: () => void,
   terrain: RenderTerrain,
 ): SpectatorView {
+  setStickyBannerVisible(false);
   ensureCss();
   const renderer = new Renderer(container, world, terrain);
   renderer.setViewerTeam(team);
@@ -171,6 +173,7 @@ export function startSpectator(
       minimap.dispose();
       renderer.dispose();
       stopMusic();
+      setStickyBannerVisible(true);
     },
   };
 }
