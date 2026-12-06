@@ -256,6 +256,7 @@ export interface MatchmakerOptions {
   resolvePlayable?: (clientId: number) => readonly string[] | null;
   // Owned paid skin indices for this account and champion; null means guest/test with no ownership wall.
   resolveOwnedSkins?: (clientId: number, championId: string) => readonly number[] | null;
+  resolveEquippedSkin?: (clientId: number, championId: string) => number | null;
   // Whose seat a client is: the account's id, negative for a Guest
   // (server/guests.ts). Asked once per seat as its select starts, when
   // every seat's socket is still open, and carried on the pick, so a seat
@@ -1003,11 +1004,7 @@ export class Matchmaker {
     entry.locked = {
       championId: champ,
       sigils: valid ? [sigils[0], sigils[1]] : DEFAULT_SIGILS,
-      skin: (() => {
-        const requested = clampSkin(champ, skin);
-        const owned = this.opts.resolveOwnedSkins?.(clientId, champ) ?? null;
-        return owned === null || owned.includes(requested) ? requested : 0;
-      })(),
+      skin: seat ? seat.skin : clampSkin(champ, this.opts.resolveEquippedSkin?.(clientId, champ) ?? 0),
       ...(forged ? { forged } : {}),
       ...(seat
         ? {
