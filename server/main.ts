@@ -2098,6 +2098,10 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 200, describeSelf(me));
         return;
       }
+      if (url === '/api/iap/status' && req.method === 'GET') {
+        sendJson(res, 200, { configured: Boolean(process.env.YANDEX_IAP_SECRET) });
+        return;
+      }
       if (url === '/api/iap/intent' && req.method === 'POST') {
         const nonce = randomBytes(32).toString('hex');
         const now = Date.now();
