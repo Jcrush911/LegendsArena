@@ -73,7 +73,7 @@ export async function recoverYandexPurchases(onBalanceChanged: () => void): Prom
 function renderOffer(host: HTMLElement, product: YandexProduct, onBuy: () => void): void {
   const offer = el('div', 'support-offer');
   if (product.imageURI) {
-    const image = el('img');
+    const image = el('img', '');
     image.src = product.imageURI;
     image.alt = '';
     offer.appendChild(image);
