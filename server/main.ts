@@ -1057,6 +1057,11 @@ const matchmaker = new Matchmaker(send, onMatchReady(false), undefined, {
   // What this client may pick of the roster (ADR 0018): its collection
   // plus the week's rotation. A client with no account picks nothing here
   // anyway, so answering null for one leaves the wall to the account wall.
+  resolveOwnedSkins: (clientId, championId) => {
+    const client = clients.get(clientId);
+    if (!client?.accountId) return null;
+    return registry.ownedSkins(client.accountId)[championId] ?? [0];
+  },
   resolvePlayable: (clientId) => {
     const c = clients.get(clientId);
     if (!c) return null;
