@@ -25,15 +25,13 @@ let appliedVisible: boolean | null = null;
 let syncing = false;
 
 export function yandexSdkScriptUrl(hostname: string): string {
-  const onYandexHost = /(^|\\.)yandex\\.(ru|com|net|kz|by|uz)$/.test(hostname);
+  const onYandexHost = /(^|\.)yandex\.(ru|com|net|kz|by|uz)$/.test(hostname);
   return onYandexHost ? '/sdk.js' : 'https://sdk.games.s3.yandex.net/sdk.js';
 }
 
 function loadSdkScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
-  const host = window.location.hostname;
-  const onYandexHost = /(^|\.)yandex\.(ru|com|net)$/.test(host);
-  const src = onYandexHost ? '/sdk.js' : 'https://sdk.games.s3.yandex.net/sdk.js';
+  const src = yandexSdkScriptUrl(window.location.hostname);
   const existing = document.querySelector<HTMLScriptElement>('script[data-yandex-games-sdk]');
   if (existing) {
     if ((window as Window & { YaGames?: YandexGamesGlobal }).YaGames) return Promise.resolve();
