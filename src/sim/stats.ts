@@ -110,7 +110,6 @@ export function recalcChampion(u: Unit): void {
   u.stats.armorPenPct = Math.min(0.7, items.armorPenPct * cosmeticMultiplier);
   u.stats.mrPenPct = Math.min(0.7, items.mrPenPct * cosmeticMultiplier);
   u.moveSpeed = (def.base.moveSpeed + items.moveSpeed) * cosmeticMultiplier * skinMoveSpeed;
-  applySkinStats(u);
   if (graft) {
     u.stats.ad *= graft.ad;
     u.stats.ap *= graft.ap;
