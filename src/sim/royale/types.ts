@@ -135,7 +135,9 @@ export const CLAMOR_S = 3;
 // tuning and build.
 // 28: a cast with a windup no longer interrupts the caster's current walk
 // (combat/casting.ts).
-export const ROYALE_RULES_VERSION = 28;
+// 29: the deterministic planet-match captures were refreshed against the
+// current released champion pool and combat rules (tests/royale_golden.test.ts).
+export const ROYALE_RULES_VERSION = 29;
 
 // One of the Dusk's caps: a circle on the sphere, its radius a chord.
 export interface DuskCap {
