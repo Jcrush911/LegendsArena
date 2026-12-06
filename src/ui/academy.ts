@@ -11,6 +11,7 @@
 
 import { versioned } from '../game/asset_version';
 import { t } from './i18n';
+import { championBlurb } from './champion_localization';
 import { appNav, type Frame } from '../game/nav';
 import { runSeries, runSparring } from '../game/sparring';
 import { SERIES_SEEDS, type SparResult } from '../game/sparring_core';
@@ -1135,7 +1136,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-champ-blurb',
-        (picked ? `${championDisplayName(picked.id, picked.name)}: ${t(picked.blurb)} ` : '') +
+        (picked ? `${championDisplayName(picked.id, picked.name)}: ${championBlurb(picked.blurb, picked.id)} ` : '') +
           'Бот может использовать героя из вашей коллекции. Остальные герои доступны в разделе «Герои».',
       ),
     );
@@ -1202,7 +1203,7 @@ export function openAcademy(container: HTMLElement, opts: AcademyOptions = {}): 
       el(
         'p',
         'ac-champ-blurb',
-        (champ ? `${championDisplayName(champ.id, champ.name)}: ${t(champ.blurb)} ` : '') +
+        (champ ? `${championDisplayName(champ.id, champ.name)}: ${championBlurb(champ.blurb, champ.id)} ` : '') +
           'Герой бота не меняется. Чтобы использовать другого героя, создайте отдельного бота.',
       ),
     );
