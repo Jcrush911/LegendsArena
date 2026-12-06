@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AccountRegistry, selfAccount } from '../server/accounts';
 import { COSMETIC_FRAMES } from '../server/cosmetics';
 import { HERO_ORNAMENT_VARIANTS } from '../src/game/hero_ornaments';
+import { CHAMPION_LIST } from '../src/sim/content/champions';
 
 const dirs:string[]=[];
 function file(){const dir=mkdtempSync(path.join(tmpdir(),'la-cosmetics-'));dirs.push(dir);return path.join(dir,'accounts.json');}
@@ -34,6 +35,31 @@ describe('cosmetic frames',()=>{
   registry.seedLaurels(player.id,item.price,null);
   expect(registry.buyFrame(player.id,item.id)).toEqual({ok:true,value:0});
   expect(registry.buyFrame(player.id,item.id)).toEqual({ok:false,error:'already_owned'});
+ });
+});
+
+
+describe('champion skin unlocks', () => {
+ it('opens each hero skin in order for 500 Laurels and persists ownership', () => {
+  const pathToFile=file();const registry=new AccountRegistry(pathToFile);const player=account(registry);
+  const champion=CHAMPION_LIST[0]!;
+  registry.seedLaurels(player.id,1500,null);
+  expect(registry.buySkin(player.id,champion.id,2)).toEqual({ok:false,error:'previous_tier_required'});
+  expect(registry.buySkin(player.id,champion.id,1)).toEqual({ok:true,value:1000});
+  expect(registry.buySkin(player.id,champion.id,1)).toEqual({ok:false,error:'already_owned'});
+  expect(registry.buySkin(player.id,champion.id,2)).toEqual({ok:true,value:500});
+  expect(registry.buySkin(player.id,champion.id,3)).toEqual({ok:true,value:0});
+  const reloaded=new AccountRegistry(pathToFile);
+  expect(reloaded.ownedSkins(player.id)[champion.id]).toEqual([0,1,2,3]);
+  expect(reloaded.buySkin(player.id,champion.id,4)).toEqual({ok:false,error:'not_for_sale'});
+ });
+ it('keeps skin ownership separate for every champion', () => {
+  const registry=new AccountRegistry(file());const player=account(registry);
+  registry.seedLaurels(player.id,1000,null);
+  const [first,second]=CHAMPION_LIST;
+  expect(first).toBeDefined();expect(second).toBeDefined();
+  expect(registry.buySkin(player.id,first!.id,1).ok).toBe(true);
+  expect(registry.ownedSkins(player.id)[second!.id]).toEqual([0]);
  });
 });
 
