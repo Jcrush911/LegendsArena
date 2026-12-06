@@ -1,4 +1,4 @@
-// Skins gate: cosmetic only, every champion covered, carried across the
+// Skins gate: every champion covered, role bonuses applied, carried across the
 // wire in the identity block, and never visible to Policies.
 
 import * as THREE from 'three';
@@ -15,7 +15,7 @@ import { buildObservation } from '../src/sim/observe';
 import { Sim } from '../src/sim/sim';
 
 describe('skin content', () => {
-  it('every champion has at least four skins, default first, unique names', () => {
+  it('every champion has at least four skins, standard free first, unique names', () => {
     for (const c of CHAMPION_LIST) {
       const list = SKINS[c.id];
       expect(list, c.id).toBeDefined();
@@ -134,6 +134,31 @@ describe('skins in the sim and on the wire', () => {
     const b = sim.addChampion(0, { x: 77, z: 75 }, 'vesk', 99);
     expect(a.skin).toBe(2);
     expect(b.skin).toBe(0);
+  });
+
+
+  it('applies role-shaped bonuses that grow from Azure through Crimson', () => {
+    const cases = [
+      { role: 'Tank', check: (u: ReturnType<Sim['addChampion']>) => u.stats.armor },
+      { role: 'Fighter', check: (u: ReturnType<Sim['addChampion']>) => u.stats.ad },
+      { role: 'Mage', check: (u: ReturnType<Sim['addChampion']>) => u.stats.ap },
+      { role: 'Assassin', check: (u: ReturnType<Sim['addChampion']>) => u.stats.critChance ?? 0 },
+      { role: 'Marksman', check: (u: ReturnType<Sim['addChampion']>) => u.stats.attackSpeed },
+      { role: 'Support', check: (u: ReturnType<Sim['addChampion']>) => u.stats.manaRegen },
+      { role: 'Skirmisher', check: (u: ReturnType<Sim['addChampion']>) => u.moveSpeed },
+    ] as const;
+    for (const item of cases) {
+      const champ = CHAMPION_LIST.find((c) => c.role === item.role);
+      if (!champ) continue;
+      const sim = new Sim(5);
+      const standard = sim.addChampion(0, { x: 75, z: 75 }, champ.id, 0);
+      const azure = sim.addChampion(0, { x: 77, z: 75 }, champ.id, 1);
+      const emerald = sim.addChampion(0, { x: 79, z: 75 }, champ.id, 2);
+      const crimson = sim.addChampion(0, { x: 81, z: 75 }, champ.id, 3);
+      expect(item.check(azure), item.role).toBeGreaterThan(item.check(standard));
+      expect(item.check(emerald), item.role).toBeGreaterThan(item.check(azure));
+      expect(item.check(crimson), item.role).toBeGreaterThan(item.check(emerald));
+    }
   });
 
   it('the snapshot ships the skin once, in the identity block', () => {
