@@ -56,14 +56,18 @@ function syncBanner(): void {
   syncing = true;
   void sdkPromise
     .then(async (sdk) => {
-      if (!sdk) return;
+      if (!sdk) {
+        appliedVisible = wantedVisible;
+        return;
+      }
       // Read the latest desired state after SDK initialization; a match may
       // have started while the SDK script was still loading.
       const visible = wantedVisible;
-      const result = visible
-        ? await sdk.adv.showBannerAdv()
-        : await sdk.adv.hideBannerAdv();
-      appliedVisible = result.stickyAdvIsShowing;
+      if (visible) await sdk.adv.showBannerAdv();
+      else await sdk.adv.hideBannerAdv();
+      // Record the attempted state even when the platform has no fill; this
+      // prevents a retry loop while still allowing the next state change.
+      appliedVisible = visible;
     })
     .catch(() => {
       // Ad availability is controlled by the platform; never interrupt play.
