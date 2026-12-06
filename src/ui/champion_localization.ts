@@ -30,6 +30,7 @@ const BLURBS: Readonly<Record<string, string>> = {
   'A quick little prankster of the brush: unseen until it strikes, it leaves pods for careless feet.': 'Проворный хитрец из зарослей: остаётся невидимым до атаки и оставляет ловушки для невнимательных.',
   'A duelist who names one enemy and rings the two of them in stone.': 'Дуэлянт, выбирающий одну цель и заключающий её вместе с собой в каменный круг.',
   'A hooded lamplighter who trades places: a friend pulled out, a foe pulled in.': 'Таинственный фонарщик, меняющийся местами: вытаскивает союзника и притягивает врага.',
+  'A hooded lapmlighter who trades places: a pulled out, a foe pulled in': 'Фонарщик в капюшоне меняет местами союзников и врагов: вытаскивает союзника из опасности и притягивает противника.',
 };
 
 export function championDisplayName(id: string, fallback: string): string {
@@ -49,7 +50,7 @@ const BLURBS_BY_ID: Readonly<Record<string, string>> = {
   rhoka: 'Боец для стремительных атак: силён в затяжных схватках и постепенно истощает врагов.',
   nisk: 'Проворный хитрец из зарослей: остаётся невидимым до атаки и оставляет ловушки для невнимательных.',
   ostrand: 'Дуэлянт, выбирающий одну цель и заключающий её вместе с собой в каменный круг.',
-  ysmer: 'Таинственный фонарщик, меняющийся местами: вытаскивает союзника и притягивает врага.',
+  ysmer: 'Фонарщик в капюшоне меняет местами союзников и врагов: вытаскивает союзника из опасности и притягивает противника.',
 };
 
 export function championBlurb(text: string, championId?: string): string {
