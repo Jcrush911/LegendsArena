@@ -35,6 +35,7 @@ import type { YandexIdentity } from './yandex_oauth';
 import { foldEmail, validateEmail } from './email_address';
 import { claimHolds } from './email_claim';
 import { COSMETIC_FRAMES } from './cosmetics';
+import { SKINS } from '../src/sim/content/skins';
 import { championPrice, dayIndex, matchLaurels, STARTER_COLLECTION } from './laurels';
 import { hashPassword, type PasswordHash, validatePassword, verifyPassword } from './password';
 import { BASE_RATING } from './rating';
@@ -131,6 +132,8 @@ export interface Account {
   accessories?: string[];
   equippedAccessory?: string;
   equippedAccessories?: string[];
+  // Per-champion cosmetic skins bought with Laurels. Index 0 is always free.
+  ownedSkins?: Record<string, number[]>;
   crystalCharmVariant?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
@@ -782,6 +785,38 @@ export class AccountRegistry {
     if (balance < item.price) return { ok: false, error: 'not_enough_laurels' };
     a.laurels = balance - item.price;
     a.cosmetics = [...(a.cosmetics ?? []), frameId];
+    this.persist();
+    return { ok: true, value: a.laurels };
+  }
+
+  ownedSkins(id: number): Record<string, number[]> {
+    const a = this.byId.get(id);
+    const out: Record<string, number[]> = {};
+    if (!a) return out;
+    for (const championId of Object.keys(SKINS)) {
+      out[championId] = [...new Set([0, ...(a.ownedSkins?.[championId] ?? [])])].sort((x, y) => x - y);
+    }
+    return out;
+  }
+
+  buySkin(
+    id: number,
+    championId: string,
+    skinIndex: number,
+  ): Result<number, 'unknown_account' | 'not_for_sale' | 'already_owned' | 'previous_tier_required' | 'not_enough_laurels'> {
+    const a = this.byId.get(id);
+    if (!a) return { ok: false, error: 'unknown_account' };
+    const list = SKINS[championId];
+    if (!list || !Number.isInteger(skinIndex) || skinIndex < 1 || skinIndex > 3 || !list[skinIndex]) {
+      return { ok: false, error: 'not_for_sale' };
+    }
+    const owned = new Set([0, ...(a.ownedSkins?.[championId] ?? [])]);
+    if (owned.has(skinIndex)) return { ok: false, error: 'already_owned' };
+    if (!owned.has(skinIndex - 1)) return { ok: false, error: 'previous_tier_required' };
+    const balance = a.laurels ?? 0;
+    if (balance < 500) return { ok: false, error: 'not_enough_laurels' };
+    a.laurels = balance - 500;
+    a.ownedSkins = { ...(a.ownedSkins ?? {}), [championId]: [...owned, skinIndex].sort((x, y) => x - y) };
     this.persist();
     return { ok: true, value: a.laurels };
   }
