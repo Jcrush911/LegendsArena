@@ -1051,6 +1051,7 @@ export function showSelect(container: HTMLElement, opts: SelectOptions): SelectC
     skinRow.textContent = '';
     const list = championId ? (SKINS[championId] ?? []) : [];
     for (const [i, s] of list.entries()) {
+      if (i === 0) continue; // Standard appearance is automatic and is not a purchasable skin.
       const btn = el('button', 'menu-skin') as HTMLButtonElement;
       btn.classList.toggle('picked', i === skinIndex);
       const owned = i === 0 || (championId !== null && (ownedSkins[championId] ?? [0]).includes(i));
