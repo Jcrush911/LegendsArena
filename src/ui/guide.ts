@@ -65,7 +65,7 @@ export function openGuide(container:HTMLElement):()=>void{
  const controls=node('section','la-guide-section');controls.append(node('h2','','Управление'));
  const controlGrid=node('div','la-guide-controls');
  controlGrid.append(
-  (()=>{const c=node('div','la-guide-control');c.innerHTML='<strong>На компьютере</strong><br>WASD — перемещение героя<br>Q / W / E — умения<br>B — возвращение на базу<br>P — открыть магазин';return c;})(),
+  (()=>{const c=node('div','la-guide-control');c.innerHTML='<strong>На компьютере</strong><br>Стрелки — перемещение героя<br>Q / W / E / R — умения<br>Shift + Q / W / E / R — улучшить умение<br>A — возвращение на базу<br>P — открыть магазин<br>Правая кнопка мыши — движение к точке';return c;})(),
   (()=>{const c=node('div','la-guide-control');c.innerHTML='<strong>На телефоне</strong><br>Левый виртуальный джойстик — движение<br>Кнопки справа — атака и умения<br>Нажми на умение, чтобы применить его; если доступно прицеливание, веди палец к цели.';return c;})()
  );controls.append(controlGrid);
  const rewards=node('section','la-guide-section');rewards.append(node('h2','','Рейтинг, Лавры и валюта'));
