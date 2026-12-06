@@ -138,7 +138,7 @@ export function buildEmbers(deps: PipelineDeps, forgedId: string): number {
 // the price and what is held, because a wall that does not say its number
 // is the wall this whole economy exists to remove (ADR 0017).
 export function shortfall(price: number, held: number): string {
-  return `this costs ${price} embers and you have ${held}; the grant refills weekly`;
+  return `not enough embers: costs ${price}, balance ${held}`;
 }
 
 export type PipelineStart =
