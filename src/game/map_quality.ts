@@ -44,7 +44,7 @@ export interface RenderQuality {
 // tab gets killed for. So a coarse pointer draws at 1.5 pixels per CSS
 // pixel at most, still sharp at arm's length, into a 1024 shadow map
 // (about 24 MB and 4 MB), whatever the terrain asks for.
-export const PHONE_PIXEL_RATIO = 1.5;
+export const PHONE_PIXEL_RATIO = 1.25;
 export const PHONE_SHADOW_MAP = 1024;
 // Everyone else: the screen's own ratio up to 2, a 2048 shadow map; a
 // terrain that asks for high detail gets the screen's ratio and 4096.
