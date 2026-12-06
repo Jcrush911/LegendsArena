@@ -134,6 +134,7 @@ export interface Account {
   equippedAccessories?: string[];
   // Per-champion cosmetic skins bought with Laurels. Index 0 is always free.
   ownedSkins?: Record<string, number[]>;
+  equippedSkins?: Record<string, number>;
   crystalCharmVariant?: string;
   // The day (server/laurels.ts dayIndex) the first-win bonus was last
   // paid, so the second win of a day pays the ordinary win.
@@ -797,6 +798,29 @@ export class AccountRegistry {
       out[championId] = [...new Set([0, ...(a.ownedSkins?.[championId] ?? [])])].sort((x, y) => x - y);
     }
     return out;
+  }
+
+  equippedSkins(id: number): Record<string, number> {
+    const a = this.byId.get(id);
+    const out: Record<string, number> = {};
+    if (!a) return out;
+    for (const championId of Object.keys(SKINS)) {
+      const requested = a.equippedSkins?.[championId] ?? 0;
+      const owned = new Set([0, ...(a.ownedSkins?.[championId] ?? [])]);
+      out[championId] = Number.isInteger(requested) && owned.has(requested) && !!SKINS[championId]?.[requested] ? requested : 0;
+    }
+    return out;
+  }
+
+  equipSkin(id: number, championId: string, skinIndex: number): boolean {
+    const a = this.byId.get(id);
+    const list = SKINS[championId];
+    if (!a || !list || !Number.isInteger(skinIndex) || !list[skinIndex]) return false;
+    const owned = new Set([0, ...(a.ownedSkins?.[championId] ?? [])]);
+    if (!owned.has(skinIndex)) return false;
+    a.equippedSkins = { ...(a.equippedSkins ?? {}), [championId]: skinIndex };
+    this.persist();
+    return true;
   }
 
   buySkin(
