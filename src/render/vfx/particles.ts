@@ -116,7 +116,7 @@ export class ParticleCloud {
   readonly capacity: number;
   private readonly slots: Slot[] = [];
   private count = 0;
-  private readonly data = new Float32Array(this.capacity * STRIDE);
+  private readonly data: Float32Array;
   private readonly buffer: THREE.InterleavedBuffer;
   private readonly geometry = new THREE.BufferGeometry();
   private readonly material: THREE.ShaderMaterial;
@@ -128,6 +128,7 @@ export class ParticleCloud {
     capacity = DEFAULT_CAPACITY,
   ) {
     this.capacity = Math.max(1, Math.floor(capacity));
+    this.data = new Float32Array(this.capacity * STRIDE);
     for (let i = 0; i < this.capacity; i++) {
       this.slots.push({
         x: 0,
@@ -194,7 +195,7 @@ export class ParticleCloud {
   }
 
   spawn(p: ParticleSpawn): void {
-    if (this.count >= CAP) return;
+    if (this.count >= this.capacity) return;
     const s = this.slots[this.count++]!;
     const at = framed(this.frame, p.x, p.z);
     s.x = at.x;
