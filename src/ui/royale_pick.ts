@@ -13,10 +13,9 @@
 import { preloadChampionAssets } from '../render/champions';
 import { CHAMPION_LIST, CHAMPIONS } from '../sim/content/champions';
 import { SIGIL_LIST } from '../sim/content/sigils';
-import { SKINS } from '../sim/content/skins';
 import type { RoyaleVariant } from '../sim/royale/types';
 import { THORNFRAY_LABEL, THORNFRAY_LINE, THORNFRAY_TITLE } from './bout_text';
-import { ROLE_COLORS, setPortrait, setSkinPortrait } from './champion_art';
+import { ROLE_COLORS, setPortrait } from './champion_art';
 import { describeSigil } from './describe';
 import { el, screen } from './menu';
 import { planetEmblem } from './planet_emblem';
@@ -230,7 +229,6 @@ export function showRoyalePick(
   const crewBox = el('div', 'br-pick-crew');
   crewBox.append(el('small', '', 'Команда'), crewRow, crewLine);
   if (!opts.thornfray) head.appendChild(crewBox);
-  const skinRow = el('div', 'menu-skins');
   const sigilRow = el('div', 'menu-sigils');
   const sigilButtons = new Map<string, HTMLButtonElement>();
   for (const s of SIGIL_LIST) {
@@ -263,8 +261,6 @@ export function showRoyalePick(
     name,
     roleLine,
     blurb,
-    el('div', 'menu-label', 'Облик'),
-    skinRow,
     el('div', 'menu-label', 'Знаки, два'),
     sigilRow,
     actions,
@@ -274,6 +270,7 @@ export function showRoyalePick(
   body.append(grid, side);
   card.append(head, body);
 
+  let equippedSkins: Record<string, number> = {};
   function render(): void {
     const def = CHAMPIONS[pick.championId];
     for (const [id, b] of cards) b.classList.toggle('picked', id === pick.championId);
@@ -281,39 +278,14 @@ export function showRoyalePick(
     roleLine.textContent = def?.role ?? '';
     roleLine.style.color = def ? (ROLE_COLORS[def.role] ?? '#c9d8ae') : '';
     blurb.textContent = def?.blurb ?? '';
-    skinRow.textContent = '';
-    for (const [i, s] of (SKINS[pick.championId] ?? []).entries()) {
-      const btn = el('button', 'menu-skin') as HTMLButtonElement;
-      btn.type = 'button';
-      btn.classList.toggle('picked', i === pick.skin);
-      const bodyColor = s.body === null ? '#b8963f' : `#${s.body.toString(16).padStart(6, '0')}`;
-      const accent = `#${s.accent.toString(16).padStart(6, '0')}`;
-      const icon = el('span', 'menu-skin-icon');
-      icon.style.setProperty('--skin-body', bodyColor);
-      icon.style.setProperty('--skin-accent', accent);
-      icon.setAttribute('aria-hidden', 'true');
-      const portrait = document.createElement('img');
-      portrait.alt = '';
-      setSkinPortrait(portrait, pick.championId, i, TINT);
-      icon.appendChild(portrait);
-      const crests = ['✦', '◈', '☀', '✧'];
-      icon.appendChild(el('span', 'menu-skin-rune', crests[i % crests.length]));
-      const label = el('span', 'menu-skin-name', s.name);
-      btn.setAttribute('aria-label', `Облик: ${s.name}`);
-      btn.setAttribute('title', s.name);
-      btn.append(icon, label);
-      btn.addEventListener('click', () => {
-        pick = { ...pick, skin: i };
-        render();
-      });
-      skinRow.appendChild(btn);
-    }
+    pick = { ...pick, skin: equippedSkins[pick.championId] ?? 0 };
     for (const [id, b] of sigilButtons) b.classList.toggle('picked', sigils.includes(id));
     for (const [crew, b] of crewButtons) b.classList.toggle('picked', crew === (pick.crew ?? 1));
     crewLine.textContent = crewChoice(pick.crew).line;
     play.disabled = !pickReady(sigils);
   }
   render();
+  void fetch('/api/cosmetics', { credentials: 'same-origin' }).then((response) => response.ok ? response.json() as Promise<{ equippedSkins?: Record<string, number> }> : null).then((data) => { if (data) { equippedSkins = data.equippedSkins ?? {}; render(); } }).catch(() => undefined);
 
   let gone = false;
   const remove = (): void => {
