@@ -26,11 +26,14 @@ describe('skin content', () => {
     }
   });
 
-  it('every champion wears the Gloamglass line as its fourth skin', () => {
+  it('every champion wears the shared Azure, Emerald and Crimson skin tiers', () => {
     for (const c of CHAMPION_LIST) {
-      const glass = SKINS[c.id]![3]!;
-      expect(glass.name, c.id).toBe('Gloamglass');
-      expect(glass.body, `${c.id} Gloamglass body`).not.toBeNull();
+      const list = SKINS[c.id]!;
+      expect(list[1]!.name, c.id).toBe('Лазурный');
+      expect(list[2]!.name, c.id).toBe('Изумрудный');
+      expect(list[3]!.name, c.id).toBe('Багровый');
+      expect(list.slice(1).map((skin) => skin.body), c.id).toEqual([0x2788c7, 0x218c62, 0x9d3048]);
+      expect(list.slice(1).map((skin) => skin.accent), c.id).toEqual([0x9fe4ff, 0x9affcf, 0xffa0b2]);
     }
   });
 
