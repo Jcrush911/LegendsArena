@@ -1,4 +1,4 @@
-import { showRewardedVideo } from '../platform/yandex_ads';
+import { setStickyBannerVisible, showRewardedVideo } from '../platform/yandex_ads';
 
 const CSS = `
 .rewarded-ad { display:flex; flex-direction:column; gap:6px; margin:0 0 18px; }
@@ -65,6 +65,7 @@ export function buildRewardedAdButton(onBalanceChanged: () => void): HTMLElement
       };
       await showRewardedVideo({
         onOpen: () => {
+          setStickyBannerVisible(false);
           button.textContent = 'Реклама идёт…';
           status.textContent = 'Досмотри ролик до момента засчитанного просмотра.';
         },
@@ -96,6 +97,7 @@ export function buildRewardedAdButton(onBalanceChanged: () => void): HTMLElement
             });
         },
         onClose: (wasShown) => {
+          setStickyBannerVisible(true);
           closed = true;
           if (!rewarded) {
             status.textContent = wasShown
@@ -105,6 +107,7 @@ export function buildRewardedAdButton(onBalanceChanged: () => void): HTMLElement
           finish();
         },
         onError: () => {
+          setStickyBannerVisible(true);
           closed = true;
           status.textContent = rewarded
             ? 'Реклама закрыта; проверяем сохранение награды.'
@@ -113,6 +116,7 @@ export function buildRewardedAdButton(onBalanceChanged: () => void): HTMLElement
         },
       });
     } catch (error) {
+      setStickyBannerVisible(true);
       status.textContent = error instanceof Error ? error.message : 'Реклама временно недоступна.';
       busy = false;
       button.disabled = false;
