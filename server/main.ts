@@ -1102,6 +1102,11 @@ const matchmaker = new Matchmaker(send, onMatchReady(false), undefined, {
 const forgeMatchmaker = new Matchmaker(send, onMatchReady(true), undefined, {
   forge: true,
   resolveAccount: accountOfClient,
+  resolveEquippedSkin: (clientId, championId) => {
+    const client = clients.get(clientId);
+    if (!client?.accountId) return 0;
+    return registry.equippedSkins(client.accountId)[championId] ?? 0;
+  },
   // What this client may pick of the roster (ADR 0018): its collection
   // plus the week's rotation. A client with no account picks nothing here
   // anyway, so answering null for one leaves the wall to the account wall.
