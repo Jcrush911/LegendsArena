@@ -27,7 +27,7 @@ let syncing = false;
 function loadSdkScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
   const host = window.location.hostname;
-  const onYandexHost = /(^|\\.)yandex\\.(ru|com|net)$/.test(host);
+  const onYandexHost = /(^|\.)yandex\.(ru|com|net)$/.test(host);
   const src = onYandexHost ? '/sdk.js' : 'https://sdk.games.s3.yandex.net/sdk.js';
   const existing = document.querySelector<HTMLScriptElement>('script[data-yandex-games-sdk]');
   if (existing) {
