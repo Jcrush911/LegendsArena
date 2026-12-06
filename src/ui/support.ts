@@ -86,7 +86,7 @@ function renderOffer(host: HTMLElement, product: YandexProduct, onBuy: () => voi
   price.textContent = product.price || product.priceValue;
   const currencyIcon = product.getPriceCurrencyImage('small');
   if (currencyIcon) {
-    const icon = el('img');
+    const icon = el('img', '');
     icon.src = currencyIcon;
     icon.alt = product.priceCurrencyCode || '';
     icon.style.width = '18px';
