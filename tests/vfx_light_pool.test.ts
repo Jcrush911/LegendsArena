@@ -31,6 +31,7 @@ describe('the pooled lights', () => {
     const scene = new THREE.Scene();
     const fx = new VfxSystem(scene);
     expect(pointLights(scene)).toHaveLength(3);
+    expect(fx.particles.capacity).toBe(2048);
     expect(fx.pooledLights().every((l) => l.intensity === 0)).toBe(true);
     fx.lightPulse(1, 2, 0xffffff, 4, 300);
     fx.update(performance.now() + 30, 16, new THREE.Vector3(0, -1, 0));
@@ -41,6 +42,7 @@ describe('the pooled lights', () => {
     const scene = new THREE.Scene();
     const fx = new VfxSystem(scene, undefined, 0);
     expect(pointLights(scene)).toHaveLength(0);
+    expect(fx.particles.capacity).toBe(1024);
     expect(fx.pooledLights()).toEqual([]);
     expect(() => fx.lightPulse(1, 2, 0xffffff, 4, 300)).not.toThrow();
   });
