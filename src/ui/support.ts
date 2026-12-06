@@ -54,6 +54,22 @@ async function consumeConfirmed(
   }
 }
 
+/** Mandatory launch-time recovery for completed purchases not yet consumed. */
+export async function recoverYandexPurchases(onBalanceChanged: () => void): Promise<void> {
+  try {
+    const payments = await getYandexPayments();
+    const pending = await payments.getPurchases();
+    if (!pending.signature) return;
+    const recovered = await sendSignature(pending.signature);
+    const tokens = recovered.consumedTokens ?? [];
+    if (!tokens.length) return;
+    await consumeConfirmed(payments, tokens);
+    onBalanceChanged();
+  } catch {
+    // Offline, SDK unavailable, or no purchases: retry on the next launch.
+  }
+}
+
 function renderOffer(host: HTMLElement, product: YandexProduct, onBuy: () => void): void {
   const offer = el('div', 'support-offer');
   if (product.imageURI) {
@@ -105,19 +121,6 @@ export function openSupport(host: HTMLElement, onBalanceChanged: () => void): ()
   const load = async (): Promise<void> => {
     try {
       const payments = await getYandexPayments();
-
-      // Recover completed but not yet consumed purchases first. The server
-      // credits before consumePurchase, so a retry cannot lose the reward.
-      try {
-        const pending = await payments.getPurchases();
-        if (pending.signature) {
-          const recovered = await sendSignature(pending.signature);
-          await consumeConfirmed(payments, recovered.consumedTokens ?? []);
-          if ((recovered.consumedTokens ?? []).length) onBalanceChanged();
-        }
-      } catch {
-        // No pending purchases is normal; catalog loading continues.
-      }
 
       const catalog = await payments.getCatalog();
       const product = catalog.find((item) => item.id === PRODUCT_ID);
