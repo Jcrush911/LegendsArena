@@ -3,6 +3,7 @@ import { CRYSTAL_CHARM_VARIANTS, HERO_GLOW_VARIANTS } from '../game/crystal_char
 import { HERO_ORNAMENT_FAMILIES, HERO_ORNAMENT_VARIANTS } from '../game/hero_ornaments';
 import { cosmeticStatsLabel } from '../sim/content/cosmetic_stats';
 import { CHAMPION_LIST } from '../sim/content/champions';
+import { championBlurb, championDisplayName, championRoleLabel } from './champion_localization';
 import { SKINS } from '../sim/content/skins';
 
 interface FrameItem { id:string; name:string; description:string; price:number; color:string; glow:string; }
@@ -77,13 +78,13 @@ export function openCosmeticShop(container:HTMLElement):()=>void{
       };
       const card=el('article','cs-skin-card');
       const portrait=el('img','cs-skin-portrait') as HTMLImageElement;
-      portrait.alt=champion.name+' — '+skin.name;
+      portrait.alt=championDisplayName(champion.id,champion.name)+' — '+skin.name;
       portrait.loading='lazy';
       portrait.style.setProperty('--skin-color',tierColor);
       portrait.style.setProperty('--skin-glow',tierColor+'88');
       portrait.src=`/portraits/${champion.id}.webp`;
       const info=el('div','cs-skin-info');
-      info.append(el('div','cs-skin-title',champion.name+' · '+skin.name),el('div','cs-skin-role','Роль: '+champion.role));
+      info.append(el('div','cs-skin-title',championDisplayName(champion.id,champion.name)+' · '+skin.name),el('div','cs-skin-role','Роль: '+championRoleLabel(champion.role)),el('div','cs-desc',championBlurb(champion.blurb)));
       card.append(portrait,info);
       const stats=index===0?'Без дополнительных характеристик.':roleStats[champion.role]??`Профильные характеристики +${pct}%`;
       card.append(el('div','cs-skin-stats','Бонусы: '+stats));
