@@ -37,7 +37,7 @@ export function championDisplayName(id: string, fallback: string): string {
 }
 
 export function championBlurb(text: string): string {
-  return BLURBS[text] ?? text;
+  return BLURBS[text] ?? (text.trim() ? 'Герой с уникальным стилем боя и набором особых умений.' : 'У этого героя пока нет краткого описания.');
 }
 
 export function championRoleLabel(role: ChampionRole): string {
