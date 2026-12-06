@@ -120,6 +120,12 @@ export function openSupport(host: HTMLElement, onBalanceChanged: () => void): ()
 
   const load = async (): Promise<void> => {
     try {
+      const readinessResponse = await fetch('/api/iap/status', { credentials: 'same-origin' });
+      const readiness = await readinessResponse.json().catch(() => ({})) as { configured?: boolean };
+      if (!readinessResponse.ok || readiness.configured !== true) {
+        setStatus('Оплата пока не настроена на сервере. Покупки временно недоступны.');
+        return;
+      }
       const payments = await getYandexPayments();
 
       const catalog = await payments.getCatalog();
