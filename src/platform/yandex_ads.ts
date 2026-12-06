@@ -13,9 +13,6 @@ interface YandexAds {
 
 interface YandexSdk {
   adv: YandexAds;
-  features?: {
-    LoadingAPI?: { ready?: () => void };
-  };
 }
 
 interface YandexGamesGlobal {
@@ -86,12 +83,10 @@ function initializeYandexSdk(): void {
       const YaGames = (window as Window & { YaGames?: YandexGamesGlobal }).YaGames;
       if (!YaGames) return null;
       return YaGames.init().then((sdk) => {
-        sdk.features?.LoadingAPI?.ready?.();
         return sdk;
       });
     })
     .catch(() => null);
-  syncBanner();
   void sdkPromise.then((sdk) => {
     if (!sdk) return;
     appliedVisible = null;
