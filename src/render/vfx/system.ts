@@ -9,7 +9,7 @@ import { LightningBolts } from './bolts';
 import { type ChartRemap, framed, type SpawnFrame } from './chart_shift';
 import { DebrisField } from './debris';
 import { GroundDecals } from './decals';
-import { ParticleCloud } from './particles';
+import { LEAN_PARTICLE_CAPACITY, ParticleCloud } from './particles';
 import { LightPillars } from './pillars';
 import { ShockRings } from './rings';
 import { SPRITE } from './sprites';
@@ -58,7 +58,12 @@ export class VfxSystem {
     lightPool = LIGHT_POOL,
   ) {
     this.timed = new TimedEffects(scene, this.frame);
-    this.particles = new ParticleCloud(scene, groundHeight, this.frame);
+    this.particles = new ParticleCloud(
+      scene,
+      groundHeight,
+      this.frame,
+      lightPool === 0 ? LEAN_PARTICLE_CAPACITY : undefined,
+    );
     this.rings = new ShockRings(scene, groundHeight, this.frame);
     this.pillars = new LightPillars(scene, groundHeight, this.frame);
     this.bolts = new LightningBolts(scene, groundHeight, this.frame);
