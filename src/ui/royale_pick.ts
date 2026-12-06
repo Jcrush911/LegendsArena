@@ -16,6 +16,7 @@ import { SIGIL_LIST } from '../sim/content/sigils';
 import type { RoyaleVariant } from '../sim/royale/types';
 import { THORNFRAY_LABEL, THORNFRAY_LINE, THORNFRAY_TITLE } from './bout_text';
 import { ROLE_COLORS, setPortrait } from './champion_art';
+import { championBlurb } from './champion_localization';
 import { describeSigil } from './describe';
 import { el, screen } from './menu';
 import { planetEmblem } from './planet_emblem';
@@ -277,7 +278,7 @@ export function showRoyalePick(
     name.textContent = def ? (def.name.split(',')[0] ?? def.name) : pick.championId;
     roleLine.textContent = def?.role ?? '';
     roleLine.style.color = def ? (ROLE_COLORS[def.role] ?? '#c9d8ae') : '';
-    blurb.textContent = def?.blurb ?? '';
+    blurb.textContent = def ? championBlurb(def.blurb, def.id) : '';
     pick = { ...pick, skin: equippedSkins[pick.championId] ?? 0 };
     for (const [id, b] of sigilButtons) b.classList.toggle('picked', sigils.includes(id));
     for (const [crew, b] of crewButtons) b.classList.toggle('picked', crew === (pick.crew ?? 1));
