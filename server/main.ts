@@ -1696,6 +1696,68 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Private feedback inbox. Access is tied to the authenticated game account,
+    // never to a client-supplied name or query parameter. Configure the one
+    // permitted account through FEEDBACK_ADMIN_ACCOUNT on the server.
+    if (url === '/api/admin/feedback' || url === '/admin/feedback') {
+      const account = accountForRequest(req, Date.now());
+      const configured = process.env.FEEDBACK_ADMIN_ACCOUNT?.trim();
+      const allowed = !!account && !!configured && foldName(account.name) === foldName(configured);
+      if (!allowed) {
+        sendJson(res, 404, { error: 'not found' });
+        return;
+      }
+      if (url === '/api/admin/feedback') {
+        if (req.method !== 'GET') {
+          sendJson(res, 405, { error: 'use GET' });
+          return;
+        }
+        const rows = feedback.readAll().slice(-500).reverse();
+        sendJson(res, 200, { feedback: rows });
+        return;
+      }
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { error: 'use GET' });
+        return;
+      }
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'no-referrer',
+      });
+      res.end(`<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отзывы — Legends Arena</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10131b;color:#f2f2f2}
+body{max-width:900px;margin:32px auto;padding:0 16px}
+h1{font-size:25px} .muted{color:#aab1c0}
+article{background:#1b2230;border:1px solid #30394b;border-radius:12px;padding:16px;margin:12px 0}
+.meta{font-size:13px;color:#aab1c0;margin-bottom:10px}
+.message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+button{background:#c49b50;color:#171717;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+</style>
+<body><h1>Отзывы игроков</h1><p class="muted">Закрытый раздел владельца · последние 500 отзывов</p>
+<button id="refresh">Обновить</button> <span id="status" class="muted">Загрузка…</span><main id="items"></main>
+<script>
+const items=document.getElementById('items'),status=document.getElementById('status');
+async function load(){status.textContent='Загрузка…';try{
+ const r=await fetch('/api/admin/feedback',{credentials:'same-origin',cache:'no-store'});
+ if(!r.ok)throw new Error('Нет доступа или сессия истекла');
+ const data=await r.json();items.replaceChildren();
+ if(!data.feedback.length){status.textContent='Пока отзывов нет';return}
+ for(const f of data.feedback){const card=document.createElement('article'),meta=document.createElement('div'),body=document.createElement('div');
+ meta.className='meta';body.className='message';
+ meta.textContent=new Date(f.at).toLocaleString('ru-RU')+' · '+(f.where==='pause'?'Меню паузы':'Экран окончания')+' · '+(f.mode==='online'?'Сетевая игра':'Практика')+' · '+f.minutes+' мин · '+(f.finished?'Матч завершён':'Вышел до конца')+' · '+(f.signedIn?'Аккаунт':'Гость');
+ body.textContent=f.text;card.append(meta,body);items.append(card)}
+ status.textContent='Загружено: '+data.feedback.length;
+ }catch(e){status.textContent=e.message}}
+document.getElementById('refresh').addEventListener('click',load);load();
+</script></body></html>`);
+      return;
+    }
+
     // What a player wrote in the feedback box (src/ui/feedback_box.ts,
     // PRIVACY.md): their words and the shape of the match they wrote them
     // in, nothing that names anybody. No session, because the players
