@@ -730,13 +730,23 @@ export function showLanding(
     // over the wordmark, so the bar needs no crest of its own. Still an h1,
     // because the page's heading is the game's name either way.
     const logo = el('img', '');
-    logo.src = '/icon-192.png';
-    logo.alt = 'Эмблема Legends Arena';
+    // Resolve the emblem beside the game document. Yandex Games can host
+    // the client below a path, where a root-absolute URL points outside the
+    // game and the browser prints the alt text in place of the crest.
+    logo.alt = '';
     logo.width = 192;
     logo.height = 192;
     logo.decoding = 'async';
-    // The one image above the fold, and the largest thing on the page.
     logo.fetchPriority = 'high';
+    logo.addEventListener('error', () => {
+      if (logo.dataset.fallback !== 'tried') {
+        logo.dataset.fallback = 'tried';
+        logo.src = new URL('icon-512.png', document.baseURI).href;
+      } else {
+        logo.remove();
+      }
+    });
+    logo.src = new URL('icon-192.png', document.baseURI).href;
     const title = el('h1', 'pg-lockup');
     title.append(logo, el('span', 'pg-wordmark', 'Legends Arena'));
 
