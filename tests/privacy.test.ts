@@ -100,7 +100,8 @@ describe('what a practice match sends', () => {
     expect(page).toContain('`practice.jsonl`');
     const main = read('server/main.ts');
     const route = main.slice(main.indexOf("url === '/api/practice/report'"));
-    const body = route.slice(0, route.indexOf("url === '/api/public/stats'"));
+    const nextRoute = route.indexOf("url === '/admin/feedback'");
+    const body = route.slice(0, nextRoute);
     // Parsed, never trusted, and nothing about who sent it is kept.
     expect(body).toContain('parsePracticeReport');
     expect(body).not.toContain('accountForRequest');
