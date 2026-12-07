@@ -423,8 +423,8 @@ export function showHome(
 
     // The owner's private feedback inbox is linked from the signed-in home,
     // never shown to ordinary players. The server makes the access decision.
-    const feedbackLink = el('a', 'home-feedback-entry', 'Мои отзывы');
-    feedbackLink.href = '/admin/feedback';
+    const feedbackLink = el('a', 'home-feedback-entry', 'Админ-панель');
+    feedbackLink.href = '/admin';
     feedbackLink.hidden = true;
     bar.right.appendChild(feedbackLink);
     void fetch('/api/admin/feedback/access', { credentials: 'same-origin', cache: 'no-store' })

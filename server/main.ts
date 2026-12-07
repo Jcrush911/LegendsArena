@@ -1699,7 +1699,7 @@ const server = http.createServer(async (req, res) => {
     // Private feedback inbox. Access is tied to the authenticated game account,
     // never to a client-supplied name or query parameter. Configure the one
     // permitted account through FEEDBACK_ADMIN_ACCOUNT on the server.
-    if (url === '/api/admin/feedback/access' || url === '/api/admin/feedback' || url === '/admin/feedback') {
+    if (url === '/api/admin/feedback/access' || url === '/api/admin/feedback' || url === '/admin' || url === '/admin/feedback') {
       const account = accountForRequest(req, Date.now());
       const configured = process.env.FEEDBACK_ADMIN_ACCOUNT?.trim();
       const allowed = !!account && !!configured && foldName(account.name) === foldName(configured);
@@ -1736,34 +1736,81 @@ const server = http.createServer(async (req, res) => {
       });
       res.end(`<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Отзывы — Legends Arena</title>
+<title>Админ-панель — Legends Arena</title>
 <style>
-:root{color-scheme:dark;font:16px system-ui;background:#10131b;color:#f2f2f2}
-body{max-width:900px;margin:32px auto;padding:0 16px}
-h1{font-size:25px} .muted{color:#aab1c0}
-article{background:#1b2230;border:1px solid #30394b;border-radius:12px;padding:16px;margin:12px 0}
-.meta{font-size:13px;color:#aab1c0;margin-bottom:10px}
-.message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-button{background:#c49b50;color:#171717;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+:root{color-scheme:dark;font:15px system-ui;background:#0c111b;color:#edf1f8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2940,#0c111b 58%)}
+.shell{max-width:1180px;margin:auto;padding:24px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+h1{font-size:25px;margin:0}.muted{color:#9eabc0}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+nav,.panel,.tile{background:#151e2c;border:1px solid #2b3a50;border-radius:14px}
+nav{padding:10px;height:max-content;display:grid;gap:6px}nav button{width:100%;text-align:left;background:transparent;color:#cbd5e5;border:0;padding:12px;border-radius:9px;font:inherit;cursor:pointer}
+nav button.active,nav button:hover{background:#29374d;color:#f4d99b}
+main{min-width:0}.panel{padding:20px;min-height:320px}.panel h2{margin:0 0 8px;font-size:21px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.tile{padding:16px}.tile strong{display:block;font-size:25px;color:#f3d48e}.tile span{font-size:12px;color:#aab6c9}
+button.action{background:#c49b50;color:#151515;border:0;border-radius:8px;padding:9px 14px;font-weight:750;cursor:pointer}
+article{background:#1c2839;border:1px solid #30415a;border-radius:11px;padding:15px;margin:12px 0}
+.meta{font-size:12px;color:#aab6c9;margin-bottom:9px}.message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.notice{border:1px solid #68532d;background:#2b2418;color:#e8d5a8;padding:13px;border-radius:10px;line-height:1.5;margin-top:16px}
+.placeholder{padding:22px;border:1px dashed #42516a;border-radius:12px;color:#b7c2d3;line-height:1.6;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:680px){.shell{padding:16px 12px 32px}.layout{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}}
 </style>
-<body><h1>Отзывы игроков</h1><p class="muted">Закрытый раздел владельца · последние 500 отзывов</p>
-<button id="refresh">Обновить</button> <span id="status" class="muted">Загрузка…</span><main id="items"></main>
+<body><div class="shell">
+<header class="top"><div><h1>Legends Arena · Админ-панель</h1><div class="muted">Закрытый доступ владельца</div></div><a class="muted" href="/" style="text-decoration:none">← На главную</a></header>
+<div class="layout">
+<nav aria-label="Разделы администратора">
+<button class="active" data-view="overview">Обзор</button>
+<button data-view="feedback">Отзывы</button>
+<button data-view="players">Игроки</button>
+<button data-view="economy">Экономика</button>
+<button data-view="matches">Матчи</button>
+<button data-view="settings">Настройки игры</button>
+<button data-view="system">Система</button>
+</nav>
+<main>
+<section class="panel" data-panel="overview">
+<h2>Обзор проекта</h2><p class="muted">Сводка доступных административных данных.</p>
+<div class="tiles">
+<div class="tile"><strong id="feedback-count">—</strong><span>Всего отзывов в хранилище</span></div>
+<div class="tile"><strong id="feedback-latest">—</strong><span>Последний отзыв</span></div>
+<div class="tile"><strong>Защищено</strong><span>Доступ только для владельца</span></div>
+</div>
+<button class="action" id="open-feedback">Открыть отзывы</button>
+<div class="notice">Панель уже защищена проверкой аккаунта на сервере. Разделы управления игроками, экономикой, матчами и игровыми настройками пока не подключены к изменяющим API — здесь не будет фиктивных переключателей.</div>
+</section>
+<section class="panel" data-panel="feedback" hidden>
+<h2>Отзывы игроков</h2><p class="muted">Последние 500 сообщений. Данные загружаются напрямую с сервера.</p>
+<button class="action" id="refresh">Обновить отзывы</button> <span id="status" class="muted">Загрузка…</span><div id="items"></div>
+</section>
+<section class="panel" data-panel="players" hidden><h2>Игроки</h2><div class="placeholder">Раздел подготовлен. Здесь будут поиск игрока, профиль, блокировка и история действий. Изменение аккаунтов пока не включено.</div></section>
+<section class="panel" data-panel="economy" hidden><h2>Экономика</h2><div class="placeholder">Раздел подготовлен. Здесь будут балансы Эмберов и Лавров, история начислений и расходов, а также инструменты корректировки с журналом действий. Текущие правила наград и покупок не изменяются.</div></section>
+<section class="panel" data-panel="matches" hidden><h2>Матчи</h2><div class="placeholder">Раздел подготовлен. Здесь появятся активные матчи, история завершённых игр и просмотр технических отчётов.</div></section>
+<section class="panel" data-panel="settings" hidden><h2>Настройки игры</h2><div class="placeholder">Раздел подготовлен. Здесь будут управляемые параметры режимов, наград, рекламы и доступности функций. Пока настройки не меняются.</div></section>
+<section class="panel" data-panel="system" hidden><h2>Система</h2><div class="placeholder">Раздел подготовлен. Здесь будут состояние сервера, версии сборок, последние ошибки и состояние внешних интеграций.</div></section>
+</main></div></div>
 <script>
+const nav=[...document.querySelectorAll('nav button')],panels=[...document.querySelectorAll('[data-panel]')];
+function show(name){nav.forEach(b=>b.classList.toggle('active',b.dataset.view===name));panels.forEach(p=>p.hidden=p.dataset.panel!==name);if(name==='feedback')loadFeedback()}
+nav.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+document.getElementById('open-feedback').addEventListener('click',()=>show('feedback'));
 const items=document.getElementById('items'),status=document.getElementById('status');
-async function load(){status.textContent='Загрузка…';try{
+async function loadFeedback(){status.textContent='Загрузка…';try{
  const r=await fetch('/api/admin/feedback',{credentials:'same-origin',cache:'no-store'});
  if(!r.ok)throw new Error('Нет доступа или сессия истекла');
- const data=await r.json();items.replaceChildren();
- if(!data.feedback.length){status.textContent='Пока отзывов нет';return}
- for(const f of data.feedback){const card=document.createElement('article'),meta=document.createElement('div'),body=document.createElement('div');
+ const data=await r.json(),rows=Array.isArray(data.feedback)?data.feedback:[];
+ items.replaceChildren();document.getElementById('feedback-count').textContent=String(rows.length);
+ document.getElementById('feedback-latest').textContent=rows.length?new Date(rows[0].at).toLocaleDateString('ru-RU'):'Нет';
+ if(!rows.length){status.textContent='Пока отзывов нет';return}
+ for(const f of rows){const card=document.createElement('article'),meta=document.createElement('div'),body=document.createElement('div');
  meta.className='meta';body.className='message';
  meta.textContent=new Date(f.at).toLocaleString('ru-RU')+' · '+(f.where==='pause'?'Меню паузы':'Экран окончания')+' · '+(f.mode==='online'?'Сетевая игра':'Практика')+' · '+f.minutes+' мин · '+(f.finished?'Матч завершён':'Вышел до конца')+' · '+(f.signedIn?'Аккаунт':'Гость');
  body.textContent=f.text;card.append(meta,body);items.append(card)}
- status.textContent='Загружено: '+data.feedback.length;
+ status.textContent='Загружено: '+rows.length;
  }catch(e){status.textContent=e.message}}
-document.getElementById('refresh').addEventListener('click',load);load();
-</script></body></html>`);
-      return;
+document.getElementById('refresh').addEventListener('click',loadFeedback);
+loadFeedback();
+</script></body></html>`);      return;
     }
 
     // What a player wrote in the feedback box (src/ui/feedback_box.ts,
