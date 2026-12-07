@@ -63,6 +63,12 @@ const CSS = `
   background:linear-gradient(105deg,rgba(92,67,24,.55),rgba(20,32,56,.92));
   box-shadow:0 8px 24px rgba(0,0,0,.22); }
 .home-shop-entry:hover { border-color:#f0d78e; filter:brightness(1.12); }
+.home-feedback-entry { display:inline-flex; align-items:center; justify-content:center; flex:none;
+  padding:7px 11px; border:1px solid #8a6d2c; border-radius:8px; color:#f0dfae;
+  background:linear-gradient(180deg,#3b3218,#211b0d); font-size:12px; font-weight:700;
+  text-decoration:none; white-space:nowrap; }
+.home-feedback-entry:hover { border-color:#e2bf64; color:#fff0c4; }
+.home-feedback-entry[hidden] { display:none; }
 .home-shop-entry strong { display:block; font-size:16px; letter-spacing:.4px; }
 .home-shop-entry small { display:block; margin-top:3px; color:#c4b17e; font-size:12px; }
 .home-shop-entry .home-shop-gem { font-size:27px; flex:none; }
@@ -414,6 +420,18 @@ export function showHome(
       onAccount: showAccount,
       onHome: () => sections.close(),
     });
+
+    // The owner's private feedback inbox is linked from the signed-in home,
+    // never shown to ordinary players. The server makes the access decision.
+    const feedbackLink = el('a', 'home-feedback-entry', 'Мои отзывы');
+    feedbackLink.href = '/admin/feedback';
+    feedbackLink.hidden = true;
+    bar.right.appendChild(feedbackLink);
+    void fetch('/api/admin/feedback/access', { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => {
+        if (response.ok && feedbackLink.isConnected) feedbackLink.hidden = false;
+      })
+      .catch(() => undefined);
 
     // Yandex requires checking for purchases left unprocessed by a previous
     // offline session as soon as the signed-in game opens.
