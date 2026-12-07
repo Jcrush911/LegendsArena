@@ -1699,7 +1699,7 @@ const server = http.createServer(async (req, res) => {
     // Private feedback inbox. Access is tied to the authenticated game account,
     // never to a client-supplied name or query parameter. Configure the one
     // permitted account through FEEDBACK_ADMIN_ACCOUNT on the server.
-    if (url === '/api/admin/feedback/access' || url === '/api/admin/feedback' || url === '/admin/feedback') {
+    if (url === '/api/admin/feedback/access' || url === '/api/admin/feedback' || url === '/admin' || url === '/admin/feedback') {
       const account = accountForRequest(req, Date.now());
       const configured = process.env.FEEDBACK_ADMIN_ACCOUNT?.trim();
       const allowed = !!account && !!configured && foldName(account.name) === foldName(configured);
