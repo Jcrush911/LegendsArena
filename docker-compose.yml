@@ -55,6 +55,8 @@ services:
       YANDEX_REDIRECT_URI: "${YANDEX_REDIRECT_URI:-}"
       # Yandex Games purchase signature verification; server-side secret only.
       YANDEX_IAP_SECRET: "${YANDEX_IAP_SECRET:-}"
+      # Optional owner-only feedback inbox account name.
+      FEEDBACK_ADMIN_ACCOUNT: "${FEEDBACK_ADMIN_ACCOUNT:-}"
       # The audience counter's site (PRIVACY.md): the id Umami gave it,
       # which puts the tag on the page (server/stats_tag.ts). Empty, and
       # the page goes out without one. The counter itself is the `stats`
