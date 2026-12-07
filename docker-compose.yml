@@ -53,6 +53,8 @@ services:
       YANDEX_CLIENT_ID: "${YANDEX_CLIENT_ID:-}"
       YANDEX_CLIENT_SECRET: "${YANDEX_CLIENT_SECRET:-}"
       YANDEX_REDIRECT_URI: "${YANDEX_REDIRECT_URI:-}"
+      # Yandex Games purchase signature verification; server-side secret only.
+      YANDEX_IAP_SECRET: "${YANDEX_IAP_SECRET:-}"
       # The audience counter's site (PRIVACY.md): the id Umami gave it,
       # which puts the tag on the page (server/stats_tag.ts). Empty, and
       # the page goes out without one. The counter itself is the `stats`
