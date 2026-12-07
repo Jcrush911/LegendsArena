@@ -17,7 +17,6 @@ export const PAUSE_RESUME = 'Продолжить (Esc)';
 export const PAUSE_FULLSCREEN = 'На весь экран';
 export const PAUSE_LEAVE = 'Покинуть матч';
 export const PAUSE_SETTINGS = 'Настройки';
-export const PAUSE_MY_FEEDBACK = 'Мои отзывы';
 
 // The title row's line over a fall: in Respawn, while the own champion is
 // down and the match goes on, when it comes back and that it keeps its
@@ -103,11 +102,6 @@ ${M} .hud-pause-btn.leave {
   margin-top: auto; border-color: #6e3a2c; color: #f0cbbf; background: #2a1611;
 }
 ${M} .hud-pause-btn.leave:hover { border-color: #c0604a; }
-${M} .hud-pause-btn.admin-feedback {
-  display: none; border: 1px solid #8a6d2c; color: #f0dfae;
-  background: linear-gradient(180deg, #3b3218, #211b0d); text-decoration: none;
-}
-${M} .hud-pause-btn.admin-feedback.visible { display: flex; }
 ${M} .hud-menu-btn:focus-visible { outline: 2px solid #c9a84a; outline-offset: 2px; }
 /* The settings: their rows, scrolled inside the box when the screen is
    shorter than the list. */
@@ -207,23 +201,9 @@ export function fillPauseMenu(overlay: HTMLElement, parts: PauseMenuParts): void
   head.append(div('hud-pause-title', PAUSE_TITLE), parts.wait);
 
   const actions = div('hud-pause-card hud-pause-actions');
-  const feedbackLink = document.createElement('a');
-  feedbackLink.className = 'hud-menu-btn hud-pause-btn admin-feedback';
-  feedbackLink.href = '/admin/feedback';
-  feedbackLink.textContent = PAUSE_MY_FEEDBACK;
-  feedbackLink.setAttribute('aria-label', PAUSE_MY_FEEDBACK);
-  // The server only returns 200 to the configured, signed-in owner account.
-  // Everyone else gets 404, so the shortcut never appears for other players.
-  void fetch('/api/admin/feedback', { credentials: 'same-origin', cache: 'no-store' })
-    .then((response) => {
-      if (response.ok) feedbackLink.classList.add('visible');
-    })
-    .catch(() => undefined);
-
   actions.append(
     button('resume', PAUSE_RESUME, parts.onResume),
     button('fullscreen', PAUSE_FULLSCREEN, parts.onFullscreen),
-    feedbackLink,
     button('leave', PAUSE_LEAVE, parts.onLeave),
   );
 
