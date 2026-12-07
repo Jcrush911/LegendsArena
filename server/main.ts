@@ -98,6 +98,7 @@ import { emailErrorMessage } from './email_address';
 import { CLAIM_TTL_MS } from './email_claim';
 import { EMBER_PRICES, IMAGE_PRICE_RESOLD } from './embers';
 import { rewardedEmberAmount } from './rewarded_ads';
+import { verifyYandexPurchaseSignature } from './yandex_iap';
 import { FeedbackStore, parseFeedback } from './feedback';
 import {
   animateChampion,
@@ -2095,6 +2096,69 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === '/api/me') {
         sendJson(res, 200, describeSelf(me));
+        return;
+      }
+      if (url === '/api/iap/status' && req.method === 'GET') {
+        sendJson(res, 200, { configured: Boolean(process.env.YANDEX_IAP_SECRET) });
+        return;
+      }
+      if (url === '/api/iap/intent' && req.method === 'POST') {
+        const nonce = randomBytes(32).toString('hex');
+        const now = Date.now();
+        forgeStore.createYandexIapIntent(me.id, nonce, now, now + 365 * 24 * 60 * 60_000);
+        sendJson(res, 200, { ok: true, nonce });
+        return;
+      }
+      if (url === '/api/iap/process' && req.method === 'POST') {
+        const secret = process.env.YANDEX_IAP_SECRET ?? '';
+        if (!secret) {
+          sendJson(res, 503, { error: 'Покупки пока не настроены на сервере.' });
+          return;
+        }
+        const body = await readJsonBody(req, 64_000);
+        const signature = typeof body?.signature === 'string' ? body.signature : '';
+        if (!signature) {
+          sendJson(res, 400, { error: 'Не получена подпись покупки.' });
+          return;
+        }
+        const purchases = verifyYandexPurchaseSignature(signature, secret);
+        if (!purchases) {
+          sendJson(res, 403, { error: 'Подпись покупки недействительна.' });
+          return;
+        }
+        const consumedTokens: string[] = [];
+        let matched = 0;
+        const now = Date.now();
+        for (const purchase of purchases) {
+          if (purchase.productId !== 'support_50') continue;
+          matched += 1;
+          if (!/^[a-f0-9]{64}$/.test(purchase.developerPayload)) {
+            sendJson(res, 409, { error: 'Покупка не связана с этим аккаунтом.' });
+            return;
+          }
+          const accepted = forgeStore.applyYandexIapPurchase(
+            me.id,
+            purchase.token,
+            purchase.productId,
+            purchase.developerPayload,
+            100,
+            now,
+          );
+          if (!accepted) {
+            sendJson(res, 409, { error: 'Покупка уже использована или не подтверждена для этого аккаунта.' });
+            return;
+          }
+          consumedTokens.push(purchase.token);
+        }
+        if (matched === 0) {
+          sendJson(res, 400, { error: 'В подписи нет подходящей покупки.' });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          consumedTokens,
+          embers: forgeStore.creditBalance(me.id),
+        });
         return;
       }
       if (url === '/api/ads/rewarded/challenge' && req.method === 'POST') {

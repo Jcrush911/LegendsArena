@@ -135,6 +135,15 @@ or `no auto-join` when the two variables are not both set.
 If that line says `off`, Discord sign-in is not configured. Nothing else is
 affected: accounts are created, rated and played exactly as before.
 
+## Yandex Games in-app purchases
+
+For a Yandex Games deployment, set `YANDEX_IAP_SECRET` in the server environment
+using the secret key supplied in the Yandex Games developer console. For a
+Docker Compose deployment, put it in the gitignored `.env` file beside
+`docker-compose.yml`; the compose file forwards it only to the game server.
+Never commit the value or put it in client-side code. The server verifies the
+signed purchase before crediting the player's Ember balance.
+
 ## The audience counter
 
 The site counts its audience with [Umami](https://umami.is), an open source

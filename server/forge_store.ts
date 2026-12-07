@@ -41,6 +41,20 @@ create table if not exists rewarded_ad_challenges (
   redeemed_at integer,
   reward integer
 );
+create table if not exists yandex_iap_intents (
+  nonce text primary key,
+  account_id integer not null,
+  created_at integer not null,
+  expires_at integer not null,
+  consumed_at integer
+);
+create table if not exists yandex_iap_purchases (
+  token text primary key,
+  account_id integer not null,
+  product_id text not null,
+  ember_amount integer not null,
+  at integer not null
+);
 create table if not exists generation_jobs (
   id integer primary key autoincrement,
   forged_id text not null references forged_champions(id),
@@ -520,6 +534,57 @@ export class ForgeStore {
       .prepare('select coalesce(sum(delta), 0) as balance from credits where account_id = ?')
       .get(accountId) as { balance: number };
     return r.balance;
+  }
+
+  // A server-issued nonce binds a Yandex purchase to the currently signed-in
+  // account. It is carried inside Yandex's signed developerPayload.
+  createYandexIapIntent(accountId: number, nonce: string, createdAt: number, expiresAt: number): void {
+    this.db.prepare(
+      'insert into yandex_iap_intents (nonce, account_id, created_at, expires_at) values (?, ?, ?, ?)',
+    ).run(nonce, accountId, createdAt, expiresAt);
+  }
+
+  // Purchase receipt and Ember ledger entry are committed together. The
+  // unique Yandex token makes retries safe and prevents double crediting.
+  applyYandexIapPurchase(
+    accountId: number,
+    token: string,
+    productId: string,
+    nonce: string,
+    emberAmount: number,
+    now: number,
+  ): boolean {
+    this.db.exec('begin immediate');
+    try {
+      const previous = this.db.prepare(
+        'select account_id, product_id from yandex_iap_purchases where token = ?',
+      ).get(token) as { account_id: number; product_id: string } | undefined;
+      if (previous) {
+        this.db.exec('rollback');
+        return previous.account_id === accountId && previous.product_id === productId;
+      }
+      const intent = this.db.prepare(
+        'select account_id, expires_at, consumed_at from yandex_iap_intents where nonce = ?',
+      ).get(nonce) as { account_id: number; expires_at: number; consumed_at: number | null } | undefined;
+      if (!intent || intent.account_id !== accountId || intent.expires_at <= now || intent.consumed_at !== null) {
+        this.db.exec('rollback');
+        return false;
+      }
+      this.db.prepare(
+        'insert into yandex_iap_purchases (token, account_id, product_id, ember_amount, at) values (?, ?, ?, ?, ?)',
+      ).run(token, accountId, productId, emberAmount, now);
+      this.db.prepare(
+        'insert into credits (account_id, delta, reason, ref, at) values (?, ?, ?, ?, ?)',
+      ).run(accountId, emberAmount, 'yandex_iap', token, now);
+      this.db.prepare(
+        'update yandex_iap_intents set consumed_at = ? where nonce = ?',
+      ).run(now, nonce);
+      this.db.exec('commit');
+      return true;
+    } catch (err) {
+      this.db.exec('rollback');
+      throw err;
+    }
   }
 
   // When the account last received an entry with this reason; null when

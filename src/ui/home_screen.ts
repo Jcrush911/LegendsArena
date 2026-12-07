@@ -33,6 +33,7 @@ import { allNews, isFresh } from './news';
 import { openNews } from './news_section';
 import { buildPage, ensurePageCss, fetchStats, renderStats } from './page';
 import { buildRewardedAdButton } from './rewarded_ad';
+import { openSupport, recoverYandexPurchases } from './support';
 import { buildJoinLine, buildPlayTiles } from './play_tiles';
 import { openRosterBrowser } from './roster_browser';
 import { CLASSIC_TITLE, ROYALE_LABEL } from './royale_modes';
@@ -98,6 +99,7 @@ export const HOME_SECTION_KEYS = [
   'gallery',
   'champions',
   'shop',
+  'support',
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
@@ -389,6 +391,12 @@ export function showHome(
         description: 'Покупай доступные украшения и косметические предметы за игровую валюту.',
         open: () => sections.open('shop', spending(openCosmeticShop)),
       },
+      {
+        key: 'support',
+        label: 'Поддержать проект',
+        description: 'Добровольная поддержка Legends Arena. За оплату начисляются Эмберы.',
+        open: () => sections.open('support', (host) => openSupport(host, () => homeBar.refreshBalances())),
+      },
     ];
     const showAccount = (): void =>
       openDrawer(() =>
@@ -406,6 +414,10 @@ export function showHome(
       onAccount: showAccount,
       onHome: () => sections.close(),
     });
+
+    // Yandex requires checking for purchases left unprocessed by a previous
+    // offline session as soon as the signed-in game opens.
+    void recoverYandexPurchases(() => homeBar.refreshBalances());
 
     // Everything under the bar stands in one column (the CSS above), so
     // hiding the column is hiding the page while a section is open.
@@ -443,9 +455,16 @@ export function showHome(
     shopEntry.addEventListener('click', () =>
       sections.open('shop', spending(openCosmeticShop)),
     );
+    const supportEntry = el('button', 'home-shop-entry');
+    supportEntry.type = 'button';
+    supportEntry.innerHTML = '<span><strong>Поддержать проект</strong><small>Добровольная помощь Legends Arena — 100 Эмберов за оплату</small></span><span class="home-shop-gem" aria-hidden="true">❤</span>';
+    supportEntry.addEventListener('click', () =>
+      sections.open('support', (host) => openSupport(host, () => homeBar.refreshBalances())),
+    );
     const rewardedAd = buildRewardedAdButton(() => homeBar.refreshBalances());
     main.append(
       shopEntry,
+      supportEntry,
       rewardedAd,
       el('h2', 'home-kicker', ROYALE_LABEL),
       royaleTiles.root,
