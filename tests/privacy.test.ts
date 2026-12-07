@@ -116,7 +116,7 @@ describe('what the feedback box sends', () => {
     expect(page).toContain('`feedback.jsonl`');
     const main = read('server/main.ts');
     const route = main.slice(main.indexOf("url === '/api/feedback'"));
-    const nextRoute = route.indexOf("url === '/api/public/landing'");
+    const nextRoute = route.indexOf("url === '/api/public/stats'");
     const body = route.slice(0, nextRoute);
     // Parsed, never trusted, and nothing about who sent it is kept.
     expect(body).toContain('parseFeedback');
