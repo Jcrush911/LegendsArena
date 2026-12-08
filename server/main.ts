@@ -2100,11 +2100,18 @@ loadFeedback();
       const q = new URLSearchParams((req.url ?? '').split('?')[1] ?? '');
       const now = Date.now();
       const land = (outcome: string): void => {
-        res.writeHead(302, {
-          location: `${ORIGIN}/?yandex=${outcome}`,
+        const page = '<!doctype html><meta charset="utf-8"><title>Legends Arena</title>' +
+          '<p>Не удалось войти через Яндекс. Вернитесь в игру и попробуйте ещё раз.</p><script>' +
+          'if(window.opener){window.opener.postMessage({type:"legends-arena-yandex-result",result:"' + outcome + '"},"*");' +
+          'setTimeout(()=>window.close(),150);}' +
+          '</script>';
+        res.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store',
+          'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+          'x-content-type-options': 'nosniff',
         });
-        res.end();
+        res.end(page);
       };
       const flow = yandexFlows.take(q.get('state') ?? '', now);
       const code = q.get('code') ?? '';
