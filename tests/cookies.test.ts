@@ -52,6 +52,30 @@ describe('cookie header parsing', () => {
     expect(set).toContain('Secure');
   });
 
+
+  it('writes a secure partitioned cookie for a cross-site embedded session', () => {
+    const set = serializeCookie('loc_session', 'session-id', {
+      maxAgeS: 60,
+      secure: true,
+      sameSite: 'None',
+      partitioned: true,
+    });
+    expect(set).toContain('SameSite=None');
+    expect(set).toContain('Secure');
+    expect(set).toContain('Partitioned');
+    expect(set).toContain('HttpOnly');
+  });
+
+  it('never emits Partitioned without Secure', () => {
+    const set = serializeCookie('loc_session', 'session-id', {
+      maxAgeS: 60,
+      secure: false,
+      sameSite: 'None',
+      partitioned: true,
+    });
+    expect(set).not.toContain('Partitioned');
+  });
+
   it('leaves Secure off when the origin is plain http', () => {
     expect(serializeCookie('loc_session', 'x', { maxAgeS: 60, secure: false })).not.toContain(
       'Secure',
