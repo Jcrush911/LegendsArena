@@ -48,11 +48,40 @@ export function buildYandexEntry(result: YandexResult | null, onDeparture?: () =
     ? 'Не удалось войти через Яндекс. Попробуйте ещё раз.'
     : '';
   row.append(go,said);
+  let popup: Window | null = null;
+  const onMessage = (event: MessageEvent): void => {
+    if (event.source !== popup || typeof event.data !== 'object' || event.data === null) return;
+    const data = event.data as { type?: unknown; ticket?: unknown };
+    if (data.type !== 'legends-arena-yandex' || typeof data.ticket !== 'string') return;
+    window.removeEventListener('message', onMessage);
+    void fetch('/api/yandex/complete', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ticket: data.ticket }),
+    }).then(async response => {
+      if (!response.ok) throw new Error('handoff refused');
+      popup?.close();
+      window.location.reload();
+    }).catch(() => {
+      said.textContent = 'Не удалось завершить вход. Попробуйте ещё раз.';
+      go.disabled = false;
+      go.textContent = 'Войти через Яндекс';
+      popup?.close();
+      popup = null;
+    });
+  };
+  window.addEventListener('message', onMessage);
   go.addEventListener('click',()=>{
+    if (popup && !popup.closed) popup.close();
+    popup = window.open('/api/yandex/start', 'legends-arena-yandex', 'popup,width=520,height=720');
+    if (!popup) {
+      said.textContent = 'Разрешите всплывающие окна для входа через Яндекс.';
+      return;
+    }
     go.disabled = true;
-    go.textContent = 'Переход в Яндекс...';
+    go.textContent = 'Ожидаем подтверждение Яндекса...';
     onDeparture?.();
-    window.location.assign('/api/yandex/start');
   });
   void configured().then(value => { row.hidden = !value; });
   return row;
