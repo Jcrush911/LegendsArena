@@ -2127,8 +2127,7 @@ loadFeedback();
       const held = registry.findByYandexId(identity.id);
       if (held) {
         registry.touch(held.id, now);
-        openSession(res, req, held);
-        land('signedin');
+        issueYandexHandoff(res, held.id);
         return;
       }
       const guest = guestForRequest(req, now);
