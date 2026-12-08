@@ -50,10 +50,10 @@ function decodeCookieValue(value: string): string {
   }
 }
 
-// SameSite=Lax rather than Strict: the invite link (?join=CODE) is a
-// top-level navigation from someone else's chat window, and Strict would
-// drop the session exactly there. Lax still refuses the cross-site POST
-// that CSRF needs.
+// Lax remains the default for the Guest cookie and ordinary same-site
+// use. The account session opts into None + Partitioned for Yandex Games:
+// CHIPS scopes it to the embedding top-level site, avoiding an unpartitioned
+// third-party cookie while preserving the default's narrower behavior.
 export function serializeCookie(name: string, value: string, opts: CookieOptions): string {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
