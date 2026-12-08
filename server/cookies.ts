@@ -13,6 +13,10 @@ export interface CookieOptions {
   // Off only for a plain-http origin that is not localhost, which
   // production never is: Caddy terminates TLS in front of this process.
   secure: boolean;
+  // Cross-site game embeds need a partitioned cookie (CHIPS). It is only
+  // emitted alongside Secure; browsers without CHIPS may still block it.
+  sameSite?: 'Lax' | 'None';
+  partitioned?: boolean;
 }
 
 // name -> value. A repeated name keeps the first, which is what browsers
@@ -46,19 +50,20 @@ function decodeCookieValue(value: string): string {
   }
 }
 
-// SameSite=Lax rather than Strict: the invite link (?join=CODE) is a
-// top-level navigation from someone else's chat window, and Strict would
-// drop the session exactly there. Lax still refuses the cross-site POST
-// that CSRF needs.
+// Lax remains the default for the Guest cookie and ordinary same-site
+// use. The account session opts into None + Partitioned for Yandex Games:
+// CHIPS scopes it to the embedding top-level site, avoiding an unpartitioned
+// third-party cookie while preserving the default's narrower behavior.
 export function serializeCookie(name: string, value: string, opts: CookieOptions): string {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${opts.sameSite ?? 'Lax'}`,
     `Max-Age=${Math.max(0, Math.floor(opts.maxAgeS))}`,
   ];
   if (opts.secure) parts.push('Secure');
+  if (opts.partitioned && opts.secure) parts.push('Partitioned');
   return parts.join('; ');
 }
 

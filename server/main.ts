@@ -446,6 +446,32 @@ const discordFlows = new DiscordFlows();
 const YANDEX = yandexConfigFromEnv(process.env, ORIGIN);
 const yandex = YANDEX ? new YandexOauth(YANDEX) : null;
 const yandexFlows = new DiscordFlows();
+// A popup cannot share its top-level cookie partition with the Yandex
+// Games iframe. It hands back a short-lived, one-use ticket instead; the
+// iframe redeems it and receives its own partitioned session cookie.
+const yandexHandoffs = new Map<string, { accountId: number; createdAt: number }>();
+const YANDEX_HANDOFF_TTL_MS = 2 * 60_000;
+function issueYandexHandoff(res: http.ServerResponse, accountId: number): void {
+  const ticket = randomBytes(32).toString('hex');
+  yandexHandoffs.set(ticket, { accountId, createdAt: Date.now() });
+  while (yandexHandoffs.size > 5000) {
+    const oldest = yandexHandoffs.keys().next();
+    if (oldest.done) break;
+    yandexHandoffs.delete(oldest.value);
+  }
+  const page = '<!doctype html><meta charset="utf-8"><title>Legends Arena</title>' +
+    '<p>Возвращаем вас в Legends Arena…</p><script>' +
+    'if(window.opener){window.opener.postMessage({type:"legends-arena-yandex",ticket:"' + ticket + '"},"*");' +
+    'setTimeout(()=>window.close(),150);}else{document.querySelector("p").textContent="Войдите в игру и повторите попытку.";}' +
+    '</script>';
+  res.writeHead(200, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    'x-content-type-options': 'nosniff',
+  });
+  res.end(page);
+}
 // The Forge's own store (ADR 0011): SQLite for forged champions, the
 // creation ledger, and generation jobs; accounts stay in their JSON
 // registry and rows here reference their ids.
@@ -1490,6 +1516,11 @@ function openSession(res: http.ServerResponse, req: http.IncomingMessage, accoun
     serializeCookie(COOKIE_NAME, session.id, {
       maxAgeS: Math.floor(SESSION_TTL_MS / 1000),
       secure: cookieSecure(req),
+      // Yandex Games embeds this server cross-site. CHIPS keeps the
+      // session scoped to the embedding top-level site instead of relying
+      // on an unpartitioned third-party cookie.
+      sameSite: 'None',
+      partitioned: true,
     }),
   );
 }
@@ -1989,8 +2020,7 @@ loadFeedback();
       if (held) {
         registry.linkDiscord(held.id, identity, now);
         registry.touch(held.id, now);
-        openSession(res, req, held);
-        land('signedin');
+        issueYandexHandoff(res, held.id);
         return;
       }
       // Nobody yet: this is the signup, and nothing was typed. The name
@@ -2025,6 +2055,31 @@ loadFeedback();
       return;
     }
 
+    // Redeem a one-use popup handoff inside the game iframe. The response
+    // sets the partitioned session cookie in the iframe's own partition.
+    if (url === '/api/yandex/complete') {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { error: 'use POST' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const ticket = typeof body?.ticket === 'string' ? body.ticket : '';
+      const handoff = yandexHandoffs.get(ticket);
+      yandexHandoffs.delete(ticket);
+      if (!handoff || Date.now() - handoff.createdAt >= YANDEX_HANDOFF_TTL_MS) {
+        sendJson(res, 401, { error: 'Yandex sign-in expired. Try again.' });
+        return;
+      }
+      const account = registry.findById(handoff.accountId);
+      if (!account) {
+        sendJson(res, 401, { error: 'Account not found. Try again.' });
+        return;
+      }
+      openSession(res, req, account);
+      sendJson(res, 200, selfAccount(account));
+      return;
+    }
+
     // --- entering through Yandex ID ---
     if (url === '/api/yandex/start') {
       if (!YANDEX) {
@@ -2045,11 +2100,18 @@ loadFeedback();
       const q = new URLSearchParams((req.url ?? '').split('?')[1] ?? '');
       const now = Date.now();
       const land = (outcome: string): void => {
-        res.writeHead(302, {
-          location: `${ORIGIN}/?yandex=${outcome}`,
+        const page = '<!doctype html><meta charset="utf-8"><title>Legends Arena</title>' +
+          '<p>Не удалось войти через Яндекс. Вернитесь в игру и попробуйте ещё раз.</p><script>' +
+          'if(window.opener){window.opener.postMessage({type:"legends-arena-yandex-result",result:"' + outcome + '"},"*");' +
+          'setTimeout(()=>window.close(),150);}' +
+          '</script>';
+        res.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store',
+          'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+          'x-content-type-options': 'nosniff',
         });
-        res.end();
+        res.end(page);
       };
       const flow = yandexFlows.take(q.get('state') ?? '', now);
       const code = q.get('code') ?? '';
@@ -2080,8 +2142,7 @@ loadFeedback();
         addCookie(res, clearCookie(GUEST_COOKIE, { secure: cookieSecure(req) }));
         matchmaker.renameMember(guest.id, created.value.id, now);
       }
-      openSession(res, req, created.value);
-      land('created');
+      issueYandexHandoff(res, created.value.id);
       return;
     }
 
