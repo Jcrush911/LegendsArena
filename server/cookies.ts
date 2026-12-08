@@ -13,6 +13,10 @@ export interface CookieOptions {
   // Off only for a plain-http origin that is not localhost, which
   // production never is: Caddy terminates TLS in front of this process.
   secure: boolean;
+  // Cross-site game embeds need a partitioned cookie (CHIPS). It is only
+  // emitted alongside Secure; browsers without CHIPS may still block it.
+  sameSite?: 'Lax' | 'None';
+  partitioned?: boolean;
 }
 
 // name -> value. A repeated name keeps the first, which is what browsers
@@ -55,10 +59,11 @@ export function serializeCookie(name: string, value: string, opts: CookieOptions
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${opts.sameSite ?? 'Lax'}`,
     `Max-Age=${Math.max(0, Math.floor(opts.maxAgeS))}`,
   ];
   if (opts.secure) parts.push('Secure');
+  if (opts.partitioned && opts.secure) parts.push('Partitioned');
   return parts.join('; ');
 }
 
