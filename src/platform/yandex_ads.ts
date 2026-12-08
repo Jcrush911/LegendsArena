@@ -16,7 +16,7 @@ interface YandexAds {
   getBannerAdvStatus(): Promise<StickyBannerStatus>;
   showBannerAdv(): Promise<StickyBannerStatus>;
   hideBannerAdv(): Promise<StickyBannerStatus>;
-  showRewardedVideo(callbacks?: RewardedVideoCallbacks): void;
+  showRewardedVideo(options?: { callbacks?: RewardedVideoCallbacks }): void;
 }
 
 export interface YandexProduct {
@@ -134,7 +134,7 @@ export function setStickyBannerVisible(visible: boolean): void {
 export async function showRewardedVideo(callbacks: RewardedVideoCallbacks): Promise<void> {
   const sdk = await sdkPromise;
   if (!sdk) throw new Error('SDK Яндекс Игр недоступен.');
-  sdk.adv.showRewardedVideo(callbacks);
+  sdk.adv.showRewardedVideo({ callbacks });
 }
 
 /** Return the SDK payments object, initialized with signed server-side receipts. */
