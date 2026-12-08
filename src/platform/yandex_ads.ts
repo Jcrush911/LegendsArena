@@ -16,7 +16,7 @@ interface YandexAds {
   getBannerAdvStatus(): Promise<StickyBannerStatus>;
   showBannerAdv(): Promise<StickyBannerStatus>;
   hideBannerAdv(): Promise<StickyBannerStatus>;
-  showRewardedVideo(callbacks?: RewardedVideoCallbacks): void;
+  showRewardedVideo(options?: { callbacks?: RewardedVideoCallbacks }): void;
 }
 
 export interface YandexProduct {
@@ -52,7 +52,7 @@ let appliedVisible: boolean | null = null;
 let syncing = false;
 
 export function yandexSdkScriptUrl(hostname: string): string {
-  const onYandexHost = /(^|\.)yandex\.(ru|com|net|kz|by|uz)$/.test(hostname);
+  const onYandexHost = /(^|\\.)yandex\\.(ru|com|net|kz|by|uz)$/.test(hostname);
   return onYandexHost ? '/sdk.js' : 'https://sdk.games.s3.yandex.net/sdk.js';
 }
 
@@ -134,7 +134,8 @@ export function setStickyBannerVisible(visible: boolean): void {
 export async function showRewardedVideo(callbacks: RewardedVideoCallbacks): Promise<void> {
   const sdk = await sdkPromise;
   if (!sdk) throw new Error('SDK Яндекс Игр недоступен.');
-  sdk.adv.showRewardedVideo(callbacks);
+  // Yandex Games expects event handlers inside the callbacks property.
+  sdk.adv.showRewardedVideo({ callbacks });
 }
 
 /** Return the SDK payments object, initialized with signed server-side receipts. */
