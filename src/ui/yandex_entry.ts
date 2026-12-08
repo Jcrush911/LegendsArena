@@ -51,7 +51,16 @@ export function buildYandexEntry(result: YandexResult | null, onDeparture?: () =
   let popup: Window | null = null;
   const onMessage = (event: MessageEvent): void => {
     if (event.source !== popup || typeof event.data !== 'object' || event.data === null) return;
-    const data = event.data as { type?: unknown; ticket?: unknown };
+    const data = event.data as { type?: unknown; ticket?: unknown; result?: unknown };
+    if (data.type === 'legends-arena-yandex-result') {
+      window.removeEventListener('message', onMessage);
+      said.textContent = 'Не удалось войти через Яндекс. Попробуйте ещё раз.';
+      go.disabled = false;
+      go.textContent = 'Войти через Яндекс';
+      popup?.close();
+      popup = null;
+      return;
+    }
     if (data.type !== 'legends-arena-yandex' || typeof data.ticket !== 'string') return;
     window.removeEventListener('message', onMessage);
     void fetch('/api/yandex/complete', {
