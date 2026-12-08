@@ -1490,6 +1490,11 @@ function openSession(res: http.ServerResponse, req: http.IncomingMessage, accoun
     serializeCookie(COOKIE_NAME, session.id, {
       maxAgeS: Math.floor(SESSION_TTL_MS / 1000),
       secure: cookieSecure(req),
+      // Yandex Games embeds this server cross-site. CHIPS keeps the
+      // session scoped to the embedding top-level site instead of relying
+      // on an unpartitioned third-party cookie.
+      sameSite: 'None',
+      partitioned: true,
     }),
   );
 }
